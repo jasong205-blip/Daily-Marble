@@ -1932,7 +1932,7 @@ async function supaBackend(){
     coin:(day,idx)=>call('collect_coin',{p_day:day,p_idx:idx}),
     pixels:(n,data)=>call('save_pixels',{p_changed:n,p_pixels:data.join('')}),
     stats:(st)=>call('sync_stats',{p_stats:st}),
-    checkout:async(pack)=>{const{data,error}=await sb.functions.invoke('checkout',{body:{pack}});if(error)throw error;return data}};
+    checkout:async(pack)=>{const{data,error}=await sb.functions.invoke('checkout',{body:{pack}});if(error){let m='';try{const b=await error.context.json();m=b&&b.error}catch(e){}throw new Error(m||('Checkout error: '+(error.message||'unknown')))}return data}};
   NET.profile().then(applyProfile).catch(()=>{});
   return[dbx,usrx]}
 function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=false;const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned)}
