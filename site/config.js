@@ -1,2 +1,2 @@
-/* Filled in once the Supabase project exists: window.DM_SUPABASE={url:'https://xxxx.supabase.co',key:'sb_publishable_...'} */
-window.DM_SUPABASE=null;
+/* Supabase project for Daily Marble (both values are public by design) */
+window.DM_SUPABASE={url:'https://bqfsordkbbfsdnuyqwtd.supabase.co',key:'sb_publishable_CKBIKwwmk-2ryn2FTeefCg_Gz_K3vrE'};
