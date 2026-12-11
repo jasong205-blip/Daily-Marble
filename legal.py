@@ -1,0 +1,52 @@
+import html
+EMAIL='jasongentile205@gmail.com'
+CSS="""<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fffaf3;color:#13232b;font:16px/1.6 Archivo,system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px max(5vw,16px) 64px}h1{font:400 44px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#1b2350;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 6px}a{color:#5b3fd6}.top{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px;font-weight:800}.top a{text-decoration:none}
+.date{color:#6f6555;font-size:14px;margin-bottom:20px}li{margin:4px 0}</style>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;700;800&display=swap" rel="stylesheet">"""
+def page(fn,title,body):
+  open('site/'+fn,'w').write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Daily Marble</title>{CSS}</head>
+<body><main><nav class="top"><a href="/">&larr; Back to the game</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a></nav>
+<h1>{title}</h1><p class="date">Last updated December 11, 2026</p>{body}</main></body></html>""")
+page('terms.html','Terms of Use',f"""
+<p>These terms cover your use of Daily Marble ("the game"), a free-to-play browser racing game. By playing, you agree to them. If you don't agree, please don't use the game.</p>
+<h2>Who can play</h2><p>You must be at least 13 years old to play. If you are under 18, you need a parent or guardian's permission to make any purchase.</p>
+<h2>Your account</h2><p>The game creates a guest account for you automatically. You can attach an email address to keep your progress across devices. If you play as a guest and clear your browser data, your guest progress, including coins, may be lost and can't always be recovered. You are responsible for keeping access to your email.</p>
+<h2>Coins and items</h2><ul>
+<li>Coins are a virtual currency used only inside the game. You can find a few on each day's map or buy coin packs.</li>
+<li>Coins and items (marbles, contrails and others) have no cash value, can't be exchanged for real money, and can't be sold or transferred to another player.</li>
+<li>When you buy coins or items you receive a limited license to use them in the game, not ownership of them.</li>
+<li>Mystery boxes give a random item. The chances of each rarity are shown in the shop before you open one. You may receive an item you already own.</li>
+<li>Seasonal items are only for sale during their season. Prices and items can change.</li>
+<li>Everything you can buy is cosmetic: it does not make your marble faster.</li></ul>
+<h2>Fair play</h2><p>Don't cheat, use bots or scripts, exploit bugs, tamper with the game or its servers, or use offensive racer names. We may remove times from the leaderboard, reset balances that came from cheating or errors, or suspend accounts that break these rules.</p>
+<h2>Leaderboards and videos</h2><p>Your racer name, times, marble and race recordings ("ghosts") are public. We may show them in the game and in videos we post on social media, such as daily highlight videos.</p>
+<h2>Changes and availability</h2><p>The game is provided "as is". We may change, pause or end the game or any feature at any time. We'll try to give notice of big changes in the game.</p>
+<h2>Limits on liability</h2><p>To the extent the law allows, Daily Marble is not liable for indirect or incidental damages, or for any amount above what you paid us in the last 12 months.</p>
+<h2>Contact</h2><p>Questions about these terms: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>""")
+page('privacy.html','Privacy Policy',f"""
+<p>This explains what Daily Marble collects and how it is used. We keep it to what the game needs.</p>
+<h2>What we collect</h2><ul>
+<li><b>Guest account:</b> a random player ID created when you first play.</li>
+<li><b>Email address,</b> only if you choose to save your progress with it.</li>
+<li><b>Gameplay data:</b> your racer name, race times, number of attempts, race recordings (ghosts), coins, items you own and game stats.</li>
+<li><b>Purchases:</b> when you buy coins, payment is handled by Stripe. We receive a record of the purchase (amount and pack) but never your card number.</li>
+<li><b>Basic technical data</b> your browser sends, such as IP address and device type, which our hosting providers may log for security.</li></ul>
+<h2>How we use it</h2><p>To run the game and its daily leaderboards, keep your progress, process purchases, prevent cheating and fraud, and make highlight videos of the day's races. We don't sell your personal information and we don't show third-party ads.</p>
+<h2>What's public</h2><p>Your racer name, times, marble and ghost recordings appear on the leaderboard and may appear in videos. Pick a racer name that doesn't reveal personal information.</p>
+<h2>Services we use</h2><p>Supabase (database and accounts), Netlify (website hosting), Stripe (payments) and Buffer and TikTok (posting highlight videos). Each handles data under its own privacy policy.</p>
+<h2>Your device</h2><p>The game stores settings and progress in your browser's local storage. We don't use advertising cookies.</p>
+<h2>Children</h2><p>The game is not directed to children under 13, and we don't knowingly collect their personal information. If you believe a child under 13 has given us an email, contact us and we'll delete it.</p>
+<h2>Your choices</h2><p>You can ask us to see, correct or delete your data, including your account, by emailing us. Deleting your account removes your times, coins and items and can't be undone.</p>
+<h2>Contact</h2><p><a href="mailto:{EMAIL}">{EMAIL}</a></p>""")
+page('refunds.html','Refund Policy',f"""
+<p>Coin packs are digital goods delivered to your account immediately after payment.</p>
+<h2>Our policy</h2><ul>
+<li>If you were charged but didn't receive your coins, email us within 30 days with the email on your receipt and we'll add the coins or refund you.</li>
+<li>If you were charged by mistake (for example, a duplicate charge), we'll refund the extra charge.</li>
+<li>Unused coins from a pack bought in the last 14 days can be refunded on request. Coins that have already been spent, and items or mystery boxes already opened, can't be refunded.</li>
+<li>If a payment is refunded or disputed, the coins from that pack (or items bought with them) may be removed from your account.</li>
+<li>Where the law where you live gives you more rights, those rights apply.</li></ul>
+<h2>How to ask</h2><p>Email <a href="mailto:{EMAIL}">{EMAIL}</a> with your racer name, the date of the purchase and the email on your Stripe receipt. We reply within 5 business days.</p>""")
+print('ok')
