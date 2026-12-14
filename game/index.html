@@ -244,6 +244,7 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .pxpal button{width:30px;height:30px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .pxpal button.on{box-shadow:0 0 0 3px #1b2350}
 .pxpal input{width:40px;height:34px;border:0;background:none;padding:0}
+@media (hover:none) and (pointer:coarse){.kh{display:none}}
 </style>
 
 <canvas id="c"></canvas>
@@ -308,7 +309,7 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
     <div><b id="fTries">0</b><span>Attempts</span></div>
     <div><b id="fRank">--</b><span>Place today</span></div>
   </div>
-  <button class="btn go" id="bAgain">Race again &nbsp;<span style="font-size:11px;opacity:.8">Space</span></button>
+  <button class="btn go" id="bAgain">Race again<span class="kh" style="font-size:11px;opacity:.8">&nbsp; Space</span></button>
   <div class="two"><button class="btn shopb" id="bShop2">Shop</button><button class="btn boardb" id="bBoard2">Leaderboard</button></div>
   <div class="two"><button class="btn" id="bCopy">Share result</button><button class="btn dark" id="bBack" style="width:auto">Menu</button></div>
   <div id="fUnl"></div>
@@ -390,6 +391,7 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 const $=s=>document.getElementById(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pad2=n=>String(n).padStart(2,'0');
+const nyNow=()=>{try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date()),g=t=>+p.find(x=>x.type===t).value;return new Date(g('year'),g('month')-1,g('day'),g('hour'),g('minute'),g('second'))}catch(e){return new Date()}};
 const keyOf=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
 const fmt=t=>{if(t==null)return'--';const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(3)};
 const fmt1=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
@@ -1243,9 +1245,9 @@ const GOLFB=(()=>{const pts=[],n=260;for(let i=0;i<n;i++){const yy=1-2*(i+.5)/n,
 const SEASONS={xmas:['Christmas','11-25','01-02'],ny:["New Year's",'12-26','01-07'],val:["Valentine's Day",'02-01','02-15'],pat:["St. Patrick's Day",'03-10','03-18'],
   easter:['Easter','03-20','04-25'],summer:['Summer','06-01','08-31'],july:['Fourth of July','06-25','07-06'],fall:['Fall','09-15','11-30'],hallo:['Halloween','10-01','11-01']};
 const mmdd=d=>pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-function inSeason(k,d=new Date()){const[,a,b]=SEASONS[k],t=mmdd(d);return a<=b?t>=a&&t<=b:t>=a||t<=b}
+function inSeason(k,d=nyNow()){const[,a,b]=SEASONS[k],t=mmdd(d);return a<=b?t>=a&&t<=b:t>=a||t<=b}
 function seasonEnd(k){const[,,b]=SEASONS[k],[m,dd]=b.split('-').map(Number);return new Date(2000,m-1,dd).toLocaleDateString(undefined,{month:'short',day:'numeric'})}
-function nextSeason(){const d=new Date();for(let i=1;i<370;i++){const t=new Date(d);t.setDate(d.getDate()+i);for(const k in SEASONS)if(SEASONS[k][1]===mmdd(t)&&!inSeason(k))return[SEASONS[k][0],t]}return null}
+function nextSeason(){const d=nyNow();for(let i=1;i<370;i++){const t=new Date(d);t.setDate(d.getDate()+i);for(const k in SEASONS)if(SEASONS[k][1]===mmdd(t)&&!inSeason(k))return[SEASONS[k][0],t]}return null}
 /* contrail textures: x runs from the marble (left) to the tail (right); a soft mask fades the
    edges and the tail so every trail reads as vapour rather than a hard ribbon */
 const TW=256,TH=64;
@@ -1630,7 +1632,7 @@ const vel=new THREE.Vector3(),nrm=new THREE.Vector3(),tmp=new THREE.Vector3(),fw
 let yaw=0,camYaw=0,grounded=false,onRoad=true,orbit=0;
 const input={thr:0,back:0,steer:0};
 const keys={};
-const dayDate=()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+dayOff);return d};
+const dayDate=()=>{const d=nyNow();d.setHours(12,0,0,0);d.setDate(d.getDate()+dayOff);return d};
 const mapNo=d=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5)+1;
 function normalAt(x,z,o){const e=.6;o.set(H(x-e,z)-H(x+e,z),2*e,H(x,z-e)-H(x,z+e)).normalize();return o}
 
@@ -1905,14 +1907,14 @@ async function supaBackend(){
   const cfg=window.DM_SUPABASE,sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}});
   let{data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   const uid=session.user.id,today=()=>todayKey(),call=async(fn,args)=>{const{data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data};
-  let pending=null;
+  let pending=null,lastName=null;
   const dbx={
     collection:(name)=>({onSnapshot:(cb,err)=>{let stop=false;const tick=async()=>{if(stop)return;try{const rows=await call('get_lb',{p_days:14});const m=new Map();
         for(const r of rows||[]){const o=m.get(r.user_id)||{days:{}};if(r.name)o.name=r.name;o.days[r.day]={t:r.best_t,n:r.attempts,skin:r.skin,trail:r.trail};m.set(r.user_id,o)}
         cb({docs:[...m].map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}})}catch(e){err&&err(e)}setTimeout(tick,document.hidden?60000:20000)};tick();return()=>{stop=true}}}),
     doc:(path)=>{const[col,id]=path.split('/');return{
       get:async()=>{if(col==='gh'){const d=await call('get_ghost',{p_user:id,p_day:today()});return{exists:!!d,data:()=>d}}const v=lbDocs.get(id);return{exists:!!v,data:()=>v||{}}},
-      set:async(d)=>{if(col==='lb'){const e=d.days&&d.days[today()];if(typeof d.name==='string')await call('set_name',{p_name:d.name});if(e){pending=e;await call('submit_run',{p_day:today(),p_t:e.t,p_skin:e.skin,p_trail:e.trail})}}
+      set:async(d)=>{if(col==='lb'){const e=d.days&&d.days[today()];if(typeof d.name==='string'&&d.name!==lastName){try{await call('set_name',{p_name:d.name});lastName=d.name}catch(e){lastName=d.name;toast((e&&e.message)||'That name was not saved','#ff8a65')}}if(e){pending=e;await call('submit_run',{p_day:today(),p_t:e.t,p_skin:e.skin,p_trail:e.trail})}}
         else if(col==='gh'){await call('submit_ghost',{p_day:d.day,p_t:d.t,p_ghost:d.d})}}}}};
   const usrx={id:async()=>uid,profiles:async(ids)=>{const o={};for(const i of ids){const v=lbDocs.get(i);o[i]={name:v&&v.name||''}}return o}};
   NET={sb,call,uid,
@@ -1924,14 +1926,16 @@ async function supaBackend(){
     stats:(st)=>call('sync_stats',{p_stats:st}),
     checkout:async(pack)=>{const{data,error}=await sb.functions.invoke('checkout',{body:{pack}});if(error){let m='';try{const b=await error.context.json();m=b&&b.error}catch(e){}throw new Error(m||('Checkout error: '+(error.message||'unknown')))}return data}};
   NET.profile().then(applyProfile).catch(()=>{});
+  /* back from Stripe: the coins can land a few seconds after the page loads, so check again */
+  if(location.search.includes('paid=1'))[3000,7000,15000].forEach(ms=>setTimeout(()=>NET.profile().then(applyProfile).catch(()=>{}),ms));
   return[dbx,usrx]}
 function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=false;const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned)}
   if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
   if(typeof p.pixels==='string'&&p.pixels.length===PXW*PXH*7)pxData=p.pixels.match(/.{7}/g);
   renderCoins();if(!$('shop').hidden)renderShop();
-  if(location.search.includes('paid=1')){toast('Coins added. Thank you!','#ffd23f');history.replaceState(null,'',location.pathname)}}
+  {const base=store.get('dm-paybase',null);if(location.search.includes('paid=1'))history.replaceState(null,'',location.pathname);if(base!=null&&(p.coins|0)>base){store.set('dm-paybase',null);toast('Coins added. Thank you!','#ffd23f')}}}
 const bestOf=k=>myBest[k]??store.get('dm-best-'+k,null);
-const MIN_T=28,todayKey=()=>keyOf(new Date());
+const MIN_T=28,todayKey=()=>keyOf(nyNow());
 const isMe=id=>id==='me'||(myId!=null&&id===myId);
 function board(k){
   const out=[];
@@ -1999,7 +2003,7 @@ async function raceGhost(id){
     ghostData=d.d.slice();ghostRate=10;ghostWho=id;ghostOn=true;const nm=await names([id]);setGhostTag(nm[id]);startRun();toast('Racing '+nm[id]+'\u2019s ghost','#ffffff')}
   catch(e){toast('Could not load that ghost','#ffb0b0')}}
 function summaryText(k){
-  if(lbState==='local')return'The live leaderboard runs in the published game. Your times are saved on this device.';
+  if(lbState==='local')return window.DM_SUPABASE?"The leaderboard can't be reached right now. Your times are saved on this device.":'The live leaderboard runs in the published game. Your times are saved on this device.';
   if(lbState==='error')return'The leaderboard is unavailable right now. Your times are saved on this device.';
   const b=board(k),runs=b.reduce((a,e)=>a+e.n,0),mi=b.findIndex(e=>isMe(e.id));
   let t=b.length+(b.length===1?' racer · ':' racers · ')+runs+(runs===1?' run':' runs')+(k===todayKey()?' today':' that day');
@@ -2023,7 +2027,7 @@ function placeText(){if(!live())return'--';const b=board(dayKey),i=b.findIndex(e
 
 /* ---------- daily streak: days in a row you finished that day's track ---------- */
 function playedSet(){const st=new Set(stats.played||[]),me=myId&&lbDocs.get(myId);if(me&&me.days)for(const k in me.days)st.add(k);return st}
-function streakNow(){const st=playedSet(),d=new Date();d.setHours(12,0,0,0);const today=st.has(keyOf(d));if(!today)d.setDate(d.getDate()-1);let n=0;while(st.has(keyOf(d))){n++;d.setDate(d.getDate()-1)}return{n,today}}
+function streakNow(){const st=playedSet(),d=nyNow();d.setHours(12,0,0,0);const today=st.has(keyOf(d));if(!today)d.setDate(d.getDate()-1);let n=0;while(st.has(keyOf(d))){n++;d.setDate(d.getDate()-1)}return{n,today}}
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9.5 0 1.4.7 2.6 1.8 3.2-.3-2 1-3.4 2.2-4.7.4 2.4 3 3.3 3 6 0 2.5-2 4-4 4s-6-1.5-6-6.2C6 8.6 10.6 6.8 12 2z" fill="#ff5a1f"/><path d="M12.3 13c1.6 1.6 2.4 2.7 2.4 4.3 0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7c0-1.7 1.5-2.6 3-4.3z" fill="#ffd23f"/></svg>';
 function renderStreak(){const{n,today}=streakNow(),w=$('mStreakW'),due=n&&!today;
   w.className='stk'+(n?'':' cold')+(due?' due':'');w.title=!n?'Finish today\u2019s track to start a streak':today?'Done for today':'Race today to keep your streak';
@@ -2106,7 +2110,7 @@ function show(id){PANELS.forEach(k=>$(k).hidden=k!==id);$('tops').hidden=!id}
 function tickCountdown(){
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){loadDay();return}
   if(dayOff!==0){$('mCount').textContent='Practice';return}
-  const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000);$('mCount').textContent=Math.floor(sec/3600)+'H '+Math.floor(sec%3600/60)+'M'}
+  const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000);$('mCount').textContent=Math.floor(sec/3600)+'H '+Math.floor(sec%3600/60)+'M'}
 setInterval(tickCountdown,30000);
 function drawThumb(){const c=$('thumb').getContext('2d');c.fillStyle=biome.g2;c.fillRect(0,0,128,128);if(miniBase)c.drawImage(miniBase,0,0,128,128)}
 function refreshMenu(){const d=dayDate(),today=dayOff===0;
@@ -2129,7 +2133,7 @@ function saveName(){
   if(db&&myId)wq=wq.then(async()=>{const ref=db.doc('lb/'+myId),sn=await ref.get(),dd=sn.exists?JSON.parse(JSON.stringify(sn.data())):{};if(!dd.days||typeof dd.days!=='object')dd.days={};if(v)dd.name=v;else delete dd.name;await ref.set(dd)}).catch(()=>{});
   refreshBoards()}
 function renderPast(){const el=$('pastList');el.textContent='';
-  for(let o=0;o>-14;o--){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);if(mapNo(d)<1)break;const k=keyOf(d),b=bestOf(k);
+  for(let o=0;o>-14;o--){const d=nyNow();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);if(mapNo(d)<1)break;const k=keyOf(d),b=bestOf(k);
     const row=document.createElement('button');row.className='pr';row.dataset.off=String(o);
     const l=document.createElement('div'),t=document.createElement('b'),sm=document.createElement('small');
     t.textContent=(o===0?'Today · ':'')+d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});sm.textContent='Map #'+mapNo(d);l.append(t,sm);
@@ -2200,6 +2204,7 @@ function renderShop(){
       h+=section('Streak rewards',earn.filter(i=>!i.season&&i.earn.type==='streak'));
       h+=section('Daily placement',earn.filter(i=>!i.season&&i.earn.type==='rank'))}}
   $('shopBody').innerHTML=h;
+  {const sh=$('shopBody').querySelector('.sheet');if(sh){const r=sh.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)sh.scrollIntoView({block:'center',behavior:'smooth'})}}
   const pk=$('paintPick');if(pk)pk.addEventListener('input',e=>{paintColor=e.target.value;store.set('dm-paint',paintColor);applySkin()})}
 function sheetHtml(){
   if(sheet.wait)return`<div class="sheet"><p><b>One moment...</b></p></div>`;
@@ -2235,7 +2240,7 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
     if(NET){const id=sheet.id;sheet={wait:1};renderShop();
       const done=r=>{if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
       const fail=e=>{sheet=null;renderShop();toastShop((e&&e.message)||'That didn’t go through. Try again.')};
-      if(id.startsWith('pack-'))NET.checkout(id).then(r=>{if(r&&r.url)location.href=r.url;else fail()}).catch(fail);
+      if(id.startsWith('pack-')){store.set('dm-paybase',coins);NET.checkout(id).then(r=>{if(r&&r.url)location.href=r.url;else fail()}).catch(fail)}
       else if(id.startsWith('box-'))NET.openBox(id.slice(4)).then(r=>{done(r);stats.boxes=(stats.boxes||0)+1;sheet={reveal:r.item,spinning:true,dup:r.dup};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.reveal===r.item){sheet.spinning=false;SFX.reveal(byId(r.item).myst);if(r.dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}).catch(fail);
       else NET.buy(id).then(r=>{done(r);equip(id);sheet=null;SFX.buy();renderShop()}).catch(fail);
       return}

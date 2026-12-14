@@ -74,9 +74,16 @@ begin
   return jsonb_build_object('coins', r.coins, 'owned', to_jsonb(r.owned), 'stats', r.stats, 'pixels', r.pixels, 'name', r.name);
 end $$;
 
+-- racer names show on the leaderboard and in the daily TikTok, so rude ones are refused
+create or replace function public._name_ok(p text) returns boolean language sql immutable set search_path = public as $$
+  select regexp_replace(translate(lower(coalesce(p,'')), '013457@$!|', 'oieastasil'), '[^a-z]', '', 'g') !~
+    '(fuck|fuk|shit|cunt|bitch|nigg|faggot|retard|whore|slut|pussy|porn|nazi|hitler|asshole|tranny|chink|kike|twat|wank)' and
+    translate(lower(coalesce(p,'')), '013457@$!|', 'oieastasil') !~ '\m(fag|fags|cum|sex|rape|rapist|dick|cock|spic|kys|kkk|penis|vagina)\M' $$;
+
 create or replace function public.set_name(p_name text) returns void language plpgsql security definer set search_path = public as $$
 declare u uuid := _me(); n text := btrim(left(btrim(regexp_replace(coalesce(p_name,''), '[[:cntrl:]]', '', 'g')), 16));
 begin
+  if not _name_ok(n) then raise exception 'Please pick a different name'; end if;
   update profiles set name = nullif(n, '') where id = u;
 end $$;
 
@@ -101,8 +108,11 @@ declare u uuid := _me(); r runs;
 begin
   if p_day <> today_ny() then raise exception 'Only today''s map counts'; end if;
   if p_t is null or p_t < 28 or p_t > 900 then raise exception 'Time out of range'; end if;
-  if not exists (select 1 from items where id = p_skin and kind = 'm') then p_skin := 'silver'; end if;
-  if not exists (select 1 from items where id = p_trail and kind = 't') then p_trail := 't-none'; end if;
+  -- bought, box and Pixel Studio items only show on the board if you really own them
+  if not exists (select 1 from items i where i.id = p_skin and i.kind = 'm' and ((i.cost is null and i.myst is null and i.id <> 'pixel')
+     or i.id = any(coalesce((select owned from profiles where id = u), '{}'::text[])))) then p_skin := 'silver'; end if;
+  if not exists (select 1 from items i where i.id = p_trail and i.kind = 't' and ((i.cost is null and i.myst is null)
+     or i.id = any(coalesce((select owned from profiles where id = u), '{}'::text[])))) then p_trail := 't-none'; end if;
   insert into runs(user_id, day, attempts, skin, trail) values (u, p_day, 0, p_skin, p_trail) on conflict do nothing;
   select * into r from runs where user_id = u and day = p_day for update;
   if r.attempts > 3000 then raise exception 'Too many runs today'; end if;
@@ -221,6 +231,8 @@ grant execute on function public.get_profile(), public.set_name(text), public.sy
   public.submit_ghost(date,real,jsonb), public.get_lb(int), public.get_ghost(uuid,date), public.get_day_summary(date), public.get_top_ghosts(date,int),
   public.collect_coin(date,int), public.buy_item(text), public.open_box(text), public.save_pixels(int,text) to authenticated;
 revoke execute on function public.grant_coins(uuid,text,text,int) from authenticated;
+-- helpers are for the functions above only, never called directly by players
+revoke execute on function public._me(), public._in_season(text), public._wallet(uuid), public._name_ok(text), public.grant_coins(uuid,text,text,int) from anon, authenticated;
 grant execute on function public.grant_coins(uuid,text,text,int) to service_role;
 
 -- the nightly video job (GitHub Actions, using the service key) reads the day's results
