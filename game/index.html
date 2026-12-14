@@ -252,6 +252,19 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #touch .acts{z-index:1}
 @media(max-height:500px){#mini{width:68px;height:68px}.mapc .tsub{font-size:10px}.timer{font-size:30px}}
 @media(max-width:500px){#mini{width:68px;height:68px}.mapc .tsub{font-size:10px}#touch .steer{width:52%}}
+#touch .pedals{position:absolute;right:0;bottom:0;width:min(44%,330px);height:100%;display:flex;pointer-events:auto;touch-action:none;padding-right:max(12px,env(safe-area-inset-right,0px));box-sizing:border-box}
+#touch .pz{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+#touch .pz .tp{pointer-events:none}
+#touch .tp.brk{width:72px;height:76px;font-size:12px;letter-spacing:.08em}
+#touch .tp.gas{width:88px;height:124px;border-radius:18px;background:#1fbf75;border-color:rgba(255,255,255,.7);font-size:17px;letter-spacing:.1em;box-shadow:0 5px 0 #128552}
+#touch .tp.gas.on{background:#2ad889;transform:translateY(4px);box-shadow:0 1px 0 #128552}
+#touch .tp.gas.hint{animation:gasHint 1.1s ease-in-out infinite}
+@keyframes gasHint{50%{transform:scale(1.07);box-shadow:0 5px 0 #128552,0 0 0 10px rgba(31,191,117,.35)}}
+#touch #pJump{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 168px);width:78px;height:78px;font-size:14px;z-index:2}
+@media(max-width:380px){#touch .tp.gas{width:72px;height:110px}#touch .tp.brk{width:62px;height:70px}#touch #pJump{width:68px;height:68px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}
+@media(max-height:500px){#touch .tp.gas{height:96px}#touch .tp.brk{height:64px}#touch #pJump{bottom:calc(env(safe-area-inset-bottom,0px) + 22px);right:auto;left:calc(100% - min(44%,330px) - 92px);width:72px;height:72px}}
+@media(max-width:440px){#touch .tp.gas{width:76px;height:116px}#touch .tp.brk{width:64px;height:72px}#touch .pz{min-width:0}}
+@media(prefers-reduced-motion:reduce){#touch .tp.gas.hint{animation:none}}
 </style>
 
 <canvas id="c"></canvas>
@@ -286,7 +299,8 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 
 <div id="touch">
   <div class="steer" id="pSteer"><div class="sz"><div class="tp" id="pL" aria-label="Steer left">&#9664;&#xFE0E;</div></div><div class="sz"><div class="tp" id="pR" aria-label="Steer right">&#9654;&#xFE0E;</div></div></div>
-  <div class="acts"><div class="tp brk" id="pBrake">BRAKE</div><div class="tp jmp" id="pJump">JUMP</div></div>
+  <div class="pedals" id="pPedal"><div class="pz"><div class="tp brk" id="pBrake">BRAKE</div></div><div class="pz"><div class="tp gas hint" id="pGas">GAS</div></div></div>
+  <div class="tp jmp" id="pJump">JUMP</div>
 </div>
 
 <section class="panel" id="menu" hidden>
@@ -352,6 +366,8 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
     <div class="k"><span><kbd>F</kbd></span><em>Restart</em></div>
     <div class="k"><span><kbd>G</kbd></span><em>Ghost</em></div>
   </div>
+  <h3>Phone</h3>
+  <ul class="help" style="margin-top:0"><li><b>Right thumb:</b> hold <b>GAS</b> to roll, slide onto <b>BRAKE</b> to slow down. <b>Left thumb:</b> hold the left or right side of the screen to steer. Tap <b>JUMP</b> to hop.</li></ul>
   <ul class="help">
     <li>Roll through every <b>cyan checkpoint</b> in order to the <b>yellow finish</b>. A new track arrives every midnight.</li>
     <li><b>Pavement</b> is fastest. <b>Grass</b> is a little slower. Faint <b>dirt trails</b> and rock slabs hide shortcuts, and some maps have a <b>secret</b> nobody will tell you about.</li>
@@ -2340,12 +2356,12 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;ke
   if(e.code==='Enter'&&(state==='menu'&&!$('menu').hidden||state==='done'))startRun()});
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-const touch={L:0,R:0,back:0,used:false};
+const touch={L:0,R:0,back:0,gas:0,used:false};
 const auto={on:false,skill:1,noise:0,turbo:0};
 function readKeys(){
   const k=c=>keys[c]?1:0;
   input.back=Math.max(k('KeyS')|k('ArrowDown'),touch.back);
-  input.thr=Math.max(k('KeyW')|k('ArrowUp'),touch.used&&!touch.back?1:0);
+  input.thr=Math.max(k('KeyW')|k('ArrowUp'),touch.gas&&!touch.back?1:0);
   input.steer=clamp((k('KeyA')|k('ArrowLeft'))-(k('KeyD')|k('ArrowRight'))+touch.L-touch.R,-1,1);
   if(auto.on&&state==='run'){const q=roadQ(pos.x,pos.z),i=q.ok?q.i:0,j=Math.min(NS-1,i+10),d=angDiff(Math.atan2(PX[j]-pos.x,PZ[j]-pos.z),yaw);
     let target=99;for(let k=4;k<=70;k+=3){const a=Math.min(NS-1,i+k),b=Math.min(NS-1,a+8),tn=Math.abs(angDiff(Math.atan2(TX[b],TZ[b]),Math.atan2(TX[a],TZ[a]))),vmax=Math.sqrt(GRIP_ROAD*(biome.grip||1)*(.42+.25*auto.skill)*16/Math.max(tn,1e-3));target=Math.min(target,Math.sqrt(vmax*vmax+2*22*k*2))}
@@ -2367,7 +2383,12 @@ function hold(id,down,up){const el=$(id);const set=v=>{el.classList.toggle('on',
   z.addEventListener('pointerdown',e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}touch.used=true;ensureAudio();ptr.set(e.pointerId,e.clientX);upd()});
   z.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)){ptr.set(e.pointerId,e.clientX);upd()}});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{if(ptr.delete(e.pointerId))upd()});}
-hold('pBrake',()=>touch.back=1,()=>touch.back=0);hold('pJump',()=>{jumpBuf=.15});
+/* pedals: hold GAS to move, BRAKE beside it; slide between them without lifting (like the steering) */
+{const z=$('pPedal'),ptr=new Map(),upd=()=>{let G=0,B=0;const r=z.getBoundingClientRect(),mid=r.left+r.width/2;for(const x of ptr.values())x<mid?B=1:G=1;touch.gas=G;touch.back=B;$('pGas').classList.toggle('on',!!G);$('pBrake').classList.toggle('on',!!B);if(G)$('pGas').classList.remove('hint')};
+  z.addEventListener('pointerdown',e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}touch.used=true;ensureAudio();ptr.set(e.pointerId,e.clientX);upd()});
+  z.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)){ptr.set(e.pointerId,e.clientX);upd()}});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{if(ptr.delete(e.pointerId))upd()});}
+hold('pJump',()=>{jumpBuf=.15});
 $('bCp').onclick=backToCp;
 addEventListener('contextmenu',e=>e.preventDefault());
 
