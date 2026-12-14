@@ -6,7 +6,12 @@ name: Daily video
 on:
   schedule:
     - cron: "20 5 * * *"   # 00:20 New York in winter (01:20 in summer)
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Which day to film (YYYY-MM-DD). Leave empty for yesterday."
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -29,6 +34,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.netlify.app' }}
+          DAY: ${{ github.event.inputs.day }}
         run: node tools/daily-video/render.js
       - name: Upload video
         env:
