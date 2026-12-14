@@ -28,7 +28,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.netlify.app' }}
         run: node tools/daily-video/render.js
       - name: Upload video
         env:
@@ -38,7 +38,7 @@ jobs:
           if [ ! -f out/daily.mp4 ]; then echo "no video today"; exit 0; fi
           DAY=$(python3 -c "import json;print(json.load(open('out/daily.json'))['date'])")
           curl --fail-with-body -X POST "$SUPABASE_URL/storage/v1/object/daily/$DAY.mp4" \
-            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: video/mp4" -H "x-upsert: true" --data-binary @out/daily.mp4
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: video/mp4" -H "x-upsert: true" --data-binary @out/daily.mp4
           python3 - <<'PY'
           import json,os
           d=json.load(open('out/daily.json'));d['video_url']=os.environ['SUPABASE_URL']+'/storage/v1/object/public/daily/'+d['date']+'.mp4';d['posted']=False
