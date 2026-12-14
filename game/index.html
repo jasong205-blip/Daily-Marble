@@ -244,7 +244,14 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .pxpal button{width:30px;height:30px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .pxpal button.on{box-shadow:0 0 0 3px #1b2350}
 .pxpal input{width:40px;height:34px;border:0;background:none;padding:0}
-@media (hover:none) and (pointer:coarse){.kh{display:none}}
+@media (hover:none) and (pointer:coarse){.kh{display:none!important}.hk{visibility:hidden!important}.spd{display:none!important}}
+html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,.btn,.tp,.lnk{touch-action:manipulation;-webkit-touch-callout:none}.panel,.panel *{touch-action:pan-y}#c,#touch,#touch *{touch-action:none}
+#touch .steer{left:0;bottom:0;width:min(58%,420px);height:100%;gap:0;align-items:flex-end;pointer-events:auto;touch-action:none}
+#touch .sz{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
+#touch .sz .tp{pointer-events:none}
+#touch .acts{z-index:1}
+@media(max-height:500px){#mini{width:68px;height:68px}.mapc .tsub{font-size:10px}.timer{font-size:30px}}
+@media(max-width:500px){#mini{width:68px;height:68px}.mapc .tsub{font-size:10px}#touch .steer{width:52%}}
 </style>
 
 <canvas id="c"></canvas>
@@ -278,7 +285,7 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 <div id="count"></div>
 
 <div id="touch">
-  <div class="steer"><div class="tp" id="pL" aria-label="Steer left">&#9664;&#xFE0E;</div><div class="tp" id="pR" aria-label="Steer right">&#9654;&#xFE0E;</div></div>
+  <div class="steer" id="pSteer"><div class="sz"><div class="tp" id="pL" aria-label="Steer left">&#9664;&#xFE0E;</div></div><div class="sz"><div class="tp" id="pR" aria-label="Steer right">&#9654;&#xFE0E;</div></div></div>
   <div class="acts"><div class="tp brk" id="pBrake">BRAKE</div><div class="tp jmp" id="pJump">JUMP</div></div>
 </div>
 
@@ -423,7 +430,9 @@ const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 let quality=store.get('dm-q',null)||((matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||8)<=4))?'low':'high');let qAuto=!store.get('dm-q',null);
 const shadowsOn=()=>quality==='high';
-const setPR=()=>renderer.setPixelRatio(quality==='high'?Math.min(devicePixelRatio||1,2):Math.min(devicePixelRatio||1,1)*.85);
+const PRMAX=()=>Math.min(devicePixelRatio||1,quality==='high'?2:(matchMedia('(pointer:coarse)').matches?2:1.5));
+let prNow=(()=>{const v=+store.get('dm-pr',0);return v>=.75&&v<=3?Math.min(v,PRMAX()):PRMAX()})();
+const setPR=()=>{prNow=Math.min(prNow,PRMAX());renderer.setPixelRatio(prNow)};
 setPR();
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(62,1,.3,2400);
@@ -445,12 +454,20 @@ let envTex=null,envAge=99;const cubeRT=new THREE.WebGLCubeRenderTarget(128,{gene
 /* every so often, photograph the surroundings from the marble so it reflects the real grass, trees and sky */
 /* frame-rate watch: if a device can't keep up on High (under ~40 fps for a few seconds while racing), drop to Smooth mode once */
 let pfT=0,pfN=0,pfDone=false;
-function perfWatch(dt){if(pfDone||quality!=='high'||auto.turbo||state!=='run'||document.hidden)return;pfT+=dt;pfN++;if(pfT<4)return;const fps=pfN/pfT;pfT=0;pfN=0;
+let rsT=0,rsN=0,rsUp=0;
+function resWatch(dt){if(auto.turbo||state!=='run'||document.hidden)return;rsT+=dt;rsN++;if(rsT<2)return;const fps=rsN/rsT;rsT=0;rsN=0;
+  let next=prNow;const floor=(devicePixelRatio||1)>=2?1:.85;
+  if(fps<45&&prNow>floor){next=Math.max(floor,prNow*.85);rsUp=0}
+  else if(fps>57&&prNow<PRMAX()){if(++rsUp>=3){next=Math.min(PRMAX(),prNow*1.12);rsUp=0}}else rsUp=0;
+  if(Math.abs(next-prNow)>.01){prNow=next;store.set('dm-pr',+prNow.toFixed(2));renderer.setPixelRatio(prNow);resize()}}
+function perfWatch(dt){resWatch(dt);if(pfDone||quality!=='high'||auto.turbo||state!=='run'||document.hidden)return;pfT+=dt;pfN++;if(pfT<4)return;const fps=pfN/pfT;pfT=0;pfN=0;
   if(fps<40){pfDone=true;quality='low';store.set('dm-q','low');setPR();resize();renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});toast('Smooth mode on for this device','#ffffff')}}
 function updateEnv(dt){envAge+=dt;if(envAge<(quality==='high'?.6:2.5)||!world)return;envAge=0;
   const vis=[marble.visible,ghost.visible,trail.visible];marble.visible=ghost.visible=trail.visible=false;cubeCam.position.set(pos.x,pos.y+.2,pos.z);cubeCam.update(renderer,scene);
   marble.visible=vis[0];ghost.visible=vis[1];trail.visible=vis[2];const t=pmrem.fromCubemap(cubeRT.texture).texture;
   const old=envTex;envTex=t;marbleMat.envMap=t;for(const m of bcMats.values())m.envMap=t;if(old)old.dispose()}
+/* upright phones: widen the view so the road ahead stays visible */
+const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(80,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -1709,7 +1726,7 @@ function updateCam(dt){
   cam.position.lerp(camTarget,Math.min(1,7*dt));
   const gh=H(cam.position.x,cam.position.z)+1.6;if(cam.position.y<gh)cam.position.y=gh;
   cam.lookAt(pos.x+Math.sin(camYaw)*4,pos.y+1.2,pos.z+Math.cos(camYaw)*4);
-  const f=62+Math.min(14,sp*.25);if(Math.abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*Math.min(1,3*dt);cam.updateProjectionMatrix()}
+  const f=baseFov()+Math.min(14,sp*.25);if(Math.abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*Math.min(1,3*dt);cam.updateProjectionMatrix()}
 }
 
 /* ---------- audio: everything is synthesised, nothing to download ---------- */
@@ -2334,11 +2351,22 @@ function readKeys(){
     let target=99;for(let k=4;k<=70;k+=3){const a=Math.min(NS-1,i+k),b=Math.min(NS-1,a+8),tn=Math.abs(angDiff(Math.atan2(TX[b],TZ[b]),Math.atan2(TX[a],TZ[a]))),vmax=Math.sqrt(GRIP_ROAD*(biome.grip||1)*(.42+.25*auto.skill)*16/Math.max(tn,1e-3));target=Math.min(target,Math.sqrt(vmax*vmax+2*22*k*2))}
     const sp=Math.hypot(vel.x,vel.z);input.thr=sp<target?1:0;input.back=sp>target+3?1:0;input.steer=clamp(d*2.5+(Math.random()-.5)*auto.noise,-1,1)}}
 let isTouch=matchMedia('(pointer:coarse)').matches;
+{let lastTap=0;
+  document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<350&&!(e.target.closest&&e.target.closest('input,textarea,select,a')))e.preventDefault();lastTap=now},{passive:false});
+  document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+  for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+  document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+  const unzoom=()=>{const vv=window.visualViewport;if(!vv||vv.scale<=1.01)return;const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.getAttribute('content');m.setAttribute('content',c.replace(/,?\s*maximum-scale=[^,]*/,'')+',maximum-scale=1');setTimeout(()=>m.setAttribute('content',c),300)};
+  window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(unzoom,400));}
 addEventListener('touchstart',()=>{isTouch=true;if(state==='run'||state==='count')$('touch').classList.add('show')},{passive:true});
 function hold(id,down,up){const el=$(id);const set=v=>{el.classList.toggle('on',v);v?down():up&&up()};
   el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);touch.used=true;ensureAudio();set(true);e.preventDefault()});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>set(false))}
-hold('pL',()=>touch.L=1,()=>touch.L=0);hold('pR',()=>touch.R=1,()=>touch.R=0);
+/* steering: the whole lower-left of the screen is two big zones; slide between them without lifting */
+{const z=$('pSteer'),ptr=new Map(),upd=()=>{let L=0,R=0;const r=z.getBoundingClientRect(),mid=r.left+r.width/2;for(const x of ptr.values())x<mid?L=1:R=1;touch.L=L;touch.R=R;$('pL').classList.toggle('on',!!L);$('pR').classList.toggle('on',!!R)};
+  z.addEventListener('pointerdown',e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}touch.used=true;ensureAudio();ptr.set(e.pointerId,e.clientX);upd()});
+  z.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)){ptr.set(e.pointerId,e.clientX);upd()}});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{if(ptr.delete(e.pointerId))upd()});}
 hold('pBrake',()=>touch.back=1,()=>touch.back=0);hold('pJump',()=>{jumpBuf=.15});
 $('bCp').onclick=backToCp;
 addEventListener('contextmenu',e=>e.preventDefault());

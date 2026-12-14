@@ -8,7 +8,7 @@ i=body.index('<script>\n{')
 body=body[:i]+'<script src="/config.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n'+body[i:]
 fav="data:image/svg+xml,"+"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23c9d1da'/%3E%3Cstop offset='1' stop-color='%23363c45'/%3E%3C/radialGradient%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3C/svg%3E"
 out=f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Daily Marble: a free 3D marble racing game with a new track every day. Race the clock, find hidden shortcuts and coins, and climb today's leaderboard on your phone or computer.">
 <meta property="og:title" content="Daily Marble"><meta property="og:description" content="A new marble racing track every day. How fast can you roll?"><meta name="theme-color" content="#1b2350">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dailymarble.netlify.app/"><meta property="og:image" content="https://dailymarble.netlify.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
