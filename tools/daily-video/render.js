@@ -66,7 +66,7 @@ const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':
   await p.evaluate(g => window.__dm.broadcast(g), G);
 
   const tmp = path.join(OUT, 'race.part.mp4');
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
   ff.stderr.pipe(process.stderr);
   const lead = G[0].t; let f = 0, fifth = -1;
   const lastTop = Math.min(5, G.length) - 1;
@@ -88,7 +88,7 @@ const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':
   const wav = path.join(OUT, 'music.wav'), dur = f / 30;
   execFileSync('python3', [path.join(__dirname, 'music.py'), wav]);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k',
-    '-af', `afade=t=out:st=${Math.max(0, dur - 2.2).toFixed(2)}:d=2.2`, '-shortest', path.join(OUT, 'daily.mp4')]);
+    '-af', `afade=t=out:st=${Math.max(0, dur - 2.2).toFixed(2)}:d=2.2`, '-shortest', '-movflags', '+faststart', path.join(OUT, 'daily.mp4')]);
   const w = G[0];
   const caption = `Out of ${races.toLocaleString()} races, this was the top ${Math.min(100, G.length)}. ${w.name} took the top spot with ${fmt(w.real)}! Daily Marble is a daily marble racing game you can play on your phone or computer, with a new map every day. Today's map is live now! #dailymarble #marble #racing #game #dailygame`;
   fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, races, racers, winner: w.name, time: fmt(w.real), caption }, null, 2));

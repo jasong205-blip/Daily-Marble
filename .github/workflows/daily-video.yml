@@ -42,6 +42,11 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           if [ ! -f out/daily.mp4 ]; then echo "no video today"; exit 0; fi
+          # Supabase free plan takes files up to 50 MB: shrink if needed
+          if [ $(stat -c%s out/daily.mp4) -gt 47000000 ]; then
+            ffmpeg -y -loglevel error -i out/daily.mp4 -c:v libx264 -crf 27 -maxrate 4M -bufsize 8M -preset veryfast -pix_fmt yuv420p -c:a copy -movflags +faststart out/small.mp4 && mv out/small.mp4 out/daily.mp4
+          fi
+          ls -la out/daily.mp4
           DAY=$(python3 -c "import json;print(json.load(open('out/daily.json'))['date'])")
           curl --fail-with-body -X POST "$SUPABASE_URL/storage/v1/object/daily/$DAY.mp4" \
             -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: video/mp4" -H "x-upsert: true" --data-binary @out/daily.mp4
