@@ -67,6 +67,11 @@ function tts(text) {
     if (t10.length >= 5) lines.push(`The top ${t10.length} were only ${(t10[t10.length - 1].real - W.real).toFixed(2)} seconds apart.`);
     if (cards.newPlayers) lines.push(`${n2(cards.newPlayers)} of them were playing for the very first time.`);
     if (stk.length) lines.push(`${stk[0].name} is on a ${stk[0].n} day streak.`);
+    if (attempts.length) lines.push(`Every marble you see is a real attempt from a real player.`);
+    if (attempts.some(x => !x.done)) lines.push(`Some of them never made it to the finish line.`);
+    lines.push(`Keep your eye on the leader up front.`);
+    if (S) lines.push(`${W.name} and ${S.name} are fighting for first.`);
+    lines.push(`Here comes the finish.`);
     V.fill = lines.map(tts).filter(Boolean) }
   const slot = (v, min) => Math.max(min, v ? v.d + 0.6 : 0);
   const phases = [['top', slot(V.top, 4)], ...(att.length ? [['att', slot(V.att, 3.5)]] : []), ...(stk.length ? [['stk', slot(V.stk, 3.5)]] : []), ['end', slot(V.end, 3.5)]];
