@@ -8,11 +8,11 @@ h2{font-size:19px;margin:28px 0 6px}a{color:#5b3fd6}.top{display:flex;gap:14px;f
 def page(fn,title,body):
   open('site/'+fn,'w').write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Daily Marble</title>{CSS}</head>
 <body><main><nav class="top"><a href="/">&larr; Back to the game</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a></nav>
-<h1>{title}</h1><p class="date">Last updated December 11, 2026</p>{body}</main></body></html>""")
+<h1>{title}</h1><p class="date">Last updated December 15, 2026</p>{body}</main></body></html>""")
 page('terms.html','Terms of Use',f"""
 <p>These terms cover your use of Daily Marble ("the game"), a free-to-play browser racing game. By playing, you agree to them. If you don't agree, please don't use the game.</p>
 <h2>Who can play</h2><p>You must be at least 13 years old to play. If you are under 18, you need a parent or guardian's permission to make any purchase.</p>
-<h2>Your account</h2><p>The game creates a guest account for you automatically. You can attach an email address to keep your progress across devices. If you play as a guest and clear your browser data, your guest progress, including coins, may be lost and can't always be recovered. You are responsible for keeping access to your email.</p>
+<h2>Your account</h2><p>The game creates a guest account for you automatically. You can get a save code (in Settings) to move your progress to another device or get it back. Anyone who has your save code can take over your progress, so keep it private. If you play without a save code and clear your browser data, your progress, including coins, may be lost and can't be recovered.</p>
 <h2>Coins and items</h2><ul>
 <li>Coins are a virtual currency used only inside the game. You can find a few on each day's map or buy coin packs.</li>
 <li>Coins and items (marbles, contrails and others) have no cash value, can't be exchanged for real money, and can't be sold or transferred to another player.</li>
@@ -29,13 +29,16 @@ page('privacy.html','Privacy Policy',f"""
 <p>This explains what Daily Marble collects and how it is used. We keep it to what the game needs.</p>
 <h2>What we collect</h2><ul>
 <li><b>Guest account:</b> a random player ID created when you first play.</li>
-<li><b>Email address,</b> only if you choose to save your progress with it.</li>
+<li><b>Save code:</b> if you ask for one, we keep only a scrambled (hashed) copy of it, never the code itself.</li>
+<li><b>Gameplay events:</b> simple counts of what you do in the game, such as starting or finishing a race, opening the shop, hitting a tree or using a boost pad, and which kind of site sent you here (for example TikTok). We use them to improve the game and for fun facts in our daily videos. We don't use outside analytics or ad trackers.</li>
+<li><b>Leagues:</b> the leagues you make or join. Other members of a league can see your racer name and times there.</li>
+<li><b>Reminders:</b> if you turn on new-track reminders, your browser gives us a notification address. You can turn reminders off in Settings at any time.</li>
 <li><b>Gameplay data:</b> your racer name, race times, number of attempts, race recordings (ghosts), coins, items you own and game stats.</li>
 <li><b>Purchases:</b> when you buy coins, payment is handled by Stripe. We receive a record of the purchase (amount and pack) but never your card number.</li>
 <li><b>Basic technical data</b> your browser sends, such as IP address and device type, which our hosting providers may log for security.</li></ul>
 <h2>How we use it</h2><p>To run the game and its daily leaderboards, keep your progress, process purchases, prevent cheating and fraud, and make highlight videos of the day's races. We don't sell your personal information and we don't show third-party ads.</p>
 <h2>What's public</h2><p>Your racer name, times, marble and ghost recordings appear on the leaderboard and may appear in videos. Pick a racer name that doesn't reveal personal information.</p>
-<h2>Services we use</h2><p>Supabase (database and accounts), Netlify (website hosting), Stripe (payments) and Buffer and TikTok (posting highlight videos). Each handles data under its own privacy policy.</p>
+<h2>Services we use</h2><p>Supabase (database and accounts), Netlify (website hosting), GitHub (making the daily videos and sending reminders), Stripe (payments), TikTok (posting highlight videos) and your browser's push service (Google, Apple or Mozilla) for reminders. Each handles data under its own privacy policy.</p>
 <h2>Your device</h2><p>The game stores settings and progress in your browser's local storage. We don't use advertising cookies.</p>
 <h2>Children</h2><p>The game is not directed to children under 13, and we don't knowingly collect their personal information. If you believe a child under 13 has given us an email, contact us and we'll delete it.</p>
 <h2>Your choices</h2><p>You can ask us to see, correct or delete your data, including your account, by emailing us. Deleting your account removes your times, coins and items and can't be undone.</p>

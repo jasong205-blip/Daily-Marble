@@ -33,14 +33,45 @@ function tts(text) {
   return { file, d, text };
 }
 
+/* fun facts from what happened in the runs: trees hit, the same snowman five times, big jumps landed...
+   A different pick and different wording each day, so the videos don't repeat themselves. */
+const NOUN = { tree: ['tree', 'trees'], boulder: ['boulder', 'boulders'], sign: ['corner sign', 'corner signs'], bush: ['bush', 'bushes'], cabin: ['cabin', 'cabins'],
+  xmastree: ['Christmas tree', 'Christmas trees'], bigcane: ['giant candy cane', 'giant candy canes'], cane: ['candy cane', 'candy canes'], snowman: ['snowman', 'snowmen'],
+  gift: ['present', 'presents'], deer: ['reindeer', 'reindeer'], moose: ['moose', 'moose'], sheep: ['sheep', 'sheep'], penguin: ['penguin', 'penguins'], gnome: ['garden gnome', 'garden gnomes'],
+  cone: ['traffic cone', 'traffic cones'], hay: ['hay bale', 'hay bales'], barrel: ['barrel', 'barrels'], pumpkin: ['pumpkin', 'pumpkins'], beachball: ['beach ball', 'beach balls'],
+  duck: ['rubber duck', 'rubber ducks'], roller: ['rolling ball', 'rolling balls'] };
+const ANIMAL = new Set(['deer', 'moose', 'sheep', 'penguin']);
+function funFacts(E, day, max) {
+  if (!E || !E.total) return [];
+  let h = 2166136261; for (const c of day) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) } const rnd = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0) / 4294967296);
+  const pick = a => a[Math.floor(rnd() * a.length)], T = E.total, L = E.leader || {}, Rc = E.record || {}, runs = E.runs || E.tracked || 0, out = [];
+  const n = k => Math.round(+T[k] || 0), nm = (k, i) => NOUN[k] ? NOUN[k][i] : k;
+  if (E.same && E.same.n >= 3 && NOUN[E.same.kind]) { const k = E.same.kind; out.push({ w: 3, t: pick([`${E.same.name} hit the same ${nm(k, 0)} ${E.same.n} times in one run.`, `One ${nm(k, 0)} got hit ${E.same.n} times in a single run. That was ${E.same.name}.`, `${E.same.name} and one ${nm(k, 0)} met ${E.same.n} times in the same run.`]) }) }
+  if (n('bigjump') >= 3) { const ok = n('bigjump_ok'); out.push({ w: 3, t: ok ? pick([`The big jump was tried ${n('bigjump')} times. Only ${ok} landed it.`, `${n('bigjump') - ok} big jumps came up short. ${ok} made it.`]) : `The big jump was tried ${n('bigjump')} times, and nobody landed it.` }) }
+  for (const k of Object.keys(NOUN)) { const v = n(k); if (v < 3) continue; const one = L[k] && L[k].n >= 3 ? L[k] : null;
+    out.push({ w: ANIMAL.has(k) || k === 'snowman' ? 2 : 1, t: pick([
+      ANIMAL.has(k) ? `${v} ${nm(k, v === 1 ? 0 : 1)} got bumped across ${runs} runs.` : `Players crashed into ${v} ${nm(k, 1)} in ${runs} runs.`,
+      `${v} ${nm(k, 1)} got hit on this track.`,
+      ...(one ? [`${one.name} hit ${Math.round(one.n)} ${nm(k, Math.round(one.n) === 1 ? 0 : 1)} all by themselves.`] : [])]) }) }
+  if (n('splash') >= 3) out.push({ w: 1, t: pick([`${n('splash')} marbles ended up in the water.`, `Marbles went for a swim ${n('splash')} times.`]) });
+  if (n('boost') >= 5) out.push({ w: 1, t: `Players hit ${n('boost')} boost pads.` });
+  if (n('recover') >= 5) out.push({ w: 1, t: `Players went back to a checkpoint ${n('recover')} times.` });
+  if (Rc.top && Rc.top.n >= 60) out.push({ w: 1, t: `The top speed was ${Math.round(Rc.top.n)} kilometers an hour, set by ${Rc.top.name}.` });
+  if (Rc.air && Rc.air.n >= 2) out.push({ w: 1, t: `${Rc.air.name} spent ${(+Rc.air.n).toFixed(1)} seconds in the air in one run.` });
+  if (L.jump && L.jump.n >= 20) out.push({ w: 1, t: `${L.jump.name} pressed jump ${Math.round(L.jump.n)} times.` });
+  out.forEach(o => o.s = o.w + rnd() * 2.5); out.sort((a, b) => b.s - a.s);
+  return out.slice(0, max).map(o => o.t);
+}
+
 (async () => {
-  let sum, rows, cards = { attempts: [], streaks: [] }, attempts = [];
-  if (process.env.FAKE_GHOSTS) { const j = JSON.parse(fs.readFileSync(process.env.FAKE_GHOSTS, 'utf8')); sum = j.summary; rows = j.rows; cards = j.cards || cards; attempts = j.attempts || [] }
+  let sum, rows, cards = { attempts: [], streaks: [] }, attempts = [], events = null;
+  if (process.env.FAKE_GHOSTS) { const j = JSON.parse(fs.readFileSync(process.env.FAKE_GHOSTS, 'utf8')); sum = j.summary; rows = j.rows; cards = j.cards || cards; attempts = j.attempts || []; events = j.events || null }
   else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-    const a = await sb.rpc('get_day_summary', { p_day: DAY }), c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 100 });
+    const a = await sb.rpc('get_day_summary', { p_day: DAY }), c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 300 });
     if (a.error || c.error) throw a.error || c.error; sum = a.data; rows = c.data;
     const k = await sb.rpc('get_day_cards', { p_day: DAY }); if (!k.error && k.data) cards = k.data;
-    const at = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 400 }); if (!at.error && at.data) attempts = at.data }
+    const at = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 1800 }); if (!at.error && at.data) attempts = at.data;
+    const ev = await sb.rpc('get_day_events', { p_day: DAY }); if (!ev.error && ev.data) events = ev.data }
   const G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map((r, i) => ({
     d: r.ghost.d, rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: (r.name || 'Racer').slice(0, 16), real: r.best_t }));
   if (G.length < 3) { console.log('Not enough runs for a video on', DAY); fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, skip: true })); return }
@@ -62,6 +93,7 @@ function tts(text) {
   { const t10 = G.slice(0, 10), avg = racers ? races / racers : 0, lines = [];
     lines.push(`Everyone races the exact same track, and only your best time counts.`);
     if (att.length) lines.push(`${att[0].name} played it ${n2(att[0].n)} times.` + (att[1] ? ` ${att[1].name} wasn't far off with ${n2(att[1].n)}.` : ''));
+    lines.push(...funFacts(events, DAY, 3));
     if (avg >= 2) lines.push(`The average player tried ${avg.toFixed(0)} times.`);
     if (cards.coins) lines.push(`Players found ${n2(cards.coins)} hidden coins on this track.`);
     if (t10.length >= 5) lines.push(`The top ${t10.length} were only ${(t10[t10.length - 1].real - W.real).toFixed(2)} seconds apart.`);
@@ -114,9 +146,10 @@ function tts(text) {
   await p.evaluate((h) => { const d = document.createElement('div'); d.id = 'tt'; d.innerHTML = h.replace(/__SKIN_([\w-]+)__/g, (m, s) => window.__dm.thumb(s)); document.body.append(d) }, html);
   /* everyone's best run (top 10 tagged) plus up to 400 of the day's other attempts, finished or not, all at once */
   const SK = ['silver', 'red', 'blue', 'green', 'yellow', 'orange', 'purple', 'white', 'black', 'azure', 'cherry'];
-  const extra = attempts.filter(a => Array.isArray(a.d) && a.d.length >= 30).map((a, i) => ({ d: a.d, rate: 10, t: (a.d.length / 3 - 1) / 10, skin: SK[i % SK.length], name: '' }));
-  const crowd = [...G.slice(0, 10), ...G.slice(10).map(g => Object.assign({}, g, { tag: null })), ...extra].slice(0, 500);
-  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 10, back: 18, up: 30, look: 12 } }), crowd);
+  const extra = attempts.filter(a => Array.isArray(a.d) && a.d.length >= 30).map((a, i) => ({ d: a.d, rate: 10, t: (a.d.length / 3 - 1) / 10, skin: SK[i % SK.length], name: '', crowd: true }));
+  /* every player's best run plus every attempt of the day; the camera rides with the winner the whole way */
+  const crowd = [...G.slice(0, 10), ...G.slice(10).map(g => Object.assign({}, g, { tag: null, crowd: true })), ...extra].slice(0, 2000);
+  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 15, up: 14, look: 12 } }), crowd);
 
   const tmp = path.join(OUT, 'race.part.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
@@ -130,7 +163,7 @@ function tts(text) {
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5) } });
     const T = Math.max(0, st.t), sec = f / FPS;
     if (leadAt < 0 && fi < V.fill.length && sec >= fillAt) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2) { cues.push([v, sec]); fillAt = sec + v.d + 0.5 } fi++ }
-    if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 11, up: 13, look: 10 })) }
+    if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 10, up: 8, look: 10 })) }
     if (st.done[0] && leadAt < 0) { leadAt = f; phase = 0; phaseEnd = sec + phases[0][1]; const v = V[phases[0][0]]; if (v) cues.push([v, sec + 0.2]) }
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }
     const ph = phase >= 0 ? phases[phase][0] : '', sinceTop = leadAt >= 0 ? (f - leadAt) / FPS : 0;

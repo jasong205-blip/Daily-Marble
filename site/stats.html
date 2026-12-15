@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Daily Marble stats</title>
+<style>
+:root{--ink:#1b2350;--soft:#5d6585;--line:#e3e0d8;--bg:#fbf7f0;--orange:#ff5a3c;--green:#17a560;--bar:#7b5cff}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px max(16px,4vw) 8px}h1{margin:0;font:900 30px/1.1 system-ui;letter-spacing:-.02em}header p{margin:6px 0 0;color:var(--soft);font-size:14px}
+main{padding:8px max(16px,4vw) 40px;display:grid;gap:22px;max-width:1100px}
+h2{margin:0 0 10px;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{display:block;font:900 30px/1.1 system-ui;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--soft);font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.fun{display:grid;gap:8px}
+.frow{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.track{height:22px;background:#efeae0;border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:var(--bar);border-radius:6px}
+.frow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--soft)}
+.note{color:var(--soft);font-size:13px}
+@media(max-width:560px){.frow{grid-template-columns:110px minmax(0,1fr) 54px;font-size:13px}}
+</style></head><body>
+<header><h1>Daily Marble stats</h1><p id="sub">How many people play, where they come from, and where they stop. Updated every morning. This page isn't linked anywhere.</p></header>
+<main>
+  <section><h2 id="kTitle">Yesterday</h2><div class="kpis" id="kpis"></div></section>
+  <section class="card"><h2>Where players drop off (last 7 days)</h2><div class="fun" id="funnel"></div><p class="note">Each bar counts different players. Of everyone who opened the game, how many started a race, finished one, and so on.</p></section>
+  <section class="card"><h2>Where visitors came from (last 7 days)</h2><div class="fun" id="src"></div></section>
+  <section class="card"><h2>Day by day</h2><div class="scroll"><table id="days"></table></div></section>
+</main>
+<script src="/config.js"></script>
+<script>
+{
+const base=window.DM_SUPABASE&&window.DM_SUPABASE.url?window.DM_SUPABASE.url+'/storage/v1/object/public/daily/':null;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const U=(d,ev)=>d&&d[ev]?d[ev].u:0;
+function bars(host,rows){host.textContent='';const max=Math.max(1,...rows.map(r=>r[1]));
+  for(const[label,n] of rows){const r=el('div','frow'),t=el('div','track'),i=el('i');i.style.width=(n/max*100)+'%';t.append(i);r.append(el('span',null,label),t,el('em',null,n.toLocaleString()));host.append(r)}}
+async function load(){
+  if(!base){$('sub').textContent='The site is not connected to Supabase.';return}
+  let S=null;try{const r=await fetch(base+'stats.json?'+Date.now());if(r.ok)S=await r.json()}catch(e){}
+  if(!S||!S.days){$('sub').textContent='No stats yet. They appear after the first morning run.';return}
+  const days=Object.keys(S.days).sort().reverse(),last=days.find(d=>d<new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}))||days[0],D=S.days[last]||{};
+  $('kTitle').textContent='Yesterday ('+new Date(last+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+')';
+  const k=[['Visitors',U(D,'visit')],['Raced',U(D,'race_start')],['Finished',U(D,'race_finish')],['First-ever finish',U(D,'first_finish')],['Came back (from the day before)',S.returned&&S.returned[days[days.indexOf(last)+1]]||0],['Players ever',S.players||0]];
+  $('kpis').textContent='';for(const[l,n] of k){const c=el('div','kpi');c.append(el('b',null,(+n).toLocaleString()),el('span',null,l));$('kpis').append(c)}
+  const wk=days.slice(0,7),sum=ev=>wk.reduce((a,d)=>a+U(S.days[d],ev),0);
+  bars($('funnel'),[['Opened the game','visit'],['Started a race','race_start'],['Finished a race','race_finish'],['Finished 3 races ever','finish_3'],['Finished 10 races ever','finish_10'],['Opened the shop','shop_open'],['Tapped buy coins','pack_click'],['Turned on reminders','push_on'],['Got a save code','save_code'],['Joined or made a league','league_join']].map(([l,e])=>[l,e==='league_join'?sum('league_join')+sum('league_create'):sum(e)]));
+  bars($('src'),[['TikTok','src_tiktok'],['Instagram','src_instagram'],['Snapchat','src_snapchat'],['YouTube','src_youtube'],['Facebook','src_facebook'],['Search','src_search'],['Other sites','src_other'],['Typed it in / link','src_direct'],['Home screen app','from_home_screen']].map(([l,e])=>[l,sum(e)]));
+  const t=$('days');t.innerHTML='<tr><th>Day</th><th>Visitors</th><th>Raced</th><th>Finished</th><th>Races</th><th>Quit mid-race</th><th>From TikTok</th></tr>';
+  for(const d of days.slice(0,30)){const x=S.days[d],r=el('tr');for(const v of [new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}),U(x,'visit'),U(x,'race_start'),U(x,'race_finish'),x.race_start?x.race_start.t:0,U(x,'quit_mid'),U(x,'src_tiktok')])r.append(el('td',null,String(v)));t.append(r)}
+  $('sub').textContent+=' Last updated '+new Date(S.made).toLocaleString()+'.'}
+load();
+}
+</script>
+</body></html>

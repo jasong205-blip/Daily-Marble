@@ -258,6 +258,186 @@ begin
   if found then update profiles set coins = coins + c where id = p_user; end if;
 end $$;
 
+-- ---------- what happened in each run: trees, deer, boost pads... for the nightly video's fun stats ----------
+alter table public.attempts add column if not exists ev jsonb;
+create or replace function public.submit_attempt(p_day date, p_t real, p_done boolean, p_d jsonb, p_ev jsonb) returns void language plpgsql security definer set search_path = public as $$
+declare u uuid := _me(); e jsonb := '{}'::jsonb; k text; v jsonb; n int := 0;
+begin
+  if p_day <> today_ny() or jsonb_typeof(p_d) <> 'array' or jsonb_array_length(p_d) > 30000 then return; end if;
+  if (select count(*) from attempts where user_id = u and day = p_day) >= 300 then return; end if;
+  -- keep only small counters: lowercase names, numbers 0..100000, at most 40 of them, plus the kind of the most-hit object
+  if jsonb_typeof(p_ev) = 'object' then
+    for k, v in select * from jsonb_each(p_ev) loop
+      exit when n >= 40;
+      if k ~ '^[a-z_]{1,16}$' and jsonb_typeof(v) = 'number' and (v::text)::numeric between 0 and 100000 then e := e || jsonb_build_object(k, v); n := n + 1;
+      elsif k = 'sk' and jsonb_typeof(v) = 'string' and (v #>> '{}') ~ '^[a-z_]{1,16}$' then e := e || jsonb_build_object(k, v); end if;
+    end loop;
+  end if;
+  insert into attempts(user_id, day, t, done, d, ev) values (u, p_day, p_t, coalesce(p_done, false), p_d, nullif(e, '{}'::jsonb));
+  if random() < 0.01 then delete from attempts where day < today_ny() - 10; end if;
+end $$;
+-- totals, who did each thing the most, and single-run records (same tree five times, top speed, longest air)
+create or replace function public.get_day_events(p_day date) returns jsonb language sql stable security definer set search_path = public as $$
+  with a as (select x.user_id, coalesce(p.name, 'Racer') as name, x.ev from attempts x join profiles p on p.id = x.user_id where x.day = p_day and x.ev is not null),
+  kv as (select a.user_id, a.name, e.key, (e.value)::numeric as v from a, jsonb_each_text(a.ev) e where e.key <> 'sk' and e.value ~ '^[0-9.]+$'),
+  per as (select key, user_id, name, sum(v) as s, max(v) as m from kv group by key, user_id, name),
+  tot as (select key, sum(s) as s, count(*) filter (where s > 0) as players from per group by key),
+  lead as (select distinct on (key) key, name, s from per where s > 0 order by key, s desc),
+  best as (select distinct on (key) key, name, m from per where m > 0 order by key, m desc),
+  same as (select a.name, a.ev->>'sk' as kind, (a.ev->>'same')::numeric as n from a where (a.ev->>'same') ~ '^[0-9]+$' order by (a.ev->>'same')::numeric desc limit 1)
+  select jsonb_build_object(
+    'runs', (select count(*) from attempts where day = p_day),
+    'tracked', (select count(*) from a),
+    'total', coalesce((select jsonb_object_agg(key, s) from tot), '{}'::jsonb),
+    'players', coalesce((select jsonb_object_agg(key, players) from tot), '{}'::jsonb),
+    'leader', coalesce((select jsonb_object_agg(key, jsonb_build_object('name', name, 'n', s)) from lead), '{}'::jsonb),
+    'record', coalesce((select jsonb_object_agg(key, jsonb_build_object('name', name, 'n', m)) from best), '{}'::jsonb),
+    'same', (select to_jsonb(same) from same)) $$;
+
+-- ---------- private leagues: friends race the same daily track on their own board ----------
+create table if not exists public.leagues(id bigserial primary key, code text unique not null, name text not null check (char_length(name) between 1 and 24),
+  owner uuid not null references public.profiles on delete cascade, created_at timestamptz not null default now());
+create table if not exists public.league_members(league_id bigint not null references public.leagues on delete cascade, user_id uuid not null references public.profiles on delete cascade,
+  joined_at timestamptz not null default now(), primary key (league_id, user_id));
+alter table public.leagues enable row level security;
+alter table public.league_members enable row level security;
+create or replace function public.create_league(p_name text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := _me(); n text := btrim(left(btrim(regexp_replace(coalesce(p_name,''), '[[:cntrl:]]', '', 'g')), 24)); c text; lid bigint; i int;
+begin
+  if n = '' then raise exception 'Give your league a name'; end if;
+  if not _name_ok(n) then raise exception 'Please pick a different name'; end if;
+  if (select count(*) from leagues where owner = u) >= 5 then raise exception 'You can make up to 5 leagues'; end if;
+  if (select count(*) from league_members where user_id = u) >= 10 then raise exception 'You can be in up to 10 leagues'; end if;
+  for i in 1 .. 20 loop
+    c := (select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + get_byte(b, k) % 32, 1), '' order by k)
+          from (select decode(replace(gen_random_uuid()::text, '-', ''), 'hex') as b) x, generate_series(0, 5) k);
+    exit when not exists (select 1 from leagues where code = c);
+  end loop;
+  insert into leagues(code, name, owner) values (c, n, u) returning id into lid;
+  insert into league_members(league_id, user_id) values (lid, u);
+  return jsonb_build_object('code', c, 'name', n);
+end $$;
+create or replace function public.join_league(p_code text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := _me(); l leagues;
+begin
+  select * into l from leagues where code = upper(btrim(coalesce(p_code,'')));
+  if not found then raise exception 'No league with that code'; end if;
+  if exists (select 1 from league_members where league_id = l.id and user_id = u) then return jsonb_build_object('code', l.code, 'name', l.name); end if;
+  if (select count(*) from league_members where user_id = u) >= 10 then raise exception 'You can be in up to 10 leagues'; end if;
+  if (select count(*) from league_members where league_id = l.id) >= 200 then raise exception 'That league is full'; end if;
+  insert into league_members(league_id, user_id) values (l.id, u);
+  return jsonb_build_object('code', l.code, 'name', l.name);
+end $$;
+create or replace function public.leave_league(p_code text) returns void language plpgsql security definer set search_path = public as $$
+declare u uuid := _me();
+begin
+  delete from league_members m using leagues l where l.id = m.league_id and l.code = upper(btrim(coalesce(p_code,''))) and m.user_id = u;
+  delete from leagues l where not exists (select 1 from league_members m where m.league_id = l.id);
+end $$;
+create or replace function public.my_leagues() returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('code', l.code, 'name', l.name, 'mine', l.owner = auth.uid(),
+    'members', (select jsonb_agg(m2.user_id) from league_members m2 where m2.league_id = l.id)) order by l.created_at), '[]'::jsonb)
+  from leagues l join league_members m on m.league_id = l.id and m.user_id = auth.uid() $$;
+
+-- ---------- save code: keep your coins and marbles if you lose this browser or switch device ----------
+-- the player gets a random code once; only its hash is stored. Entering it on another device moves everything there.
+create table if not exists public.save_codes(user_id uuid primary key references public.profiles on delete cascade, code_hash text unique not null, created_at timestamptz not null default now());
+create table if not exists public.restore_tries(user_id uuid not null, day date not null default current_date, n int not null default 0, primary key (user_id, day));
+alter table public.save_codes enable row level security;
+alter table public.restore_tries enable row level security;
+create or replace function public._code_hash(p text) returns text language sql immutable set search_path = public as $$
+  select encode(sha256(convert_to(upper(regexp_replace(coalesce(p,''), '[^A-Za-z0-9]', '', 'g')), 'UTF8')), 'hex') $$;
+create or replace function public.make_save_code() returns text language plpgsql security definer set search_path = public as $$
+declare u uuid := _me(); c text;
+begin
+  c := (select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + get_byte(b, k) % 32, 1), '' order by k)
+        from (select decode(replace(gen_random_uuid()::text, '-', ''), 'hex') as b) x, generate_series(0, 11) k);
+  insert into save_codes(user_id, code_hash) values (u, _code_hash(c)) on conflict (user_id) do update set code_hash = excluded.code_hash, created_at = now();
+  return substr(c,1,4) || '-' || substr(c,5,4) || '-' || substr(c,9,4);
+end $$;
+create or replace function public.has_save_code() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from save_codes where user_id = auth.uid()) $$;
+create or replace function public.restore_save_code(p_code text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := _me(); old uuid; o profiles; tries int;
+begin
+  insert into restore_tries(user_id) values (u) on conflict (user_id, day) do update set n = restore_tries.n + 1 returning n into tries;
+  if tries > 10 then raise exception 'Too many tries today. Try again tomorrow.'; end if;
+  select user_id into old from save_codes where code_hash = _code_hash(p_code);
+  if old is null then raise exception 'That code doesn''t match any saved progress'; end if;
+  if old = u then return _wallet(u); end if;
+  select * into o from profiles where id = old for update;
+  perform 1 from profiles where id = u for update;
+  -- merge: coins add up, every marble and trail is kept, stats keep the higher value
+  update profiles p set coins = p.coins + o.coins,
+    owned = (select array_agg(distinct x) from unnest(p.owned || o.owned) x),
+    name = coalesce(o.name, p.name), pixels = coalesce(o.pixels, p.pixels),
+    stats = (select coalesce(jsonb_object_agg(k, case when jsonb_typeof(a) = 'number' and jsonb_typeof(b) = 'number' then to_jsonb(greatest((a::text)::numeric, (b::text)::numeric))
+                       when jsonb_typeof(a) = 'array' and jsonb_typeof(b) = 'array' then (select jsonb_agg(distinct v) from (select jsonb_array_elements(a) v union select jsonb_array_elements(b)) t)
+                       else coalesce(b, a) end), '{}'::jsonb)
+             from (select k, p.stats->k as a, o.stats->k as b from (select jsonb_object_keys(p.stats) k union select jsonb_object_keys(o.stats)) ks) z),
+    created_at = least(p.created_at, o.created_at)
+  where p.id = u;
+  -- runs: keep the faster time for any day both devices raced
+  update runs r set best_t = least(r.best_t, x.best_t), attempts = r.attempts + x.attempts,
+    ghost = case when x.best_t is not null and (r.best_t is null or x.best_t < r.best_t) then x.ghost else r.ghost end
+    from runs x where x.user_id = old and r.user_id = u and r.day = x.day;
+  update runs set user_id = u where user_id = old and day not in (select day from runs where user_id = u);
+  update coin_pickups c set user_id = u where c.user_id = old and not exists (select 1 from coin_pickups d where d.user_id = u and d.day = c.day and d.idx = c.idx);
+  update daily_rewards c set user_id = u where c.user_id = old and not exists (select 1 from daily_rewards d where d.user_id = u and d.day = c.day);
+  update purchases set user_id = u where user_id = old;
+  update box_opens set user_id = u where user_id = old;
+  update attempts set user_id = u where user_id = old;
+  update league_members m set user_id = u where m.user_id = old and not exists (select 1 from league_members n where n.user_id = u and n.league_id = m.league_id);
+  update leagues set owner = u where owner = old;
+  update save_codes set user_id = u where user_id = old and not exists (select 1 from save_codes where user_id = u);
+  delete from profiles where id = old;
+  return _wallet(u) || jsonb_build_object('name', (select name from profiles where id = u));
+end $$;
+
+-- which of today's coins you've already picked up, so another device hides them too
+create or replace function public.my_coins(p_day date) returns int[] language sql stable security definer set search_path = public as $$
+  select coalesce(array_agg(idx order by idx), '{}') from coin_pickups where user_id = auth.uid() and day = p_day $$;
+
+-- ---------- visitor stats: our own simple counts, no outside trackers ----------
+-- one row per player, per day, per event (with a capped count), so we can see how many people play and where they drop off
+create table if not exists public.events(day date not null default today_ny(), user_id uuid not null, ev text not null, n int not null default 1, primary key (day, user_id, ev));
+alter table public.events enable row level security;
+create or replace function public.track(p_ev text) returns void language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid();
+begin
+  if u is null or p_ev !~ '^[a-z0-9_]{2,24}$' then return; end if;
+  insert into events(user_id, ev) values (u, p_ev) on conflict (day, user_id, ev) do update set n = least(events.n + 1, 500);
+  if random() < 0.002 then delete from events where day < today_ny() - 120; end if;
+end $$;
+create or replace function public.get_stats(p_days int default 30) returns jsonb language sql stable security definer set search_path = public as $$
+  with d as (select day, ev, count(*) as users, sum(n) as total from events where day >= today_ny() - least(p_days, 120) group by day, ev),
+  vis as (select day, user_id from events where ev = 'visit' and day >= today_ny() - least(p_days, 120) - 1),
+  ret as (select a.day, count(*) as back from vis a join vis b on b.user_id = a.user_id and b.day = a.day + 1 group by a.day)
+  select jsonb_build_object(
+    'days', coalesce((select jsonb_object_agg(day, x) from (select day, jsonb_object_agg(ev, jsonb_build_object('u', users, 't', total)) x from d group by day) y), '{}'::jsonb),
+    'returned', coalesce((select jsonb_object_agg(day, back) from ret), '{}'::jsonb),
+    'players', (select count(*) from profiles), 'bought', (select coalesce(sum(amount_cents),0) from purchases),
+    'made', now()) $$;
+
+-- ---------- "new track is live" phone reminders (web push) ----------
+create table if not exists public.push_subs(endpoint text primary key check (char_length(endpoint) < 1000), user_id uuid not null references public.profiles on delete cascade,
+  p256dh text not null check (char_length(p256dh) < 200), auth text not null check (char_length(auth) < 100), created_at timestamptz not null default now());
+alter table public.push_subs enable row level security;
+create or replace function public.save_push(p_endpoint text, p_p256dh text, p_auth text) returns void language plpgsql security definer set search_path = public as $$
+declare u uuid := _me();
+begin
+  if p_endpoint !~ '^https://' then raise exception 'Bad subscription'; end if;
+  if (select count(*) from push_subs where user_id = u) >= 5 then delete from push_subs where user_id = u and endpoint <> p_endpoint; end if;
+  insert into push_subs(endpoint, user_id, p256dh, auth) values (p_endpoint, u, p_p256dh, p_auth)
+    on conflict (endpoint) do update set user_id = u, p256dh = excluded.p256dh, auth = excluded.auth;
+end $$;
+create or replace function public.drop_push(p_endpoint text) returns void language sql security definer set search_path = public as $$
+  delete from push_subs where endpoint = p_endpoint and user_id = auth.uid() $$;
+create or replace function public.get_push_subs() returns table(endpoint text, p256dh text, auth text) language sql stable security definer set search_path = public as $$
+  select endpoint, p256dh, auth from push_subs $$;
+create or replace function public.drop_push_admin(p_endpoint text) returns void language sql security definer set search_path = public as $$
+  delete from push_subs where endpoint = p_endpoint $$;
+
 -- ---------- who can call what ----------
 revoke all on all functions in schema public from public, anon;
 grant execute on function public.get_profile(), public.set_name(text), public.sync_stats(jsonb), public.submit_run(date,real,text,text),
@@ -274,3 +454,9 @@ grant execute on function public.grant_coins(uuid,text,text,int) to service_role
 grant execute on function public.get_day_summary(date), public.get_top_ghosts(date,int), public.get_day_cards(date) to service_role;
 revoke execute on function public.get_day_cards(date), public.get_day_attempts(date,int) from anon, authenticated;
 grant execute on function public.get_day_attempts(date,int) to service_role;
+-- run stats, leagues, save codes, visitor counts and reminders
+grant execute on function public.submit_attempt(date,real,boolean,jsonb,jsonb), public.create_league(text), public.join_league(text), public.leave_league(text),
+  public.my_leagues(), public.make_save_code(), public.has_save_code(), public.restore_save_code(text), public.track(text),
+  public.save_push(text,text,text), public.drop_push(text), public.my_coins(date) to authenticated;
+revoke execute on function public._code_hash(text), public.get_day_events(date), public.get_stats(int), public.get_push_subs(), public.drop_push_admin(text) from anon, authenticated;
+grant execute on function public.get_day_events(date), public.get_stats(int), public.get_push_subs(), public.drop_push_admin(text) to service_role;
