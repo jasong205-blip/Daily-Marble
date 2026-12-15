@@ -13,7 +13,7 @@ out=f"""<!doctype html>
 <meta property="og:title" content="Daily Marble"><meta property="og:description" content="A new marble racing track every day. How fast can you roll?"><meta name="theme-color" content="#1b2350">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dailymarble.netlify.app/"><meta property="og:image" content="https://dailymarble.netlify.app/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Daily Marble"><meta name="twitter:description" content="A new marble racing track every day. How fast can you roll?"><meta name="twitter:image" content="https://dailymarble.netlify.app/og.jpg">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Daily Marble"><meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Daily Marble"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="{fav}">
 <style>html,body{{margin:0;padding:0}}</style>
 {head}</head>
