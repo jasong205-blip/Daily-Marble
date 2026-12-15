@@ -1,0 +1,24 @@
+# Publishes the website to Netlify every time the game changes on main.
+# Repo secrets needed: NETLIFY_AUTH_TOKEN (Netlify > User settings > Applications > Personal access tokens)
+# and NETLIFY_SITE_ID (Netlify > dailymarble > Site configuration > Project ID).
+name: Deploy website
+on:
+  push:
+    branches: [main]
+    paths: ["game/**", "site/**", "build.py", "legal.py", ".github/workflows/deploy.yml"]
+  workflow_dispatch: {}
+concurrency: { group: deploy, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build site
+        run: python3 build.py
+      - name: Publish to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then echo "::error::Add the NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID secrets"; exit 1; fi
+          npx --yes netlify-cli@17.38.1 deploy --prod --dir=site --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" --message "GitHub $GITHUB_SHA"

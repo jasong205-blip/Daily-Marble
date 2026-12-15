@@ -246,12 +246,12 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .pxpal input{width:40px;height:34px;border:0;background:none;padding:0}
 @media (hover:none) and (pointer:coarse){.kh{display:none!important}.hk{visibility:hidden!important}.spd{display:none!important}}
 html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}button,.btn,.tp,.lnk{touch-action:manipulation;-webkit-touch-callout:none}.panel,.panel *{touch-action:pan-y}#c,#touch,#touch *{touch-action:none}
-#touch .steer{left:0;bottom:0;width:min(58%,420px);height:100%;gap:0;align-items:flex-end;pointer-events:auto;touch-action:none}
+#touch .steer{left:0;bottom:0;width:var(--sw);height:100%;gap:0;align-items:flex-end;pointer-events:auto;touch-action:none}
 #touch .sz{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
 #touch .sz .tp{pointer-events:none}
 #touch .acts{z-index:1}
 @media(max-height:500px){#mini{width:68px;height:68px}.mapc .tsub{font-size:10px}.timer{font-size:30px}}
-@media(max-width:500px){#mini{width:68px;height:68px}.mapc .tsub{font-size:10px}#touch .steer{width:52%}}
+@media(max-width:500px){#mini{width:68px;height:68px}.mapc .tsub{font-size:10px}#touch{--sw:52%}}
 #touch .pedals{position:absolute;right:0;bottom:0;width:min(44%,330px);height:100%;display:flex;pointer-events:auto;touch-action:none;padding-right:max(12px,env(safe-area-inset-right,0px));box-sizing:border-box}
 #touch .pz{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
 #touch .pz .tp{pointer-events:none}
@@ -260,11 +260,26 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #touch .tp.gas.on{background:#2ad889;transform:translateY(4px);box-shadow:0 1px 0 #128552}
 #touch .tp.gas.hint{animation:gasHint 1.1s ease-in-out infinite}
 @keyframes gasHint{50%{transform:scale(1.07);box-shadow:0 5px 0 #128552,0 0 0 10px rgba(31,191,117,.35)}}
-#touch #pJump{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 168px);width:78px;height:78px;font-size:14px;z-index:2}
-@media(max-width:380px){#touch .tp.gas{width:72px;height:110px}#touch .tp.brk{width:62px;height:70px}#touch #pJump{width:68px;height:68px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}
-@media(max-height:500px){#touch .tp.gas{height:96px}#touch .tp.brk{height:64px}#touch #pJump{bottom:calc(env(safe-area-inset-bottom,0px) + 22px);right:auto;left:calc(100% - min(44%,330px) - 92px);width:72px;height:72px}}
+#touch{--sw:min(58%,420px)}
+#touch #pJump{position:absolute;left:calc(var(--sw)/2 - 39px);bottom:calc(env(safe-area-inset-bottom,0px) + 128px);width:78px;height:78px;font-size:14px;z-index:2}
+@media(max-width:380px){#touch .tp.gas{width:72px;height:110px}#touch .tp.brk{width:62px;height:70px}#touch #pJump{width:68px;height:68px;left:calc(var(--sw)/2 - 34px);bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}}
+@media(max-height:500px){#touch .tp.gas{height:96px}#touch .tp.brk{height:64px}#touch #pJump{bottom:calc(env(safe-area-inset-bottom,0px) + 112px);width:66px;height:66px;left:calc(var(--sw)/2 - 33px)}}
 @media(max-width:440px){#touch .tp.gas{width:76px;height:116px}#touch .tp.brk{width:64px;height:72px}#touch .pz{min-width:0}}
+@media(max-width:500px){#touch{--sw:52%}}
 @media(prefers-reduced-motion:reduce){#touch .tp.gas.hint{animation:none}}
+#intro .ilead{font-size:17px;line-height:1.4;margin:10px 0 14px;font-weight:600}
+.isteps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.isteps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.isteps b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#fff;font:400 18px Anton,Impact,sans-serif}
+.isteps strong{display:block;font-size:15px;font-weight:900}.isteps span{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.ictl{font-size:13px;margin:0 0 14px;padding:8px 12px;border-radius:8px;background:#eef3ff;color:#23304f}
+.mtag{margin:6px 0 2px;font-size:13px;font-weight:700;color:var(--soft)}
+#ctlTip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 132px);transform:translateX(-50%);z-index:40;pointer-events:none;max-width:calc(100% - 32px);text-align:center;padding:10px 16px;border-radius:12px;background:rgba(12,18,30,.78);color:#fff;font-weight:700;font-size:15px;line-height:1.35}
+#ctlTip b{color:#ffd23f}
+@media(max-width:600px){#ctlTip{top:calc(env(safe-area-inset-top,0px) + 208px);font-size:14px}}
+#ctoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translate(-50%,-140%);z-index:60;padding:10px 18px;border-radius:99px;background:#ffd23f;color:#1b1400;font-weight:900;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .35s;pointer-events:none;white-space:nowrap}
+#ctoast.show{transform:translate(-50%,0)}
+@media(max-width:380px){#touch .tp.gas{width:72px;height:110px}#touch .tp.brk{width:60px;height:68px}}
 </style>
 
 <canvas id="c"></canvas>
@@ -276,6 +291,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <button class="pill r" id="pSet" aria-label="Settings">&#9881;&#xFE0E;</button>
 </div>
 
+<div id="ctlTip" hidden></div>
 <div class="hud" id="hud" hidden>
   <div class="hk hc"><span><kbd>R</kbd>Recover</span><span><kbd>F</kbd>Restart</span><span><kbd>G</kbd>Ghost</span><span><kbd>Esc</kbd>Menu</span></div>
   <div class="hmid">
@@ -303,8 +319,22 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="tp jmp" id="pJump">JUMP</div>
 </div>
 
+<section class="panel" id="intro" hidden>
+  <h1 class="hd">Daily Marble</h1>
+  <p class="ilead">A new marble race every day. Everyone gets the <b>same track</b>. Fastest time wins.</p>
+  <ol class="isteps">
+    <li><b>1</b><div><strong>Race today's track</strong><span>Roll your marble through every checkpoint to the finish line.</span></div></li>
+    <li><b>2</b><div><strong>Retry as much as you want</strong><span>Only your best time counts. Look for shortcuts and hidden coins.</span></div></li>
+    <li><b>3</b><div><strong>Top today's leaderboard</strong><span>Beat your friends. At midnight a brand new track appears.</span></div></li>
+  </ol>
+  <p class="ictl" id="introCtl"></p>
+  <button class="btn go" id="bIntroGo">Play today's race</button>
+  <button class="lnk" id="bIntroSkip" style="display:block;margin:12px auto 0">Look around first</button>
+</section>
+
 <section class="panel" id="menu" hidden>
   <h1 class="hd" id="hTitle">Let's roll</h1>
+  <p class="mtag" id="mTag">One new race a day &middot; same track for everyone &middot; fastest time wins</p>
   <div class="meta"><div><span class="lab">Date</span><b id="mDate">--</b></div><div><span class="lab" id="mCountL">New map in</span><b id="mCount">--</b></div><div><span class="lab">Map</span><b id="mNo">#1</b></div><div id="mStreakW" class="stk"><span class="lab" id="mStreakL">Streak</span><b id="mStreak">0</b></div></div>
   <div class="live" id="live" hidden><i></i><b id="liveN">0</b><span id="liveL">runs today</span></div>
   <div class="trk"><canvas id="thumb" width="128" height="128" aria-hidden="true"></canvas><div><b id="trkName">Track</b><small id="trkSub">--</small><small id="trkCond">--</small></div></div>
@@ -369,6 +399,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <h3>Phone</h3>
   <ul class="help" style="margin-top:0"><li><b>Right thumb:</b> hold <b>GAS</b> to roll, slide onto <b>BRAKE</b> to slow down. <b>Left thumb:</b> hold the left or right side of the screen to steer. Tap <b>JUMP</b> to hop.</li></ul>
   <ul class="help">
+    <li><b>Coins:</b> finish today's race for <b>30 coins</b> (once a day), and grab the hidden coins scattered off the road. Spend them on marbles and trails in the Shop.</li>
     <li>Roll through every <b>cyan checkpoint</b> in order to the <b>yellow finish</b>. A new track arrives every midnight.</li>
     <li><b>Pavement</b> is fastest. <b>Grass</b> is a little slower. Faint <b>dirt trails</b> and rock slabs hide shortcuts, and some maps have a <b>secret</b> nobody will tell you about.</li>
     <li>From December to early January every map is a <b>winter wonderland</b>: watch for reindeer crossing, and feel free to bowl over the snowmen.</li>
@@ -483,7 +514,7 @@ function updateEnv(dt){envAge+=dt;if(envAge<(quality==='high'?.6:2.5)||!world)re
   marble.visible=vis[0];ghost.visible=vis[1];trail.visible=vis[2];const t=pmrem.fromCubemap(cubeRT.texture).texture;
   const old=envTex;envTex=t;marbleMat.envMap=t;for(const m of bcMats.values())m.envMap=t;if(old)old.dispose()}
 /* upright phones: widen the view so the road ahead stays visible */
-const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(80,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
+const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(74,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -1567,6 +1598,22 @@ const ITEMS=[
  T('t-horizon','Event Horizon',{myst:'Legendary',tp:TP.waves('#120024','#5b2fd6','#ff3df2','#5b2fd6','#120024'),w:1.5}),T('t-flare','Solar Flare',{myst:'Legendary',tp:TP.fire('#ffffff','#fff2a0','#ffb21a','#ff3d1a','#7a0a3a'),add:1,w:1.6}),
  T('t-prismwave','Prism Wave',{myst:'Legendary',tp:TP.waves('#ff4d4d','#ffa53d','#ffe14d','#55e07a','#4da3ff','#a46bff'),add:1,w:1.4})
 ];
+/* ---------- economy (Dec 14): a short ladder of achievements, everything else is bought with coins ----------
+   Plain marbles 100 coins (about $1), nicer ones 200-300, the rarest 500 (about $5). Finishing today's race pays 30 coins,
+   so three days of playing buys a marble. Achievements are spaced out: finish 3 races, 10, 25, 50, 100, 500, plus a few for days and streaks. */
+const OLD_EARN={};
+const ACH={red:fin(3),soccer:{type:'days',n:3,label:'Race on 3 different days'},blue:fin(10),basket:{type:'streak',n:5,label:'Keep a 5-day streak'},
+  green:fin(25),tennis:fin(50),golf:{type:'days',n:14,label:'Race on 14 different days'},champion:{type:'rank',n:1,label:'Finish 1st on a day'},
+  black:fin(100),ohdeer:{type:'deer',n:25,label:'Bump into 25 reindeer'},coins100:{type:'coinsFound',n:100,label:'Find 100 hidden coins'},
+  days60:{type:'days',n:30,label:'Race on 30 different days'},plat500:fin(500),
+  't-jet':fin(15),'t-spark':{type:'streak',n:3,label:'Keep a 3-day streak'},'t-sunset':{type:'days',n:10,label:'Race on 10 different days'},
+  't-winner':{type:'rank',n:3,label:'Finish in the top 3 on a day'},'t-100':fin(100),'t-deer50':{type:'deer',n:50,label:'Bump into 50 reindeer'}};
+const BASIC=new Set(['white','yellow','orange','purple','green','blue','red','black','tennis','golf','pingpong','soccer','basket']);
+const retier=c=>c<=150?100:c<=200?200:c<=300?300:500;
+for(const it of ITEMS){
+  if(it.earn){OLD_EARN[it.id]=it.earn;if(ACH[it.id])it.earn=ACH[it.id];else{delete it.earn;it.coin=BASIC.has(it.id)?100:200;it.price=it.coin/100}}
+  else if(!it.myst&&!it.free&&it.id!=='pixel'&&it.price){it.coin=retier(it.coin||Math.max(50,Math.round(it.price*100/50)*50));it.price=it.coin/100}}
+
 const TIERS=['Common','Rare','Epic','Legendary'],ODDS={Common:.55,Rare:.30,Epic:.12,Legendary:.03};
 const byId=id=>ITEMS.find(i=>i.id===id);
 function prep(s){if(s.done)return s;s.done=1;if(s.p){s.cv=paint(s.p);s.url=s.cv.toDataURL('image/jpeg',.82)}if(s.e)s.ecv=paint(s.e);if(s.bm)s.bcv=paint(s.bm);if(s.tp){s.cv=trailTex(s.tp);s.url=s.cv.toDataURL('image/png')}return s}
@@ -1596,7 +1643,8 @@ const SKEYS=['deer','snowmen','coinsFound','secrets','ice','gifts','launches','k
 function progress(e){if(e.type==='owned')return owned.length;if(SKEYS.includes(e.type))return Math.floor(stats[e.type]||0);return e.type==='sfin'?((stats.sfin||{})[e.s]||0):e.type==='streak'?Math.max(stats.bestStreak||0,streakNow().n):e.type==='fin'?stats.fin:e.type==='days'?stats.days.length:e.type==='pbs'?stats.pbs:e.type==='air'?stats.air:e.type==='clean'?stats.clean:stats.rank}
 const earned=e=>e.type==='rank'?stats.rank!=null&&stats.rank<=e.n:progress(e)>=e.n;
 function progText(e){if(e.type==='top')return'Best: '+Math.floor(stats.top||0)+' km/h';if(e.type==='km')return Math.min(Math.floor(stats.km||0),e.n)+'/'+e.n+' km';if(e.type==='ice')return Math.min(Math.floor(stats.ice||0),e.n)+'/'+e.n+' s';if(e.type==='rank')return stats.rank?'Best so far: #'+stats.rank:'Not yet';if(e.type==='air')return'Best: '+(stats.air||0).toFixed(1)+' s';return Math.min(progress(e),e.n)+'/'+e.n}
-const has=it=>!!(it.free||owned.includes(it.id)||it.earn&&earned(it.earn));
+let KEPT=null;const kept=()=>{if(KEPT)return KEPT;let k=store.get('dm-kept',null);if(!Array.isArray(k)){k=[];try{for(const id in OLD_EARN)if(earned(OLD_EARN[id]))k.push(id)}catch(e){}store.set('dm-kept',k)}return KEPT=new Set(k)};
+const has=it=>!!(it.free||owned.includes(it.id)||kept().has(it.id)||it.earn&&earned(it.earn));
 let skinId=store.get('dm-skin','silver');if(skinId==='steel')skinId='silver';if(!byId(skinId)||!has(byId(skinId)))skinId='silver';
 let trailId=store.get('dm-trail','t-none');if(!byId(trailId)||!has(byId(trailId)))trailId='t-none';
 const shade=(hex,k)=>'#'+new THREE.Color(hex).multiplyScalar(k).getHexString();
@@ -1676,7 +1724,9 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function startRun(){ensureAudio();placeAt(0);resetProps();state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
-  show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam()}
+  show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
+  if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
+const ctlText=()=>isTouch?'Hold <b>GAS</b> to roll &middot; steer with the <b>left side</b> &middot; tap <b>JUMP</b> to hop':'<b>W</b> or <b>&uarr;</b> to roll &middot; <b>A</b> <b>D</b> to steer &middot; <b>Space</b> to jump';
 
 /* ---------- physics: forward, back, left, right and jump ----------
    Grip is limited: turning harder than the tyres-equivalent can hold makes the marble slide
@@ -1729,20 +1779,24 @@ function physics(dt){
 
 /* ---------- camera ---------- */
 const camTarget=new THREE.Vector3();
-function snapCam(){camYaw=yaw;camTarget.set(pos.x-Math.sin(yaw)*11,pos.y+4.5,pos.z-Math.cos(yaw)*11);cam.position.copy(camTarget);cam.lookAt(pos.x+Math.sin(yaw)*4,pos.y+1.2,pos.z+Math.cos(yaw)*4)}
+function snapCam(){camYaw=yaw;camTarget.set(pos.x-Math.sin(yaw)*11,pos.y+4.5,pos.z-Math.cos(yaw)*11);cam.position.copy(camTarget);camLook.set(pos.x+Math.sin(yaw)*5,pos.y+1.2,pos.z+Math.cos(yaw)*5);cam.lookAt(camLook)}
+const camLook=new THREE.Vector3();
 function updateCam(dt){
   if(BC){bcCam(dt);return}
   if(state==='menu'){orbit+=dt*.25;const tall=cam.aspect<.8,fx=Math.sin(yaw),fz=Math.cos(yaw),lx=Math.cos(yaw),lz=-Math.sin(yaw),sw=Math.sin(orbit)*1.5;
     const back=tall?8:9,side=tall?0:-2.5+sw,cx=pos.x-fx*back+lx*side,cz=pos.z-fz*back+lz*side;
     cam.position.set(cx,Math.max(pos.y+(tall?5:3.2),H(cx,cz)+2),cz);
     cam.lookAt(pos.x+fx*14+lx*(tall?0:6),pos.y+(tall?-5:.8),pos.z+fz*14+lz*(tall?0:6));return}
-  camYaw+=angDiff(yaw,camYaw)*Math.min(1,4.5*dt);
-  const sp=vel.length(),back=11+sp*.03;
-  camTarget.set(pos.x-Math.sin(camYaw)*back,pos.y+4.2+sp*.015,pos.z-Math.cos(camYaw)*back);
-  cam.position.lerp(camTarget,Math.min(1,7*dt));
+  /* calm camera: slower swing into turns, height and aim smoothed so bumps don't rock the view, little zoom with speed */
+  camYaw+=angDiff(yaw,camYaw)*Math.min(1,3*dt);
+  const sp=vel.length(),back=11+sp*.02;
+  camTarget.set(pos.x-Math.sin(camYaw)*back,pos.y+4.4+sp*.01,pos.z-Math.cos(camYaw)*back);
+  const kh=Math.min(1,6*dt),kv=Math.min(1,3.2*dt);
+  cam.position.x+=(camTarget.x-cam.position.x)*kh;cam.position.z+=(camTarget.z-cam.position.z)*kh;cam.position.y+=(camTarget.y-cam.position.y)*kv;
   const gh=H(cam.position.x,cam.position.z)+1.6;if(cam.position.y<gh)cam.position.y=gh;
-  cam.lookAt(pos.x+Math.sin(camYaw)*4,pos.y+1.2,pos.z+Math.cos(camYaw)*4);
-  const f=baseFov()+Math.min(14,sp*.25);if(Math.abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*Math.min(1,3*dt);cam.updateProjectionMatrix()}
+  camLook.x+=(pos.x+Math.sin(camYaw)*5-camLook.x)*Math.min(1,8*dt);camLook.z+=(pos.z+Math.cos(camYaw)*5-camLook.z)*Math.min(1,8*dt);camLook.y+=(pos.y+1.2-camLook.y)*Math.min(1,4*dt);
+  cam.lookAt(camLook);
+  const f=baseFov()+Math.min(6,sp*.1);if(Math.abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*Math.min(1,1.5*dt);cam.updateProjectionMatrix()}
 }
 
 /* ---------- audio: everything is synthesised, nothing to download ---------- */
@@ -1903,6 +1957,7 @@ function frame(now){
   renderer.render(scene,cam);
   requestAnimationFrame(frame);
 }
+function coinToast(txt){let e=$('ctoast');if(!e){e=document.createElement('div');e.id='ctoast';document.body.append(e)}e.textContent=txt;e.classList.add('show');clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove('show'),3800)}
 function toast(txt,color){const s=$('split');s.textContent=txt;s.style.color=color;s.classList.add('show');splitTimer=1.6}
 function passCp(){
   splits[cpNext]=runT;
@@ -1941,14 +1996,15 @@ async function supaBackend(){
   let{data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   const uid=session.user.id,today=()=>todayKey(),call=async(fn,args)=>{const{data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data};
   let pending=null,lastName=null;
+  const claimDaily=async()=>{try{const got=await call('claim_daily');if(got>0){addCoins(got);coinToast('+'+got+' coins for finishing today\'s race')}}catch(_){}};
   const dbx={
     collection:(name)=>({onSnapshot:(cb,err)=>{let stop=false;const tick=async()=>{if(stop)return;try{const rows=await call('get_lb',{p_days:14});const m=new Map();
         for(const r of rows||[]){const o=m.get(r.user_id)||{days:{}};if(r.name)o.name=r.name;o.days[r.day]={t:r.best_t,n:r.attempts,skin:r.skin,trail:r.trail};m.set(r.user_id,o)}
         cb({docs:[...m].map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}})}catch(e){err&&err(e)}setTimeout(tick,document.hidden?60000:20000)};tick();return()=>{stop=true}}}),
     doc:(path)=>{const[col,id]=path.split('/');return{
       get:async()=>{if(col==='gh'){const d=await call('get_ghost',{p_user:id,p_day:today()});return{exists:!!d,data:()=>d}}const v=lbDocs.get(id);return{exists:!!v,data:()=>v||{}}},
-      set:async(d)=>{if(col==='lb'){const e=d.days&&d.days[today()];if(typeof d.name==='string'&&d.name!==lastName){try{await call('set_name',{p_name:d.name});lastName=d.name}catch(e){lastName=d.name;toast((e&&e.message)||'That name was not saved','#ff8a65')}}if(e){pending=e;await call('submit_run',{p_day:today(),p_t:e.t,p_skin:e.skin,p_trail:e.trail})}}
-        else if(col==='gh'){await call('submit_ghost',{p_day:d.day,p_t:d.t,p_ghost:d.d})}}}}};
+      set:async(d)=>{if(col==='lb'){const e=d.days&&d.days[today()];if(typeof d.name==='string'&&d.name!==lastName){try{await call('set_name',{p_name:d.name});lastName=d.name}catch(e){lastName=d.name;toast((e&&e.message)||'That name was not saved','#ff8a65')}}if(e){pending=e;await call('submit_run',{p_day:today(),p_t:e.t,p_skin:e.skin,p_trail:e.trail});await claimDaily()}}
+        else if(col==='gh'){await call('submit_ghost',{p_day:d.day,p_t:d.t,p_ghost:d.d});await claimDaily()}}}}};
   const usrx={id:async()=>uid,profiles:async(ids)=>{const o={};for(const i of ids){const v=lbDocs.get(i);o[i]={name:v&&v.name||''}}return o}};
   NET={sb,call,uid,
     profile:()=>call('get_profile'),
@@ -1962,7 +2018,7 @@ async function supaBackend(){
   /* back from Stripe: the coins can land a few seconds after the page loads, so check again */
   if(location.search.includes('paid=1'))[3000,7000,15000].forEach(ms=>setTimeout(()=>NET.profile().then(applyProfile).catch(()=>{}),ms));
   return[dbx,usrx]}
-function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=false;const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned)}
+function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=false;const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned);{const sk=byId(store.get('dm-skin','silver')),tr=byId(store.get('dm-trail','t-none'));if(sk&&has(sk)&&sk.id!==skinId){skinId=sk.id;applySkin()}if(tr&&has(tr)&&tr.id!==trailId){trailId=tr.id;applySkin()}}}
   if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
   if(typeof p.pixels==='string'&&p.pixels.length===PXW*PXH*7)pxData=p.pixels.match(/.{7}/g);
   renderCoins();if(!$('shop').hidden)renderShop();
@@ -2103,7 +2159,8 @@ async function chaseAbove(){if(!db||!live()||dayKey!==todayKey()||!ghostOn)retur
     if(state==='run'||state==='count')return;const nm=(await names([tgt.id]))[tgt.id];ghostData=d.d.slice();ghostRate=10;ghostWho=tgt.id;setGhostTag('Chase '+nm+' #'+ahead.length)}catch(e){}}
 function unlockedIds(){return ITEMS.filter(i=>i.earn&&earned(i.earn)).map(i=>i.id)}
 function finish(){
-  state='done';
+  state='done';$('ctlTip').hidden=true;
+  if(!NET&&dayKey===todayKey()&&!store.get('dm-daily-'+dayKey,false)){store.set('dm-daily-'+dayKey,true);setTimeout(()=>{addCoins(DAILY_COINS);coinToast('+'+DAILY_COINS+' coins for finishing today\'s race')},1200)}
   const before=unlockedIds();
   const t=runT,bk='dm-best-'+dayKey,prev=bestOf(dayKey),best=prev==null||t<prev;
   prevSplits=bestSplits?bestSplits.slice():null;lastSplits=splits.slice();
@@ -2138,7 +2195,7 @@ function finish(){
   $('touch').classList.remove('show');$('hud').hidden=true;show('done');refreshBoards()}
 
 /* ---------- UI ---------- */
-const PANELS=['menu','done','shop','board','past','how','settings','pixel'];
+const PANELS=['intro','menu','done','shop','board','past','how','settings','pixel'];
 function show(id){PANELS.forEach(k=>$(k).hidden=k!==id);$('tops').hidden=!id}
 function tickCountdown(){
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){loadDay();return}
@@ -2159,7 +2216,7 @@ function refreshMenu(){const d=dayDate(),today=dayOff===0;
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
   $('bQual').textContent=quality==='high'?'High':'Low';$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
   refreshBoards()}
-function toMenu(){state='menu';$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
+function toMenu(){state='menu';$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(){
   const v=$('nameIn').value.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,16);myName=v;store.set('dm-name',v);
   $('bName').textContent='Saved';setTimeout(()=>$('bName').textContent='Save',1200);
@@ -2177,7 +2234,7 @@ function renderPast(){const el=$('pastList');el.textContent='';
    Everything in the shop is priced in coins. Test mode: packs are free and coins live on this device. */
 let coins=store.get('dm-coins',0);
 const coinCost=s=>s.coin||Math.max(50,Math.round(s.price*100/50)*50);
-const BOXCOST=400;
+const BOXCOST=250,DAILY_COINS=30;
 const PACKS=[{id:'pack-1',n:100,usd:.99},{id:'pack-2',n:550,usd:4.99,tag:'+10% bonus'},{id:'pack-3',n:1200,usd:9.99,tag:'+20% bonus'},{id:'pack-4',n:2600,usd:19.99,tag:'Best value'}];
 const coinTag=n=>`<i class="cn"></i>${n}`;
 function renderCoins(){for(const id of ['coinN','hCoins'])$(id).textContent=coins;const w=$('shopBody').querySelector('.wallet b');if(w)w.innerHTML=coinTag(coins)}
@@ -2390,13 +2447,15 @@ function hold(id,down,up){const el=$(id);const set=v=>{el.classList.toggle('on',
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{if(ptr.delete(e.pointerId))upd()});}
 hold('pJump',()=>{jumpBuf=.15});
 $('bCp').onclick=backToCp;
+$('introCtl').innerHTML=ctlText();
+$('bIntroGo').onclick=()=>{store.set('dm-intro',true);startRun()};$('bIntroSkip').onclick=()=>{store.set('dm-intro',true);refreshMenu();show('menu')};
 addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- boot ---------- */
 function start(data){
   if(data&&data.skin&&byId(data.skin)&&has(byId(data.skin)))skinId=data.skin;
   if(data&&data.trail&&byId(data.trail)&&has(byId(data.trail)))trailId=data.trail;
-  loadDay();applySkin();$('load').remove();show('menu');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
+  loadDay();applySkin();$('load').remove();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
 /* Broadcast replay (used to film the daily video): many ghosts race together, the camera rides
    high behind the leader, and the top five carry name tags. */
 let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);
@@ -2425,7 +2484,7 @@ function bcCam(dt){const L=BC.g[0],f=Math.min(Math.max(0,BC.t),L.end)*L.rate,i=M
   if(BC.t<-1.1)cam.position.copy(camTarget);else cam.position.lerp(camTarget,Math.min(1,3*dt));
   const gh=H(cam.position.x,cam.position.z)+3;if(cam.position.y<gh)cam.position.y=gh;
   cam.lookAt(C.x+Math.sin(BC.cy)*9,C.y,C.z+Math.cos(BC.cy)*9);if(Math.abs(cam.fov-56)>.1){cam.fov=56;cam.updateProjectionMatrix()}}
-window.__dm={catalog:()=>ITEMS.map(i=>({id:i.id,k:i.k,cost:i.price?coinCost(i):null,myst:i.myst||null,season:i.season||null,free:!!i.free})),cane:()=>{for(const L of trees.values())for(const t of L)if(t.cane!==undefined)return{x:t.x,z:t.z,broken:!!t.broken};return null},canesBroken:()=>{let n=0;for(const L of trees.values())for(const t of L)if(t.cane!==undefined&&t.broken)n++;return n},coins:()=>COINS.map(c=>({x:c.x,y:c.y,z:c.z,kind:c.kind,done:!!c.done})),secrets:()=>SECRETS.map(o=>({...o})),props:()=>({props:PROPS.length,deer:DEER.length,hitP:PROPS.filter(p=>p.hit).length,hitD:DEER.filter(d=>d.hit).length,biome:biome.name}),jumps:()=>JUMPS.map(j=>({i:j.i,j:j.j,x:j.x,z:j.z,ux:j.ux,uz:j.uz,L:j.L})),road:i=>[PX[i],PZ[i],RH[i]],put:(x,z,vx,vz)=>{pos.set(x,H(x,z)+R,z);vel.set(vx,0,vz);yaw=camYaw=Math.atan2(vx,vz)},thumb:id=>thumb(byId(id)||byId('silver'),'#1e88e5'),broadcast:startBroadcast,stopBroadcast,bc:()=>BC&&{t:BC.t,done:BC.g.map(o=>!!o.done),lead:BC.g[0].m.position.toArray(),leadV:BC.g[0].rate},trails:()=>TRAILS.map(t=>[t.i,t.j,t.length*2]),ghost:()=>({on:ghostOn,has:!!ghostData,len:ghostData&&ghostData.length,vis:ghost.visible,gp:ghost.position.toArray().map(v=>+v.toFixed(1)),mp:pos.toArray().map(v=>+v.toFixed(1)),state}),rec:()=>rec,get:()=>({x:pos.x,z:pos.z,v:vel.length(),state,runT,cp:cpNext,cps:CPS.length,len:TLEN,road:onRoad,fb:!!(TRK&&TRK.fallback),chain:TRK&&TRK.chain,fam:TRK&&TRK.fam,elev:ELEV,slip,air:airT}),auto,setDay:o=>{dayOff=o;loadDay()},stats:()=>stats};
+window.__dm={oldEarn:()=>OLD_EARN,catalog:()=>ITEMS.map(i=>({id:i.id,k:i.k,cost:i.price?coinCost(i):null,myst:i.myst||null,season:i.season||null,free:!!i.free})),cane:()=>{for(const L of trees.values())for(const t of L)if(t.cane!==undefined)return{x:t.x,z:t.z,broken:!!t.broken};return null},canesBroken:()=>{let n=0;for(const L of trees.values())for(const t of L)if(t.cane!==undefined&&t.broken)n++;return n},coins:()=>COINS.map(c=>({x:c.x,y:c.y,z:c.z,kind:c.kind,done:!!c.done})),secrets:()=>SECRETS.map(o=>({...o})),props:()=>({props:PROPS.length,deer:DEER.length,hitP:PROPS.filter(p=>p.hit).length,hitD:DEER.filter(d=>d.hit).length,biome:biome.name}),jumps:()=>JUMPS.map(j=>({i:j.i,j:j.j,x:j.x,z:j.z,ux:j.ux,uz:j.uz,L:j.L})),road:i=>[PX[i],PZ[i],RH[i]],put:(x,z,vx,vz)=>{pos.set(x,H(x,z)+R,z);vel.set(vx,0,vz);yaw=camYaw=Math.atan2(vx,vz)},thumb:id=>thumb(byId(id)||byId('silver'),'#1e88e5'),broadcast:startBroadcast,stopBroadcast,bc:()=>BC&&{t:BC.t,done:BC.g.map(o=>!!o.done),lead:BC.g[0].m.position.toArray(),leadV:BC.g[0].rate},trails:()=>TRAILS.map(t=>[t.i,t.j,t.length*2]),ghost:()=>({on:ghostOn,has:!!ghostData,len:ghostData&&ghostData.length,vis:ghost.visible,gp:ghost.position.toArray().map(v=>+v.toFixed(1)),mp:pos.toArray().map(v=>+v.toFixed(1)),state}),rec:()=>rec,get:()=>({x:pos.x,z:pos.z,v:vel.length(),state,runT,cp:cpNext,cps:CPS.length,len:TLEN,road:onRoad,fb:!!(TRK&&TRK.fallback),chain:TRK&&TRK.chain,fam:TRK&&TRK.fam,elev:ELEV,slip,air:airT}),auto,setDay:o=>{dayOff=o;loadDay()},stats:()=>stats};
 window.claude?.hot?.snapshot?.(()=>({skin:skinId,trail:trailId}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

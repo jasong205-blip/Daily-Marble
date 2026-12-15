@@ -101,6 +101,19 @@ begin
   update profiles set stats = cur where id = u;
 end $$;
 
+-- ---------- daily coins: finishing today's race pays 30 coins, once a day ----------
+create table if not exists public.daily_rewards(user_id uuid not null references public.profiles on delete cascade, day date not null, primary key(user_id, day));
+alter table public.daily_rewards enable row level security;
+create or replace function public.claim_daily() returns integer language plpgsql security definer set search_path = public as $$
+declare u uuid := _me();
+begin
+  if not exists (select 1 from runs where user_id = u and day = today_ny() and best_t is not null) then return 0; end if;
+  insert into daily_rewards(user_id, day) values (u, today_ny()) on conflict do nothing;
+  if not found then return 0; end if;
+  update profiles set coins = coins + 30 where id = u;
+  return 30;
+end $$;
+
 -- ---------- races ----------
 -- a finish posts the time first; a new personal best must then be backed by its ghost recording
 create or replace function public.submit_run(p_day date, p_t real, p_skin text, p_trail text) returns void language plpgsql security definer set search_path = public as $$
@@ -189,11 +202,11 @@ declare u uuid := _me(); me profiles; roll float := random(); tier text; pick te
 begin
   if p_kind not in ('m','t') then raise exception 'Unknown box'; end if;
   select * into me from profiles where id = u for update;
-  if me.coins < 400 then raise exception 'Not enough coins'; end if;
+  if me.coins < 250 then raise exception 'Not enough coins'; end if;
   tier := case when roll < 0.03 then 'Legendary' when roll < 0.15 then 'Epic' when roll < 0.45 then 'Rare' else 'Common' end;
   select id into pick from items where kind = p_kind and myst = tier order by random() limit 1;
   dup := pick = any(me.owned);
-  update profiles set coins = coins - 400, owned = case when dup then owned else array_append(owned, pick) end where id = u;
+  update profiles set coins = coins - 250, owned = case when dup then owned else array_append(owned, pick) end where id = u;
   insert into box_opens(user_id, kind, item, dup) values (u, p_kind, pick, dup);
   return _wallet(u) || jsonb_build_object('item', pick, 'dup', dup);
 end $$;
@@ -231,6 +244,8 @@ grant execute on function public.get_profile(), public.set_name(text), public.sy
   public.submit_ghost(date,real,jsonb), public.get_lb(int), public.get_ghost(uuid,date), public.get_day_summary(date), public.get_top_ghosts(date,int),
   public.collect_coin(date,int), public.buy_item(text), public.open_box(text), public.save_pixels(int,text) to authenticated;
 revoke execute on function public.grant_coins(uuid,text,text,int) from authenticated;
+grant execute on function public.claim_daily() to authenticated;
+revoke execute on function public.claim_daily() from anon;
 -- helpers are for the functions above only, never called directly by players
 revoke execute on function public._me(), public._in_season(text), public._wallet(uuid), public._name_ok(text), public.grant_coins(uuid,text,text,int) from anon, authenticated;
 grant execute on function public.grant_coins(uuid,text,text,int) to service_role;
