@@ -101,7 +101,7 @@ begin
   update profiles set stats = cur where id = u;
 end $$;
 
--- ---------- daily coins: finishing today's race pays 30 coins, once a day ----------
+-- ---------- daily coins: finishing today's race pays 10 coins, once a day ----------
 create table if not exists public.daily_rewards(user_id uuid not null references public.profiles on delete cascade, day date not null, primary key(user_id, day));
 alter table public.daily_rewards enable row level security;
 create or replace function public.claim_daily() returns integer language plpgsql security definer set search_path = public as $$
@@ -110,8 +110,8 @@ begin
   if not exists (select 1 from runs where user_id = u and day = today_ny() and best_t is not null) then return 0; end if;
   insert into daily_rewards(user_id, day) values (u, today_ny()) on conflict do nothing;
   if not found then return 0; end if;
-  update profiles set coins = coins + 30 where id = u;
-  return 30;
+  update profiles set coins = coins + 10 where id = u;
+  return 10;
 end $$;
 
 -- ---------- races ----------

@@ -399,7 +399,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <h3>Phone</h3>
   <ul class="help" style="margin-top:0"><li><b>Right thumb:</b> hold <b>GAS</b> to roll, slide onto <b>BRAKE</b> to slow down. <b>Left thumb:</b> hold the left or right side of the screen to steer. Tap <b>JUMP</b> to hop.</li></ul>
   <ul class="help">
-    <li><b>Coins:</b> finish today's race for <b>30 coins</b> (once a day), and grab the hidden coins scattered off the road. Spend them on marbles and trails in the Shop.</li>
+    <li><b>Coins:</b> finish today's race for <b>10 coins</b> (once a day) and collect the <b>10 coins</b> on each track: 5 on the road and 5 hidden off it. About 5 days of play buys a marble. Spend them on marbles and trails in the Shop.</li>
     <li>Roll through every <b>cyan checkpoint</b> in order to the <b>yellow finish</b>. A new track arrives every midnight.</li>
     <li><b>Pavement</b> is fastest. <b>Grass</b> is a little slower. Faint <b>dirt trails</b> and rock slabs hide shortcuts, and some maps have a <b>secret</b> nobody will tell you about.</li>
     <li>From December to early January every map is a <b>winter wonderland</b>: watch for reindeer crossing, and feel free to bowl over the snowmen.</li>
@@ -991,9 +991,9 @@ function buildWorld(key){
     {const b=birdMesh('#6b4a30',3.2,true);b.userData.path={cx:(rc()-.5)*200,cz:(rc()-.5)*200,R:90,h:110,sp:.07,a0:0,off:[0,0],fl:2.5,ph:0};world.add(b);BIRDS.push(b)}}
 
   for(const sp of SECRETS){sp.y=H(sp.x,sp.z);const pad=new THREE.Mesh(new THREE.CylinderGeometry(1.8,2,.3,18),new THREE.MeshLambertMaterial({color:new THREE.Color(biome.rock).lerp(new THREE.Color(biome.winter?'#ffffff':biome.g2),.35)}));pad.position.set(sp.x,sp.y+.08,sp.z);pad.receiveShadow=true;world.add(pad)}
-  /* hidden coins: 5 to 10 per map, never on the road. Some sit behind trees, some on hilltops,
+  /* 10 coins per map: 5 hidden off the road and 5 on the road. Some sit behind trees, some on hilltops,
      some in the air over launch rocks or along a secret's flight line. Same spots for everyone. */
-  COINS=[];if(key===todayKey()){const rc2=rng(seed^0x7f4a7c15),want=5+Math.floor(rc2()*6),got=store.get('dm-cg-'+key,[]),cand=[];
+  COINS=[];if(key===todayKey()){const rc2=rng(seed^0x7f4a7c15),want=5,got=store.get('dm-cg-'+key,[]),cand=[];
     const okSpot=(x,z)=>Math.abs(x)<HALF-40&&Math.abs(z)<HALF-40&&fdAt(x,z)>HW+4&&!blockedAt(x,z,0)&&(H(x,z)>waterY+.6||biome.winter);
     const clearOfTrees=(x,z)=>{const ix=Math.floor(x/10),iz=Math.floor(z/10);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=trees.get((ix+a)+','+(iz+b));if(L)for(const t of L)if(Math.hypot(t.x-x,t.z-z)<t.r+1.6)return false}return true};
     for(let k=0;k<400&&cand.length<want*3;k++){const i=Math.floor(rc2()*NS),sd=rc2()<.5?-1:1,off=HW+14+rc2()*30,x=PX[i]+TZ[i]*sd*off,z=PZ[i]-TX[i]*sd*off;if(okSpot(x,z)&&clearOfTrees(x,z))cand.push([x,Math.max(H(x,z),biome.winter?waterY:-1e9)+1.3,z,'woods'])}
@@ -1004,7 +1004,10 @@ function buildWorld(key){
     const uniq=[];for(const c of cand)if(uniq.every(u=>Math.hypot(u[0]-c[0],u[2]-c[2])>25))uniq.push(c);
     const cg=new THREE.CylinderGeometry(.62,.62,.14,28),cm=new THREE.MeshStandardMaterial({color:'#ffd23f',metalness:.9,roughness:.25,emissive:'#7a5200',emissiveIntensity:.6,envMap:envTex});
     uniq.slice(0,want).forEach((c,idx)=>{if(got.includes(idx))return;const m=new THREE.Mesh(cg,cm);m.rotation.x=Math.PI/2;m.position.set(c[0],c[1],c[2]);m.castShadow=shadows;world.add(m);COINS.push({m,idx,x:c[0],y:c[1],z:c[2],kind:c[3]})});
-    COINS.total=Math.min(want,uniq.length);COINS.got=got.length}
+    /* 5 more coins sit on the road itself, spread along the lap and off to one side, so you steer to grab them */
+     for(let k=0;k<5;k++){const idx=5+k,i=Math.min(NS-3,Math.floor(NS*(.12+.17*k+(rc2()-.5)*.06))),dx=PX[i+1]-PX[i],dz=PZ[i+1]-PZ[i],L=Math.hypot(dx,dz)||1,side=(rc2()<.5?-1:1)*(2.2+rc2()*2.6);
+       const x=PX[i]-dz/L*side,z=PZ[i]+dx/L*side;if(got.includes(idx))continue;const m=new THREE.Mesh(cg,cm);m.rotation.x=Math.PI/2;m.position.set(x,RH[i]+1.1,z);m.castShadow=shadows;world.add(m);COINS.push({m,idx,x,y:RH[i]+1.1,z,kind:'road'})}
+     COINS.total=Math.min(want,uniq.length)+5;COINS.got=got.length}
   /* holiday dressing: snowfall, a lit tree at the start, snowmen and presents you can bowl over, and reindeer crossing the road */
   PROPS=[];DEER=[];SNOW=null;XMASB=null;CANES=null;CHIMNEYS=[];SLEIGH=null;
   if(biome.winter){const rw=rng(seed^0x2c1b3c6d);
@@ -1599,15 +1602,19 @@ const ITEMS=[
  T('t-prismwave','Prism Wave',{myst:'Legendary',tp:TP.waves('#ff4d4d','#ffa53d','#ffe14d','#55e07a','#4da3ff','#a46bff'),add:1,w:1.4})
 ];
 /* ---------- economy (Dec 14): a short ladder of achievements, everything else is bought with coins ----------
-   Plain marbles 100 coins (about $1), nicer ones 200-300, the rarest 500 (about $5). Finishing today's race pays 30 coins,
-   so three days of playing buys a marble. Achievements are spaced out: finish 3 races, 10, 25, 50, 100, 500, plus a few for days and streaks. */
+   Plain marbles 100 coins (about $1), nicer ones 200-300, the rarest 500 (about $5). Finishing today's race pays 10 coins and every track hides 10 more,
+   so about five days of playing buys a marble. Achievements are spaced out: finish 3 races, 10, 25, 50, 100, 500, plus a few for days and streaks. */
 const OLD_EARN={};
 const ACH={red:fin(3),soccer:{type:'days',n:3,label:'Race on 3 different days'},blue:fin(10),basket:{type:'streak',n:5,label:'Keep a 5-day streak'},
   green:fin(25),tennis:fin(50),golf:{type:'days',n:14,label:'Race on 14 different days'},champion:{type:'rank',n:1,label:'Finish 1st on a day'},
   black:fin(100),ohdeer:{type:'deer',n:25,label:'Bump into 25 reindeer'},coins100:{type:'coinsFound',n:100,label:'Find 100 hidden coins'},
   days60:{type:'days',n:30,label:'Race on 30 different days'},plat500:fin(500),
   't-jet':fin(15),'t-spark':{type:'streak',n:3,label:'Keep a 3-day streak'},'t-sunset':{type:'days',n:10,label:'Race on 10 different days'},
-  't-winner':{type:'rank',n:3,label:'Finish in the top 3 on a day'},'t-100':fin(100),'t-deer50':{type:'deer',n:50,label:'Bump into 50 reindeer'}};
+  't-winner':{type:'rank',n:3,label:'Finish in the top 3 on a day'},'t-100':fin(100),'t-deer50':{type:'deer',n:50,label:'Bump into 50 reindeer'},
+  /* the hard ones: these keep people coming back for weeks */
+  blaze:{type:'streak',n:10,label:'Keep a 10-day streak'},chrome:{type:'pbs',n:25,label:'Beat your own best 25 times'},cleanline:{type:'clean',n:20,label:'Finish 20 races without touching grass'},
+  skyline:{type:'air',n:6,label:'Spend 6 seconds in the air in one race'},laurel:{type:'rank',n:10,label:'Finish top 10 on a day'},purse:{type:'coinsFound',n:250,label:'Find 250 coins on the tracks'},
+  titan:fin(250),pearl:{type:'days',n:60,label:'Race on 60 different days'},'t-wildfire':{type:'streak',n:14,label:'Keep a 14-day streak'},'t-clean':{type:'clean',n:50,label:'Finish 50 races without touching grass'},'t-300':fin(300)};
 const BASIC=new Set(['white','yellow','orange','purple','green','blue','red','black','tennis','golf','pingpong','soccer','basket']);
 const retier=c=>c<=150?100:c<=200?200:c<=300?300:500;
 for(const it of ITEMS){
@@ -2234,7 +2241,7 @@ function renderPast(){const el=$('pastList');el.textContent='';
    Everything in the shop is priced in coins. Test mode: packs are free and coins live on this device. */
 let coins=store.get('dm-coins',0);
 const coinCost=s=>s.coin||Math.max(50,Math.round(s.price*100/50)*50);
-const BOXCOST=250,DAILY_COINS=30;
+const BOXCOST=250,DAILY_COINS=10;
 const PACKS=[{id:'pack-1',n:100,usd:.99},{id:'pack-2',n:550,usd:4.99,tag:'+10% bonus'},{id:'pack-3',n:1200,usd:9.99,tag:'+20% bonus'},{id:'pack-4',n:2600,usd:19.99,tag:'Best value'}];
 const coinTag=n=>`<i class="cn"></i>${n}`;
 function renderCoins(){for(const id of ['coinN','hCoins'])$(id).textContent=coins;const w=$('shopBody').querySelector('.wallet b');if(w)w.innerHTML=coinTag(coins)}
