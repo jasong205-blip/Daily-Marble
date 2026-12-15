@@ -34,12 +34,13 @@ function tts(text) {
 }
 
 (async () => {
-  let sum, rows, cards = { attempts: [], streaks: [] };
-  if (process.env.FAKE_GHOSTS) { const j = JSON.parse(fs.readFileSync(process.env.FAKE_GHOSTS, 'utf8')); sum = j.summary; rows = j.rows; cards = j.cards || cards }
+  let sum, rows, cards = { attempts: [], streaks: [] }, attempts = [];
+  if (process.env.FAKE_GHOSTS) { const j = JSON.parse(fs.readFileSync(process.env.FAKE_GHOSTS, 'utf8')); sum = j.summary; rows = j.rows; cards = j.cards || cards; attempts = j.attempts || [] }
   else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
     const a = await sb.rpc('get_day_summary', { p_day: DAY }), c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 100 });
     if (a.error || c.error) throw a.error || c.error; sum = a.data; rows = c.data;
-    const k = await sb.rpc('get_day_cards', { p_day: DAY }); if (!k.error && k.data) cards = k.data }
+    const k = await sb.rpc('get_day_cards', { p_day: DAY }); if (!k.error && k.data) cards = k.data;
+    const at = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 400 }); if (!at.error && at.data) attempts = at.data }
   const G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map((r, i) => ({
     d: r.ghost.d, rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: (r.name || 'Racer').slice(0, 16), real: r.best_t }));
   if (G.length < 3) { console.log('Not enough runs for a video on', DAY); fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, skip: true })); return }
@@ -106,7 +107,11 @@ function tts(text) {
     <div class="box" id="bEnd"><b>Race today's<br>new track</b><span>${esc(SITE)}</span><span>free on phone or computer</span></div>
     <div id="wm">${dateLabel}<br>${esc(DOMAIN)}</div>`;
   await p.evaluate((h) => { const d = document.createElement('div'); d.id = 'tt'; d.innerHTML = h.replace(/__SKIN_([\w-]+)__/g, (m, s) => window.__dm.thumb(s)); document.body.append(d) }, html);
-  await p.evaluate(g => window.__dm.broadcast(g), G);
+  /* everyone's best run (top 10 tagged) plus up to 400 of the day's other attempts, finished or not, all at once */
+  const SK = ['silver', 'red', 'blue', 'green', 'yellow', 'orange', 'purple', 'white', 'black', 'azure', 'cherry'];
+  const extra = attempts.filter(a => Array.isArray(a.d) && a.d.length >= 30).map((a, i) => ({ d: a.d, rate: 10, t: (a.d.length / 3 - 1) / 10, skin: SK[i % SK.length], name: '' }));
+  const crowd = [...G.slice(0, 10), ...G.slice(10).map(g => Object.assign({}, g, { tag: null })), ...extra].slice(0, 500);
+  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 10, back: 18, up: 30, look: 12 } }), crowd);
 
   const tmp = path.join(OUT, 'race.part.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
@@ -114,12 +119,13 @@ function tts(text) {
   const lead = W.t, FPS = 30, cues = [];   /* cues: [voice, start seconds] */
   if (V.open) cues.push([V.open, 0.3]);
   let fillAt = TITLE_S + 0.6, fi = 0;   /* keep talking through the race: stat lines back to back, only if each fits before the winner finishes */
-  let f = 0, leadAt = -1, phase = -1, phaseEnd = 0;
+  let f = 0, leadAt = -1, phase = -1, phaseEnd = 0, zoomed = false;
   while (true) {
     await p.evaluate(() => window.__adv(33.333));
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5) } });
     const T = Math.max(0, st.t), sec = f / FPS;
     if (leadAt < 0 && fi < V.fill.length && sec >= fillAt) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2) { cues.push([v, sec]); fillAt = sec + v.d + 0.5 } fi++ }
+    if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 11, up: 13, look: 10 })) }
     if (st.done[0] && leadAt < 0) { leadAt = f; phase = 0; phaseEnd = sec + phases[0][1]; const v = V[phases[0][0]]; if (v) cues.push([v, sec + 0.2]) }
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }
     const ph = phase >= 0 ? phases[phase][0] : '', sinceTop = leadAt >= 0 ? (f - leadAt) / FPS : 0;

@@ -101,6 +101,23 @@ begin
   update profiles set stats = cur where id = u;
 end $$;
 
+-- ---------- every attempt, finished or not, for the nightly "every race" video (kept 10 days) ----------
+create table if not exists public.attempts(id bigserial primary key, user_id uuid not null references public.profiles on delete cascade,
+  day date not null, t real not null, done boolean not null default false, d jsonb not null, created_at timestamptz not null default now());
+create index if not exists attempts_day on public.attempts(day);
+alter table public.attempts enable row level security;
+create or replace function public.submit_attempt(p_day date, p_t real, p_done boolean, p_d jsonb) returns void language plpgsql security definer set search_path = public as $$
+declare u uuid := _me();
+begin
+  if p_day <> today_ny() or jsonb_typeof(p_d) <> 'array' or jsonb_array_length(p_d) > 30000 then return; end if;
+  if (select count(*) from attempts where user_id = u and day = p_day) >= 300 then return; end if;
+  insert into attempts(user_id, day, t, done, d) values (u, p_day, p_t, coalesce(p_done, false), p_d);
+  if random() < 0.01 then delete from attempts where day < today_ny() - 10; end if;
+end $$;
+create or replace function public.get_day_attempts(p_day date, p_limit int default 400) returns table(t real, done boolean, d jsonb)
+language sql stable security definer set search_path = public as $$
+  select t, done, d from attempts where day = p_day order by random() limit least(p_limit, 2000) $$;
+
 -- ---------- daily coins: finishing today's race pays 10 coins, once a day ----------
 create table if not exists public.daily_rewards(user_id uuid not null references public.profiles on delete cascade, day date not null, primary key(user_id, day));
 alter table public.daily_rewards enable row level security;
@@ -247,7 +264,7 @@ grant execute on function public.get_profile(), public.set_name(text), public.sy
   public.submit_ghost(date,real,jsonb), public.get_lb(int), public.get_ghost(uuid,date), public.get_day_summary(date), public.get_top_ghosts(date,int),
   public.collect_coin(date,int), public.buy_item(text), public.open_box(text), public.save_pixels(int,text) to authenticated;
 revoke execute on function public.grant_coins(uuid,text,text,int) from authenticated;
-grant execute on function public.claim_daily() to authenticated;
+grant execute on function public.claim_daily(), public.submit_attempt(date,real,boolean,jsonb) to authenticated;
 revoke execute on function public.claim_daily() from anon;
 -- helpers are for the functions above only, never called directly by players
 revoke execute on function public._me(), public._in_season(text), public._wallet(uuid), public._name_ok(text), public.grant_coins(uuid,text,text,int) from anon, authenticated;
@@ -255,4 +272,5 @@ grant execute on function public.grant_coins(uuid,text,text,int) to service_role
 
 -- the nightly video job (GitHub Actions, using the service key) reads the day's results
 grant execute on function public.get_day_summary(date), public.get_top_ghosts(date,int), public.get_day_cards(date) to service_role;
-revoke execute on function public.get_day_cards(date) from anon, authenticated;
+revoke execute on function public.get_day_cards(date), public.get_day_attempts(date,int) from anon, authenticated;
+grant execute on function public.get_day_attempts(date,int) to service_role;
