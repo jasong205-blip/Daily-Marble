@@ -120,7 +120,7 @@ create or replace function public.submit_run(p_day date, p_t real, p_skin text, 
 declare u uuid := _me(); r runs;
 begin
   if p_day <> today_ny() then raise exception 'Only today''s map counts'; end if;
-  if p_t is null or p_t < 28 or p_t > 900 then raise exception 'Time out of range'; end if;
+  if p_t is null or p_t <= 0 or p_t > 3600 then raise exception 'Time out of range'; end if;
   -- bought, box and Pixel Studio items only show on the board if you really own them
   if not exists (select 1 from items i where i.id = p_skin and i.kind = 'm' and ((i.cost is null and i.myst is null and i.id <> 'pixel')
      or i.id = any(coalesce((select owned from profiles where id = u), '{}'::text[])))) then p_skin := 'silver'; end if;
@@ -135,21 +135,13 @@ begin
 end $$;
 
 create or replace function public.submit_ghost(p_day date, p_t real, p_ghost jsonb) returns void language plpgsql security definer set search_path = public as $$
-declare u uuid := _me(); r runs; n int; i int; px float; pz float; x float; z float; step float; maxstep float := 0;
+-- every finished run counts, shortcuts and all: the game only ends a run after every checkpoint, so the time is
+-- always accepted. The recording is kept for ghosts and the nightly videos.
+declare u uuid := _me(); r runs;
 begin
   select * into r from runs where user_id = u and day = p_day for update;
   if not found or r.pending_t is null or abs(r.pending_t - p_t) > 0.002 then raise exception 'No matching run'; end if;
-  if jsonb_typeof(p_ghost) <> 'array' then raise exception 'Bad ghost'; end if;
-  n := jsonb_array_length(p_ghost);
-  -- ten samples a second, three numbers each: the recording has to be as long as the time claimed
-  if n % 3 <> 0 or n / 3 < floor(p_t * 10) - 3 or n / 3 > ceil(p_t * 10) + 6 then raise exception 'Ghost does not match the time'; end if;
-  for i in 0 .. n/3 - 1 loop
-    x := (p_ghost->>(i*3))::float; z := (p_ghost->>(i*3+2))::float;
-    if i > 0 then step := sqrt((x-px)^2 + (z-pz)^2); if step > maxstep then maxstep := step; end if; end if;
-    px := x; pz := z;
-  end loop;
-  -- nothing in the game moves faster than ~60 m/s, so no step between samples can be longer than 7 m
-  if maxstep > 7 then raise exception 'Ghost moves too fast'; end if;
+  if jsonb_typeof(p_ghost) <> 'array' or jsonb_array_length(p_ghost) > 60000 then p_ghost := '[]'::jsonb; end if;
   update runs set best_t = p_t, pending_t = null, ghost = jsonb_build_object('day', p_day, 't', p_t, 'd', p_ghost), updated_at = now()
   where user_id = u and day = p_day;
 end $$;
@@ -171,6 +163,15 @@ create or replace function public.get_top_ghosts(p_day date, p_limit int default
 language sql stable security definer set search_path = public as $$
   select r.user_id, p.name, r.best_t, r.skin, r.trail, r.ghost from runs r join profiles p on p.id = r.user_id
   where r.day = p_day and r.best_t is not null and r.ghost is not null order by r.best_t limit least(p_limit, 300) $$;
+
+-- stat cards for the nightly talking video: most attempts and longest streaks among the day's racers
+create or replace function public.get_day_cards(p_day date) returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'attempts', (select coalesce(jsonb_agg(x), '[]'::jsonb) from (select coalesce(p.name, 'Racer') as name, r.skin, r.attempts as n
+        from runs r join profiles p on p.id = r.user_id where r.day = p_day and r.attempts > 0 order by r.attempts desc limit 5) x),
+    'streaks', (select coalesce(jsonb_agg(x), '[]'::jsonb) from (select coalesce(p.name, 'Racer') as name, r.skin, (p.stats->>'bestStreak')::int as n
+        from runs r join profiles p on p.id = r.user_id where r.day = p_day and coalesce((p.stats->>'bestStreak')::int, 0) >= 2
+        order by (p.stats->>'bestStreak')::int desc limit 5) x)) $$;
 
 -- ---------- coins and shop ----------
 create or replace function public.collect_coin(p_day date, p_idx int) returns jsonb language plpgsql security definer set search_path = public as $$
@@ -251,4 +252,5 @@ revoke execute on function public._me(), public._in_season(text), public._wallet
 grant execute on function public.grant_coins(uuid,text,text,int) to service_role;
 
 -- the nightly video job (GitHub Actions, using the service key) reads the day's results
-grant execute on function public.get_day_summary(date), public.get_top_ghosts(date,int) to service_role;
+grant execute on function public.get_day_summary(date), public.get_top_ghosts(date,int), public.get_day_cards(date) to service_role;
+revoke execute on function public.get_day_cards(date) from anon, authenticated;

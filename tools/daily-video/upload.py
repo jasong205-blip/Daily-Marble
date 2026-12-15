@@ -1,0 +1,40 @@
+"""Uploads tonight's videos to Supabase Storage (public bucket "daily") for review on /videos.html.
+   daily/<post-date>/<mode>.mp4, daily/<post-date>/videos.json, and daily/index.json (newest first).
+   Also writes data/daily-video.json for the Buffer drafting task.  Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY"""
+import json, os, subprocess, datetime, urllib.request, urllib.error
+URL, KEY = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY']
+OUT = 'out'
+def put(path, data, ctype):
+    req = urllib.request.Request(f'{URL}/storage/v1/object/daily/{path}', data=data, method='POST',
+        headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': ctype, 'x-upsert': 'true', 'cache-control': '60'})
+    with urllib.request.urlopen(req, timeout=300) as r: r.read()
+def load(name):
+    try: return json.load(open(os.path.join(OUT, name)))
+    except Exception: return None
+recap, chase, original = load('daily.json'), load('chase.json'), load('original.json')
+day = next((j['date'] for j in (recap, chase) if j and j.get('date')), None)
+if not day and original and original.get('date'):
+    d = datetime.date.fromisoformat(original['date'])
+    day = (d - datetime.timedelta(days=1)).isoformat() if original.get('format') == 'teaser' else d.isoformat()
+if not day: print('nothing rendered'); raise SystemExit(0)
+post = (datetime.date.fromisoformat(day) + datetime.timedelta(days=1)).isoformat()
+vids = []
+for mode, meta, f in (('recap', recap, 'daily.mp4'), ('chase', chase, 'chase.mp4'), ('original', original, 'original.mp4')):
+    p = os.path.join(OUT, f)
+    if not meta or meta.get('skip') or not os.path.exists(p): print('no', mode); continue
+    if os.path.getsize(p) > 47_000_000:   # free plan limit is 50 MB
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:v', 'libx264', '-crf', '27', '-maxrate', '4M', '-bufsize', '8M', '-preset', 'veryfast',
+                        '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', p + '.small.mp4'], check=True); os.replace(p + '.small.mp4', p)
+    put(f'{post}/{mode}.mp4', open(p, 'rb').read(), 'video/mp4')
+    vids.append({'mode': mode, 'title': meta.get('title') or 'Every race from yesterday', 'caption': meta.get('caption', ''),
+                 'url': f'{URL}/storage/v1/object/public/daily/{post}/{mode}.mp4'})
+    print('uploaded', mode)
+put(f'{post}/videos.json', json.dumps({'date': post, 'race_day': day, 'videos': vids}, indent=2).encode(), 'application/json')
+try:
+    with urllib.request.urlopen(f'{URL}/storage/v1/object/public/daily/index.json', timeout=30) as r: idx = json.loads(r.read())
+except Exception: idx = []
+idx = [post] + [d for d in idx if d != post]
+put('index.json', json.dumps(idx[:60]).encode(), 'application/json')
+os.makedirs('data', exist_ok=True)
+json.dump({'date': post, 'race_day': day, 'posted': False, 'videos': vids}, open('data/daily-video.json', 'w'), indent=2)
+print('post date', post, len(vids), 'videos')

@@ -1,5 +1,5 @@
-# Every night after midnight (New York), render "every Daily Marble race from yesterday",
-# upload it to Supabase Storage (public "daily" bucket) and record the caption in data/daily-video.json.
+# Every night after midnight (New York), render three TikToks (talking recap, Top 100 with game sounds, daily original),
+# upload them to Supabase Storage (public "daily" bucket) for review at /videos.html, and record captions in data/daily-video.json.
 # A Claude scheduled task then turns it into a TikTok draft in Buffer for approval.
 # Repo secrets needed: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY. Repo variable: SITE_DOMAIN.
 name: Daily video
@@ -17,7 +17,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,34 +27,42 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy
           npm i --no-save playwright@1.48.2 @supabase/supabase-js@2.45.4
           npx playwright install --with-deps chromium
+          pip install --quiet kokoro-onnx==0.6.1 soundfile
+          mkdir -p voice && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sSL -o voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
       - name: Build site
         run: python3 build.py
-      - name: Render
+      - name: "Video 1: talking recap (narrator voice)"
+        continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.netlify.app' }}
           DAY: ${{ github.event.inputs.day }}
+          KOKORO_DIR: voice
+          VOICE: ${{ vars.VOICE || 'am_adam' }}
         run: node tools/daily-video/render.js
-      - name: Upload video
+      - name: "Video 2: Top 100 with game sounds"
+        continue-on-error: true
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: |
-          if [ ! -f out/daily.mp4 ]; then echo "no video today"; exit 0; fi
-          # Supabase free plan takes files up to 50 MB: shrink if needed
-          if [ $(stat -c%s out/daily.mp4) -gt 47000000 ]; then
-            ffmpeg -y -loglevel error -i out/daily.mp4 -c:v libx264 -crf 27 -maxrate 4M -bufsize 8M -preset veryfast -pix_fmt yuv420p -c:a copy -movflags +faststart out/small.mp4 && mv out/small.mp4 out/daily.mp4
-          fi
-          ls -la out/daily.mp4
-          DAY=$(python3 -c "import json;print(json.load(open('out/daily.json'))['date'])")
-          curl --fail-with-body -X POST "$SUPABASE_URL/storage/v1/object/daily/$DAY.mp4" \
-            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "Content-Type: video/mp4" -H "x-upsert: true" --data-binary @out/daily.mp4
-          python3 - <<'PY'
-          import json,os
-          d=json.load(open('out/daily.json'));d['video_url']=os.environ['SUPABASE_URL']+'/storage/v1/object/public/daily/'+d['date']+'.mp4';d['posted']=False
-          os.makedirs('data',exist_ok=True);json.dump(d,open('data/daily-video.json','w'),indent=2)
-          PY
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.netlify.app' }}
+          DAY: ${{ github.event.inputs.day }}
+        run: node tools/daily-video/chase.js
+      - name: "Video 3: daily original (changes by weekday)"
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.netlify.app' }}
+          DAY: ${{ github.event.inputs.day }}
+          MODE: original
+        run: node tools/daily-video/clips.js
+      - name: Upload for review
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 tools/daily-video/upload.py
       - name: Save caption
         run: |
           git config user.name "daily-video-bot"; git config user.email "actions@users.noreply.github.com"

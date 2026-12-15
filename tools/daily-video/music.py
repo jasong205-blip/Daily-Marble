@@ -1,5 +1,6 @@
 import numpy as np, wave
-sr=44100;dur=46.0;N=int(sr*dur);L=np.zeros(N);rng=np.random.default_rng(11)
+import sys
+sr=44100;dur=float(sys.argv[2]) if len(sys.argv)>2 else 46.0;N=int(sr*dur);L=np.zeros(N);rng=np.random.default_rng(11)
 bpm=78;s16=60/bpm/4
 def add(sig,t,g=1.0):
     i=int(t*sr)

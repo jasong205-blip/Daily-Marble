@@ -9,3 +9,6 @@ ghosts, hidden shortcuts and coins, cosmetics (marbles, contrails, Pixel Studio)
 - `.github/workflows/daily-video.yml`: runs the renderer every night.
 
 See **SETUP.md** for going live.
+
+## Credits
+- Narrator voice in the nightly talking video: Kokoro-82M text-to-speech (Apache 2.0), run with kokoro-onnx (MIT).

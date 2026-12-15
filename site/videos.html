@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Daily Marble videos</title>
+<style>
+:root{--ink:#1b2350;--soft:#5d6585;--line:#e3e0d8;--bg:#fbf7f0;--orange:#ff5a3c;--green:#17a560}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px max(16px,4vw) 8px}h1{margin:0;font:900 30px/1.1 system-ui;letter-spacing:-.02em}header p{margin:6px 0 0;color:var(--soft);font-size:14px}
+main{padding:8px max(16px,4vw) 40px;display:grid;gap:26px}
+.day h2{margin:0 0 10px;font-size:18px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;min-width:0}
+.card video{width:100%;aspect-ratio:9/16;background:#111;border-radius:8px}
+.tag{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--orange)}
+.card h3{margin:0;font-size:16px}.cap{font-size:13px;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns a,.btns button{flex:1 1 auto;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:800 13px system-ui;color:var(--ink);text-decoration:none;display:grid;place-items:center;cursor:pointer;padding:0 10px}
+.btns .dl{background:var(--ink);color:#fff;border-color:var(--ink)}
+.none{color:var(--soft);font-size:14px;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px}
+</style></head><body>
+<header><h1>Daily Marble videos</h1><p>Three new TikToks every night: a talking recap with a narrator, a satisfying Top 100 with game sounds only, and an original that changes each day. Watch them, then download and post the ones you approve. This page isn't linked anywhere.</p></header>
+<main id="list"><p class="none">Loading&hellip;</p></main>
+<script src="/config.js"></script>
+<script>
+{
+const NAMES={recap:'1 · Talking recap (voice)',chase:'2 · Top 100 (game sounds)',original:'3 · Daily original'};
+const list=document.getElementById('list');
+const base=window.DM_SUPABASE&&window.DM_SUPABASE.url?window.DM_SUPABASE.url+'/storage/v1/object/public/daily/':null;
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+async function load(){
+  if(!base){list.innerHTML='';list.append(el('p','none','The site is not connected to Supabase.'));return}
+  let idx=[];try{const r=await fetch(base+'index.json?'+Date.now());if(r.ok)idx=await r.json()}catch(e){}
+  list.innerHTML='';
+  if(!Array.isArray(idx)||!idx.length){list.append(el('p','none','No videos yet. They appear here after the nightly run.'));return}
+  for(const day of idx.slice(0,14)){
+    const sec=el('section','day');sec.append(el('h2',null,'To post on '+new Date(day+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})));
+    const row=el('div','row');sec.append(row);list.append(sec);
+    let man=null;try{const r=await fetch(base+day+'/videos.json?'+Date.now());if(r.ok)man=await r.json()}catch(e){}
+    const vids=(man&&man.videos)||[];
+    if(!vids.length){row.append(el('p','none','Nothing for this day.'));continue}
+    for(const v of vids){
+      const c=el('div','card');c.append(el('span','tag',NAMES[v.mode]||v.mode),el('h3',null,v.title||''));
+      const url=base+day+'/'+v.mode+'.mp4';
+      const vid=document.createElement('video');vid.controls=true;vid.preload='metadata';vid.playsInline=true;vid.src=url;c.append(vid);
+      c.append(el('p','cap',v.caption||''));
+      const b=el('div','btns');const a=el('a','dl','Download');a.href=url;a.download='daily-marble-'+day+'-'+v.mode+'.mp4';
+      const cp=el('button',null,'Copy caption');cp.onclick=async()=>{try{await navigator.clipboard.writeText(v.caption||'');cp.textContent='Copied'}catch(e){cp.textContent='Copy failed'}setTimeout(()=>cp.textContent='Copy caption',1500)};
+      b.append(a,cp);c.append(b);row.append(c)}
+  }
+}
+load();
+}
+</script>
+</body></html>
