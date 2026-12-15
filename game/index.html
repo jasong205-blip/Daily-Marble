@@ -219,6 +219,7 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .champ{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fff4d1;font-weight:800;font-size:13px;line-height:1.3}
 .champ small{display:block;color:var(--soft);font-weight:700}
 .champ .btn{width:auto;min-height:36px;padding:0 12px;background:var(--gold);color:#13232b;white-space:nowrap}
+.themetip{display:block;margin-top:3px;font-weight:700}
 .theme{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;background:#7b5cff;color:#fff;font-weight:900;font-size:11px;letter-spacing:.04em}
 .ask{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#eef4ff;color:#13232b;font-weight:800;font-size:14px;line-height:1.35;text-align:left}
 .ask small{display:block;font-weight:700;color:#4a5560;margin-top:2px}
@@ -420,7 +421,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
     <li><b>Coins:</b> finish today's race for <b>10 coins</b> (once a day) and collect the <b>10 coins</b> on each track: 5 on the road and 5 hidden off it. About 5 days of play buys a marble. Spend them on marbles and trails in the Shop.</li>
     <li>Roll through every <b>cyan checkpoint</b> in order to the <b>yellow finish</b>. A new track arrives every midnight.</li>
     <li><b>Pavement</b> is fastest. <b>Grass</b> is a little slower. Faint <b>dirt trails</b> and rock slabs hide shortcuts, and some maps have a <b>secret</b> nobody will tell you about.</li>
-    <li><b>Blue boost pads</b> fire you forward. Some days have a <b>BIG JUMP</b> ramp: hit it flat out to fly across a bend, or come up short. Watch out for <b>rolling obstacles</b>, and every <b>Saturday and Sunday</b> is a themed track.</li>
+    <li>Every so often a track has <b>something extra</b>, like blue boost pads or a big jump ramp. The menu tells you when it does.</li>
     <li>From December to early January every map is a <b>winter wonderland</b>: watch for reindeer crossing, and feel free to bowl over the snowmen.</li>
     <li>Take a tight corner too fast and you <b>slide wide</b>: ease off, brake, or cut across.</li>
     <li><b>Smooth pale rocks</b> launch you if you hit them fast. <b>Dark jagged boulders</b> and trees stop you. Water sends you back to your last checkpoint.</li>
@@ -492,21 +493,34 @@ const BIOMES=[
 /* holiday season: every map from Dec 1 to Jan 6 is a snowy wonderland with reindeer and snowmen */
 const WINTER={name:'Winter Wonderland',winter:1,fw:[0,0,0,0,0],grip:.86,top:'#4f8bd0',sky:'#e6f0fa',sunC:'#fff2dc',g1:'#f3f7fb',g2:'#dde8f1',g3:'#ffffff',dirt:'#c4d2de',rock:'#8a94a0',peak:'#ffffff',shore:'#e4ecf3',water:'#78b2dc',pine:'#2b5a44',leaf:['#2f5a46'],trunk:'#4a3a2c',flower:['#ffffff'],pines:1,snowLine:-999};
 const isHoliday=key=>{const[,m,d]=key.split('-').map(Number);return m===12||(m===1&&d<=6)};
-/* extras that change day to day, from Dec 16 2026 on (earlier maps stay exactly as they were raced):
-   boost pads, a risky big jump, rolling obstacles, a rotating cast of things to bowl over and animals
-   crossing, and a themed track every Saturday and Sunday */
+/* extras that change day to day, rolled out slowly so new players aren't overwhelmed:
+   each new thing debuts on its own day, and any day has at most ONE extra (plenty of days have none).
+   Maps before Dec 16 2026 stay exactly as they were raced. */
 const FEAT_FROM='2026-12-16';
+const ROLLOUT=[['2026-12-16','boost'],['2026-12-19','guest'],['2026-12-23','bigjump'],['2026-12-28','herd'],['2027-01-03','rollers'],['2027-01-16','theme']];
+const EXTRA_INFO={boost:['Boost pads','Roll over the blue arrows for a burst of speed.'],guest:['Bowling day','Knock over the things along the road.'],
+  bigjump:['Big jump','Hit the orange ramp flat out to fly across a bend.'],herd:['Animal crossing','Watch out for animals wandering across the road.'],
+  rollers:['Rolling obstacles','Big balls roll across the road. Time your pass.'],theme:['Weekend special','']};
 const THEMES=[{id:'boost',name:'Boost Bonanza',sub:'Boost pads all over the track'},{id:'obstacle',name:'Obstacle Course',sub:'Rolling obstacles and plenty to bowl over'},{id:'air',name:'Big Air',sub:'A huge risky jump and extra boost pads'}];
 function dayFeatures(key,seed,winter){if(key<FEAT_FROM)return null;
   const r=rng(seed^0x1656667b),dow=new Date(key+'T12:00:00').getDay(),pick=a=>a[Math.floor(r()*a.length)];
-  const f={theme:null,boost:r()<.55?3+Math.floor(r()*2):0,rollers:r()<.4?2:0,bigjump:r()<.45,guest:null,guestN:0,herd:null,snowmen:r()<.75,gifts:r()<.6};
+  const f={theme:null,extra:null,debut:false,boost:0,rollers:0,bigjump:false,guest:null,guestN:0,herd:winter?'deer':null,snowmen:true,gifts:true};
+  const open=ROLLOUT.filter(x=>x[0]<=key).map(x=>x[1]),debut=ROLLOUT.find(x=>x[0]===key);
   const gp=winter?['penguin','gnome','penguin','hay','cone']:['cone','hay','barrel','gnome','duck',...(biomeFor(key,seed).name==='Autumn Valley'?['pumpkin','pumpkin']:[]),...(biomeFor(key,seed).name==='Golden Hills'?['beachball','beachball']:[])];
-  if(r()<.7){f.guest=pick(gp);f.guestN=12+Math.floor(r()*7)}
-  {const u=r();f.herd=winter?(u<.6?'deer':u<.85?'moose':null):(u<.3?'sheep':u<.5?'moose':u<.65?'deer':null)}
-  if(dow===0||dow===6){f.theme=pick(THEMES);
-    if(f.theme.id==='boost'){f.boost=7;f.rollers=0}
-    else if(f.theme.id==='obstacle'){f.rollers=4;f.boost=2;if(!f.guest){f.guest=pick(gp)}f.guestN=20}
-    else{f.bigjump=true;f.boost=4;f.rollers=0}}
+  let x=null;
+  if(debut)x=debut[1];
+  else if(open.includes('theme')&&(dow===0||dow===6))x='theme';
+  else{const pool=open.filter(k=>k!=='theme');if(pool.length&&r()<.6)x=pick(pool)}
+  f.extra=x;f.debut=!!debut;
+  if(x==='boost')f.boost=3+Math.floor(r()*2);
+  else if(x==='guest'){f.guest=pick(gp);f.guestN=12+Math.floor(r()*7)}
+  else if(x==='bigjump')f.bigjump=true;
+  else if(x==='herd')f.herd=winter?'moose':pick(['sheep','moose','deer']);
+  else if(x==='rollers')f.rollers=2;
+  else if(x==='theme'){f.theme=pick(THEMES);
+    if(f.theme.id==='boost')f.boost=7;
+    else if(f.theme.id==='obstacle'){f.rollers=3;f.guest=pick(gp);f.guestN=18}
+    else{f.bigjump=true;f.boost=3}}
   return f}
 const biomeFor=(key,seed)=>isHoliday(key)?WINTER:BIOMES[seed%BIOMES.length];
 
@@ -1861,7 +1875,7 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};NET.call('submit_attempt',{...base,p_ev:evPack()}).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
@@ -2463,7 +2477,8 @@ function refreshMenu(){const d=dayDate(),today=dayOff===0;
   $('mNo').textContent='#'+mapNo(d);$('mCountL').textContent=today?'New map in':'Mode';tickCountdown();
   $('trkName').textContent=biome.name;
   $('trkSub').textContent=(TRK?TRK.fam:'Flow')+' · '+(TLEN/1000).toFixed(1)+' km · '+(CPS.length-1)+' checkpoints';
-  const g=biome.grip||1;$('trkCond').innerHTML='';$('trkCond').textContent=ELEV+' · '+(g<.85?'icy, low grip':g<1?'slightly loose':'good grip')+((TRAILS.length+JUMPS.length)?' · '+(TRAILS.length+JUMPS.length)+' hidden shortcut'+(TRAILS.length+JUMPS.length>1?'s':''):'')+(COINS.total?' · coins found '+COINS.got+'/'+COINS.total:'');if(FE&&FE.theme){const th=document.createElement('span');th.className='theme';th.textContent='Weekend: '+FE.theme.name;$('trkCond').append(document.createElement('br'),th)}renderCoins();
+  const g=biome.grip||1;$('trkCond').innerHTML='';$('trkCond').textContent=ELEV+' · '+(g<.85?'icy, low grip':g<1?'slightly loose':'good grip')+((TRAILS.length+JUMPS.length)?' · '+(TRAILS.length+JUMPS.length)+' hidden shortcut'+(TRAILS.length+JUMPS.length>1?'s':''):'')+(COINS.total?' · coins found '+COINS.got+'/'+COINS.total:'');if(FE&&FE.extra&&!(FE.extra==='bigjump'&&!BIGJ)){const info=FE.theme?[FE.theme.name,FE.theme.sub+'.']:EXTRA_INFO[FE.extra],th=document.createElement('span');th.className='theme';
+    th.textContent=(FE.debut?'New today: ':FE.theme?'Weekend: ':'Today: ')+info[0];const tip=document.createElement('small');tip.className='themetip';tip.textContent=info[1];$('trkCond').append(document.createElement('br'),th,tip)}renderCoins();
   drawThumb();
   $('sBest').textContent=fmt(bestOf(dayKey));
   if(document.activeElement!==$('nameIn'))$('nameIn').value=myName;
