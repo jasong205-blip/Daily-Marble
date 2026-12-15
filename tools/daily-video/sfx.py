@@ -1,5 +1,5 @@
-"""Game sounds for the satisfying chase video, made from the frame events chase.js records.
-   rumble that follows the leader's speed + a crisp click per checkpoint pass + a pop per finish + a start beep.
+"""Game sounds for the satisfying chase video, made from the frame events chase.js records:
+   a crisp click per checkpoint pass, a pop per finish and a start beep.
    usage: python3 sfx.py events.json out.wav"""
 import json, sys, wave, numpy as np
 ev = json.load(open(sys.argv[1])); sr = 44100; fps = 30; N = int(len(ev) / fps * sr) + sr
@@ -10,15 +10,7 @@ def add(sig, at, g=1.0):
     if i < 0 or i >= N: return
     j = min(N, i + len(sig)); out[i:j] += sig[:j - i] * g
 
-# rolling rumble: low-passed noise whose brightness and level follow speed, plus a soft hum
-v = np.array([e['v'] for e in ev], float); vs = np.interp(np.arange(N) / sr * fps, np.arange(len(v)), v)
-noise = rng.standard_normal(N); y = np.zeros(N); a = 0.0; acc = 0.0
-cut = 0.01 + np.clip(vs / 45, 0, 1) * 0.06
-for k in range(N):
-    acc += cut[k] * (noise[k] - acc); y[k] = acc
-lvl = np.clip(vs / 40, 0, 1) ** 1.2
-ph = np.cumsum(2 * np.pi * (38 + vs * 1.6) / sr)
-out += (y * 1.6 + np.sin(ph) * 0.05) * lvl * 0.5
+# (no rumble: just clean clicks, pops and beeps; chase.js lays quiet lo-fi music underneath)
 
 def click(freq):
     n = int(0.012 * sr); t = np.arange(n) / sr

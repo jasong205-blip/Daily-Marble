@@ -51,15 +51,15 @@ function tts(text) {
 
   /* ---------- the narration ---------- */
   const V = {
-    open: tts(`Here's every Daily Marble race from yesterday. ${n2(racers)} ${racers === 1 ? 'player' : 'players'} started ${n2(races)} races on the same track.`),
-    mid: tts(`Everyone gets one new track a day, and only your best time counts.`),
+    open: tts(`Here's every single race from yesterday's track, all at once. ${n2(racers)} ${racers === 1 ? 'player' : 'players'} raced it ${n2(races)} times.`),
+    mid: tts(`Everyone races the exact same track, and only your best time counts.`),
     top: tts(`${W.name} took first with ${say(W.real)}.` + (S ? ` ${S.name} was just ${(S.real - W.real).toFixed(2)} seconds behind.` : '')),
     att: att.length ? tts(`${att[0].name} raced it ${n2(att[0].n)} times.` + (att[0].n >= 50 ? ' That is dedication.' : '')) : null,
     stk: stk.length ? tts(`And ${stk[0].name} has the longest streak, ${stk[0].n} days in a row.`) : null,
-    end: tts(`Today's track is live now. Link in bio.`)
+    end: tts(`Today's new track is live. Race it at ${SITE.replace(/dailymarble/i, 'daily marble').replace(/\./g, ' dot ')}.`)
   };
   const slot = (v, min) => Math.max(min, v ? v.d + 0.6 : 0);
-  const phases = [['top', slot(V.top, 4)], ...(att.length ? [['att', slot(V.att, 3.5)]] : []), ...(stk.length ? [['stk', slot(V.stk, 3.5)]] : []), ['end', slot(V.end, 3)]];
+  const phases = [['top', slot(V.top, 4)], ...(att.length ? [['att', slot(V.att, 3.5)]] : []), ...(stk.length ? [['stk', slot(V.stk, 3.5)]] : []), ['end', slot(V.end, 3.5)]];
   const TITLE_S = Math.max(3.5, V.open ? V.open.d + 0.4 : 0);
 
   const css = `#tops,#hud,#done,#menu,#intro,#ctlTip,#touch,#count,.panel{display:none!important}
@@ -90,11 +90,11 @@ function tts(text) {
   if (off) { await p.evaluate(o => window.__dm.setDay(-o), off); for (let i = 0; i < 90; i++) { await p.evaluate(() => window.__adv(33.33)); await p.waitForTimeout(30) } }
   await p.addStyleTag({ content: css });
   const card = (x, label) => `<div class="cd"><div class="im"><i class="ball" style="__SKIN_${esc(x.skin || 'silver')}__"></i></div><b>${esc(x.name)}</b><span>${label}</span></div>`;
-  let html = `<div id="tTitle"><b>Every Daily Marble race<br>from yesterday</b><span>${n2(races)} races started</span></div><div id="tTimer">0:00.000</div>
+  let html = `<div id="tTitle"><b>Every race from<br>yesterday's track</b><span>${n2(racers)} players &middot; ${n2(races)} races</span></div><div id="tTimer">0:00.000</div>
     <div class="box" id="bTop"><div class="h">TOP 5</div><div class="cards">${G.slice(0, 5).map((g, i) => card(g, '#' + (i + 1) + '<br>' + fmt(g.real))).join('')}</div></div>
     <div class="box" id="bAtt"><div class="h">MOST ATTEMPTS</div><div class="cards">${att.map(x => card(x, n2(x.n))).join('')}</div></div>
     <div class="box" id="bStk"><div class="h">LONGEST STREAK</div><div class="cards">${stk.map(x => card(x, x.n + ' DAYS')).join('')}</div></div>
-    <div class="box" id="bEnd"><b>Play today's map</b><span>${esc(SITE)}</span><span>phone or computer</span></div>
+    <div class="box" id="bEnd"><b>Race today's<br>new track</b><span>${esc(SITE)}</span><span>free on phone or computer</span></div>
     <div id="wm">${dateLabel}<br>${esc(DOMAIN)}</div>`;
   await p.evaluate((h) => { const d = document.createElement('div'); d.id = 'tt'; d.innerHTML = h.replace(/__SKIN_([\w-]+)__/g, (m, s) => window.__dm.thumb(s)); document.body.append(d) }, html);
   await p.evaluate(g => window.__dm.broadcast(g), G);

@@ -63,7 +63,7 @@ const n2 = (n) => Number(n).toLocaleString('en-US');
     <div id="pad"><i class="u">&#9650;</i><i class="l">&#9664;</i><i class="d">&#9660;</i><i class="r">&#9654;</i></div>
     <div id="spd"><small>SPEED</small><b id="sv">0</b><small>KM/H</small><div class="bar"><i id="sb"></i></div></div>
     <div id="t5"><div class="h">TOP 5</div><div class="cards">${G.slice(0, 5).map((g, i) => `<div class="cd"><div class="im"><i class="ball" style="__SKIN_${esc(g.skin)}__"></i></div><b>${esc(g.name)}</b><span>#${i + 1} ${fmt(g.real)}</span></div>`).join('')}</div></div>
-    <div id="end"><b>Play today's map</b><span>${esc(SITE)}</span><span>phone or computer</span></div>
+    <div id="end"><b>Race today's<br>new track</b><span>${esc(SITE)}</span><span>free on phone or computer</span></div>
     <div id="wm">${dateLabel}<br>${esc(SITE.toUpperCase())}</div>`;
   await p.evaluate((h) => { const d = document.createElement('div'); d.id = 'ov'; d.innerHTML = h.replace(/__SKIN_([\w-]+)__/g, (m, s) => window.__dm.thumb(s)); document.body.append(d) }, html);
   await p.evaluate(g => window.__dm.broadcast(g, { view: { back: 10, up: 8.5, look: 12 } }), G.slice(0, 100));
@@ -100,7 +100,9 @@ const n2 = (n) => Number(n).toLocaleString('en-US');
   const ev = path.join(OUT, 'chase-events.json'), wav = path.join(OUT, 'chase.wav');
   fs.writeFileSync(ev, JSON.stringify(track));
   execFileSync('python3', [path.join(__dirname, 'sfx.py'), ev, wav]);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, 'chase.mp4')]);
+  const mus = path.join(OUT, 'chase-music.wav'); execFileSync('python3', [path.join(__dirname, 'music.py'), mus, String(Math.ceil(f / FPS + 1))]);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', wav, '-i', mus, '-filter_complex', `[1:a]volume=1.0[s];[2:a]volume=0.35[m];[s][m]amix=inputs=2:normalize=0:duration=first,afade=t=out:st=${Math.max(0, f / FPS - 1.2).toFixed(2)}:d=1.2[a]`,
+    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, 'chase.mp4')]);
   fs.unlinkSync(tmp);
   const caption = `Daily Marble top ${N}: the best ${N} runs from ${n2(races)} attempts yesterday, all at once. ${W.name} took it with ${fmt(W.real)}. New track every day, free on phone or computer. #dailymarble #marblerace #satisfying #asmr #gaming`;
   fs.writeFileSync(path.join(OUT, 'chase.json'), JSON.stringify({ mode: 'chase', date: DAY, title: `Top ${N} (game sounds, no voice)`, caption }, null, 2));

@@ -2056,15 +2056,25 @@ async function connect(){
   const timer=setTimeout(()=>{if(lbState==='loading'){lbState='slow';refreshBoards()}},10000);
   db.collection('lb').onSnapshot(snap=>{
     lbDocs=new Map(snap.docs.map(d=>[d.id,d.data()]));
-    if(!snap.metadata.fromCache){clearTimeout(timer);lbState='live';syncRank()}
+    if(!snap.metadata.fromCache){clearTimeout(timer);lbState='live';syncRank();resendBest()}
     refreshBoards()},
     ()=>{clearTimeout(timer);lbState='error';refreshBoards()})}
+/* if this device has a faster time today than the leaderboard shows (for example one the server turned away earlier),
+   send it again, with its recording. Tried a few times per page load at most. */
+let resendTries=0;
+function resendBest(){
+  if(!myId||resendTries>=3||Date.now()-lastPostAt<60000)return;const k=todayKey(),mine=store.get('dm-best-'+k,null),rec=store.get('dm-ghost-'+k,null);
+  if(typeof mine!=='number'||!Array.isArray(rec)||rec.length<9)return;
+  const me=lbDocs.get(myId),dk=me&&me.days&&Object.keys(me.days).find(x=>x.slice(0,10)===k),srv=dk&&me.days[dk].t;
+  if(typeof srv==='number'&&srv<=mine+1e-3)return;
+  resendTries++;postResult(mine,rec)}
 function syncRank(){
   if(!myId)return;const me=lbDocs.get(myId);if(!me||!me.days)return;const today=todayKey();let best=stats.rank;
   for(const k of Object.keys(me.days)){if(k>=today)continue;const i=board(k).findIndex(e=>isMe(e.id));if(i>=0&&(best==null||i+1<best))best=i+1}
   if(best!==stats.rank){stats.rank=best;store.set('dm-stats',stats)}}
+let lastPostAt=0;
 function postResult(t,ghostRec){
-  if(!db||!myId||dayKey!==todayKey())return;
+  if(!db||!myId||dayKey!==todayKey())return;lastPostAt=Date.now();
   const k=dayKey,sk=skinId,tr=trailId;
   wq=wq.then(async()=>{
     const ref=db.doc('lb/'+myId),snap=await ref.get();
@@ -2072,7 +2082,7 @@ function postResult(t,ghostRec){
     days[k]={t:typeof o.t==='number'?Math.min(o.t,t):t,n:(+o.n||0)+1,skin:sk,trail:tr};
     const newBest=days[k].t===t,nm=myName||(typeof d.name==='string'?d.name:'');await ref.set(nm?{days,name:nm}:{days});postNote='';
     if(newBest&&ghostRec){const d10=[];for(let i=0;i<ghostRec.length;i+=9)d10.push(Math.round(ghostRec[i]*10)/10,Math.round(ghostRec[i+1]*10)/10,Math.round(ghostRec[i+2]*10)/10);await db.doc('gh/'+myId).set({day:k,t,d:d10})}}).catch(e=>{
-    postNote=e&&e.code==='invalid_argument'?'Your time stays on this device: posting needs Contributor access to the game.':'Your time could not be posted right now.';if(NET)coinToast('Your time was not saved: '+((e&&e.message)||'connection problem'));refreshBoards()})}
+    postNote=e&&e.code==='invalid_argument'?'Your time stays on this device: posting needs Contributor access to the game.':'Your time could not be posted right now.';if(NET&&!/No matching run/.test((e&&e.message)||''))coinToast('Your time was not saved: '+((e&&e.message)||'connection problem'));refreshBoards()})}
 async function names(ids){
   let ps={};const others=ids.filter(i=>!isMe(i)&&!i.startsWith('bot-')&&!(lbDocs.get(i)&&lbDocs.get(i).name));
   if(usr&&others.length){try{ps=await usr.profiles(others)}catch(e){}}
