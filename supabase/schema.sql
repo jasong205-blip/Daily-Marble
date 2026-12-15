@@ -171,7 +171,9 @@ create or replace function public.get_day_cards(p_day date) returns jsonb langua
         from runs r join profiles p on p.id = r.user_id where r.day = p_day and r.attempts > 0 order by r.attempts desc limit 5) x),
     'streaks', (select coalesce(jsonb_agg(x), '[]'::jsonb) from (select coalesce(p.name, 'Racer') as name, r.skin, (p.stats->>'bestStreak')::int as n
         from runs r join profiles p on p.id = r.user_id where r.day = p_day and coalesce((p.stats->>'bestStreak')::int, 0) >= 2
-        order by (p.stats->>'bestStreak')::int desc limit 5) x)) $$;
+        order by (p.stats->>'bestStreak')::int desc limit 5) x),
+    'coins', (select count(*) from coin_pickups c where c.day = p_day),
+    'newPlayers', (select count(*) from runs r join profiles p on p.id = r.user_id where r.day = p_day and (p.created_at at time zone 'America/New_York')::date = p_day)) $$;
 
 -- ---------- coins and shop ----------
 create or replace function public.collect_coin(p_day date, p_idx int) returns jsonb language plpgsql security definer set search_path = public as $$

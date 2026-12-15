@@ -52,12 +52,21 @@ function tts(text) {
   /* ---------- the narration ---------- */
   const V = {
     open: tts(`Here's every single race from yesterday's track, all at once. ${n2(racers)} ${racers === 1 ? 'player' : 'players'} raced it ${n2(races)} times.`),
-    mid: tts(`Everyone races the exact same track, and only your best time counts.`),
+    fill: [],
     top: tts(`${W.name} took first with ${say(W.real)}.` + (S ? ` ${S.name} was just ${(S.real - W.real).toFixed(2)} seconds behind.` : '')),
-    att: att.length ? tts(`${att[0].name} raced it ${n2(att[0].n)} times.` + (att[0].n >= 50 ? ' That is dedication.' : '')) : null,
-    stk: stk.length ? tts(`And ${stk[0].name} has the longest streak, ${stk[0].n} days in a row.`) : null,
+    att: att.length ? tts(`Here's who played it the most.`) : null,
+    stk: stk.length ? tts(`And the longest streaks.`) : null,
     end: tts(`Today's new track is live. Race it at ${SITE.replace(/dailymarble/i, 'daily marble').replace(/\./g, ' dot ')}.`)
   };
+  { const t10 = G.slice(0, 10), avg = racers ? races / racers : 0, lines = [];
+    lines.push(`Everyone races the exact same track, and only your best time counts.`);
+    if (att.length) lines.push(`${att[0].name} played it ${n2(att[0].n)} times.` + (att[1] ? ` ${att[1].name} wasn't far off with ${n2(att[1].n)}.` : ''));
+    if (avg >= 2) lines.push(`The average player tried ${avg.toFixed(0)} times.`);
+    if (cards.coins) lines.push(`Players found ${n2(cards.coins)} hidden coins on this track.`);
+    if (t10.length >= 5) lines.push(`The top ${t10.length} were only ${(t10[t10.length - 1].real - W.real).toFixed(2)} seconds apart.`);
+    if (cards.newPlayers) lines.push(`${n2(cards.newPlayers)} of them were playing for the very first time.`);
+    if (stk.length) lines.push(`${stk[0].name} is on a ${stk[0].n} day streak.`);
+    V.fill = lines.map(tts).filter(Boolean) }
   const slot = (v, min) => Math.max(min, v ? v.d + 0.6 : 0);
   const phases = [['top', slot(V.top, 4)], ...(att.length ? [['att', slot(V.att, 3.5)]] : []), ...(stk.length ? [['stk', slot(V.stk, 3.5)]] : []), ['end', slot(V.end, 3.5)]];
   const TITLE_S = Math.max(3.5, V.open ? V.open.d + 0.4 : 0);
@@ -104,13 +113,13 @@ function tts(text) {
   ff.stderr.pipe(process.stderr);
   const lead = W.t, FPS = 30, cues = [];   /* cues: [voice, start seconds] */
   if (V.open) cues.push([V.open, 0.3]);
-  const midAt = TITLE_S + 1.2; let midDone = !V.mid || midAt + V.mid.d + 0.8 > lead;   /* only if it fits before the winner finishes */
+  let fillAt = TITLE_S + 0.6, fi = 0;   /* keep talking through the race: stat lines back to back, only if each fits before the winner finishes */
   let f = 0, leadAt = -1, phase = -1, phaseEnd = 0;
   while (true) {
     await p.evaluate(() => window.__adv(33.333));
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5) } });
     const T = Math.max(0, st.t), sec = f / FPS;
-    if (!midDone && sec >= midAt) { cues.push([V.mid, sec]); midDone = true }
+    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2) { cues.push([v, sec]); fillAt = sec + v.d + 0.5 } fi++ }
     if (st.done[0] && leadAt < 0) { leadAt = f; phase = 0; phaseEnd = sec + phases[0][1]; const v = V[phases[0][0]]; if (v) cues.push([v, sec + 0.2]) }
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }
     const ph = phase >= 0 ? phases[phase][0] : '', sinceTop = leadAt >= 0 ? (f - leadAt) / FPS : 0;
