@@ -116,7 +116,7 @@ begin
 end $$;
 create or replace function public.get_day_attempts(p_day date, p_limit int default 400) returns table(t real, done boolean, d jsonb)
 language sql stable security definer set search_path = public as $$
-  select t, done, d from attempts where day = p_day order by random() limit least(p_limit, 2000) $$;
+  select t, done, d from attempts where day = p_day order by random() limit least(p_limit, 5000) $$;
 
 -- ---------- daily coins: finishing today's race pays 10 coins, once a day ----------
 create table if not exists public.daily_rewards(user_id uuid not null references public.profiles on delete cascade, day date not null, primary key(user_id, day));
@@ -438,6 +438,12 @@ create or replace function public.get_push_subs() returns table(endpoint text, p
 create or replace function public.drop_push_admin(p_endpoint text) returns void language sql security definer set search_path = public as $$
   delete from push_subs where endpoint = p_endpoint $$;
 
+-- private settings for the server jobs (for example the reminder signing key); nobody but the service key can read them
+create table if not exists public.app_secrets(k text primary key, v text not null);
+alter table public.app_secrets enable row level security;
+create or replace function public.get_app_secret(p_key text) returns text language sql stable security definer set search_path = public as $$
+  select v from app_secrets where k = p_key $$;
+
 -- ---------- who can call what ----------
 revoke all on all functions in schema public from public, anon;
 grant execute on function public.get_profile(), public.set_name(text), public.sync_stats(jsonb), public.submit_run(date,real,text,text),
@@ -458,5 +464,5 @@ grant execute on function public.get_day_attempts(date,int) to service_role;
 grant execute on function public.submit_attempt(date,real,boolean,jsonb,jsonb), public.create_league(text), public.join_league(text), public.leave_league(text),
   public.my_leagues(), public.make_save_code(), public.has_save_code(), public.restore_save_code(text), public.track(text),
   public.save_push(text,text,text), public.drop_push(text), public.my_coins(date) to authenticated;
-revoke execute on function public._code_hash(text), public.get_day_events(date), public.get_stats(int), public.get_push_subs(), public.drop_push_admin(text) from anon, authenticated;
-grant execute on function public.get_day_events(date), public.get_stats(int), public.get_push_subs(), public.drop_push_admin(text) to service_role;
+revoke execute on function public.get_app_secret(text), public._code_hash(text), public.get_day_events(date), public.get_stats(int), public.get_push_subs(), public.drop_push_admin(text) from anon, authenticated;
+grant execute on function public.get_app_secret(text), public.get_day_events(date), public.get_stats(int), public.get_push_subs(), public.drop_push_admin(text) to service_role;

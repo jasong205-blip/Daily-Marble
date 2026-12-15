@@ -15,8 +15,11 @@ const mapNo = k => Math.floor((Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.s
     if (up.error) throw up.error; console.log('stats saved') } catch (e) { console.log('stats failed:', e.message || e) }
 
   /* 2. reminders */
-  if (!process.env.VAPID_PRIVATE) { console.log('No VAPID_PRIVATE secret: reminders are off'); return }
-  webpush.setVapidDetails('mailto:jasongentile205@gmail.com', VAPID_PUBLIC, process.env.VAPID_PRIVATE);
+  /* the signing key lives in a GitHub secret, or else in the database (readable only with the service key) */
+  let priv = process.env.VAPID_PRIVATE;
+  if (!priv) { const k = await sb.rpc('get_app_secret', { p_key: 'vapid_private' }); priv = k.data || null }
+  if (!priv) { console.log('No reminder key yet: reminders are off'); return }
+  webpush.setVapidDetails('mailto:jasongentile205@gmail.com', VAPID_PUBLIC, priv);
   const today = nyDay(), yday = nyDay(-1);
   let body = 'A brand new track, the same for everyone. Can you take first?';
   try { const w = await sb.rpc('get_top_ghosts', { p_day: yday, p_limit: 1 }); const top = w.data && w.data[0];

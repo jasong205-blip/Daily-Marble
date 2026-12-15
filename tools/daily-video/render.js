@@ -70,13 +70,13 @@ function funFacts(E, day, max) {
     const a = await sb.rpc('get_day_summary', { p_day: DAY }), c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 300 });
     if (a.error || c.error) throw a.error || c.error; sum = a.data; rows = c.data;
     const k = await sb.rpc('get_day_cards', { p_day: DAY }); if (!k.error && k.data) cards = k.data;
-    const at = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 1800 }); if (!at.error && at.data) attempts = at.data;
+    const at = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 3000 }); if (!at.error && at.data) attempts = at.data;
     const ev = await sb.rpc('get_day_events', { p_day: DAY }); if (!ev.error && ev.data) events = ev.data }
   const G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map((r, i) => ({
     d: r.ghost.d, rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: (r.name || 'Racer').slice(0, 16), real: r.best_t }));
   if (G.length < 3) { console.log('Not enough runs for a video on', DAY); fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, skip: true })); return }
   G.sort((a, b) => a.real - b.real);
-  G.slice(0, 5).forEach((g, i) => g.tag = g.name + ' #' + (i + 1));
+  G.slice(0, 3).forEach((g, i) => g.tag = g.name + ' #' + (i + 1));
   const races = sum.attempts | 0, racers = sum.racers | 0, W = G[0], S = G[1];
   const att = (cards.attempts || []).filter(x => x.n >= 2).slice(0, 5), stk = (cards.streaks || []).filter(x => x.n >= 2).slice(0, 5);
   const dateLabel = new Date(DAY + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
@@ -114,7 +114,7 @@ function funFacts(E, day, max) {
 #tTitle{position:absolute;left:22px;right:80px;top:140px;display:grid;gap:6px;justify-items:start}
 #tTitle b{background:#111;font:400 30px/1.05 Anton,Impact,sans-serif;padding:8px 12px;text-transform:uppercase}#tTitle span{background:#111;font:800 18px Archivo,Arial;padding:4px 12px}
 #tTimer{position:absolute;left:0;right:0;top:118px;text-align:center;font:700 46px "JetBrains Mono",monospace;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 14px rgba(0,0,0,.25)}
-#wm{position:absolute;right:74px;top:63%;text-align:right;font:900 19px/1.15 Archivo,Arial;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+#wm{position:absolute;right:74px;top:8%;text-align:right;font:900 19px/1.15 Archivo,Arial;text-shadow:0 2px 6px rgba(0,0,0,.45)}
 .box{position:absolute;left:18px;right:18px;top:96px;display:none}.box .h{display:inline-block;background:#111;font:400 17px Anton,Impact;letter-spacing:.06em;padding:3px 9px;margin-bottom:5px}
 .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cd{background:#111;border:2px solid #222;text-align:center;padding:0 0 6px}
 #bTop .cd{opacity:0}#bTop .cd.on{opacity:1}
@@ -148,7 +148,7 @@ function funFacts(E, day, max) {
   const SK = ['silver', 'red', 'blue', 'green', 'yellow', 'orange', 'purple', 'white', 'black', 'azure', 'cherry'];
   const extra = attempts.filter(a => Array.isArray(a.d) && a.d.length >= 30).map((a, i) => ({ d: a.d, rate: 10, t: (a.d.length / 3 - 1) / 10, skin: SK[i % SK.length], name: '', crowd: true }));
   /* every player's best run plus every attempt of the day; the camera rides with the winner the whole way */
-  const crowd = [...G.slice(0, 10), ...G.slice(10).map(g => Object.assign({}, g, { tag: null, crowd: true })), ...extra].slice(0, 2000);
+  const crowd = [...G.slice(0, 10), ...G.slice(10).map(g => Object.assign({}, g, { tag: null, crowd: true })), ...extra].slice(0, 3000);
   await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 15, up: 14, look: 12 } }), crowd);
 
   const tmp = path.join(OUT, 'race.part.mp4');
