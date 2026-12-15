@@ -17,7 +17,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const nyDate = (off) => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); d.setDate(d.getDate() + off); return d };
 const key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const DAY = process.env.DAY || key(nyDate(-1));                       /* the race day being shown */
-const PLAN = ['winner', 'teaser', 'duel', 'podium', 'winner', 'teaser', 'duel'][new Date(DAY + 'T12:00:00').getDay()];
+const PLAN = process.env.FORMAT || ['winner', 'teaser', 'duel', 'podium', 'winner', 'teaser', 'duel'][new Date(DAY + 'T12:00:00').getDay()];
 const MODE = OUTN === 'original' ? (PLAN === 'teaser' ? 'teaser' : 'feature') : OUTN;
 const NEXT = (() => { const d = new Date(DAY + 'T12:00:00'); d.setDate(d.getDate() + 1); return key(d) })();  /* the new track for the teaser */
 const SITE = (process.env.SITE_DOMAIN || 'dailymarble.netlify.app');

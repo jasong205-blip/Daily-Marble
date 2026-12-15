@@ -38,3 +38,16 @@ put('index.json', json.dumps(idx[:60]).encode(), 'application/json')
 os.makedirs('data', exist_ok=True)
 json.dump({'date': post, 'race_day': day, 'posted': False, 'videos': vids}, open('data/daily-video.json', 'w'), indent=2)
 print('post date', post, len(vids), 'videos')
+
+# Optional: send each video to your TikTok drafts through Upload-Post (https://upload-post.com, paid plan needed for TikTok).
+# Repo secrets: UPLOAD_POST_API_KEY and UPLOAD_POST_USER (the profile name you connected TikTok to). Drafts land in the TikTok
+# app's inbox; you pick a sound, check the caption and post. Nothing is published without you.
+UPK, UPU = os.environ.get('UPLOAD_POST_API_KEY'), os.environ.get('UPLOAD_POST_USER')
+if UPK and UPU:
+    files = {'recap': 'daily.mp4', 'chase': 'chase.mp4', 'original': 'original.mp4'}
+    for v in vids:
+        r = subprocess.run(['curl', '-sS', '--max-time', '600', '-H', 'Authorization: Apikey ' + UPK,
+                            '-F', 'video=@' + os.path.join(OUT, files[v['mode']]), '--form-string', 'title=' + (v['caption'] or v['title'])[:2000],
+                            '--form-string', 'user=' + UPU, '-F', 'platform[]=tiktok', '-F', 'post_mode=MEDIA_UPLOAD',
+                            'https://api.upload-post.com/api/upload'], capture_output=True, text=True)
+        print('tiktok draft', v['mode'], r.returncode, r.stdout[:300], r.stderr[:200])
