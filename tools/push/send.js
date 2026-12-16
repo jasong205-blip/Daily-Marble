@@ -3,7 +3,7 @@
 const webpush = require('web-push');
 const { createClient } = require('@supabase/supabase-js');
 const VAPID_PUBLIC = 'BAzi6eJI0HjuVHhE32Ylw4S7pvWsDvl6PVQvcLAY55r4nUdgyQLohXgVozfB49zJEV-y4oL_P_Qu8umd0FlflHI';
-const SITE = (process.env.SITE_URL || 'https://dailymarble.netlify.app').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://dailymarble.online').replace(/\/$/, '');
 const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 const nyDay = (o = 0) => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); d.setDate(d.getDate() + o); return d.toISOString().slice(0, 10) };
 const mapNo = k => Math.floor((Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) - Date.UTC(2026, 0, 1)) / 864e5) + 1;

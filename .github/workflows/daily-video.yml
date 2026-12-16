@@ -39,7 +39,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.netlify.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.online' }}
           DAY: ${{ github.event.inputs.day }}
           KOKORO_DIR: voice
           VOICE: ${{ vars.VOICE || 'am_adam' }}
@@ -49,7 +49,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.netlify.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.online' }}
           DAY: ${{ github.event.inputs.day }}
         run: node tools/daily-video/chase.js
       - name: "Video 3: daily original (changes by weekday)"
@@ -57,7 +57,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.netlify.app' }}
+          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.online' }}
           DAY: ${{ github.event.inputs.day }}
           MODE: original
         run: node tools/daily-video/clips.js
