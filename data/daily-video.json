@@ -1,25 +1,25 @@
 {
-  "date": "2026-12-15",
-  "race_day": "2026-12-14",
+  "date": "2026-12-16",
+  "race_day": "2026-12-15",
   "posted": false,
   "videos": [
     {
       "mode": "recap",
-      "title": "Every race from yesterday (with voice)",
-      "caption": "Every Daily Marble race from yesterday: 23 players, 128 races, one track. Spirp won with 0:27.453. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying",
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-15/recap.mp4"
+      "title": "Every player's best run (with voice)",
+      "caption": "Every player's best run on yesterday's Daily Marble track: 20 players, 124 races, one track. Spirp won with 0:30.036. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying",
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-16/recap.mp4"
     },
     {
       "mode": "chase",
-      "title": "Top 22 (game sounds, no voice)",
-      "caption": "Daily Marble top 22: the best 22 runs from 128 attempts yesterday, all at once. Spirp took it with 0:27.453. New track every day, free on phone or computer. #dailymarble #marblerace #satisfying #asmr #gaming",
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-15/chase.mp4"
+      "title": "Top 20 (game sounds, no voice)",
+      "caption": "Daily Marble top 20: the best 20 runs from 124 attempts yesterday, all at once. Spirp took it with 0:30.036. New track every day, free on phone or computer. #dailymarble #marblerace #satisfying #asmr #gaming",
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-16/chase.mp4"
     },
     {
       "mode": "original",
-      "title": "New track just dropped",
-      "caption": "Today's Daily Marble track is live: Winter Wonderland, 1.5 km with 6 checkpoints and 2 hidden shortcuts. Everyone races the same track today. Free on your phone or computer, link in bio. #dailymarble #marblerace #marblerun #satisfying #gaming",
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-15/original.mp4"
+      "title": "Photo finish",
+      "caption": "Spirp vs Racer: yesterday's top two on Daily Marble, separated by just 0.372 seconds. Who are you picking? A new track every day, free to play. #dailymarble #marblerace #photofinish #satisfying",
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-16/original.mp4"
     }
   ]
 }
