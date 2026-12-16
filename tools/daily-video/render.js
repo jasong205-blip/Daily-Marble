@@ -162,8 +162,14 @@ function funFacts(E, day, max) {
   const crowd = G.slice(0, 60).map((g, i) => i < 8 ? Object.assign({}, g, { tag: g.name + ' #' + (i + 1) }) : Object.assign({}, g, { tag: null }));
   /* camera: don't sit on #1 the whole race. Cut between other racers and back to the leader, then the leader for the finish. */
   const others = G.slice(1, 8).map((g, i) => i + 1), shots = [];
-  { let t = TITLE_S + 1, k = 0; while (t < W.t - 7) { shots.push([t, k % 2 === 0 && others.length ? others[(k / 2) % others.length] : 0]); t += 4.5; k++ } shots.push([Math.max(t, W.t - 7), 0]) }
-  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 13, up: 6.5, look: 7 } }), crowd);
+  /* shot list: open on the whole map from above, then mix close chase, wide, side and aerial shots across different racers; leader for the finish */
+  const CH = { mode: null, back: 13, up: 6.5, look: 7 }, WIDE = { mode: null, back: 30, up: 19, look: 12 }, SIDE = { mode: 'side', back: 10, up: 3.5, look: 3 }, MAP = { mode: 'map' };
+  { const o = k => others.length ? others[k % others.length] : 0;
+    const cycle = [[o(0), CH, 4.5], [0, WIDE, 4], [o(1), SIDE, 4], [0, MAP, 3.5], [o(2), CH, 4.5], [0, CH, 4], [o(3), WIDE, 4], [0, SIDE, 3.5]];
+    let t = TITLE_S, k = 0; shots.push([t, 0, CH]); t += 3.5;
+    while (t < W.t - 7) { const [idx, v, d] = cycle[k % cycle.length]; shots.push([t, idx, v]); t += d; k++ }
+    shots.push([Math.max(t, W.t - 7), 0, CH]) }
+  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 13, up: 6.5, look: 7, mode: 'map' } }), crowd);
 
   const tmp = path.join(OUT, 'race.part.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
@@ -177,7 +183,7 @@ function funFacts(E, day, max) {
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5) } });
     const T = Math.max(0, st.t), sec = f / FPS;
     if (leadAt < 0 && fi < V.fill.length && sec >= fillAt) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2) { cues.push([v, sec]); fillAt = sec + v.d + 1.4 } fi++ }
-    while (shots.length && sec >= shots[0][0]) { const [, idx] = shots.shift(); await p.evaluate(i => window.__dm.bcView({ idx: i }), idx) }
+    while (shots.length && sec >= shots[0][0]) { const [, idx, v] = shots.shift(); await p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i }, v)), [idx, v]) }
     if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 11.5, up: 5.5, look: 6 })) }
     if (st.done[0] && leadAt < 0) { leadAt = f; phase = 0; phaseEnd = sec + phases[0][1]; const v = V[phases[0][0]]; if (v) cues.push([v, sec + 0.2]) }
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }

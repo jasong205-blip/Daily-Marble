@@ -311,6 +311,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #ctoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translate(-50%,-140%);z-index:60;padding:10px 18px;border-radius:99px;background:#ffd23f;color:#1b1400;font-weight:900;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .35s;pointer-events:none;white-space:nowrap}
 #ctoast.show{transform:translate(-50%,0)}
 @media(max-width:380px){#touch .tp.gas{width:72px;height:110px}#touch .tp.brk{width:60px;height:68px}}
+#beatBan{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:60;background:#ffd23f;color:#1a1a1a;font:800 15px/1.3 Archivo,system-ui,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:min(92vw,420px);text-align:center;cursor:pointer}
 </style>
 
 <canvas id="c"></canvas>
@@ -413,7 +414,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   </div>
   <button class="btn go" id="bAgain">Race again<span class="kh" style="font-size:11px;opacity:.8">&nbsp; Space</span></button>
   <div class="two"><button class="btn shopb" id="bShop2">Shop</button><button class="btn boardb" id="bBoard2">Leaderboard</button></div>
-  <div class="two"><button class="btn" id="bCopy">Share result</button><button class="btn dark" id="bBack" style="width:auto">Menu</button></div>
+  <div class="two"><button class="btn" id="bCopy">Challenge a friend</button><button class="btn dark" id="bBack" style="width:auto">Menu</button></div>
   <div id="fUnl"></div>
   <div id="fAsk"></div>
   <p class="note" id="fNote"></p>
@@ -1918,7 +1919,7 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};NET.call('submit_attempt',{...base,p_ev:evPack()}).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){{const bb=$('beatBan');if(bb)bb.remove()}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
@@ -2460,8 +2461,14 @@ const SQ={p:'\u{1F7EA}',g:'\u{1F7E9}',y:'\u{1F7E8}',r:'\u{1F7E5}',n:'\u{2B1C}'};
 function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';return}
   const lab=refSec?'vs '+(isMe(refSec.who)?'your best':'the leader')+' by section':prevSplits?'vs your best by section':'sections';
   el.innerHTML=c.map((x,i)=>`<i class="s-${x}" title="Section ${i+1}"></i>`).join('')+`<span>${lab}</span>`}
-function shareText(){const c=secCodes(),st=streakNow().n,pl=placeText();
-  return 'Daily Marble #'+mapNo(dayDate())+' · '+biome.name+'\n⏱ '+$('fTime').textContent+(pl!=='--'?' · '+pl:'')+(st&&dayKey===todayKey()?' · \u{1F525}'+st:'')+(c?'\n'+c.map(x=>SQ[x]).join(''):'')+'\n'+GAME_URL}
+function shareText(){const st=streakNow().n,pl=placeText(),t=$('fTime').textContent,today=dayKey===todayKey();
+  const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey;
+  return 'Can you beat my time? \u{1F3C1}\n'+'I got '+t+' on '+(today?"today's":'#'+mapNo(dayDate()))+' Daily Marble track'+(pl!=='--'&&today?' ('+pl.split(' of ')[0]+' so far'+(st?' \u{1F525}'+st:'')+')':'')+'.\n'
+    +'Same track for everyone, new one every day.\n\u{1F449} '+link}
+/* a friend's challenge link (?beat=0:31.418&d=2026-12-16): show it on the menu if it's for today's track */
+function beatBanner(){try{const q=new URLSearchParams(location.search),t=q.get('beat'),d=q.get('d');
+  if(!t||!/^\d{1,2}:\d{2}\.\d{1,3}$/.test(t)||d!==todayKey())return;const b=document.createElement('div');b.id='beatBan';
+  b.textContent='Your friend ran '+t+' on today\u2019s track. Can you beat it?';b.onclick=()=>b.remove();document.body.append(b)}catch(e){}}
 /* "so close": how far your best is from the next place up */
 async function renderClose(){const el=$('fClose'),tok=++closeTok,mine=bestOf(dayKey);
   if(!live()||dayKey!==todayKey()||mine==null){el.hidden=true;return}
@@ -2700,7 +2707,8 @@ $('fBoard').onclick=()=>$('bBoard').onclick();
 $('bName').onclick=saveName;$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();e.target.blur()}});
 $('pastList').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;dayOff=+b.dataset.off;loadDay();show('menu')});
 $('bCopy').onclick=async()=>{const txt=shareText();
-  try{await navigator.clipboard.writeText(txt);$('bCopy').textContent='Copied'}catch(e){$('fNote').textContent=txt}setTimeout(()=>$('bCopy').textContent='Share result',1500)};
+  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);$('bCopy').textContent='Copied'}catch(e){$('fNote').textContent=txt}setTimeout(()=>$('bCopy').textContent='Challenge a friend',1500)};
 
 /* ---------- Pixel Studio ---------- */
 let pxCol='#e0262f',pxTool='brush',pxMirror=false,pxUndo=[],pxWork=null,pxDown=false;
@@ -2835,7 +2843,7 @@ addEventListener('pagehide',()=>{if(state==='run'){sendAttempt(false);state='men
 function start(data){
   if(data&&data.skin&&byId(data.skin)&&has(byId(data.skin)))skinId=data.skin;
   if(data&&data.trail&&byId(data.trail)&&has(byId(data.trail)))trailId=data.trail;
-  loadDay();applySkin();$('load').remove();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
+  loadDay();applySkin();$('load').remove();beatBanner();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
 /* Broadcast replay (used to film the daily video): many ghosts race together, the camera rides
    high behind the leader, and the top five carry name tags. */
 let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);
@@ -2853,7 +2861,7 @@ function startBroadcast(list,opt){stopBroadcast();
     const m=new THREE.Mesh(bcGeo,matFor(o.skin));m.castShadow=quality==="high";scene.add(m);const tag=o.tag?tagSprite(o.tag,i===0):null;if(tag){if(i===0){tag.renderOrder=8;tag.scale.multiplyScalar(1.25)}scene.add(tag)}
     const n=o.d.length/3;return{...o,m,tag,n,end:(n-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}),cy:yaw};
   marble.visible=false;ghost.visible=false;trail.visible=false;state='bcast';$('hud').hidden=true;show(null)}
-function stopBroadcast(){if(!BC)return;for(const o of BC.g){scene.remove(o.m);if(o.tag)scene.remove(o.tag)}if(BC.inst){scene.remove(BC.inst);BC.inst.dispose()}BC=null;marble.visible=true;applySkin()}
+function stopBroadcast(){if(!BC)return;if(BC.fogSave&&scene.fog){scene.fog.near=BC.fogSave[0];scene.fog.far=BC.fogSave[1]}cam.up.set(0,1,0);for(const o of BC.g){scene.remove(o.m);if(o.tag)scene.remove(o.tag)}if(BC.inst){scene.remove(BC.inst);BC.inst.dispose()}BC=null;marble.visible=true;applySkin()}
 const _bv=new THREE.Vector3(),_ax=new THREE.Vector3(),_bq=new THREE.Quaternion();
 function stepBroadcast(dt){BC.t+=dt;const T=Math.max(0,BC.t);
   for(const o of BC.g){const f=Math.min(T,o.end)*o.rate,i=Math.floor(f),a=Math.min(i,o.n-1),b=Math.min(i+1,o.n-1),u=f-i,d=o.d;
@@ -2862,16 +2870,24 @@ function stepBroadcast(dt){BC.t+=dt;const T=Math.max(0,BC.t);
     if(o===BC.g[0]&&dt>0){const sp=dist/dt,yw=Math.atan2(mv.x,mv.z);BC.ls=sp;BC.lt=BC.ly==null?0:angDiff(yw,BC.ly)/dt;if(dist>1e-3)BC.ly=yw}
     o.ck=o.ck||0;if(o.ck<CPS.length){const c=CPS[o.ck];if((PX[c]-_bv.x)**2+(PZ[c]-_bv.z)**2<100){o.ck++;BC.ev=(BC.ev||0)+1}}
     if(!o.done&&T>=o.end)BC.fin=(BC.fin||0)+1;
-    o.last.copy(_bv);o.m.position.copy(_bv);o.done=T>=o.end;if(o.tag){o.tag.position.set(_bv.x,_bv.y+2.6,_bv.z);o.tag.visible=o===BC.g[0]||((BC.lastL==null||o===BC.lastL||!BC.view.idx&&BC.g.indexOf(o)<3)&&cam.position.distanceTo(_bv)>9)}
+    o.last.copy(_bv);o.m.position.copy(_bv);o.done=T>=o.end;{const mk=BC.view.mode==='map'&&BC.bb?BC.bb.h/80:1;if(o.ci==null)o.m.scale.setScalar(mk);if(o.tag){if(!o.tb)o.tb=o.tag.scale.clone();o.tag.scale.copy(o.tb).multiplyScalar(mk>1?mk*.7:1)}}if(o.tag){o.tag.position.set(_bv.x,_bv.y+2.6,_bv.z);if(BC.view.mode==='map'){o.tag.visible=o===BC.g[0];const mk=(BC.bb||(BC.bb=bcBounds())).h/80;o.tag.position.set(_bv.x+cam.up.x*mk*2.2,_bv.y+mk,_bv.z+cam.up.z*mk*2.2)}else o.tag.visible=o===BC.g[0]||((BC.lastL==null||o===BC.lastL||!BC.view.idx&&BC.g.indexOf(o)<3)&&cam.position.distanceTo(_bv)>9)}
     if(o.ci!=null){const k=T<o.end?1:Math.max(0,1-(T-o.end)/.6);o.m.scale.setScalar(k);o.m.updateMatrix();BC.inst.setMatrixAt(o.ci,o.m.matrix)}}
   if(BC.inst)BC.inst.instanceMatrix.needsUpdate=true}
-function bcCam(dt){let L=BC.g[BC.view.idx||0]||BC.g[0];if(L.done&&L!==BC.g[0])L=BC.g[0];if(BC.lastL!==L){BC.cut=BC.lastL!=null;BC.lastL=L}const f=Math.min(Math.max(0,BC.t),L.end)*L.rate,i=Math.min(Math.floor(f)+6,L.n-1),j=Math.max(0,i-12),d=L.d;
+/* broadcast camera shots: chase (default), 'wide' (high and far back), 'side' (beside the racer), 'map' (the whole track from above) */
+function bcBounds(){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y=0;for(let i=0;i<NS;i+=2){x0=Math.min(x0,PX[i]);x1=Math.max(x1,PX[i]);z0=Math.min(z0,PZ[i]);z1=Math.max(z1,PZ[i]);y+=RH[i]}
+  const w=x1-x0+30,d=z1-z0+30,along=w>d,lng=Math.max(w,d),sht=Math.min(w,d),asp=Math.max(.3,innerWidth/Math.max(1,innerHeight)),t=Math.tan(28*Math.PI/180);
+  return{cx:(x0+x1)/2,cz:(z0+z1)/2,y:y/Math.ceil(NS/2),along,h:Math.max(lng/2/t,sht/2/(t*asp))*1.08}}
+function bcMapCam(){const b=BC.bb||(BC.bb=bcBounds());if(!BC.fogSave&&scene.fog){BC.fogSave=[scene.fog.near,scene.fog.far];scene.fog.near=b.h*3;scene.fog.far=b.h*5}
+  cam.up.set(b.along?1:0,0,b.along?0:-1);cam.position.set(b.cx,b.y+b.h,b.cz);cam.lookAt(b.cx,b.y,b.cz);if(Math.abs(cam.fov-56)>.1){cam.fov=56;cam.updateProjectionMatrix()}BC.cut=true}
+function bcCam(dt){if(BC.view.mode==='map'){bcMapCam();return}
+  if(BC.fogSave){scene.fog.near=BC.fogSave[0];scene.fog.far=BC.fogSave[1];BC.fogSave=null}cam.up.set(0,1,0);
+  let L=BC.g[BC.view.idx||0]||BC.g[0];if(L.done&&L!==BC.g[0])L=BC.g[0];if(BC.lastL!==L||BC.lastMode!==BC.view.mode){BC.cut=BC.cut||BC.lastL!=null;BC.lastL=L;BC.lastMode=BC.view.mode}const f=Math.min(Math.max(0,BC.t),L.end)*L.rate,i=Math.min(Math.floor(f)+6,L.n-1),j=Math.max(0,i-12),d=L.d;
   /* ride above the middle of the leading pack, looking down the road */
   let cx=0,cy=0,cz=0,k=0;for(const o of ((BC.view.focus||30)<=1?[L]:BC.g.slice(0,BC.view.focus||30)))if(!o.done||o===L){cx+=o.m.position.x;cy+=o.m.position.y;cz+=o.m.position.z;k++}
   if(!k){cx=L.m.position.x;cy=L.m.position.y;cz=L.m.position.z;k=1}cx/=k;cy/=k;cz/=k;
   const hy=Math.atan2(d[i*3]-d[j*3],d[i*3+2]-d[j*3+2]);if(BC.cut&&i>j)BC.cy=hy;else if(i>j)BC.cy+=angDiff(hy,BC.cy)*Math.min(1,1.4*dt);
   const tight=(BC.view.focus||30)<=1;BC.c=BC.c||new THREE.Vector3(cx,cy,cz);if(BC.cut)BC.c.set(cx,cy,cz);BC.c.lerp(_bv.set(cx,cy,cz),Math.min(1,(tight?9:2.5)*dt));const C=BC.c;
-  const V=BC.view;camTarget.set(C.x-Math.sin(BC.cy)*V.back,C.y+V.up,C.z-Math.cos(BC.cy)*V.back);
+  const V=BC.view;if(V.mode==='side')camTarget.set(C.x+Math.cos(BC.cy)*V.back-Math.sin(BC.cy)*4,C.y+V.up,C.z-Math.sin(BC.cy)*V.back-Math.cos(BC.cy)*4);else camTarget.set(C.x-Math.sin(BC.cy)*V.back,C.y+V.up,C.z-Math.cos(BC.cy)*V.back);
   if(BC.t<-1.1||BC.cut){cam.position.copy(camTarget);BC.cut=false}else cam.position.lerp(camTarget,Math.min(1,(tight?7:3)*dt));
   const gh=H(cam.position.x,cam.position.z)+3;if(cam.position.y<gh)cam.position.y=gh;
   cam.lookAt(C.x+Math.sin(BC.cy)*V.look,C.y,C.z+Math.cos(BC.cy)*V.look);if(Math.abs(cam.fov-56)>.1){cam.fov=56;cam.updateProjectionMatrix()}}
