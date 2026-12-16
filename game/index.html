@@ -1278,7 +1278,7 @@ function buildWorld(key){
     x.strokeStyle=biome.dirt;x.lineWidth=4;x.setLineDash([6,5]);for(const t of []){x.beginPath();t.forEach(([a,b],k)=>{const[u,v]=mm(a,b);k?x.lineTo(u,v):x.moveTo(u,v)});x.stroke()}x.setLineDash([])});
 }
 let TRK=null;
-function mm(x,z){return[128+(x-miniB.cx)*miniB.s,128-(z-miniB.cz)*miniB.s]}
+function mm(x,z){return[128+(x-miniB.cx)*miniB.s,128+(z-miniB.cz)*miniB.s]}
 
 /* ---------- cosmetics ---------- */
 function paint(fn){return canvasTex(512,256,fn)}
