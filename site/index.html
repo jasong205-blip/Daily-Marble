@@ -2496,7 +2496,7 @@ async function loadRef(){
 function secCodes(){const mine=secsOf(lastSplits);if(!mine)return null;
   const ref=refSec&&refSec.sec||secsOf(prevSplits);
   return mine.map((v,i)=>{if(!ref)return'n';const d=v-ref[i];return d<-.05?'p':d<=.25?'g':d<=.75?'y':'r'})}
-const DONATE_URL='';   /* Stripe Payment Link (customers choose what to pay), e.g. https://buy.stripe.com/... */
+const DONATE_URL='https://buy.stripe.com/bJe8wI2jE1N0dRscBZ4ko00';   /* Stripe Payment Link (customers choose what to pay), e.g. https://buy.stripe.com/... */
 function setupTip(){const b=$('bTip');if(!b)return;if(!/^https:\/\/(buy|donate)\.stripe\.com\//.test(DONATE_URL)){b.hidden=true;return}b.href=DONATE_URL;b.hidden=false;b.onclick=()=>track('tip_click');
   try{const q=new URLSearchParams(location.search);if(q.get('thanks')==='1'){const ban=document.createElement('div');ban.id='beatBan';ban.textContent='Thank you for supporting Daily Marble!';ban.onclick=()=>ban.remove();document.body.append(ban);
     const u=new URL(location.href);u.searchParams.delete('thanks');history.replaceState(null,'',u.pathname+u.search+u.hash);track('tip_thanks')}}catch(e){}}
