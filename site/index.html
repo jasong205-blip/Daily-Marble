@@ -1283,15 +1283,22 @@ function buildWorld(key){
   envMesh.geometry.dispose();envMesh.material.map.dispose();envMesh.material.dispose();
 
   /* minimap base */
-  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<NS;i++){x0=Math.min(x0,PX[i]);x1=Math.max(x1,PX[i]);z0=Math.min(z0,PZ[i]);z1=Math.max(z1,PZ[i])}
-  const span=Math.max(x1-x0,z1-z0)+40;miniB={cx:(x0+x1)/2,cz:(z0+z1)/2,s:236/span};
+  /* turn the map so you drive UP it from the start (roughly) and the start sits as far toward the bottom-left as that allows.
+     A rotation only, never a flip, so left turns stay left turns. */
+  {const hx=PX[Math.min(8,NS-1)]-PX[0],hz=PZ[Math.min(8,NS-1)]-PZ[0],hl=Math.hypot(hx,hz)||1;let best=null;
+   for(let a=0;a<360;a+=3){const r=a*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),R=(x,z)=>[x*c-z*sn,x*sn+z*c];
+     const up=-R(hx,hz)[1]/hl;if(up<.35)continue;
+     let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(let i=0;i<NS;i+=2){const[u,v]=R(PX[i],PZ[i]);u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
+     const[su,sv]=R(PX[0],PZ[0]),w=Math.max(u1-u0,1),h=Math.max(v1-v0,1),score=(u1-su)/w+(sv-v0)/h+up*.25;
+     if(!best||score>best.score)best={score,c,sn,cu:(u0+u1)/2,cv:(v0+v1)/2,span:Math.max(w,h)+40}}
+   miniB={c:best.c,s2:best.sn,cu:best.cu,cv:best.cv,s:236/best.span}}
   miniBase=canvasTex(256,256,(x)=>{x.lineCap=x.lineJoin='round';x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=14;x.beginPath();
     for(let i=0;i<NS;i+=3){const [u,v]=mm(PX[i],PZ[i]);i?x.lineTo(u,v):x.moveTo(u,v)}x.stroke();
     x.strokeStyle='#fff';x.lineWidth=5;x.stroke();
     x.strokeStyle=biome.dirt;x.lineWidth=4;x.setLineDash([6,5]);for(const t of []){x.beginPath();t.forEach(([a,b],k)=>{const[u,v]=mm(a,b);k?x.lineTo(u,v):x.moveTo(u,v)});x.stroke()}x.setLineDash([])});
 }
 let TRK=null;
-function mm(x,z){return[128+(x-miniB.cx)*miniB.s,128+(z-miniB.cz)*miniB.s]}
+function mm(x,z){const u=x*miniB.c-z*miniB.s2,v=x*miniB.s2+z*miniB.c;return[128+(u-miniB.cu)*miniB.s,128+(v-miniB.cv)*miniB.s]}
 
 /* ---------- cosmetics ---------- */
 function paint(fn){return canvasTex(512,256,fn)}
