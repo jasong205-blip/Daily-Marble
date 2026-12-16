@@ -2327,6 +2327,10 @@ function renderAsk(){const el=$('fAsk');el.textContent='';if(!NET||dayKey!==toda
 /* ---------- yesterday's winner and today's leader, with a gold ghost to race ---------- */
 const yKey=()=>{const y=nyNow();y.setHours(12,0,0,0);y.setDate(y.getDate()-1);return keyOf(y)};
 const champId=()=>{const b=live()?board(yKey()):[];return b[0]&&!b[0].local?b[0].id:null};
+/* win streak: how many finished days in a row (ending yesterday) this player took first. Today never counts until it's over. */
+function winStreak(id){if(!id||!live())return 0;let n=0;const d=nyNow();d.setHours(12,0,0,0);
+  for(let i=1;i<=14;i++){d.setDate(d.getDate()-1);const b=board(keyOf(d));if(b[0]&&!b[0].local&&b[0].id===id)n++;else break}return n}
+const streakBadge=n=>n<1?'':n===1?'♛':'♛'+n+'🔥';
 const leaderId=()=>{const b=live()?board(todayKey()):[];return b[0]?b[0].id:null};
 let champTok=0;
 async function renderChamp(){const el=$('mChamp'),tok=++champTok;if(!live()||dayOff!==0){el.hidden=true;return}
@@ -2334,7 +2338,7 @@ async function renderChamp(){const el=$('mChamp'),tok=++champTok;if(!live()||day
   const nm=await names([c&&c.id,l&&l.id].filter(Boolean));if(tok!==champTok)return;
   const t=$('mChampT');t.textContent='';
   if(l){const a=document.createElement('div');a.textContent=(isMe(l.id)?'You lead today':'Today’s leader: '+nm[l.id])+' · '+fmt(l.t);t.append(a)}
-  if(c){const b=document.createElement('small');b.textContent='Yesterday’s winner: '+nm[c.id]+' · '+fmt(c.t);t.append(b)}
+  if(c){const ws=winStreak(c.id),b=document.createElement('small');b.textContent='Yesterday’s winner: '+nm[c.id]+' '+streakBadge(ws)+' · '+fmt(c.t)+(ws>1?' · '+ws+' wins in a row':'');t.append(b)}
   const btn=$('bLeader');btn.hidden=!(l&&!isMe(l.id)&&db);btn.onclick=()=>{track('race_leader');raceGhost(l.id)};el.hidden=false}
 const bestOf=k=>myBest[k]??store.get('dm-best-'+k,null);
 const MIN_T=0.5,todayKey=()=>keyOf(nyNow());
@@ -2399,7 +2403,7 @@ async function fillBoard(el,k,limit){
     const i=b.indexOf(e),row=document.createElement('button');row.className='lbr'+(isMe(e.id)?' me':'');row.dataset.gid=e.id;row.title='Race this ghost';
     const rk=document.createElement('b');rk.textContent='#'+(i+1);
     const ball=document.createElement('span');ball.className='ball xs';const it=byId(e.skin)||byId('silver');ball.setAttribute('style',thumb(it,isMe(e.id)?paintColor:'#1e88e5'));
-    const nmEl=document.createElement('span');nmEl.className='nm';nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const cr=document.createElement('span');cr.className='crown';cr.textContent='♛';cr.title='Yesterday’s winner';nmEl.append(cr)}
+    const nmEl=document.createElement('span');nmEl.className='nm';nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const ws=winStreak(e.id),cr=document.createElement('span');cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner';nmEl.append(cr)}
     const tm=document.createElement('span');tm.className='tm';tm.textContent=fmt(e.t);
     const gh=document.createElement('span');gh.className='gh';gh.textContent='Race';row.append(rk,ball,nmEl,tm,gh);el.append(row)}}
 async function loadMyGhost(){
@@ -2776,13 +2780,25 @@ function hold(id,down,up){const el=$(id);const set=v=>{el.classList.toggle('on',
   z.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)){ptr.set(e.pointerId,e.clientX);upd()}});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{if(ptr.delete(e.pointerId))upd()});}
 /* pedals: hold GAS to move, BRAKE beside it; slide between them without lifting (like the steering) */
-{const z=$('pPedal'),ptr=new Map(),sy=new Map(),upd=()=>{let G=0,B=0;const r=z.getBoundingClientRect(),mid=r.left+r.width/2;for(const x of ptr.values())x<mid?B=1:G=1;touch.gas=G;touch.back=B;$('pGas').classList.toggle('on',!!G);$('pBrake').classList.toggle('on',!!B);if(G)$('pGas').classList.remove('hint')};
-  z.addEventListener('pointerdown',e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}touch.used=true;ensureAudio();ptr.set(e.pointerId,e.clientX);sy.set(e.pointerId,{y:e.clientY,fired:false});upd()});
-  /* swipe up on the GAS side to jump (keeps the gas held) */
-  z.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,e.clientX);upd();const st=sy.get(e.pointerId);
-    if(st&&CTL.swipe){if(!st.fired&&st.y-e.clientY>38){const r=z.getBoundingClientRect();if(e.clientX>=r.left+r.width/2){jumpBuf=.15;st.fired=true;st.y=e.clientY}}
-      else if(st.fired&&e.clientY-st.y>30){st.fired=false;st.y=e.clientY}else if(st.fired&&e.clientY<st.y)st.y=e.clientY}});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{sy.delete(e.pointerId);if(ptr.delete(e.pointerId))upd()});}
+/* pedals: hold GAS to move, BRAKE beside it; slide between them without lifting (like the steering).
+   Swipe up on GAS to jump. It has to be a quick flick (not the slow drift of a thumb pressing hard), the finger stays on
+   GAS for the whole flick (moving up-and-left doesn't brake), and it re-arms once the thumb settles back down. */
+{const z=$('pPedal'),P=new Map(),
+  sideAt=x=>{const r=z.getBoundingClientRect();return x<r.left+r.width/2?'b':'g'},
+  upd=()=>{let G=0,B=0;for(const q of P.values())q.side==='b'?B=1:G=1;touch.gas=G;touch.back=B;$('pGas').classList.toggle('on',!!G);$('pBrake').classList.toggle('on',!!B);if(G)$('pGas').classList.remove('hint')};
+  z.addEventListener('pointerdown',e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}touch.used=true;ensureAudio();
+    P.set(e.pointerId,{side:sideAt(e.clientX),x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,hist:[[e.clientY,performance.now()]],armed:true,low:e.clientY,cool:0});upd()});
+  z.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;const now=performance.now();
+    {const last=q.hist[q.hist.length-1];if(now-last[1]>100)q.hist.push([last[0],now-16])}   /* the thumb was resting: start the flick from where it rested */
+    q.hist.push([e.clientY,now]);while(q.hist.length>2&&now-q.hist[0][1]>220)q.hist.shift();
+    const rise=Math.max(...q.hist.map(h=>h[0]))-e.clientY,dy0=q.y0-e.clientY,vertical=dy0>15&&dy0>Math.abs(e.clientX-q.x0)*.8;
+    /* sideways slides still switch pedals; a mostly vertical move keeps the pedal you started on */
+    if(!vertical){const sd=sideAt(e.clientX);if(sd!==q.side){q.side=sd;upd()}}
+    if(CTL.swipe&&q.side==='g'&&q.armed&&now>q.cool&&rise>42&&state==='run'){jumpBuf=.3;q.armed=false;q.cool=now+350;q.low=e.clientY;evAdd('swipe_jump')}
+    if(q.armed&&dy0<6){q.x0=e.clientX;q.y0=e.clientY}
+    if(!q.armed&&e.clientY-q.low>28){q.armed=true;q.hist=[[e.clientY,now]];q.x0=e.clientX;q.y0=e.clientY}
+    if(e.clientY<q.low)q.low=e.clientY;q.x=e.clientX;q.y=e.clientY});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{if(P.delete(e.pointerId))upd()});}
 hold('pJump',()=>{jumpBuf=.15});
 $('bCp').onclick=backToCp;
 /* ---------- customizable phone controls (Settings > Phone controls) ---------- */
