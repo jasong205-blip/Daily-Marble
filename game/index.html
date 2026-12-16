@@ -2254,7 +2254,7 @@ function netExtras(){
     catch(e){toast((e&&e.message)||'Could not join that league','#ffb0b0')}
     const u=new URL(location.href);u.searchParams.delete('league');history.replaceState(null,'',u.pathname+u.search)});
   $('remRow').hidden=!(pushOK()||isIOS());renderRem();renderCodeRow();
-  if(/^https:/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+  if(/^https:/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ---------- leagues: you and your friends on your own leaderboard ---------- */
 let leagues=[],lgSel=store.get('dm-lg','all');
@@ -2293,7 +2293,7 @@ let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 addEventListener('appinstalled',()=>{track('installed');deferredInstall=null});
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-async function pushSub(){const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;return{reg,sub:await reg.pushManager.getSubscription()}}
+async function pushSub(){const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return{reg,sub:await reg.pushManager.getSubscription()}}
 async function enablePush(){
   if(!pushOK()){if(isIOS()&&!standalone()){track('ios_home_hint');return'ios'}return'no'}
   const perm=await Notification.requestPermission();if(perm!=='granted'){track('push_denied');return'denied'}
@@ -2456,7 +2456,7 @@ async function loadRef(){
 function secCodes(){const mine=secsOf(lastSplits);if(!mine)return null;
   const ref=refSec&&refSec.sec||secsOf(prevSplits);
   return mine.map((v,i)=>{if(!ref)return'n';const d=v-ref[i];return d<-.05?'p':d<=.25?'g':d<=.75?'y':'r'})}
-const GAME_URL=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?location.origin:'https://dailymarble.online';
+const GAME_URL=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?(location.origin+location.pathname.replace(/[^/]*$/,'')).replace(/\/$/,''):'https://dailymarble.online';
 const SQ={p:'\u{1F7EA}',g:'\u{1F7E9}',y:'\u{1F7E8}',r:'\u{1F7E5}',n:'\u{2B1C}'};
 function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';return}
   const lab=refSec?'vs '+(isMe(refSec.who)?'your best':'the leader')+' by section':prevSplits?'vs your best by section':'sections';

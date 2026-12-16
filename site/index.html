@@ -4,7 +4,7 @@
 <meta property="og:title" content="Daily Marble"><meta property="og:description" content="A new marble racing track every day. How fast can you roll?"><meta name="theme-color" content="#1b2350">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dailymarble.online/"><meta property="og:image" content="https://dailymarble.online/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Daily Marble"><meta name="twitter:description" content="A new marble racing track every day. How fast can you roll?"><meta name="twitter:image" content="https://dailymarble.online/og.jpg">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Daily Marble"><meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Daily Marble"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23c9d1da'/%3E%3Cstop offset='1' stop-color='%23363c45'/%3E%3C/radialGradient%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>html,body{margin:0;padding:0}</style>
 <title>Daily Marble</title>
@@ -406,7 +406,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <button class="btn go" id="bPlay">Race now</button>
   <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
   <button class="btn dark pastb" id="bPast">Past races</button>
-  <nav class="foot"><button class="lnk" id="fHow">How to play</button><button class="lnk" id="fSet">Settings</button><button class="lnk" id="fBoard">Rankings</button><button class="lnk" id="fPast">Past races</button><a class="lnk" href="/terms.html">Terms</a><a class="lnk" href="/privacy.html">Privacy</a><a class="lnk" href="/refunds.html">Refunds</a></nav>
+  <nav class="foot"><button class="lnk" id="fHow">How to play</button><button class="lnk" id="fSet">Settings</button><button class="lnk" id="fBoard">Rankings</button><button class="lnk" id="fPast">Past races</button><a class="lnk" href="terms.html">Terms</a><a class="lnk" href="privacy.html">Privacy</a><a class="lnk" href="refunds.html">Refunds</a></nav>
 </section>
 
 <section class="panel" id="done" hidden>
@@ -510,7 +510,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/config.js"></script>
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
@@ -2267,7 +2267,7 @@ function netExtras(){
     catch(e){toast((e&&e.message)||'Could not join that league','#ffb0b0')}
     const u=new URL(location.href);u.searchParams.delete('league');history.replaceState(null,'',u.pathname+u.search)});
   $('remRow').hidden=!(pushOK()||isIOS());renderRem();renderCodeRow();
-  if(/^https:/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+  if(/^https:/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 /* ---------- leagues: you and your friends on your own leaderboard ---------- */
 let leagues=[],lgSel=store.get('dm-lg','all');
@@ -2306,7 +2306,7 @@ let deferredInstall=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 addEventListener('appinstalled',()=>{track('installed');deferredInstall=null});
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-async function pushSub(){const reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;return{reg,sub:await reg.pushManager.getSubscription()}}
+async function pushSub(){const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return{reg,sub:await reg.pushManager.getSubscription()}}
 async function enablePush(){
   if(!pushOK()){if(isIOS()&&!standalone()){track('ios_home_hint');return'ios'}return'no'}
   const perm=await Notification.requestPermission();if(perm!=='granted'){track('push_denied');return'denied'}
@@ -2469,7 +2469,7 @@ async function loadRef(){
 function secCodes(){const mine=secsOf(lastSplits);if(!mine)return null;
   const ref=refSec&&refSec.sec||secsOf(prevSplits);
   return mine.map((v,i)=>{if(!ref)return'n';const d=v-ref[i];return d<-.05?'p':d<=.25?'g':d<=.75?'y':'r'})}
-const GAME_URL=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?location.origin:'https://dailymarble.online';
+const GAME_URL=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?(location.origin+location.pathname.replace(/[^/]*$/,'')).replace(/\/$/,''):'https://dailymarble.online';
 const SQ={p:'\u{1F7EA}',g:'\u{1F7E9}',y:'\u{1F7E8}',r:'\u{1F7E5}',n:'\u{2B1C}'};
 function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';return}
   const lab=refSec?'vs '+(isMe(refSec.who)?'your best':'the leader')+' by section':prevSplits?'vs your best by section':'sections';

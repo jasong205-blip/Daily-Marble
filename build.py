@@ -3,9 +3,9 @@ import re,os
 src=open(os.path.join(os.path.dirname(__file__),'..','daily-marble','index.html') if not os.path.exists('game/index.html') else 'game/index.html').read()
 cut=src.index('<canvas id="c">')
 head,body=src[:cut],src[cut:]
-body=body.replace('<button class="lnk" id="fPast">Past races</button></nav>','<button class="lnk" id="fPast">Past races</button><a class="lnk" href="/terms.html">Terms</a><a class="lnk" href="/privacy.html">Privacy</a><a class="lnk" href="/refunds.html">Refunds</a></nav>',1)
+body=body.replace('<button class="lnk" id="fPast">Past races</button></nav>','<button class="lnk" id="fPast">Past races</button><a class="lnk" href="terms.html">Terms</a><a class="lnk" href="privacy.html">Privacy</a><a class="lnk" href="refunds.html">Refunds</a></nav>',1)
 i=body.index('<script>\n{')
-body=body[:i]+'<script src="/config.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n'+body[i:]
+body=body[:i]+'<script src="config.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n'+body[i:]
 fav="data:image/svg+xml,"+"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23c9d1da'/%3E%3Cstop offset='1' stop-color='%23363c45'/%3E%3C/radialGradient%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3C/svg%3E"
 out=f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -13,7 +13,7 @@ out=f"""<!doctype html>
 <meta property="og:title" content="Daily Marble"><meta property="og:description" content="A new marble racing track every day. How fast can you roll?"><meta name="theme-color" content="#1b2350">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dailymarble.online/"><meta property="og:image" content="https://dailymarble.online/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Daily Marble"><meta name="twitter:description" content="A new marble racing track every day. How fast can you roll?"><meta name="twitter:image" content="https://dailymarble.online/og.jpg">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Daily Marble"><meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Daily Marble"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="{fav}">
 <style>html,body{{margin:0;padding:0}}</style>
 {head}</head>
