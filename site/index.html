@@ -240,6 +240,8 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .lgbox{margin-top:10px;padding:10px;border-radius:8px;background:var(--paper2);font-weight:800;font-size:13px}
 .lgbox input{min-width:0;flex:1}
 .crown{color:var(--gold);margin-left:4px}
+.gname{width:100%;min-height:48px;font-size:17px;padding:0 14px;border-radius:10px;border:2px solid #d8d2c6;background:#fff;color:#13232b;font-weight:700;margin:0 0 4px}
+.gerr{min-height:20px;margin:2px 0 10px;color:#d8352a;font-weight:800;font-size:14px}
 .fstreak{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff1e0;color:#b23c00;font-weight:900;font-size:14px}
 @media(prefers-reduced-motion:reduce){.streak.due,.stk.due svg{animation:none}}
 .timer{text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.6)}
@@ -354,8 +356,20 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
     <li><b>3</b><div><strong>Top today's leaderboard</strong><span>Beat your friends. At midnight a brand new track appears.</span></div></li>
   </ol>
   <p class="ictl" id="introCtl"></p>
+  <label class="lab" for="introName" style="color:var(--ink);display:block;margin:0 0 6px">Your racer name</label>
+  <input id="introName" class="gname" maxlength="16" placeholder="Shown on the leaderboard" autocomplete="off" autocapitalize="off">
+  <p class="gerr" id="introErr"></p>
   <button class="btn go" id="bIntroGo">Play today's race</button>
   <button class="lnk" id="bIntroSkip" style="display:block;margin:12px auto 0">Look around first</button>
+</section>
+
+<section class="panel" id="nameGate" hidden>
+  <h2 class="hd" style="font-size:34px">Pick a racer name</h2>
+  <p class="ilead" style="font-size:16px">It shows on the leaderboard and can appear in our daily videos, so keep it friendly.</p>
+  <input id="gateName" class="gname" maxlength="16" placeholder="Racer name" autocomplete="off" autocapitalize="off">
+  <p class="gerr" id="gateErr"></p>
+  <button class="btn go" id="bGateGo">Let's race</button>
+  <button class="lnk" id="bGateBack" style="display:block;margin:12px auto 0">Back</button>
 </section>
 
 <section class="panel" id="menu" hidden>
@@ -1888,7 +1902,7 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};NET.call('submit_attempt',{...base,p_ev:evPack()}).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
@@ -2160,6 +2174,14 @@ function drawMini(){mctx.clearRect(0,0,256,256);if(miniBase)mctx.drawImage(miniB
    day. Everyone reads every document; each player writes only their own. Medals are simply
    the day's top three times. Times under 28 s are ignored: no real lap can be that fast. */
 let myName=store.get('dm-name','');
+/* names show on leaderboards and in our public videos: no swearing, slurs, sexual words or violence (same rules as the server) */
+function nameOk(p){const w=String(p||'').toLowerCase().replace(/[0134578@$!|+]/g,ch=>'oieastbasilt'['0134578@$!|+'.indexOf(ch)]),
+  x=w.replace(/[^a-z]/g,'').replace(/(skill|grape|drape|scrape|therapist|cocktail|cockpit|hancock|peacock|shitake|analys|canal|assass|class|bass|grass|pass|mass|glass|scunthorpe|sussex|essex|middlesex|dickens|stabl)/g,'');
+  return !/(fuck|fuk|fck|shit|cunt|bitch|nigg|niga|faggot|retard|whore|slut|pussy|porn|nazi|hitler|asshole|tranny|chink|kike|twat|wank|kill|murder|suicide|rape|rapist|molest|pedo|terroris|isis|shooter|massacre|genocide|lynch|behead|stabb|dildo|vibrator|blowjob|handjob|boob|tits|titty|penis|vagina|clit|anal|orgasm|horny|nude|naked|nsfw|onlyfans|hentai|milf|cumshot|semen|sperm|erect|bdsm|fetish|incest|kys|kms|jihad|coon|beaner|wetback|gook|cocaine|heroin|meth)/.test(x)&&
+    !/\b(fag|fags|cum|sex|sexy|dick|dicks|cock|cocks|spic|kkk|die|dies|dead|death|shoot|stab|gun|guns|bomb|hang|hoe|hoes|thot|ass|nut|nuts|balls|weed|crack|xxx|69|420)\b/.test(w)}
+const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,16);
+function nameProblem(v){if(!v)return'Pick a racer name first.';if(v.length<2)return'Use at least 2 characters.';if(!nameOk(v))return'Please pick a different name. Keep it friendly.';return''}
+if(myName&&!nameOk(myName)){myName='';store.set('dm-name','')}
 let db=null,usr=null,myId=null,lbDocs=new Map(),lbState='local',postNote='',wq=Promise.resolve(),NET=null;
 /* Supabase backend for the website. It mimics the small part of the artifact database the game uses
    (lb and gh documents), and adds NET for the server-side economy: coins, purchases, mystery boxes,
@@ -2176,7 +2198,7 @@ async function supaBackend(){
         cb({docs:[...m].map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}})}catch(e){err&&err(e)}setTimeout(tick,document.hidden?60000:20000)};tick();return()=>{stop=true}}}),
     doc:(path)=>{const[col,id]=path.split('/');return{
       get:async()=>{if(col==='gh'){const d=await call('get_ghost',{p_user:id,p_day:today()});return{exists:!!d,data:()=>d}}const v=lbDocs.get(id);return{exists:!!v,data:()=>v||{}}},
-      set:async(d)=>{if(col==='lb'){const e=d.days&&d.days[today()];if(typeof d.name==='string'&&d.name!==lastName){try{await call('set_name',{p_name:d.name});lastName=d.name}catch(e){lastName=d.name;toast((e&&e.message)||'That name was not saved','#ff8a65')}}if(e){pending=e;await call('submit_run',{p_day:today(),p_t:e.t,p_skin:e.skin,p_trail:e.trail});await claimDaily()}}
+      set:async(d)=>{if(col==='lb'){const e=d.days&&d.days[today()];if(typeof d.name==='string'&&d.name!==lastName){try{await call('set_name',{p_name:d.name});lastName=d.name}catch(e){lastName=d.name;toast((e&&e.message)||'That name was not saved','#ff8a65');if(/different name/i.test((e&&e.message)||'')){myName='';store.set('dm-name','');try{$('nameIn').value=''}catch(_){}}}}if(e){pending=e;await call('submit_run',{p_day:today(),p_t:e.t,p_skin:e.skin,p_trail:e.trail});await claimDaily()}}
         else if(col==='gh'){await call('submit_ghost',{p_day:d.day,p_t:d.t,p_ghost:d.d});await claimDaily()}}}}};
   const usrx={id:async()=>uid,profiles:async(ids)=>{const o={};for(const i of ids){const v=lbDocs.get(i);o[i]={name:v&&v.name||''}}return o}};
   NET={sb,call,uid,
@@ -2476,7 +2498,7 @@ function finish(){
   $('touch').classList.remove('show');$('hud').hidden=true;show('done');refreshBoards()}
 
 /* ---------- UI ---------- */
-const PANELS=['intro','menu','done','shop','board','past','how','settings','pixel'];
+const PANELS=['intro','nameGate','menu','done','shop','board','past','how','settings','pixel'];
 function show(id){PANELS.forEach(k=>$(k).hidden=k!==id);$('tops').hidden=!id}
 function tickCountdown(){
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){loadDay();return}
@@ -2499,11 +2521,13 @@ function refreshMenu(){const d=dayDate(),today=dayOff===0;
   $('bQual').textContent=quality==='high'?'High':'Low';$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
   refreshBoards()}
 function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
-function saveName(){
-  const v=$('nameIn').value.replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,16);myName=v;store.set('dm-name',v);
+function saveName(given){
+  const v=typeof given==='string'?given:cleanName($('nameIn').value),bad=nameProblem(v);
+  if(bad){$('nameIn').value=myName;toast(bad,'#ff8a65');return false}
+  myName=v;store.set('dm-name',v);$('nameIn').value=v;
   $('bName').textContent='Saved';setTimeout(()=>$('bName').textContent='Save',1200);
   if(db&&myId)wq=wq.then(async()=>{const ref=db.doc('lb/'+myId),sn=await ref.get(),dd=sn.exists?JSON.parse(JSON.stringify(sn.data())):{};if(!dd.days||typeof dd.days!=='object')dd.days={};if(v)dd.name=v;else delete dd.name;await ref.set(dd)}).catch(()=>{});
-  refreshBoards()}
+  refreshBoards();return true}
 function renderPast(){const el=$('pastList');el.textContent='';
   for(let o=0;o>-14;o--){const d=nyNow();d.setHours(12,0,0,0);d.setDate(d.getDate()+o);if(mapNo(d)<1)break;const k=keyOf(d),b=bestOf(k);
     const row=document.createElement('button');row.className='pr';row.dataset.off=String(o);
@@ -2623,7 +2647,14 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
   renderShop();
   if(sheet){const el=$('shopBody').querySelector('.sheet');el&&el.scrollIntoView({block:'nearest'})}});
 
-$('bPlay').onclick=startRun;$('bAgain').onclick=startRun;
+/* everyone needs a racer name before their first race */
+let gateThen=null;
+function needName(then){if(myName&&nameOk(myName))return false;gateThen=then;$('gateName').value='';$('gateErr').textContent='';show('nameGate');setTimeout(()=>{try{$('gateName').focus()}catch(e){}},50);return true}
+function playGated(){if(!needName(startRun))startRun()}
+$('bGateGo').onclick=()=>{const v=cleanName($('gateName').value),bad=nameProblem(v);if(bad){$('gateErr').textContent=bad;return}saveName(v);track('name_set');const f=gateThen;gateThen=null;(f||(()=>{refreshMenu();show('menu')}))()};
+$('gateName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bGateGo').click()}});
+$('bGateBack').onclick=()=>{gateThen=null;refreshMenu();show('menu')};
+$('bPlay').onclick=playGated;$('bAgain').onclick=playGated;
 $('bBack').onclick=toMenu;$('bMenu').onclick=toMenu;$('bRestart').onclick=startRun;
 $('pCoins').onclick=()=>{tab='c';$('bShop').onclick()};
 $('bShop').onclick=$('bShop2').onclick=()=>{ensureAudio();track('shop_open');sheet=null;renderShop();show('shop');$('shop').scrollTop=0};$('bShopBack').onclick=()=>{sheet=null;show(state==='done'?'done':'menu')};$('bShopX').onclick=()=>{sheet=null;if(state==='done')toMenu();else show('menu')};
@@ -2730,7 +2761,8 @@ function hold(id,down,up){const el=$(id);const set=v=>{el.classList.toggle('on',
 hold('pJump',()=>{jumpBuf=.15});
 $('bCp').onclick=backToCp;
 $('introCtl').innerHTML=ctlText();
-$('bIntroGo').onclick=()=>{store.set('dm-intro',true);track('intro_go');startRun()};$('bIntroSkip').onclick=()=>{store.set('dm-intro',true);track('intro_skip');refreshMenu();show('menu')};
+$('bIntroGo').onclick=()=>{const v=cleanName($('introName').value),bad=nameProblem(v);if(bad){$('introErr').textContent=bad;return}saveName(v);store.set('dm-intro',true);track('intro_go');startRun()};
+$('introName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bIntroGo').click()}});$('bIntroSkip').onclick=()=>{store.set('dm-intro',true);track('intro_skip');refreshMenu();show('menu')};
 addEventListener('contextmenu',e=>e.preventDefault());
 /* closing the tab mid-race still counts that attempt for the nightly video */
 addEventListener('pagehide',()=>{if(state==='run'){sendAttempt(false);state='menu'}});

@@ -4,6 +4,8 @@
    one finishes, and a rolling rumble that follows the leader's speed. Then Top 5 cards and "play today's map".
    Writes out/chase.mp4 and out/chase.json.  Env: same as render.js. */
 const { chromium } = require('playwright');
+const { clean: cleanName } = require('./names');
+const scrub = o => { if (Array.isArray(o)) o.forEach(scrub); else if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'name' && typeof o[k] === 'string') o[k] = cleanName(o[k]); else scrub(o[k]) } return o };
 let createClient; try { ({ createClient } = require('@supabase/supabase-js')) } catch (e) { }
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
 
@@ -22,6 +24,7 @@ const n2 = (n) => Number(n).toLocaleString('en-US');
   else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
     const a = await sb.rpc('get_day_summary', { p_day: DAY }), c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 100 });
     if (a.error || c.error) throw a.error || c.error; sum = a.data; rows = c.data }
+  scrub(rows);
   const G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map(r => ({
     d: r.ghost.d, rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: (r.name || 'Racer').slice(0, 16), real: r.best_t }));
   if (G.length < 2) { console.log('skip chase', DAY); fs.writeFileSync(path.join(OUT, 'chase.json'), JSON.stringify({ mode: 'chase', date: DAY, skip: 'not enough runs' })); return }

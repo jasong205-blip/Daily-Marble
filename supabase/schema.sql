@@ -76,9 +76,12 @@ end $$;
 
 -- racer names show on the leaderboard and in the daily TikTok, so rude ones are refused
 create or replace function public._name_ok(p text) returns boolean language sql immutable set search_path = public as $$
-  select regexp_replace(translate(lower(coalesce(p,'')), '013457@$!|', 'oieastasil'), '[^a-z]', '', 'g') !~
-    '(fuck|fuk|shit|cunt|bitch|nigg|faggot|retard|whore|slut|pussy|porn|nazi|hitler|asshole|tranny|chink|kike|twat|wank)' and
-    translate(lower(coalesce(p,'')), '013457@$!|', 'oieastasil') !~ '\m(fag|fags|cum|sex|rape|rapist|dick|cock|spic|kys|kkk|penis|vagina)\M' $$;
+  -- names show up on leaderboards and in our public TikTok videos, so no swearing, slurs, sexual words or violence.
+  -- Letters are squashed together (so "k i l l" and "k1ll" still count), with a few innocent words taken out first.
+  with t as (select translate(lower(coalesce(p,'')), '0134578@$!|+', 'oieastbasilt') as w),
+  c as (select regexp_replace(regexp_replace(w, '[^a-z]', '', 'g'), '(skill|grape|drape|scrape|therapist|cocktail|cockpit|hancock|peacock|shitake|analys|canal|assass|class|bass|grass|pass|mass|glass|scunthorpe|sussex|essex|middlesex|dickens|stabl|pen is)', '', 'g') as x, w from t)
+  select x !~ '(fuck|fuk|fck|shit|cunt|bitch|nigg|niga|faggot|retard|whore|slut|pussy|porn|nazi|hitler|asshole|tranny|chink|kike|twat|wank|kill|murder|suicide|rape|rapist|molest|pedo|terroris|isis|shooter|massacre|genocide|lynch|behead|stabb|dildo|vibrator|blowjob|handjob|boob|tits|titty|penis|vagina|clit|anal|orgasm|horny|nude|naked|nsfw|onlyfans|hentai|milf|cumshot|semen|sperm|erect|bdsm|fetish|incest|kys|kms|jihad|coon|beaner|wetback|gook|cocaine|heroin|meth)' and
+         w !~ '\m(fag|fags|cum|sex|sexy|dick|dicks|cock|cocks|spic|kkk|die|dies|dead|death|shoot|stab|gun|guns|bomb|hang|hoe|hoes|thot|ass|nut|nuts|balls|weed|crack|xxx|69|420)\M' from c $$;
 
 create or replace function public.set_name(p_name text) returns void language plpgsql security definer set search_path = public as $$
 declare u uuid := _me(); n text := btrim(left(btrim(regexp_replace(coalesce(p_name,''), '[[:cntrl:]]', '', 'g')), 16));
@@ -443,6 +446,10 @@ create table if not exists public.app_secrets(k text primary key, v text not nul
 alter table public.app_secrets enable row level security;
 create or replace function public.get_app_secret(p_key text) returns text language sql stable security definer set search_path = public as $$
   select v from app_secrets where k = p_key $$;
+
+-- clear any names that break the (stricter) name rules; those players are asked for a new name next time they play
+update public.profiles set name = null where name is not null and not public._name_ok(name);
+update public.leagues set name = 'League ' || code where not public._name_ok(name);
 
 -- ---------- who can call what ----------
 revoke all on all functions in schema public from public, anon;

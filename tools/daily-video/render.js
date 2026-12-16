@@ -7,6 +7,8 @@
    Without KOKORO_DIR the video is made with music only.
    Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SITE_DOMAIN, DAY, FAKE_GHOSTS, LOCAL_THREE, MAX_FRAMES, SHOTS */
 const { chromium } = require('playwright');
+const { clean: cleanName } = require('./names');
+const scrub = o => { if (Array.isArray(o)) o.forEach(scrub); else if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'name' && typeof o[k] === 'string') o[k] = cleanName(o[k]); else scrub(o[k]) } return o };
 let createClient; try { ({ createClient } = require('@supabase/supabase-js')) } catch (e) { }
 const fs = require('fs'), path = require('path'), { spawn, execFileSync, spawnSync } = require('child_process');
 
@@ -72,6 +74,7 @@ function funFacts(E, day, max) {
     const k = await sb.rpc('get_day_cards', { p_day: DAY }); if (!k.error && k.data) cards = k.data;
     const at = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 3000 }); if (!at.error && at.data) attempts = at.data;
     const ev = await sb.rpc('get_day_events', { p_day: DAY }); if (!ev.error && ev.data) events = ev.data }
+  scrub(rows); scrub(cards); scrub(events);
   const G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map((r, i) => ({
     d: r.ghost.d, rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: (r.name || 'Racer').slice(0, 16), real: r.best_t }));
   if (G.length < 3) { console.log('Not enough runs for a video on', DAY); fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, skip: true })); return }
@@ -81,18 +84,31 @@ function funFacts(E, day, max) {
   const att = (cards.attempts || []).filter(x => x.n >= 2).slice(0, 5), stk = (cards.streaks || []).filter(x => x.n >= 2).slice(0, 5);
   const dateLabel = new Date(DAY + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
 
-  /* ---------- the narration ---------- */
+  /* ---------- the narration ----------
+     A bit of character: openers and sign-offs rotate by day. One riffs on the viral "Huss Huss Huss" sound
+     ("in this town everybody goes out partying... except me"), since our narrator voice sounds just like it. */
+  const hday = [...DAY].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), HUSS = process.env.HUSS === '1' || hday % 2 === 0;
+  const spoken = SITE.replace(/dailymarble/i, 'daily marble').replace(/\./g, ' dot ');
+  const pl = n => `${n2(n)} ${n === 1 ? 'player' : 'players'}`;
+  const OPENER = (racers, races) => HUSS
+    ? `In this town, everybody goes out partying. Except these ${pl(racers)}. They stayed in and raced the same track ${n2(races)} times. Huss. Huss. Huss.`
+    : [`${n2(races)} races. ${pl(racers)}. One track. Here's every single one, all at once.`,
+       `Yesterday, ${pl(racers)} raced the exact same track ${n2(races)} times. Here's all of them at once.`,
+       `Here's every single race from yesterday's track, all at once. ${pl(racers)} raced it ${n2(races)} times.`][hday % 3];
+  const ENDER = () => HUSS
+    ? `Everybody else is partying tonight. You? You're racing. New track's live at ${spoken}.`
+    : [`Today's new track is live. Race it at ${spoken}.`, `New track just dropped. Go take first at ${spoken}.`][hday % 2];
   const V = {
-    open: tts(`Here's every single race from yesterday's track, all at once. ${n2(racers)} ${racers === 1 ? 'player' : 'players'} raced it ${n2(races)} times.`),
+    open: tts(OPENER(racers, races)),
     fill: [],
     top: tts(`${W.name} took first with ${say(W.real)}.` + (S ? ` ${S.name} was just ${(S.real - W.real).toFixed(2)} seconds behind.` : '')),
     att: att.length ? tts(`Here's who played it the most.`) : null,
     stk: stk.length ? tts(`And the longest streaks.`) : null,
-    end: tts(`Today's new track is live. Race it at ${SITE.replace(/dailymarble/i, 'daily marble').replace(/\./g, ' dot ')}.`)
+    end: tts(ENDER())
   };
   { const t10 = G.slice(0, 10), avg = racers ? races / racers : 0, lines = [];
     lines.push(`Everyone races the exact same track, and only your best time counts.`);
-    if (att.length) lines.push(`${att[0].name} played it ${n2(att[0].n)} times.` + (att[1] ? ` ${att[1].name} wasn't far off with ${n2(att[1].n)}.` : ''));
+    if (att.length) lines.push(`${att[0].name} played it ${n2(att[0].n)} times.` + (att[0].n >= 40 ? ` ${n2(att[0].n)}! Somebody check on them.` : att[0].n >= 20 ? ` That's dedication.` : '') + (att[1] ? ` ${att[1].name} wasn't far off with ${n2(att[1].n)}.` : ''));
     lines.push(...funFacts(events, DAY, 3));
     if (avg >= 2) lines.push(`The average player tried ${avg.toFixed(0)} times.`);
     if (cards.coins) lines.push(`Players found ${n2(cards.coins)} hidden coins on this track.`);
@@ -103,7 +119,7 @@ function funFacts(E, day, max) {
     if (attempts.some(x => !x.done)) lines.push(`Some of them never made it to the finish line.`);
     lines.push(`Keep your eye on the leader up front.`);
     if (S) lines.push(`${W.name} and ${S.name} are fighting for first.`);
-    lines.push(`Here comes the finish.`);
+    lines.push(HUSS ? `Here comes the finish. No partying. Just racing.` : `Here comes the finish.`);
     V.fill = lines.map(tts).filter(Boolean) }
   const slot = (v, min) => Math.max(min, v ? v.d + 0.6 : 0);
   const phases = [['top', slot(V.top, 4)], ...(att.length ? [['att', slot(V.att, 3.5)]] : []), ...(stk.length ? [['stk', slot(V.stk, 3.5)]] : []), ['end', slot(V.end, 3.5)]];
