@@ -69,7 +69,7 @@ const n2 = (n) => Number(n).toLocaleString('en-US');
     <div id="end"><b>Race today's<br>new track</b><span>${esc(SITE)}</span><span>free on phone or computer</span></div>
     <div id="wm">${dateLabel}<br>${esc(SITE.toUpperCase())}</div>`;
   await p.evaluate((h) => { const d = document.createElement('div'); d.id = 'ov'; d.innerHTML = h.replace(/__SKIN_([\w-]+)__/g, (m, s) => window.__dm.thumb(s)); document.body.append(d) }, html);
-  await p.evaluate(g => window.__dm.broadcast(g, { view: { back: 10, up: 8.5, look: 12 } }), G.slice(0, 100));
+  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 13, up: 6.5, look: 7 } }), G.slice(0, 100));
 
   const tmp = path.join(OUT, 'chase.part.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);

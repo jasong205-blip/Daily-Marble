@@ -84,27 +84,27 @@ const skip = (why) => { console.log('skip', MODE, why); fs.writeFileSync(path.jo
     end = `<b>Can you find<br>the shortcuts?</b><em>Race it free today</em><span>${esc(SITE)}</span>`;
     caption = `Today's Daily Marble track is live: ${trk.name}, ${trk.km} km with ${trk.cps} checkpoints${trk.shortcuts ? ' and ' + trk.shortcuts + ' hidden shortcuts' : ''}. Everyone races the same track today. Free on your phone or computer, link in bio. #dailymarble #marblerace #marblerun #satisfying #gaming`;
   } else if (fmtName === 'winner') {
-    list = [Object.assign({}, W, { tag: W.name + ' #1' })]; view = { back: 8, up: 5.5, look: 10 };
+    list = [Object.assign({}, W, { tag: W.name + ' #1' })]; view = { focus: 1, back: 11, up: 5, look: 7 };
     title = "Yesterday's winning run";
     top = `<b>Yesterday's<br>winning run</b><span>${esc(W.name)} &middot; ${fmt(W.real)}</span>`;
     end = `<b>Can you beat<br>${esc(W.name)}?</b><em>New track every day</em><span>${esc(SITE)}</span>`;
     caption = `${W.name} won yesterday's Daily Marble race in ${fmt(W.real)}. Here's the full winning run. Think you can beat it? A new track drops every day, free to play. #dailymarble #marblerace #satisfying #gaming`;
   } else if (fmtName === 'duel') {
     const gap = (G[1].real - W.real).toFixed(3);
-    list = [Object.assign({}, W, { tag: W.name }), Object.assign({}, G[1], { tag: G[1].name })]; view = { back: 17, up: 12, look: 8 };
+    list = [Object.assign({}, W, { tag: W.name }), Object.assign({}, G[1], { tag: G[1].name })]; view = { focus: 1, back: 13, up: 6.5, look: 7 };
     title = 'Photo finish';
     top = `<b>Photo finish</b><span>${esc(W.name)} vs ${esc(G[1].name)}</span><span>won by ${gap} s</span>`;
     end = `<b>${esc(W.name)} wins<br>by ${gap} s</b><em>Your turn: new track today</em><span>${esc(SITE)}</span>`;
     caption = `${W.name} vs ${G[1].name}: yesterday's top two on Daily Marble, separated by just ${gap} seconds. Who are you picking? A new track every day, free to play. #dailymarble #marblerace #photofinish #satisfying`;
   } else if (fmtName === 'podium') {
-    list = G.slice(0, 3).map((g, i) => Object.assign({}, g, { tag: g.name + ' #' + (i + 1) })); view = { back: 11, up: 11, look: 10 };
+    list = G.slice(0, 3).map((g, i) => Object.assign({}, g, { tag: g.name + ' #' + (i + 1) })); view = { focus: 1, back: 13, up: 6.5, look: 7 };
     title = "Yesterday's podium";
     top = `<b>Yesterday's<br>podium</b><span>1. ${esc(W.name)} ${fmt(W.real)}</span><span>2. ${esc(G[1].name)} ${fmt(G[1].real)}</span><span>3. ${esc(G[2].name)} ${fmt(G[2].real)}</span>`;
     end = `<b>Get your name<br>on the podium</b><em>New track every day</em><span>${esc(SITE)}</span>`;
     caption = `Yesterday's Daily Marble podium: ${W.name}, ${G[1].name} and ${G[2].name}. Want your name in tomorrow's video? A new track every day, free to play. #dailymarble #marblerace #leaderboard #satisfying`;
   } else {
     const T10 = G.slice(0, 10);
-    list = T10.map((g, i) => Object.assign({}, g, { tag: g.name + ' #' + (i + 1) })); view = { back: 15, up: 17, look: 10 };
+    list = T10.map((g, i) => Object.assign({}, g, { tag: g.name + ' #' + (i + 1) })); view = { focus: 1, back: 14, up: 7.5, look: 7 };
     title = 'Top 10 showdown';
     top = `<b>Yesterday's<br>top ${T10.length}</b><span>all racing at once</span><span>winner: ${esc(W.name)} ${fmt(W.real)}</span>`;
     end = `<b>Could you crack<br>the top 10?</b><em>New track every day</em><span>${esc(SITE)}</span>`;

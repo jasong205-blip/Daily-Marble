@@ -92,9 +92,9 @@ function funFacts(E, day, max) {
   const pl = n => `${n2(n)} ${n === 1 ? 'player' : 'players'}`;
   const OPENER = (racers, races) => HUSS
     ? `In this town, everybody goes out partying. Except these ${pl(racers)}. They stayed in and raced the same track ${n2(races)} times. Huss. Huss. Huss.`
-    : [`${n2(races)} races. ${pl(racers)}. One track. Here's every single one, all at once.`,
-       `Yesterday, ${pl(racers)} raced the exact same track ${n2(races)} times. Here's all of them at once.`,
-       `Here's every single race from yesterday's track, all at once. ${pl(racers)} raced it ${n2(races)} times.`][hday % 3];
+    : [`${n2(races)} races. ${pl(racers)}. One track. Here's every player's best run, all at once.`,
+       `Yesterday, ${pl(racers)} raced the exact same track ${n2(races)} times. Here's every player's best run at once.`,
+       `Here's every player's best run from yesterday's track, all at once. ${pl(racers)} raced it ${n2(races)} times.`][hday % 3];
   const ENDER = () => HUSS
     ? `Everybody else is partying tonight. You? You're racing. New track's live at ${spoken}.`
     : [`Today's new track is live. Race it at ${spoken}.`, `New track just dropped. Go take first at ${spoken}.`][hday % 2];
@@ -115,8 +115,7 @@ function funFacts(E, day, max) {
     if (t10.length >= 5) lines.push(`The top ${t10.length} were only ${(t10[t10.length - 1].real - W.real).toFixed(2)} seconds apart.`);
     if (cards.newPlayers) lines.push(`${n2(cards.newPlayers)} of them were playing for the very first time.`);
     if (stk.length) lines.push(`${stk[0].name} is on a ${stk[0].n} day streak.`);
-    if (attempts.length) lines.push(`Every marble you see is a real attempt from a real player.`);
-    if (attempts.some(x => !x.done)) lines.push(`Some of them never made it to the finish line.`);
+    lines.push(`Every marble you see is a real player's best run, in the marble they raced with.`);
     lines.push(`Keep your eye on the leader up front.`);
     if (S) lines.push(`${W.name} and ${S.name} are fighting for first.`);
     lines.push(HUSS ? `Here comes the finish. No partying. Just racing.` : `Here comes the finish.`);
@@ -153,19 +152,17 @@ function funFacts(E, day, max) {
   if (off) { await p.evaluate(o => window.__dm.setDay(-o), off); for (let i = 0; i < 90; i++) { await p.evaluate(() => window.__adv(33.33)); await p.waitForTimeout(30) } }
   await p.addStyleTag({ content: css });
   const card = (x, label) => `<div class="cd"><div class="im"><i class="ball" style="__SKIN_${esc(x.skin || 'silver')}__"></i></div><b>${esc(x.name)}</b><span>${label}</span></div>`;
-  let html = `<div id="tTitle"><b>Every race from<br>yesterday's track</b><span>${n2(racers)} players &middot; ${n2(races)} races</span></div><div id="tTimer">0:00.000</div>
+  let html = `<div id="tTitle"><b>Every player's best run<br>on yesterday's track</b><span>${n2(racers)} players &middot; ${n2(races)} races</span></div><div id="tTimer">0:00.000</div>
     <div class="box" id="bTop"><div class="h">TOP 5</div><div class="cards">${G.slice(0, 5).map((g, i) => card(g, '#' + (i + 1) + '<br>' + fmt(g.real))).join('')}</div></div>
     <div class="box" id="bAtt"><div class="h">MOST ATTEMPTS</div><div class="cards">${att.map(x => card(x, n2(x.n))).join('')}</div></div>
     <div class="box" id="bStk"><div class="h">LONGEST STREAK</div><div class="cards">${stk.map(x => card(x, x.n + ' DAYS')).join('')}</div></div>
     <div class="box" id="bEnd"><b>Race today's<br>new track</b><span>${esc(SITE)}</span><span>free on phone or computer</span></div>
     <div id="wm">${dateLabel}<br>${esc(DOMAIN)}</div>`;
   await p.evaluate((h) => { const d = document.createElement('div'); d.id = 'tt'; d.innerHTML = h.replace(/__SKIN_([\w-]+)__/g, (m, s) => window.__dm.thumb(s)); document.body.append(d) }, html);
-  /* everyone's best run (top 10 tagged) plus up to 400 of the day's other attempts, finished or not, all at once */
-  const SK = ['silver', 'red', 'blue', 'green', 'yellow', 'orange', 'purple', 'white', 'black', 'azure', 'cherry'];
-  const extra = attempts.filter(a => Array.isArray(a.d) && a.d.length >= 30).map((a, i) => ({ d: a.d, rate: 10, t: (a.d.length / 3 - 1) / 10, skin: SK[i % SK.length], name: '', crowd: true }));
-  /* every player's best run plus every attempt of the day; the camera rides with the winner the whole way */
-  const crowd = [...G.slice(0, 10), ...G.slice(10).map(g => Object.assign({}, g, { tag: null, crowd: true })), ...extra].slice(0, 3000);
-  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 15, up: 14, look: 12 } }), crowd);
+  /* what players actually did: every player's best run, each in the marble they raced with; top 3 tagged.
+     (No made-up colours and no pile of every attempt: that read as a fake blob.) */
+  const crowd = G.slice(0, 60).map((g, i) => i < 3 ? g : Object.assign({}, g, { tag: null }));
+  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 13, up: 6.5, look: 7 } }), crowd);
 
   const tmp = path.join(OUT, 'race.part.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
@@ -179,7 +176,7 @@ function funFacts(E, day, max) {
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5) } });
     const T = Math.max(0, st.t), sec = f / FPS;
     if (leadAt < 0 && fi < V.fill.length && sec >= fillAt) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2) { cues.push([v, sec]); fillAt = sec + v.d + 0.5 } fi++ }
-    if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 10, up: 8, look: 10 })) }
+    if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 11.5, up: 5.5, look: 6 })) }
     if (st.done[0] && leadAt < 0) { leadAt = f; phase = 0; phaseEnd = sec + phases[0][1]; const v = V[phases[0][0]]; if (v) cues.push([v, sec + 0.2]) }
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }
     const ph = phase >= 0 ? phases[phase][0] : '', sinceTop = leadAt >= 0 ? (f - leadAt) / FPS : 0;
@@ -190,7 +187,7 @@ function funFacts(E, day, max) {
     ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 90 }));
     f++; if (f % 150 === 0) console.log('frame', f, T.toFixed(1), ph);
     if (f > FPS * 150 || f >= (+process.env.MAX_FRAMES || 1e9)) break;
-    if (process.env.SHOTS && [5, 120, 400].includes(f)) fs.writeFileSync(path.join(OUT, 'shot' + f + '.jpg'), await p.screenshot({ type: 'jpeg', quality: 80 }));
+    if (process.env.SHOTS && (process.env.SHOTS.includes(',') ? process.env.SHOTS.split(',').map(Number) : [5, 120, 400]).includes(f)) fs.writeFileSync(path.join(OUT, 'shot' + f + '.jpg'), await p.screenshot({ type: 'jpeg', quality: 80 }));
   }
   ff.stdin.end(); await new Promise(r => ff.on('close', r)); await b.close();
 
@@ -203,8 +200,8 @@ function funFacts(E, day, max) {
   parts.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=first,afade=t=out:st=${Math.max(0, dur - 1.5).toFixed(2)}:d=1.5[a]`);
   execFileSync('ffmpeg', [...args, '-filter_complex', parts.join(';'), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, 'daily.mp4')]);
   fs.unlinkSync(tmp);
-  const caption = `Every Daily Marble race from yesterday: ${n2(racers)} players, ${n2(races)} races, one track. ${W.name} won with ${fmt(W.real)}. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying`;
-  fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, title: 'Every race from yesterday (with voice)', races, racers, winner: W.name, time: fmt(W.real), caption,
+  const caption = `Every player's best run on yesterday's Daily Marble track: ${n2(racers)} players, ${n2(races)} races, one track. ${W.name} won with ${fmt(W.real)}. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying`;
+  fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, title: 'Every player\'s best run (with voice)', races, racers, winner: W.name, time: fmt(W.real), caption,
     voice: cues.map(([v, at]) => ({ at: +at.toFixed(2), text: v.text })) }, null, 2));
   console.log('done', DAY, f, 'frames', cues.length, 'voice lines');
 })().catch(e => { console.error(e); process.exit(1) });
