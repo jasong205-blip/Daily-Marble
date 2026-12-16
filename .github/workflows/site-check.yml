@@ -1,0 +1,29 @@
+# Checks every hour that dailymarble.net loads (domain, https certificate, the game page and its backend settings).
+# If anything is wrong this run fails, and GitHub emails the repo owner about the failed run
+# (GitHub → Settings → Notifications → Actions: "Send notifications for failed workflows only" should be on).
+name: Site check
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: dailymarble.net is up
+        run: |
+          set -u
+          fail() { echo "::error::$1"; exit 1; }
+          for try in 1 2 3; do
+            code=$(curl -sS -o page.html -w '%{http_code}' --max-time 20 https://dailymarble.net/ || echo 000)
+            [ "$code" = 200 ] && grep -q "Daily Marble" page.html && break
+            echo "try $try: HTTP $code"; sleep 30
+          done
+          [ "$code" = 200 ] || fail "dailymarble.net did not load (HTTP $code). Check the domain at Namecheap and GitHub → Settings → Pages."
+          grep -q "Daily Marble" page.html || fail "dailymarble.net loaded but it isn't the game page."
+          cfg=$(curl -sS --max-time 20 https://dailymarble.net/config.js || true)
+          echo "$cfg" | grep -q "supabase.co" || fail "The game page loaded but its backend settings (config.js) are missing."
+          echo "All good: dailymarble.net is up."
