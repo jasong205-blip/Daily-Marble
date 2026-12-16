@@ -1,0 +1,32 @@
+"""Uploads one daytime creative video (out/<SLOT>.mp4 + out/<SLOT>.json, made by clips.js) into today's review list
+   at daily/<today>/creative-<slot>.mp4 and adds it to that day's videos.json without touching the nightly three.
+   Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SLOT (am | noon | pm | eve)"""
+import json, os, subprocess, datetime, urllib.request
+from zoneinfo import ZoneInfo
+URL, KEY, SLOT = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY'], os.environ['SLOT']
+def put(path, data, ctype):
+    req = urllib.request.Request(f'{URL}/storage/v1/object/daily/{path}', data=data, method='POST',
+        headers={'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': ctype, 'x-upsert': 'true', 'cache-control': '60'})
+    with urllib.request.urlopen(req, timeout=300) as r: r.read()
+def get(path, default):
+    try:
+        with urllib.request.urlopen(f'{URL}/storage/v1/object/public/daily/{path}?t={datetime.datetime.now().timestamp()}', timeout=30) as r: return json.loads(r.read())
+    except Exception: return default
+mode, out = 'creative-' + SLOT, 'out/original'
+try: meta = json.load(open(out + '.json'))
+except Exception: meta = None
+if not meta or meta.get('skip') or not os.path.exists(out + '.mp4'): print('nothing to upload', meta and meta.get('skip')); raise SystemExit(0)
+p = out + '.mp4'
+if os.path.getsize(p) > 47_000_000:
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:v', 'libx264', '-crf', '27', '-maxrate', '4M', '-bufsize', '8M', '-preset', 'veryfast',
+                    '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', p + '.small.mp4'], check=True); os.replace(p + '.small.mp4', p)
+today = datetime.datetime.now(ZoneInfo('America/New_York')).date().isoformat()
+put(f'{today}/{mode}.mp4', open(p, 'rb').read(), 'video/mp4')
+man = get(f'{today}/videos.json', {'date': today, 'videos': []})
+man['videos'] = [v for v in man.get('videos', []) if v.get('mode') != mode] + [{'mode': mode, 'title': meta.get('title', ''), 'caption': meta.get('caption', ''),
+    'url': f'{URL}/storage/v1/object/public/daily/{today}/{mode}.mp4'}]
+man.setdefault('date', today)
+put(f'{today}/videos.json', json.dumps(man, indent=2).encode(), 'application/json')
+idx = get('index.json', [])
+if today not in idx: put('index.json', json.dumps(([today] + idx)[:60]).encode(), 'application/json')
+print('uploaded', mode, 'for', today)

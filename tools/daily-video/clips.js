@@ -110,6 +110,13 @@ const skip = (why) => { console.log('skip', MODE, why); fs.writeFileSync(path.jo
     end = `<b>Could you crack<br>the top 10?</b><em>New track every day</em><span>${esc(SITE)}</span>`;
     caption = `Yesterday's top ${T10.length} Daily Marble runs, all on the track at the same time. ${W.name} took it with ${fmt(W.real)}. Could you crack the top 10? A new track every day, free to play. #dailymarble #marblerace #satisfying #gaming`;
   }
+  /* LIVE=1: the race is still going today ("today's leader so far", hours left), for the daytime creative videos */
+  if (process.env.LIVE === '1' && MODE !== 'teaser') {
+    const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })), hrs = Math.max(1, 24 - ny.getHours() - (ny.getMinutes() > 30 ? 1 : 0));
+    const f = x => x.replace(/Yesterday's/g, "Today's").replace(/yesterday's/g, "today's").replace(/winning run/g, 'fastest run so far').replace(/\bwon\b/g, 'leads').replace(/\bwins\b/g, 'leads').replace(/\btook it\b/g, 'leads');
+    title = f(title) + ' (so far)'; top = f(top); caption = f(caption).replace(/A new track (drops )?every day/, `${hrs} hours left to take first`);
+    end = `<b>${hrs} ${hrs === 1 ? 'hour' : 'hours'} left<br>to take first</b><em>Race today's track free</em><span>${esc(SITE)}</span>`;
+  }
   await p.evaluate(([top, end, wm]) => { const d = document.createElement('div'); d.id = 'ov';
     d.innerHTML = `<div class="bar" id="top">${top}</div><div class="bar" id="end" style="opacity:0">${end}</div><div id="clock"></div><div id="wm">${wm}</div>`; document.body.append(d) },
     [top, end, (MODE === 'teaser' ? 'MAP #' + trk.map : dateLabel) + '<br>' + esc(SITE.toUpperCase())]);

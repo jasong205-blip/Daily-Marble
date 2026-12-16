@@ -22,7 +22,7 @@ main{padding:8px max(16px,4vw) 40px;display:grid;gap:26px}
 <script src="/config.js"></script>
 <script>
 {
-const NAMES={recap:'1 · Talking recap (voice)',chase:'2 · Top 100 (game sounds)',original:'3 · Daily original'};
+const NAMES={recap:'1 · Talking recap (voice)',chase:'2 · Top 100 (game sounds)',original:'3 · Daily original','creative-am':'8 AM · New track flyover','creative-noon':'Noon · Today\'s leader so far','creative-pm':'4 PM · Photo finish so far','creative-eve':'8 PM · Top 10 so far'};
 const list=document.getElementById('list');
 const base=window.DM_SUPABASE&&window.DM_SUPABASE.url?window.DM_SUPABASE.url+'/storage/v1/object/public/daily/':null;
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};

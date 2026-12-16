@@ -29,7 +29,11 @@ for mode, meta, f in (('recap', recap, 'daily.mp4'), ('chase', chase, 'chase.mp4
     vids.append({'mode': mode, 'title': meta.get('title') or 'Every race from yesterday', 'caption': meta.get('caption', ''),
                  'url': f'{URL}/storage/v1/object/public/daily/{post}/{mode}.mp4'})
     print('uploaded', mode)
-put(f'{post}/videos.json', json.dumps({'date': post, 'race_day': day, 'videos': vids}, indent=2).encode(), 'application/json')
+try:  # keep any daytime creative videos already listed for that day
+    with urllib.request.urlopen(f'{URL}/storage/v1/object/public/daily/{post}/videos.json?t={datetime.datetime.now().timestamp()}', timeout=30) as r:
+        keep = [v for v in json.loads(r.read()).get('videos', []) if str(v.get('mode', '')).startswith('creative-')]
+except Exception: keep = []
+put(f'{post}/videos.json', json.dumps({'date': post, 'race_day': day, 'videos': vids + keep}, indent=2).encode(), 'application/json')
 try:
     with urllib.request.urlopen(f'{URL}/storage/v1/object/public/daily/index.json', timeout=30) as r: idx = json.loads(r.read())
 except Exception: idx = []
