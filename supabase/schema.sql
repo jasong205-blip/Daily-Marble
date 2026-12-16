@@ -345,6 +345,9 @@ create or replace function public.my_leagues() returns jsonb language sql stable
 -- ---------- save code: keep your coins and marbles if you lose this browser or switch device ----------
 -- the player gets a random code once; only its hash is stored. Entering it on another device moves everything there.
 create table if not exists public.save_codes(user_id uuid primary key references public.profiles on delete cascade, code_hash text unique not null, created_at timestamptz not null default now());
+create table if not exists public.tips(session_id text primary key, user_id uuid references public.profiles on delete set null,
+  amount integer not null check (amount > 0), currency text not null default 'usd', created_at timestamptz not null default now());
+alter table public.tips enable row level security;
 create table if not exists public.restore_tries(user_id uuid not null, day date not null default current_date, n int not null default 0, primary key (user_id, day));
 alter table public.save_codes enable row level security;
 alter table public.restore_tries enable row level security;
@@ -388,6 +391,7 @@ begin
   update coin_pickups c set user_id = u where c.user_id = old and not exists (select 1 from coin_pickups d where d.user_id = u and d.day = c.day and d.idx = c.idx);
   update daily_rewards c set user_id = u where c.user_id = old and not exists (select 1 from daily_rewards d where d.user_id = u and d.day = c.day);
   update purchases set user_id = u where user_id = old;
+  update tips set user_id = u where user_id = old;
   update box_opens set user_id = u where user_id = old;
   update attempts set user_id = u where user_id = old;
   update league_members m set user_id = u where m.user_id = old and not exists (select 1 from league_members n where n.user_id = u and n.league_id = m.league_id);
@@ -509,3 +513,29 @@ begin
 end $$;
 revoke execute on function public.player_list(), public.restore_link(text) from public, anon, authenticated;
 grant execute on function public.player_list(), public.restore_link(text) to service_role;
+
+-- ---------- supporters board (Dec 16 2026): tips through the "Support the game" Stripe link ----------
+-- the Stripe webhook records each paid tip (once per checkout); the game links it to the player who tapped the button.
+create or replace function public.record_tip(p_session text, p_user text, p_amount int, p_currency text) returns void
+language plpgsql security definer set search_path = public as $$
+declare u uuid;
+begin
+  if p_user ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then select id into u from profiles where id = p_user::uuid; end if;
+  insert into tips(session_id, user_id, amount, currency) values (p_session, u, greatest(p_amount, 1), lower(coalesce(p_currency, 'usd')))
+    on conflict (session_id) do nothing;
+end $$;
+-- public: racer names (only ones that pass the name filter) and their total tips in US dollars, biggest first
+create or replace function public.get_supporters(p_limit int default 30) returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', x.user_id, 'name', x.name, 'usd', x.usd) order by x.usd desc, x.first_at), '[]'::jsonb)
+  from (select t.user_id, case when p.name is not null and _name_ok(p.name) then p.name else 'Racer' end as name,
+               round(sum(t.amount) / 100.0, 2) as usd, min(t.created_at) as first_at
+        from tips t join profiles p on p.id = t.user_id
+        where t.currency = 'usd' group by t.user_id, p.name
+        order by 3 desc, 4 limit least(greatest(coalesce(p_limit, 30), 1), 100)) x $$;
+-- for Jason in the SQL editor: every tip, newest first
+create or replace function public.tip_list() returns table(at timestamptz, name text, usd numeric, user_id uuid)
+language sql stable security definer set search_path = public as $$
+  select t.created_at, p.name, round(t.amount / 100.0, 2), t.user_id from tips t left join profiles p on p.id = t.user_id order by t.created_at desc $$;
+revoke execute on function public.record_tip(text,text,int,text), public.tip_list() from public, anon, authenticated;
+grant execute on function public.record_tip(text,text,int,text), public.tip_list() to service_role;
+grant execute on function public.get_supporters(int) to anon, authenticated;

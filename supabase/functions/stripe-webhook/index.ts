@@ -28,6 +28,11 @@ Deno.serve(async (req) => {
       const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       const { error } = await admin.rpc("grant_coins", { p_user: s.metadata.user_id, p_pack: s.metadata.pack, p_session: s.id, p_amount: s.amount_total });
       if (error) return new Response("grant failed: " + error.message, { status: 500 });
+    } else if (s.payment_status === "paid" && s.payment_link && !s.metadata?.pack && s.amount_total > 0) {
+      // a tip through the "Support the game" Payment Link; client_reference_id is the player's id (the game adds it to the link)
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const { error } = await admin.rpc("record_tip", { p_session: s.id, p_user: s.client_reference_id ?? "", p_amount: s.amount_total, p_currency: s.currency ?? "usd" });
+      if (error) return new Response("tip failed: " + error.message, { status: 500 });
     }
   }
   return new Response("ok");

@@ -315,6 +315,17 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #speedFx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,0) 0 2.6deg,rgba(190,248,255,.55) 2.6deg 3deg);-webkit-mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 78%);mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 78%)}
 #speedFx.big{background:repeating-conic-gradient(from 1deg at 50% 52%,rgba(255,255,255,0) 0 2.2deg,rgba(255,170,250,.6) 2.2deg 2.7deg)}
 .tipb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:2px;border:2px solid #ff3d7f;border-radius:14px;color:#d61f62;font-weight:800;font-size:15px;text-decoration:none;background:#fff}.tipb:hover{background:#fff0f5}.tipb[hidden]{display:none}
+.supT{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin:2px 0 10px;padding:0 12px;border-radius:12px;background:#fff0f5;border:1px solid #ffc2d8;color:#b3164f;font:800 13px/1 inherit;cursor:pointer;overflow:hidden}.supT[hidden]{display:none}
+.supT .lab{display:flex;align-items:center;gap:5px;flex:none;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.supT .trk{flex:1;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#supTrack{display:inline-block;padding-left:100%;animation:supScroll var(--sup-dur,22s) linear infinite;font-weight:700;color:#7a1238}
+@keyframes supScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#supTrack{animation:none;padding-left:0}}
+.tipnote{margin:6px 0 0;font-size:12px;color:var(--soft);text-align:center}.tipnote[hidden]{display:none}.lnk2{background:none;border:0;padding:0;color:#d61f62;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+.suplist{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.suplist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #f0d6e0;font-weight:700}
+.suplist li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suplist li .r{width:26px;color:#b3164f}.suplist li .u{color:#7a1238;font-variant-numeric:tabular-nums}.suplist li.me{border-color:#ff3d7f;background:#fff0f5}
+.suplist .empty{justify-content:center;color:var(--soft);font-weight:600}
 </style>
 
 <canvas id="c"></canvas>
@@ -394,12 +405,14 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="live" id="live" hidden><i></i><b id="liveN">0</b><span id="liveL">runs today</span></div>
   <div class="trk"><canvas id="thumb" width="128" height="128" aria-hidden="true"></canvas><div><b id="trkName">Track</b><small id="trkSub">--</small><small id="trkCond">--</small></div></div>
   <div class="champ" id="mChamp" hidden><div id="mChampT"></div><button class="btn sm" id="bLeader" hidden>Race the leader</button></div>
+  <button class="supT" id="supT" hidden aria-label="See the supporters board"><span class="lab"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Supporters</span><span class="trk"><span id="supTrack"></span></span></button>
   <div class="tiles"><div><b id="sBest">--</b><span>Your best</span></div><div><b id="sRacers">--</b><span>Racers today</span></div><div><b id="sRank">--</b><span>Your rank</span></div></div>
   <div class="namebox"><label class="lab" for="nameIn" style="color:var(--ink)">Racer name</label><div class="nr"><input id="nameIn" maxlength="16" placeholder="Pick a name" autocomplete="off"><button class="btn sm dark" id="bName" style="width:auto">Save</button></div></div>
   <button class="btn go" id="bPlay">Race now</button>
   <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
   <button class="btn dark pastb" id="bPast">Past races</button>
   <a class="tipb" id="bTip" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Support the game</a>
+  <p class="tipnote" id="tipNote" hidden>Tips put your racer name on the <button class="lnk2" id="bSupBoard">Supporters board</button>.</p>
   <nav class="foot"><button class="lnk" id="fHow">How to play</button><button class="lnk" id="fSet">Settings</button><button class="lnk" id="fBoard">Rankings</button><button class="lnk" id="fPast">Past races</button></nav>
 </section>
 
@@ -437,6 +450,13 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <button class="btn dark" id="bBoardBack" style="margin-top:14px">Back</button>
 </section>
 
+<section class="panel" id="sup" hidden>
+  <h2 class="hd">Supporters</h2>
+  <p class="note" style="margin-bottom:12px">Thank you! Tips help keep a brand new track coming every day.</p>
+  <ol class="suplist" id="supList"></ol>
+  <a class="tipb" id="bTip2" href="#" target="_blank" rel="noopener"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Support the game</a>
+  <button class="btn dark" id="bSupBack" style="margin-top:12px">Back</button>
+</section>
 <section class="panel" id="past" hidden>
   <h2 class="hd">Past races</h2>
   <p class="note" style="margin-bottom:12px">Every day has its own track. Older days are for practice; only today's times go on the leaderboard.</p>
@@ -2310,6 +2330,21 @@ async function restoreFromLink(){let c;try{c=new URLSearchParams(location.search
     clean();ban.textContent='Welcome back'+(r&&r.name?', '+r.name:'')+'! Your coins, marbles and wins are back.';setTimeout(()=>location.reload(),1800)}
   catch(e){clean();ban.textContent=((e&&e.message)||'That restore link didn’t work.')+' Ask for a new link.';ban.onclick=()=>ban.remove()}}
 
+/* supporters board: people who tipped, biggest total first (menu strip + its own page; never during a race) */
+let SUP=[],supAt=0;
+async function loadSup(force){if(!NET||(!force&&Date.now()-supAt<300000))return;supAt=Date.now();
+  try{const r=await NET.call('get_supporters',{p_limit:30});SUP=Array.isArray(r)?r:[]}catch(e){return}renderSup()}
+function usdText(v){const n=+v||0;return '$'+(n%1?n.toFixed(2):n.toFixed(0))}
+function renderSup(){const t=$('supT'),tr=$('supTrack');if(!t)return;
+  if(!SUP.length){t.hidden=true}else{t.hidden=false;tr.textContent=SUP.slice(0,15).map((x,i)=>(i<3?['🥇','🥈','🥉'][i]+' ':'')+x.name+' '+usdText(x.usd)).join('   ·   ')+'   ·   Thank you!';
+    tr.style.setProperty('--sup-dur',Math.max(14,Math.min(60,tr.textContent.length*.28))+'s')}
+  const ol=$('supList');if(!ol)return;ol.textContent='';
+  if(!SUP.length){const li=document.createElement('li');li.className='empty';li.textContent='Be the first supporter!';ol.append(li);return}
+  SUP.forEach((x,i)=>{const li=document.createElement('li');if(myId&&x.id===myId)li.className='me';
+    const r=document.createElement('span');r.className='r';r.textContent='#'+(i+1);const n=document.createElement('span');n.className='n';n.textContent=x.name+(myId&&x.id===myId?' (you)':'');
+    const u=document.createElement('span');u.className='u';u.textContent=usdText(x.usd);li.append(r,n,u);ol.append(li)})}
+function openSup(){renderSup();show('sup');track('sup_open');loadSup(true)}
+
 /* ---------- reminders and home screen ---------- */
 const VAPID_PUB='BAzi6eJI0HjuVHhE32Ylw4S7pvWsDvl6PVQvcLAY55r4nUdgyQLohXgVozfB49zJEV-y4oL_P_Qu8umd0FlflHI';
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2377,7 +2412,7 @@ async function connect(){
   else{const C=window.claude;if(!C||typeof C.use!=='function')return;
   try{[db,usr]=await Promise.all([C.use('db'),C.use('user')])}catch(e){db=null}}
   if(!db){lbState='local';refreshBoards();return}
-  restoreFromLink();
+  restoreFromLink();setTimeout(()=>loadSup(true),1500);
   try{myId=usr?await usr.id():null}catch(e){myId=null}
   lbState='loading';refreshBoards();
   const timer=setTimeout(()=>{if(lbState==='loading'){lbState='slow';refreshBoards()}},10000);
@@ -2484,7 +2519,10 @@ function secCodes(){const mine=secsOf(lastSplits);if(!mine)return null;
   const ref=refSec&&refSec.sec||secsOf(prevSplits);
   return mine.map((v,i)=>{if(!ref)return'n';const d=v-ref[i];return d<-.05?'p':d<=.25?'g':d<=.75?'y':'r'})}
 const DONATE_URL='https://buy.stripe.com/bJe8wI2jE1N0dRscBZ4ko00';   /* Stripe Payment Link (customers choose what to pay), e.g. https://buy.stripe.com/... */
-function setupTip(){const b=$('bTip');if(!b)return;if(!/^https:\/\/(buy|donate)\.stripe\.com\//.test(DONATE_URL)){b.hidden=true;return}b.href=DONATE_URL;b.hidden=false;b.onclick=()=>track('tip_click');
+function tipHref(){return DONATE_URL+(myId&&/^[0-9a-f-]{36}$/i.test(myId)?'?client_reference_id='+myId:'')}
+function setupTip(){const b=$('bTip');if(!b)return;if(!/^https:\/\/(buy|donate)\.stripe\.com\//.test(DONATE_URL)){b.hidden=true;return}
+  for(const el of [b,$('bTip2')]){el.href=DONATE_URL;el.onclick=()=>{el.href=tipHref();track('tip_click')}}b.hidden=false;$('tipNote').hidden=false;
+  $('bSupBoard').onclick=openSup;$('supT').onclick=openSup;$('bSupBack').onclick=()=>show('menu');
   try{const q=new URLSearchParams(location.search);if(q.get('thanks')==='1'){const ban=document.createElement('div');ban.id='beatBan';ban.textContent='Thank you for supporting Daily Marble!';ban.onclick=()=>ban.remove();document.body.append(ban);
     const u=new URL(location.href);u.searchParams.delete('thanks');history.replaceState(null,'',u.pathname+u.search+u.hash);track('tip_thanks')}}catch(e){}}
 const GAME_URL=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?(location.origin+location.pathname.replace(/[^/]*$/,'')).replace(/\/$/,''):'https://dailymarble.net';
@@ -2556,7 +2594,7 @@ function finish(){
   $('touch').classList.remove('show');$('hud').hidden=true;show('done');refreshBoards()}
 
 /* ---------- UI ---------- */
-const PANELS=['intro','nameGate','menu','done','shop','board','past','how','settings','pixel'];
+const PANELS=['intro','nameGate','menu','done','shop','board','past','how','settings','pixel','sup'];
 function show(id){PANELS.forEach(k=>$(k).hidden=k!==id);$('tops').hidden=!id}
 function tickCountdown(){
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){loadDay();return}
@@ -2564,7 +2602,7 @@ function tickCountdown(){
   const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000);$('mCount').textContent=Math.floor(sec/3600)+'H '+Math.floor(sec%3600/60)+'M'}
 setInterval(tickCountdown,30000);
 function drawThumb(){const c=$('thumb').getContext('2d');c.fillStyle=biome.g2;c.fillRect(0,0,128,128);if(miniBase)c.drawImage(miniBase,0,0,128,128)}
-function refreshMenu(){const d=dayDate(),today=dayOff===0;
+function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
   $('hTitle').textContent=today?"Let's roll":'Past race';
   $('mDate').textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric'}).toUpperCase();
   $('mNo').textContent='#'+mapNo(d);$('mCountL').textContent=today?'New map in':'Mode';tickCountdown();
@@ -2922,7 +2960,7 @@ function bcCam(dt){if(BC.view.mode==='map'){bcMapCam();return}
   if(BC.t<-1.1||BC.cut){cam.position.copy(camTarget);BC.cut=false}else cam.position.lerp(camTarget,Math.min(1,(tight?7:3)*dt));
   const gh=H(cam.position.x,cam.position.z)+3;if(cam.position.y<gh)cam.position.y=gh;
   cam.lookAt(C.x+Math.sin(BC.cy)*V.look,C.y,C.z+Math.cos(BC.cy)*V.look);if(Math.abs(cam.fov-56)>.1){cam.fov=56;cam.updateProjectionMatrix()}}
-window.__dm={bcView:v=>{if(BC)Object.assign(BC.view,v)},fly:u=>{FLY=u},pads:()=>BOOSTS.map(b=>[b.i0,b.off,!!b.pair]),track:()=>({name:biome.name,km:+(TLEN/1000).toFixed(1),cps:CPS.length-1,shortcuts:(TRAILS.length||0)+(JUMPS.length||0),secret:SECRETS.length>0,map:mapNo(dayDate()),winter:!!biome.winter,feat:FE&&{theme:FE.theme&&FE.theme.name,boost:BOOSTS.length,big:!!BIGJ,rollers:ROLLERS.length,guest:FE.guest,herd:FE.herd}}),runEv:()=>evPack(),ext:()=>({fe:FE,big:BIGJ&&{x:BIGJ.x,z:BIGJ.z,ux:BIGJ.ux,uz:BIGJ.uz,i:BIGJ.i,j:BIGJ.j},boosts:BOOSTS.map(b=>({i:b.i0,off:b.off})),rollers:ROLLERS.map(o=>({i:o.i,x:o.x,z:o.z})),props:PROPS.map(p=>p.kind),herd:DEER.map(d=>d.kind)}),oldEarn:()=>OLD_EARN,catalog:()=>ITEMS.map(i=>({id:i.id,k:i.k,cost:i.price?coinCost(i):null,myst:i.myst||null,season:i.season||null,free:!!i.free})),cane:()=>{for(const L of trees.values())for(const t of L)if(t.cane!==undefined)return{x:t.x,z:t.z,broken:!!t.broken};return null},canesBroken:()=>{let n=0;for(const L of trees.values())for(const t of L)if(t.cane!==undefined&&t.broken)n++;return n},coins:()=>COINS.map(c=>({x:c.x,y:c.y,z:c.z,kind:c.kind,done:!!c.done})),secrets:()=>SECRETS.map(o=>({...o})),props:()=>({props:PROPS.length,deer:DEER.length,hitP:PROPS.filter(p=>p.hit).length,hitD:DEER.filter(d=>d.hit).length,biome:biome.name}),jumps:()=>JUMPS.map(j=>({i:j.i,j:j.j,x:j.x,z:j.z,ux:j.ux,uz:j.uz,L:j.L})),road:i=>[PX[i],PZ[i],RH[i]],put:(x,z,vx,vz)=>{pos.set(x,H(x,z)+R,z);vel.set(vx,0,vz);yaw=camYaw=Math.atan2(vx,vz)},thumb:id=>thumb(byId(id)||byId('silver'),'#1e88e5'),broadcast:startBroadcast,stopBroadcast,bc:()=>BC&&{t:BC.t,ev:BC.ev||0,fin:BC.fin||0,ls:BC.ls||0,lt:BC.lt||0,done:BC.g.map(o=>!!o.done),lead:BC.g[0].m.position.toArray(),leadV:BC.g[0].rate},trails:()=>TRAILS.map(t=>[t.i,t.j,t.length*2]),ghost:()=>({on:ghostOn,has:!!ghostData,len:ghostData&&ghostData.length,vis:ghost.visible,gp:ghost.position.toArray().map(v=>+v.toFixed(1)),mp:pos.toArray().map(v=>+v.toFixed(1)),state}),rec:()=>rec,get:()=>({x:pos.x,z:pos.z,v:vel.length(),state,runT,cp:cpNext,cps:CPS.length-1,len:TLEN,road:onRoad,fb:!!(TRK&&TRK.fallback),chain:TRK&&TRK.chain,fam:TRK&&TRK.fam,elev:ELEV,slip,air:airT}),auto,setDay:o=>{dayOff=o;loadDay()},stats:()=>stats};
+window.__dm={bcView:v=>{if(BC)Object.assign(BC.view,v)},fly:u=>{FLY=u},pads:()=>BOOSTS.map(b=>[b.i0,b.off,!!b.pair]),supTest:l=>{SUP=l;renderSup()},track:()=>({name:biome.name,km:+(TLEN/1000).toFixed(1),cps:CPS.length-1,shortcuts:(TRAILS.length||0)+(JUMPS.length||0),secret:SECRETS.length>0,map:mapNo(dayDate()),winter:!!biome.winter,feat:FE&&{theme:FE.theme&&FE.theme.name,boost:BOOSTS.length,big:!!BIGJ,rollers:ROLLERS.length,guest:FE.guest,herd:FE.herd}}),runEv:()=>evPack(),ext:()=>({fe:FE,big:BIGJ&&{x:BIGJ.x,z:BIGJ.z,ux:BIGJ.ux,uz:BIGJ.uz,i:BIGJ.i,j:BIGJ.j},boosts:BOOSTS.map(b=>({i:b.i0,off:b.off})),rollers:ROLLERS.map(o=>({i:o.i,x:o.x,z:o.z})),props:PROPS.map(p=>p.kind),herd:DEER.map(d=>d.kind)}),oldEarn:()=>OLD_EARN,catalog:()=>ITEMS.map(i=>({id:i.id,k:i.k,cost:i.price?coinCost(i):null,myst:i.myst||null,season:i.season||null,free:!!i.free})),cane:()=>{for(const L of trees.values())for(const t of L)if(t.cane!==undefined)return{x:t.x,z:t.z,broken:!!t.broken};return null},canesBroken:()=>{let n=0;for(const L of trees.values())for(const t of L)if(t.cane!==undefined&&t.broken)n++;return n},coins:()=>COINS.map(c=>({x:c.x,y:c.y,z:c.z,kind:c.kind,done:!!c.done})),secrets:()=>SECRETS.map(o=>({...o})),props:()=>({props:PROPS.length,deer:DEER.length,hitP:PROPS.filter(p=>p.hit).length,hitD:DEER.filter(d=>d.hit).length,biome:biome.name}),jumps:()=>JUMPS.map(j=>({i:j.i,j:j.j,x:j.x,z:j.z,ux:j.ux,uz:j.uz,L:j.L})),road:i=>[PX[i],PZ[i],RH[i]],put:(x,z,vx,vz)=>{pos.set(x,H(x,z)+R,z);vel.set(vx,0,vz);yaw=camYaw=Math.atan2(vx,vz)},thumb:id=>thumb(byId(id)||byId('silver'),'#1e88e5'),broadcast:startBroadcast,stopBroadcast,bc:()=>BC&&{t:BC.t,ev:BC.ev||0,fin:BC.fin||0,ls:BC.ls||0,lt:BC.lt||0,done:BC.g.map(o=>!!o.done),lead:BC.g[0].m.position.toArray(),leadV:BC.g[0].rate},trails:()=>TRAILS.map(t=>[t.i,t.j,t.length*2]),ghost:()=>({on:ghostOn,has:!!ghostData,len:ghostData&&ghostData.length,vis:ghost.visible,gp:ghost.position.toArray().map(v=>+v.toFixed(1)),mp:pos.toArray().map(v=>+v.toFixed(1)),state}),rec:()=>rec,get:()=>({x:pos.x,z:pos.z,v:vel.length(),state,runT,cp:cpNext,cps:CPS.length-1,len:TLEN,road:onRoad,fb:!!(TRK&&TRK.fallback),chain:TRK&&TRK.chain,fam:TRK&&TRK.fam,elev:ELEV,slip,air:airT}),auto,setDay:o=>{dayOff=o;loadDay()},stats:()=>stats};
 window.claude?.hot?.snapshot?.(()=>({skin:skinId,trail:trailId}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
