@@ -323,6 +323,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #beatBan{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:60;background:#ffd23f;color:#1a1a1a;font:800 15px/1.3 Archivo,system-ui,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:min(92vw,420px);text-align:center;cursor:pointer}
 #speedFx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,0) 0 2.6deg,rgba(190,248,255,.55) 2.6deg 3deg);-webkit-mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 78%);mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 78%)}
 #speedFx.big{background:repeating-conic-gradient(from 1deg at 50% 52%,rgba(255,255,255,0) 0 2.2deg,rgba(255,170,250,.6) 2.2deg 2.7deg)}
+.tipb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:2px;border:2px solid #ff3d7f;border-radius:14px;color:#d61f62;font-weight:800;font-size:15px;text-decoration:none;background:#fff}.tipb:hover{background:#fff0f5}.tipb[hidden]{display:none}
 </style>
 
 </head>
@@ -409,6 +410,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <button class="btn go" id="bPlay">Race now</button>
   <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
   <button class="btn dark pastb" id="bPast">Past races</button>
+  <a class="tipb" id="bTip" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Support the game</a>
   <nav class="foot"><button class="lnk" id="fHow">How to play</button><button class="lnk" id="fSet">Settings</button><button class="lnk" id="fBoard">Rankings</button><button class="lnk" id="fPast">Past races</button><a class="lnk" href="terms.html">Terms</a><a class="lnk" href="privacy.html">Privacy</a><a class="lnk" href="refunds.html">Refunds</a></nav>
 </section>
 
@@ -2494,6 +2496,10 @@ async function loadRef(){
 function secCodes(){const mine=secsOf(lastSplits);if(!mine)return null;
   const ref=refSec&&refSec.sec||secsOf(prevSplits);
   return mine.map((v,i)=>{if(!ref)return'n';const d=v-ref[i];return d<-.05?'p':d<=.25?'g':d<=.75?'y':'r'})}
+const DONATE_URL='';   /* Stripe Payment Link (customers choose what to pay), e.g. https://buy.stripe.com/... */
+function setupTip(){const b=$('bTip');if(!b)return;if(!/^https:\/\/(buy|donate)\.stripe\.com\//.test(DONATE_URL)){b.hidden=true;return}b.href=DONATE_URL;b.hidden=false;b.onclick=()=>track('tip_click');
+  try{const q=new URLSearchParams(location.search);if(q.get('thanks')==='1'){const ban=document.createElement('div');ban.id='beatBan';ban.textContent='Thank you for supporting Daily Marble!';ban.onclick=()=>ban.remove();document.body.append(ban);
+    const u=new URL(location.href);u.searchParams.delete('thanks');history.replaceState(null,'',u.pathname+u.search+u.hash);track('tip_thanks')}}catch(e){}}
 const GAME_URL=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?(location.origin+location.pathname.replace(/[^/]*$/,'')).replace(/\/$/,''):'https://dailymarble.net';
 const SQ={p:'\u{1F7EA}',g:'\u{1F7E9}',y:'\u{1F7E8}',r:'\u{1F7E5}',n:'\u{2B1C}'};
 function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';return}
@@ -2881,7 +2887,7 @@ addEventListener('pagehide',()=>{if(state==='run'){sendAttempt(false);state='men
 function start(data){
   if(data&&data.skin&&byId(data.skin)&&has(byId(data.skin)))skinId=data.skin;
   if(data&&data.trail&&byId(data.trail)&&has(byId(data.trail)))trailId=data.trail;
-  loadDay();applySkin();$('load').remove();beatBanner();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
+  loadDay();applySkin();$('load').remove();beatBanner();setupTip();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
 /* Broadcast replay (used to film the daily video): many ghosts race together, the camera rides
    high behind the leader, and the top five carry name tags. */
 let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);

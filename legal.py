@@ -17,6 +17,7 @@ page('terms.html','Terms of Use',f"""
 <li>Coins are a virtual currency used only inside the game. You can find a few on each day's map or buy coin packs.</li>
 <li>Coins and items (marbles, contrails and others) have no cash value, can't be exchanged for real money, and can't be sold or transferred to another player.</li>
 <li>When you buy coins or items you receive a limited license to use them in the game, not ownership of them.</li>
+<li>Tips (the "Support the game" button) are voluntary payments to help run and develop Daily Marble. They're processed by Stripe, aren't a charitable donation or tax-deductible, and don't come with coins, items or any other reward.</li>
 <li>Mystery boxes give a random item. The chances of each rarity are shown in the shop before you open one. You may receive an item you already own.</li>
 <li>Seasonal items are only for sale during their season. Prices and items can change.</li>
 <li>Everything you can buy is cosmetic: it does not make your marble faster.</li></ul>
@@ -34,7 +35,7 @@ page('privacy.html','Privacy Policy',f"""
 <li><b>Leagues:</b> the leagues you make or join. Other members of a league can see your racer name and times there.</li>
 <li><b>Reminders:</b> if you turn on new-track reminders, your browser gives us a notification address. You can turn reminders off in Settings at any time.</li>
 <li><b>Gameplay data:</b> your racer name, race times, number of attempts, race recordings (ghosts), coins, items you own and game stats.</li>
-<li><b>Purchases:</b> when you buy coins, payment is handled by Stripe. We receive a record of the purchase (amount and pack) but never your card number.</li>
+<li><b>Purchases and tips:</b> when you buy coins or leave a tip, payment is handled by Stripe. We receive a record of the purchase (amount and pack) but never your card number.</li>
 <li><b>Basic technical data</b> your browser sends, such as IP address and device type, which our hosting providers may log for security.</li></ul>
 <h2>How we use it</h2><p>To run the game and its daily leaderboards, keep your progress, process purchases, prevent cheating and fraud, and make highlight videos of the day's races. We don't sell your personal information and we don't show third-party ads.</p>
 <h2>What's public</h2><p>Your racer name, times, marble and ghost recordings appear on the leaderboard and may appear in videos. Pick a racer name that doesn't reveal personal information.</p>
