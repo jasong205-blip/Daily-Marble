@@ -114,7 +114,7 @@ const skip = (why) => { console.log('skip', MODE, why); fs.writeFileSync(path.jo
   if (process.env.LIVE === '1' && MODE !== 'teaser') {
     const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })), hrs = Math.max(1, 24 - ny.getHours() - (ny.getMinutes() > 30 ? 1 : 0));
     const f = x => x.replace(/Yesterday's/g, "Today's").replace(/yesterday's/g, "today's").replace(/winning run/g, 'fastest run so far').replace(/\bwon\b/g, 'leads').replace(/\bwins\b/g, 'leads').replace(/\btook it\b/g, 'leads');
-    title = f(title) + ' (so far)'; top = f(top); caption = f(caption).replace(/A new track (drops )?every day/, `${hrs} hours left to take first`);
+    title = f(title); if (!/so far/.test(title)) title += ' (so far)'; top = f(top); caption = f(caption).replace(/A new track (drops )?every day/, `${hrs} hours left to take first`);
     end = `<b>${hrs} ${hrs === 1 ? 'hour' : 'hours'} left<br>to take first</b><em>Race today's track free</em><span>${esc(SITE)}</span>`;
   }
   await p.evaluate(([top, end, wm]) => { const d = document.createElement('div'); d.id = 'ov';
