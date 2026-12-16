@@ -2297,6 +2297,16 @@ $('bRestore').onclick=async()=>{const c=$('codeIn').value.trim();if(!NET||c.repl
     $('codeNote').textContent='Welcome back! Loading your progress...';setTimeout(()=>location.reload(),1200)}
   catch(e){$('codeNote').textContent=(e&&e.message)||'That code didn’t work.';$('bRestore').disabled=false}};
 
+/* a restore link (dailymarble.net/?restore=ABCD-EFGH-JKLM) that Jason sends someone who lost their account when the site moved:
+   moves their old coins, marbles, runs and win streak onto this browser, then reloads */
+async function restoreFromLink(){let c;try{c=new URLSearchParams(location.search).get('restore')}catch(e){return}
+  if(!c||!NET)return;const clean=()=>{try{const u=new URL(location.href);u.searchParams.delete('restore');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
+  const ban=document.createElement('div');ban.id='beatBan';ban.textContent='Restoring your progress…';document.body.append(ban);
+  if(c.replace(/[^a-z0-9]/gi,'').length!==12){clean();ban.textContent='That restore link looks incomplete. Ask for a new one.';return}
+  try{const r=await NET.call('restore_save_code',{p_code:c});track('restore_link');if(r&&r.name){myName=r.name;store.set('dm-name',r.name)}store.set('dm-hascode',true);store.set('dm-intro',true);
+    clean();ban.textContent='Welcome back'+(r&&r.name?', '+r.name:'')+'! Your coins, marbles and wins are back.';setTimeout(()=>location.reload(),1800)}
+  catch(e){clean();ban.textContent=((e&&e.message)||'That restore link didn’t work.')+' Ask for a new link.';ban.onclick=()=>ban.remove()}}
+
 /* ---------- reminders and home screen ---------- */
 const VAPID_PUB='BAzi6eJI0HjuVHhE32Ylw4S7pvWsDvl6PVQvcLAY55r4nUdgyQLohXgVozfB49zJEV-y4oL_P_Qu8umd0FlflHI';
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -2364,6 +2374,7 @@ async function connect(){
   else{const C=window.claude;if(!C||typeof C.use!=='function')return;
   try{[db,usr]=await Promise.all([C.use('db'),C.use('user')])}catch(e){db=null}}
   if(!db){lbState='local';refreshBoards();return}
+  restoreFromLink();
   try{myId=usr?await usr.id():null}catch(e){myId=null}
   lbState='loading';refreshBoards();
   const timer=setTimeout(()=>{if(lbState==='loading'){lbState='slow';refreshBoards()}},10000);

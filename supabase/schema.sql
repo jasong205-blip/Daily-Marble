@@ -473,3 +473,39 @@ grant execute on function public.submit_attempt(date,real,boolean,jsonb,jsonb), 
   public.save_push(text,text,text), public.drop_push(text), public.my_coins(date) to authenticated;
 revoke execute on function public.get_app_secret(text), public._code_hash(text), public.get_day_events(date), public.get_stats(int), public.get_push_subs(), public.drop_push_admin(text) from anon, authenticated;
 grant execute on function public.get_app_secret(text), public.get_day_events(date), public.get_stats(int), public.get_push_subs(), public.drop_push_admin(text) to service_role;
+
+-- ---------- restore links (Dec 16 2026): players who lost their account when the site moved address ----------
+-- Run these yourself in the Supabase SQL editor; players can't call them.
+--   select * from public.player_list();           -- every player: name, coins, marbles, races, wins, last played
+--   select public.restore_link('Spirp');           -- a one-tap link for that player (or pass their id from player_list)
+-- Opening the link on the new site moves the old account's coins, marbles, runs and win streak onto the account they're using now.
+create or replace function public.player_list() returns table(id uuid, name text, coins int, marbles int, races int, wins int, last_played date, joined date)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.name, p.coins, coalesce(array_length(p.owned, 1), 0),
+    coalesce((select sum(r.attempts) from runs r where r.user_id = p.id), 0)::int,
+    (select count(*) from runs r where r.user_id = p.id and r.best_t is not null and r.day < (now() at time zone 'America/New_York')::date
+       and r.best_t = (select min(r2.best_t) from runs r2 where r2.day = r.day))::int,
+    (select max(r.day) from runs r where r.user_id = p.id and r.best_t is not null),
+    (p.created_at at time zone 'America/New_York')::date
+  from profiles p
+  where p.name is not null or exists (select 1 from runs r where r.user_id = p.id) or p.coins > 0
+  order by 7 desc nulls last, 2 $$;
+create or replace function public.restore_link(p_who text) returns text language plpgsql security definer set search_path = public as $$
+declare target uuid; n int; c text;
+begin
+  if p_who ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    select p.id into target from profiles p where p.id = p_who::uuid;
+  else
+    select count(*) into n from profiles p where lower(p.name) = lower(trim(p_who));
+    if n > 1 then raise exception 'More than one player is named "%". Run select * from public.player_list(); and pass the id of the right one instead.', p_who; end if;
+    select p.id into target from profiles p where lower(p.name) = lower(trim(p_who));
+  end if;
+  if target is null then raise exception 'No player found for "%". Run select * from public.player_list(); to see everyone.', p_who; end if;
+  c := (select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + get_byte(b, k) % 32, 1), '' order by k)
+        from (select decode(replace(gen_random_uuid()::text, '-', ''), 'hex') as b) x, generate_series(0, 11) k);
+  insert into save_codes(user_id, code_hash) values (target, _code_hash(c))
+    on conflict (user_id) do update set code_hash = excluded.code_hash, created_at = now();
+  return 'https://dailymarble.net/?restore=' || substr(c,1,4) || '-' || substr(c,5,4) || '-' || substr(c,9,4);
+end $$;
+revoke execute on function public.player_list(), public.restore_link(text) from public, anon, authenticated;
+grant execute on function public.player_list(), public.restore_link(text) to service_role;
