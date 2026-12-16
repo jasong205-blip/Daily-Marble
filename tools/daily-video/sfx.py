@@ -10,7 +10,19 @@ def add(sig, at, g=1.0):
     if i < 0 or i >= N: return
     j = min(N, i + len(sig)); out[i:j] += sig[:j - i] * g
 
-# (no rumble: just clean clicks, pops and beeps; chase.js lays quiet lo-fi music underneath)
+# rolling: a soft low rumble that follows the marble's speed ('v', m/s, per frame) when the video records it
+vs = np.array([float(e.get('v', 0) or 0) for e in ev])
+if vs.any():
+    env = np.interp(np.arange(N) / sr, np.arange(len(vs)) / fps, np.clip(vs / 55, 0, 1.2)) if len(vs) > 1 else np.zeros(N)
+    noise = rng.standard_normal(N); k = int(sr / 180)                    # brown-ish noise, low-passed by a moving average
+    rum = np.convolve(np.cumsum(noise) - np.convolve(np.cumsum(noise), np.ones(4000) / 4000, 'same'), np.ones(k) / k, 'same')
+    rum = rum / (np.max(np.abs(rum)) + 1e-9)
+    t = np.arange(N) / sr; rum += 0.25 * np.sin(2 * np.pi * (38 + 0.9 * np.interp(t, np.arange(len(vs)) / fps, vs)) * t)
+    out += rum * env * 0.16
+
+def thud():
+    n = int(0.35 * sr); t = np.arange(n) / sr
+    return (np.sin(2 * np.pi * (95 - 40 * t / t[-1]) * t) * np.exp(-t / 0.09) + rng.standard_normal(n) * np.exp(-t / 0.02) * 0.5) * 0.9
 
 def click(freq):
     n = int(0.012 * sr); t = np.arange(n) / sr
@@ -33,6 +45,7 @@ for i, e in enumerate(ev):
         add(click(2600 + rng.uniform(-500, 700)), t0 + rng.uniform(0, 1 / fps), 0.55)
     for c in range(min(int(e.get('fin', 0)), 6)):
         add(pop(), t0 + rng.uniform(0, 1 / fps), 0.6)
+    if e.get('crash'): add(thud(), t0, min(1.0, 0.45 + e['crash'] / 80))
     if i and ev[i - 1].get('t', 1) <= 0 < e.get('t', 0):
         add(beep(1320, 0.25), t0, 1.0)
     if i and ev[i - 1].get('t', 1) <= -0.6 < e.get('t', 0) <= 0:

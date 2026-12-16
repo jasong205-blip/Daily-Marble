@@ -174,16 +174,28 @@ function funFacts(E, day, max) {
   const tmp = path.join(OUT, 'race.part.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
   ff.stderr.pipe(process.stderr);
+  /* name callouts when the camera switches to another racer (a few, only when the narrator isn't mid-line) */
+  const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+  const callout = {}; for (const idx of others.slice(0, 4)) { const g = G[idx], nm = /^racer$/i.test(g.name) ? `racer number ${idx + 1}` : g.name;
+    callout[idx] = tts([`Now following ${nm}, who finishes ${ORD[idx]}.`, `Here's ${nm}. ${ORD[idx][0].toUpperCase() + ORD[idx].slice(1)} place, by the end.`][idx % 2]) }
+  const backToLead = tts(`Back to ${W.name}, still out front.`);
+  let voiceUntil = 0, callouts = 0, leadCalled = false;
   const lead = W.t, FPS = 30, cues = [];   /* cues: [voice, start seconds] */
-  if (V.open) cues.push([V.open, 0.3]);
+  if (V.open) { cues.push([V.open, 0.3]); voiceUntil = 0.3 + V.open.d + 0.5 }
   let fillAt = TITLE_S + 0.6, fi = 0;   /* keep talking through the race: stat lines back to back, only if each fits before the winner finishes */
-  let f = 0, leadAt = -1, phase = -1, phaseEnd = 0, zoomed = false;
+  let f = 0, leadAt = -1, phase = -1, phaseEnd = 0, zoomed = false, lastT = -9, prevLs = 0, slowF = 0;
+  const sfxTrack = [];   /* per frame: leader speed, gate ticks, finishes, crashes (for rolling and crash sounds) */
   while (true) {
-    await p.evaluate(() => window.__adv(33.333));
-    const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5) } });
-    const T = Math.max(0, st.t), sec = f / FPS;
-    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2) { cues.push([v, sec]); fillAt = sec + v.d + 1.4 } fi++ }
-    while (shots.length && sec >= shots[0][0]) { const [, idx, v] = shots.shift(); await p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i }, v)), [idx, v]) }
+    const slow = lastT > lead - 0.9 && lastT < lead + 0.35;   /* photo finish in slow motion: a third of real speed */
+    await p.evaluate(ms => window.__adv(ms), slow ? 11.111 : 33.333); if (slow) slowF++;
+    const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5), ls: s.ls || 0, ev: s.ev || 0, fin: s.fin || 0 } });
+    const T = Math.max(0, st.t), sec = f / FPS; lastT = st.t;
+    const decel = (prevLs - st.ls) * (slow ? 90 : 30); prevLs = st.ls;
+    sfxTrack.push({ v: st.t > 0 && !st.done[0] ? st.ls : 0, ev: st.ev - (sfxTrack.ev || 0), fin: st.fin - (sfxTrack.fin || 0), t: st.t, crash: st.t > 0.5 && decel > 28 ? Math.round(decel) : 0 }); sfxTrack.ev = st.ev; sfxTrack.fin = st.fin;
+    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt && sec >= voiceUntil) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2 + slowF / FPS) { cues.push([v, sec]); fillAt = sec + v.d + 1.4; voiceUntil = sec + v.d + 0.6 } fi++ }
+    while (shots.length && sec >= shots[0][0]) { const [, idx, v] = shots.shift(); await p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i }, v)), [idx, v]);
+      const cv = idx ? callout[idx] : (!leadCalled && callouts ? backToLead : null);
+      if (cv && leadAt < 0 && callouts < 3 && sec >= voiceUntil && T + cv.d < lead - 2) { cues.push([cv, sec + 0.15]); voiceUntil = sec + cv.d + 0.8; fillAt = Math.max(fillAt, voiceUntil); if (idx) callouts++; else leadCalled = true } }
     if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 11.5, up: 5.5, look: 6 })) }
     if (st.done[0] && leadAt < 0) { leadAt = f; phase = 0; phaseEnd = sec + phases[0][1]; const v = V[phases[0][0]]; if (v) cues.push([v, sec + 0.2]) }
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }
@@ -203,8 +215,11 @@ function funFacts(E, day, max) {
   const dur = f / FPS, wav = path.join(OUT, 'music.wav');
   execFileSync('python3', [path.join(__dirname, 'music.py'), wav, String(Math.ceil(dur + 1))]);
   const args = ['-y', '-loglevel', 'error', '-i', tmp, '-i', wav], parts = [], mix = [];
+  const sfxEv = path.join(OUT, 'recap-events.json'), sfxWav = path.join(OUT, 'recap-sfx.wav');
+  fs.writeFileSync(sfxEv, JSON.stringify(sfxTrack)); execFileSync('python3', [path.join(__dirname, 'sfx.py'), sfxEv, sfxWav]);
   parts.push(`[1:a]volume=${cues.length ? 0.32 : 1}[m]`); mix.push('[m]');
   cues.forEach(([v, at], i) => { args.push('-i', v.file); const ms = Math.round(at * 1000); parts.push(`[${i + 2}:a]aresample=44100,volume=1.6,adelay=${ms}|${ms}[v${i}]`); mix.push(`[v${i}]`) });
+  args.push('-i', sfxWav); parts.push(`[${cues.length + 2}:a]aresample=44100,volume=0.75[s]`); mix.push('[s]');
   parts.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=first,afade=t=out:st=${Math.max(0, dur - 1.5).toFixed(2)}:d=1.5[a]`);
   execFileSync('ffmpeg', [...args, '-filter_complex', parts.join(';'), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, 'daily.mp4')]);
   fs.unlinkSync(tmp);
