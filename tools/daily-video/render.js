@@ -87,38 +87,36 @@ function funFacts(E, day, max) {
   /* ---------- the narration ----------
      A bit of character: openers and sign-offs rotate by day. One riffs on the viral "Huss Huss Huss" sound
      ("in this town everybody goes out partying... except me"), since our narrator voice sounds just like it. */
-  const hday = [...DAY].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), HUSS = process.env.HUSS === '1' || hday % 2 === 0;
+  const hday = [...DAY].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const spoken = SITE.replace(/dailymarble/i, 'daily marble').replace(/\./g, ' dot ');
   const pl = n => `${n2(n)} ${n === 1 ? 'player' : 'players'}`;
-  const OPENER = (racers, races) => HUSS
-    ? `In this town, everybody goes out partying. Except these ${pl(racers)}. They stayed in and raced the same track ${n2(races)} times. Huss. Huss. Huss.`
-    : [`${n2(races)} races. ${pl(racers)}. One track. Here's every player's best run, all at once.`,
-       `Yesterday, ${pl(racers)} raced the exact same track ${n2(races)} times. Here's every player's best run at once.`,
-       `Here's every player's best run from yesterday's track, all at once. ${pl(racers)} raced it ${n2(races)} times.`][hday % 3];
-  const ENDER = () => HUSS
-    ? `Everybody else is partying tonight. You? You're racing. New track's live at ${spoken}.`
-    : [`Today's new track is live. Race it at ${spoken}.`, `New track just dropped. Go take first at ${spoken}.`][hday % 2];
+  const [, mo, dd] = DAY.split('-').map(Number), WINTER = mo === 12 || (mo === 1 && dd <= 7), XMAS = (mo === 11 && dd >= 25) || mo === 12 || (mo === 1 && dd <= 2);
+  /* Jason's notes (Dec 15): always the "everybody's out partying" opener; fewer random stats; keep talking but
+     sell the daily track, the obstacles and beating the times; end on a hook. */
+  const OPENER = `In this town, everybody goes out partying. Except these ${pl(racers)}. They stayed in and raced the same track ${n2(races)} times. Huss. Huss. Huss.`;
+  const beat = say(W.real);
+  const ENDER = [
+    `Think you can beat ${beat}? Today's track is live at ${spoken}.`,
+    `See what time you can get. The quickest time today gets the crown. ${spoken}.`,
+    `Everybody else is partying tonight. You? You're racing. Try to beat ${beat} at ${spoken}.`][hday % 3]
+    + (XMAS ? ` And get there before the limited edition Christmas marbles are gone.` : '');
   const V = {
-    open: tts(OPENER(racers, races)),
+    open: tts(OPENER),
     fill: [],
     top: tts(`${W.name} took first with ${say(W.real)}.` + (S ? ` ${S.name} was just ${(S.real - W.real).toFixed(2)} seconds behind.` : '')),
     att: att.length ? tts(`Here's who played it the most.`) : null,
     stk: stk.length ? tts(`And the longest streaks.`) : null,
-    end: tts(ENDER())
+    end: tts(ENDER)
   };
-  { const t10 = G.slice(0, 10), avg = racers ? races / racers : 0, lines = [];
+  { const lines = [];
     lines.push(`Everyone races the exact same track, and only your best time counts.`);
-    if (att.length) lines.push(`${att[0].name} played it ${n2(att[0].n)} times.` + (att[0].n >= 40 ? ` ${n2(att[0].n)}! Somebody check on them.` : att[0].n >= 20 ? ` That's dedication.` : '') + (att[1] ? ` ${att[1].name} wasn't far off with ${n2(att[1].n)}.` : ''));
-    lines.push(...funFacts(events, DAY, 3));
-    if (avg >= 2) lines.push(`The average player tried ${avg.toFixed(0)} times.`);
-    if (cards.coins) lines.push(`Players found ${n2(cards.coins)} hidden coins on this track.`);
-    if (t10.length >= 5) lines.push(`The top ${t10.length} were only ${(t10[t10.length - 1].real - W.real).toFixed(2)} seconds apart.`);
-    if (cards.newPlayers) lines.push(`${n2(cards.newPlayers)} of them were playing for the very first time.`);
-    if (stk.length) lines.push(`${stk[0].name} is on a ${stk[0].n} day streak.`);
-    lines.push(`Every marble you see is a real player's best run, in the marble they raced with.`);
-    lines.push(`Keep your eye on the leader up front.`);
-    if (S) lines.push(`${W.name} and ${S.name} are fighting for first.`);
-    lines.push(HUSS ? `Here comes the finish. No partying. Just racing.` : `Here comes the finish.`);
+    lines.push(`But the track changes every single day.`);
+    lines.push(WINTER ? `You've got to dodge the reindeer and the candy canes.` : `You've got to dodge everything they throw on the road.`);
+    if (att.length && att[0].n >= 10) lines.push(`${att[0].name} played it ${n2(att[0].n)} times.` + (att[0].n >= 40 ? ` Somebody check on them.` : att[0].n >= 20 ? ` That's dedication.` : ''));
+    else lines.push(...funFacts(events, DAY, 1));
+    if (S) lines.push(`${S.name} is chasing. ${W.name} is still out front.`);
+    lines.push(`Could you beat these times?`);
+    lines.push(`Here comes the finish. No partying. Just racing.`);
     V.fill = lines.map(tts).filter(Boolean) }
   const slot = (v, min) => Math.max(min, v ? v.d + 0.6 : 0);
   const phases = [['top', slot(V.top, 4)], ...(att.length ? [['att', slot(V.att, 3.5)]] : []), ...(stk.length ? [['stk', slot(V.stk, 3.5)]] : []), ['end', slot(V.end, 3.5)]];
@@ -156,12 +154,15 @@ function funFacts(E, day, max) {
     <div class="box" id="bTop"><div class="h">TOP 5</div><div class="cards">${G.slice(0, 5).map((g, i) => card(g, '#' + (i + 1) + '<br>' + fmt(g.real))).join('')}</div></div>
     <div class="box" id="bAtt"><div class="h">MOST ATTEMPTS</div><div class="cards">${att.map(x => card(x, n2(x.n))).join('')}</div></div>
     <div class="box" id="bStk"><div class="h">LONGEST STREAK</div><div class="cards">${stk.map(x => card(x, x.n + ' DAYS')).join('')}</div></div>
-    <div class="box" id="bEnd"><b>Race today's<br>new track</b><span>${esc(SITE)}</span><span>free on phone or computer</span></div>
+    <div class="box" id="bEnd"><b>Can you beat<br>${fmt(W.real)}?</b><span>${esc(SITE)}</span><span>${XMAS ? 'Christmas marbles gone Jan 2' : 'new track every day'}</span></div>
     <div id="wm">${dateLabel}<br>${esc(DOMAIN)}</div>`;
   await p.evaluate((h) => { const d = document.createElement('div'); d.id = 'tt'; d.innerHTML = h.replace(/__SKIN_([\w-]+)__/g, (m, s) => window.__dm.thumb(s)); document.body.append(d) }, html);
   /* what players actually did: every player's best run, each in the marble they raced with; top 3 tagged.
      (No made-up colours and no pile of every attempt: that read as a fake blob.) */
-  const crowd = G.slice(0, 60).map((g, i) => i < 3 ? g : Object.assign({}, g, { tag: null }));
+  const crowd = G.slice(0, 60).map((g, i) => i < 8 ? Object.assign({}, g, { tag: g.name + ' #' + (i + 1) }) : Object.assign({}, g, { tag: null }));
+  /* camera: don't sit on #1 the whole race. Cut between other racers and back to the leader, then the leader for the finish. */
+  const others = G.slice(1, 8).map((g, i) => i + 1), shots = [];
+  { let t = TITLE_S + 1, k = 0; while (t < W.t - 7) { shots.push([t, k % 2 === 0 && others.length ? others[(k / 2) % others.length] : 0]); t += 4.5; k++ } shots.push([Math.max(t, W.t - 7), 0]) }
   await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 13, up: 6.5, look: 7 } }), crowd);
 
   const tmp = path.join(OUT, 'race.part.mp4');
@@ -175,7 +176,8 @@ function funFacts(E, day, max) {
     await p.evaluate(() => window.__adv(33.333));
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5) } });
     const T = Math.max(0, st.t), sec = f / FPS;
-    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2) { cues.push([v, sec]); fillAt = sec + v.d + 0.5 } fi++ }
+    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2) { cues.push([v, sec]); fillAt = sec + v.d + 1.4 } fi++ }
+    while (shots.length && sec >= shots[0][0]) { const [, idx] = shots.shift(); await p.evaluate(i => window.__dm.bcView({ idx: i }), idx) }
     if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 11.5, up: 5.5, look: 6 })) }
     if (st.done[0] && leadAt < 0) { leadAt = f; phase = 0; phaseEnd = sec + phases[0][1]; const v = V[phases[0][0]]; if (v) cues.push([v, sec + 0.2]) }
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }
