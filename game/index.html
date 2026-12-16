@@ -284,6 +284,20 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 @media(max-width:440px){#touch .tp.gas{width:76px;height:116px}#touch .tp.brk{width:64px;height:72px}#touch .pz{min-width:0}}
 @media(max-width:500px){#touch{--sw:52%}}
 @media(prefers-reduced-motion:reduce){#touch .tp.gas.hint{animation:none}}
+/* jump bar (wide, over the arrows) and the customizable layout (Settings > Controls) */
+#touch #pJump.jmp{left:var(--jl,16px);width:var(--jw,calc(var(--sw) - 32px));bottom:calc(env(safe-area-inset-bottom,0px) + var(--jb,124px));height:50px;border-radius:14px;font-size:15px;letter-spacing:.25em;scale:var(--js,1);transform-origin:center}
+#touch .sz .tp{translate:0 var(--sy,0px);scale:var(--ss,1)}
+#touch .pz .tp{translate:0 var(--py,0px);scale:var(--ps,1)}
+#touch.nojump #pJump{display:none}
+#touch .swipehint{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 170px + var(--py,0px)*-1);font:900 10px Archivo,Arial,sans-serif;letter-spacing:.08em;color:#fff;background:rgba(12,18,24,.55);padding:6px 9px;border-radius:99px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+#touch .swipehint.on{opacity:1}
+#ctlEdit{position:fixed;left:0;right:0;top:0;z-index:60;padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-left,0px)) 12px;background:rgba(14,20,40,.92);color:#fff;font-family:Archivo,Arial,sans-serif}
+#ctlEdit h3{margin:0 0 4px;font:400 26px Anton,Impact,sans-serif;letter-spacing:.02em}#ctlEdit p{margin:0 0 10px;font-size:13px;font-weight:700;opacity:.85}
+#ctlEdit .r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}#ctlEdit .btn{width:auto;min-height:38px;padding:0 12px;font-size:13px}
+#ctlEdit .sel{font-weight:900;font-size:13px;min-width:110px}
+#touch.editing{display:block!important;z-index:55;background:rgba(0,0,0,.12)}
+#touch.editing .tp,#touch.editing #pJump{outline:2px dashed rgba(255,255,255,.55);outline-offset:4px}
+#touch.editing [data-g].picked .tp,#touch.editing #pJump.picked{outline:3px solid #ffd23f}
 #intro .ilead{font-size:17px;line-height:1.4;margin:10px 0 14px;font-weight:600}
 .isteps{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
 .isteps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -331,9 +345,10 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 <div id="count"></div>
 
 <div id="touch">
-  <div class="steer" id="pSteer"><div class="sz"><div class="tp" id="pL" aria-label="Steer left">&#9664;&#xFE0E;</div></div><div class="sz"><div class="tp" id="pR" aria-label="Steer right">&#9654;&#xFE0E;</div></div></div>
-  <div class="pedals" id="pPedal"><div class="pz"><div class="tp brk" id="pBrake">BRAKE</div></div><div class="pz"><div class="tp gas hint" id="pGas">GAS</div></div></div>
+  <div class="steer" id="pSteer" data-g="s"><div class="sz"><div class="tp" id="pL" aria-label="Steer left">&#9664;&#xFE0E;</div></div><div class="sz"><div class="tp" id="pR" aria-label="Steer right">&#9654;&#xFE0E;</div></div></div>
+  <div class="pedals" id="pPedal" data-g="p"><div class="pz"><div class="tp brk" id="pBrake">BRAKE</div></div><div class="pz"><div class="tp gas hint" id="pGas">GAS</div></div></div>
   <div class="tp jmp" id="pJump">JUMP</div>
+  <div class="swipehint" id="swipeHint">&#8593; SWIPE UP ON GAS TO JUMP</div>
 </div>
 
 <section class="panel" id="intro" hidden>
@@ -352,6 +367,12 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <button class="lnk" id="bIntroSkip" style="display:block;margin:12px auto 0">Look around first</button>
 </section>
 
+<div id="ctlEdit" hidden>
+  <h3>Customize controls</h3><p>Drag a button to move it. Tap one to pick it, then make it bigger or smaller.</p>
+  <div class="r"><span class="sel" id="ceSel">Jump button</span><button class="btn sm" id="ceMinus">Smaller</button><button class="btn sm" id="cePlus">Bigger</button></div>
+  <div class="r"><button class="btn sm" id="ceJump">Jump button: On</button><button class="btn sm" id="ceSwipe">Swipe up on GAS: On</button></div>
+  <div class="r"><button class="btn sm" id="ceReset">Reset</button><button class="btn sm go" id="ceDone">Done</button></div>
+</div>
 <section class="panel" id="nameGate" hidden>
   <h2 class="hd" style="font-size:34px">Pick a racer name</h2>
   <p class="ilead" style="font-size:16px">It shows on the leaderboard and can appear in our daily videos, so keep it friendly.</p>
@@ -449,6 +470,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <h2 class="hd">Settings</h2>
   <div class="setrow"><div>Ghost<small>Race your best run (or someone else's)</small></div><button class="btn sm" id="bGhost" style="width:auto">On</button></div>
   <div class="setrow"><div>Graphics<small>Low turns off shadows for older phones</small></div><button class="btn sm" id="bQual" style="width:auto">High</button></div>
+  <div class="setrow"><div>Phone controls<small>Move and resize the buttons, turn the jump button or swipe-to-jump on or off</small></div><button class="btn sm" id="bCtl" style="width:auto">Customize</button></div>
   <div class="setrow"><div>Sound<small>Impacts, checkpoints and rewards</small></div><button class="btn sm" id="bSnd" style="width:auto">On</button></div>
   <div class="setrow"><div>Music<small>Chill beats while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
   <div class="setrow" id="remRow" hidden><div>New track reminder<small id="remNote">A notification when tomorrow's track is live</small></div><button class="btn sm" id="bRem" style="width:auto">Off</button></div>
@@ -1889,11 +1911,11 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};NET.call('submit_attempt',{...base,p_ev:evPack()}).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
-const ctlText=()=>isTouch?'Hold <b>GAS</b> to roll &middot; steer with the <b>left side</b> &middot; tap <b>JUMP</b> to hop':'<b>W</b> or <b>&uarr;</b> to roll &middot; <b>A</b> <b>D</b> to steer &middot; <b>Space</b> to jump';
+const ctlText=()=>isTouch?'Hold <b>GAS</b> to roll &middot; steer with the <b>left side</b> &middot; tap <b>JUMP</b> or swipe up on <b>GAS</b> to hop':'<b>W</b> or <b>&uarr;</b> to roll &middot; <b>A</b> <b>D</b> to steer &middot; <b>Space</b> to jump';
 
 /* ---------- physics: forward, back, left, right and jump ----------
    Grip is limited: turning harder than the tyres-equivalent can hold makes the marble slide
@@ -2741,12 +2763,44 @@ function hold(id,down,up){const el=$(id);const set=v=>{el.classList.toggle('on',
   z.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)){ptr.set(e.pointerId,e.clientX);upd()}});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{if(ptr.delete(e.pointerId))upd()});}
 /* pedals: hold GAS to move, BRAKE beside it; slide between them without lifting (like the steering) */
-{const z=$('pPedal'),ptr=new Map(),upd=()=>{let G=0,B=0;const r=z.getBoundingClientRect(),mid=r.left+r.width/2;for(const x of ptr.values())x<mid?B=1:G=1;touch.gas=G;touch.back=B;$('pGas').classList.toggle('on',!!G);$('pBrake').classList.toggle('on',!!B);if(G)$('pGas').classList.remove('hint')};
-  z.addEventListener('pointerdown',e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}touch.used=true;ensureAudio();ptr.set(e.pointerId,e.clientX);upd()});
-  z.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId)){ptr.set(e.pointerId,e.clientX);upd()}});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{if(ptr.delete(e.pointerId))upd()});}
+{const z=$('pPedal'),ptr=new Map(),sy=new Map(),upd=()=>{let G=0,B=0;const r=z.getBoundingClientRect(),mid=r.left+r.width/2;for(const x of ptr.values())x<mid?B=1:G=1;touch.gas=G;touch.back=B;$('pGas').classList.toggle('on',!!G);$('pBrake').classList.toggle('on',!!B);if(G)$('pGas').classList.remove('hint')};
+  z.addEventListener('pointerdown',e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}touch.used=true;ensureAudio();ptr.set(e.pointerId,e.clientX);sy.set(e.pointerId,{y:e.clientY,fired:false});upd()});
+  /* swipe up on the GAS side to jump (keeps the gas held) */
+  z.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,e.clientX);upd();const st=sy.get(e.pointerId);
+    if(st&&CTL.swipe){if(!st.fired&&st.y-e.clientY>38){const r=z.getBoundingClientRect();if(e.clientX>=r.left+r.width/2){jumpBuf=.15;st.fired=true;st.y=e.clientY}}
+      else if(st.fired&&e.clientY-st.y>30){st.fired=false;st.y=e.clientY}else if(st.fired&&e.clientY<st.y)st.y=e.clientY}});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,e=>{sy.delete(e.pointerId);if(ptr.delete(e.pointerId))upd()});}
 hold('pJump',()=>{jumpBuf=.15});
 $('bCp').onclick=backToCp;
+/* ---------- customizable phone controls (Settings > Phone controls) ---------- */
+const CTL_DEF={jump:true,swipe:true,jl:null,jb:null,js:1,sy:0,ss:1,py:0,ps:1};
+let CTL=Object.assign({},CTL_DEF,store.get('dm-ctl',{}));
+function applyCtl(){const t=$('touch'),v=(k,x)=>x==null?t.style.removeProperty(k):t.style.setProperty(k,x);
+  t.classList.toggle('nojump',!CTL.jump);v('--jl',CTL.jl==null?null:CTL.jl+'px');v('--jb',CTL.jb==null?null:CTL.jb+'px');v('--js',CTL.js);
+  v('--sy',CTL.sy+'px');v('--ss',CTL.ss);v('--py',CTL.py+'px');v('--ps',CTL.ps);
+  $('ceJump').textContent='Jump button: '+(CTL.jump?'On':'Off');$('ceSwipe').textContent='Swipe up on GAS: '+(CTL.swipe?'On':'Off')}
+function saveCtl(){store.set('dm-ctl',CTL);applyCtl()}
+applyCtl();
+/* a short hint the first few races, so people find the swipe */
+function swipeHint(){const h=$('swipeHint');if(!CTL.swipe||!touch.used&&!matchMedia('(pointer:coarse)').matches||(stats.fin||0)>=3)return;h.classList.add('on');setTimeout(()=>h.classList.remove('on'),4500)}
+{let pick='j',drag=null;const names={j:'Jump button',s:'Arrows',p:'Gas & brake'},t=$('touch');
+  const mark=()=>{$('ceSel').textContent=names[pick];$('pJump').classList.toggle('picked',pick==='j');$('pSteer').classList.toggle('picked',pick==='s');$('pPedal').classList.toggle('picked',pick==='p')};
+  const open=()=>{show(null);$('ctlEdit').hidden=false;t.classList.add('show','editing');t.classList.remove('nojump');mark();track('ctl_edit')};
+  const close=()=>{$('ctlEdit').hidden=true;t.classList.remove('editing');if(state!=='run')t.classList.remove('show');applyCtl();show('settings')};
+  $('bCtl').onclick=open;$('ceDone').onclick=close;
+  $('ceReset').onclick=()=>{CTL=Object.assign({},CTL_DEF);saveCtl();t.classList.remove('nojump')};
+  $('ceJump').onclick=()=>{CTL.jump=!CTL.jump;saveCtl();t.classList.remove('nojump')};
+  $('ceSwipe').onclick=()=>{CTL.swipe=!CTL.swipe;saveCtl()};
+  const size=d=>{const k={j:'js',s:'ss',p:'ps'}[pick];CTL[k]=Math.round(Math.min(1.6,Math.max(.7,CTL[k]+d))*100)/100;saveCtl();t.classList.remove('nojump')};
+  $('cePlus').onclick=()=>size(.1);$('ceMinus').onclick=()=>size(-.1);
+  t.addEventListener('pointerdown',e=>{if(!t.classList.contains('editing'))return;e.stopPropagation();e.preventDefault();
+    const g=e.target.closest('#pJump')?'j':e.target.closest('[data-g]')?e.target.closest('[data-g]').dataset.g:null;if(!g)return;pick=g;mark();
+    const r=$('pJump').getBoundingClientRect(),tr=t.getBoundingClientRect();
+    drag={g,x0:e.clientX,y0:e.clientY,jl:CTL.jl==null?r.left-tr.left:CTL.jl,jb:CTL.jb==null?tr.bottom-r.bottom:CTL.jb,sy:CTL.sy,py:CTL.py};try{t.setPointerCapture(e.pointerId)}catch(_){}},true);
+  t.addEventListener('pointermove',e=>{if(!drag||!t.classList.contains('editing'))return;e.stopPropagation();const dx=e.clientX-drag.x0,dy=e.clientY-drag.y0,W=innerWidth;
+    if(drag.g==='j'){CTL.jl=Math.round(Math.min(W-60,Math.max(0,drag.jl+dx)));CTL.jb=Math.round(Math.min(t.clientHeight-40,Math.max(0,drag.jb-dy)))}
+    else if(drag.g==='s')CTL.sy=Math.round(Math.min(0,Math.max(-160,drag.sy+dy)));else CTL.py=Math.round(Math.min(0,Math.max(-160,drag.py+dy)));applyCtl();t.classList.remove('nojump')},true);
+  for(const ev of ['pointerup','pointercancel'])t.addEventListener(ev,e=>{if(!drag)return;e.stopPropagation();drag=null;saveCtl();t.classList.remove('nojump')},true)}
 $('introCtl').innerHTML=ctlText();
 $('bIntroGo').onclick=()=>{const v=cleanName($('introName').value),bad=nameProblem(v);if(bad){$('introErr').textContent=bad;return}saveName(v);store.set('dm-intro',true);track('intro_go');startRun()};
 $('introName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bIntroGo').click()}});$('bIntroSkip').onclick=()=>{store.set('dm-intro',true);track('intro_skip');refreshMenu();show('menu')};
