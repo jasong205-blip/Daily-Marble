@@ -1,24 +1,30 @@
-# Publishes the website to Netlify every time the game changes on main.
-# Repo secrets needed: NETLIFY_AUTH_TOKEN (Netlify > User settings > Applications > Personal access tokens)
-# and NETLIFY_SITE_ID (Netlify > dailymarble > Site configuration > Project ID).
+# Publishes the website to GitHub Pages (free) every time the game changes on main.
+# The custom domain dailymarble.online is set in the repo's Pages settings; DNS at Namecheap points to GitHub.
+# (Moved off Netlify on Dec 15 2026: its free plan ran out of deploy credits.)
 name: Deploy website
 on:
   push:
     branches: [main]
     paths: ["game/**", "site/**", "build.py", "legal.py", ".github/workflows/deploy.yml"]
   workflow_dispatch: {}
-concurrency: { group: deploy, cancel-in-progress: false }
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Build site
         run: python3 build.py
-      - name: Publish to Netlify
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: |
-          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then echo "::error::Add the NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID secrets"; exit 1; fi
-          npx --yes netlify-cli@17.38.1 deploy --prod --dir=site --site "$NETLIFY_SITE_ID" --auth "$NETLIFY_AUTH_TOKEN" --message "GitHub $GITHUB_SHA"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4
