@@ -1,6 +1,6 @@
 # Publishes the website to GitHub Pages (free) every time the game changes on main.
-# The custom domain dailymarble.online is set in the repo's Pages settings; DNS at Namecheap points to GitHub.
-# (Moved off Netlify on Dec 15 2026: its free plan ran out of deploy credits.)
+# The custom domain dailymarble.net is set in the repo's Pages settings; DNS at Namecheap points to GitHub.
+# (Moved off Netlify on Dec 15 2026 (free credits ran out); domain moved from dailymarble.online (suspended by the .online registry) to dailymarble.net on Dec 16.)
 name: Deploy website
 on:
   push:

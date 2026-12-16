@@ -22,7 +22,7 @@ const DAY = process.env.DAY || key(nyDate(-1));                       /* the rac
 const PLAN = process.env.FORMAT || ['winner', 'teaser', 'duel', 'podium', 'winner', 'teaser', 'duel'][new Date(DAY + 'T12:00:00').getDay()];
 const MODE = OUTN === 'original' ? (PLAN === 'teaser' ? 'teaser' : 'feature') : OUTN;
 const NEXT = (() => { const d = new Date(DAY + 'T12:00:00'); d.setDate(d.getDate() + 1); return key(d) })();  /* the new track for the teaser */
-const SITE = (process.env.SITE_DOMAIN || 'dailymarble.online');
+const SITE = (process.env.SITE_DOMAIN || 'dailymarble.net');
 const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(3) };
 const esc = (x) => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const skip = (why) => { console.log('skip', MODE, why); fs.writeFileSync(path.join(OUT, OUTN + '.json'), JSON.stringify({ mode: OUTN, date: DAY, skip: why })); process.exit(0) };

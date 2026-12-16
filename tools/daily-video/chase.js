@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const nyDate = (off) => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); d.setDate(d.getDate() + off); return d };
 const key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-const DAY = process.env.DAY || key(nyDate(-1)), SITE = process.env.SITE_DOMAIN || 'dailymarble.online';
+const DAY = process.env.DAY || key(nyDate(-1)), SITE = process.env.SITE_DOMAIN || 'dailymarble.net';
 const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(3) };
 const esc = (x) => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const n2 = (n) => Number(n).toLocaleString('en-US');

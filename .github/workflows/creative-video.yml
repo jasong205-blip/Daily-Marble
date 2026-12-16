@@ -43,7 +43,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SITE_DOMAIN: ${{ vars.SITE_DOMAIN || 'dailymarble.online' }}
+          SITE_DOMAIN: dailymarble.net
           MODE: original
         run: node tools/daily-video/clips.js
       - name: Upload for review

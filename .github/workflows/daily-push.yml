@@ -19,4 +19,4 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
-          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_URL: https://dailymarble.net
