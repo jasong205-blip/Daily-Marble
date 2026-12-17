@@ -1,5 +1,5 @@
 """Game sounds for the satisfying chase video, made from the frame events chase.js records:
-   a crisp click per checkpoint pass, a pop per finish and a start beep.
+   a pop for the first three finishers and a start beep (no checkpoint clicks).
    usage: python3 sfx.py events.json out.wav"""
 import json, sys, wave, numpy as np
 ev = json.load(open(sys.argv[1])); sr = 44100; fps = 30; N = int(len(ev) / fps * sr) + sr
@@ -61,14 +61,14 @@ def win():
 
 CUES = {'beep': lambda: beep(880, 0.16), 'go': lambda: beep(1320, 0.3), 'whoosh': whoosh, 'hit': hit, 'win': win}
 
+FIN, CR = [0, -9.0], [-9.0]
 for i, e in enumerate(ev):
     t0 = i / fps
     if e.get('cue') in CUES: add(CUES[e['cue']](), t0, 1.0)
-    for c in range(min(int(e.get('ev', 0)), 8)):            # many marbles through a gate = a cascade of ticks
-        add(click(2600 + rng.uniform(-500, 700)), t0 + rng.uniform(0, 1 / fps), 0.55)
-    for c in range(min(int(e.get('fin', 0)), 6)):
-        add(pop(), t0 + rng.uniform(0, 1 / fps), 0.6)
-    if e.get('crash'): add(thud(), t0, min(1.0, 0.45 + e['crash'] / 80))
+    # no checkpoint ticks (with many marbles they turned into constant clicking); a pop only for the first 3 finishers
+    if int(e.get('fin', 0)) > 0 and FIN[0] < 3 and t0 - FIN[1] > 0.25:
+        add(pop(), t0, 0.6); FIN[0] += 1; FIN[1] = t0
+    if e.get('crash') and t0 - CR[0] > 1.5: add(thud(), t0, min(1.0, 0.45 + e['crash'] / 80)); CR[0] = t0
     if i and ev[i - 1].get('t', 1) <= 0 < e.get('t', 0):
         add(beep(1320, 0.25), t0, 1.0)
     if i and ev[i - 1].get('t', 1) <= -0.6 < e.get('t', 0) <= 0:

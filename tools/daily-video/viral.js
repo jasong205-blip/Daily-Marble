@@ -109,7 +109,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     caption = `Pick a number before they start. No switching. These are real players' best runs on ${when}'s Daily Marble track. Comment your pick 👇 #dailymarble #marblerace #pickone #marblerun #satisfying #gaming #fyp #foryou #browsergame #race`;
   } else if (FORMAT === 'finish') {
     /* the closest finish in the top 10 */
-    let bi = 0; for (let i = 0; i < Math.min(9, G.length - 1); i++) if (G[i + 1].real - G[i].real < G[bi + 1].real - G[bi].real) bi = i;
+    /* #1 vs #2; only if first place was won by more than a second, the closest pair in the top 10 instead */
+    let bi = 0; if (G[1].real - G[0].real > 1.0) for (let i = 0; i < Math.min(9, G.length - 1); i++) if (G[i + 1].real - G[i].real < G[bi + 1].real - G[bi].real) bi = i;
     list = [G[bi], G[bi + 1]]; tags = [list[0].name, list[1].name];
     const gap = (list[1].real - list[0].real).toFixed(2), place = bi === 0 ? 'first place' : 'P' + (bi + 1);
     title = `${gap} seconds for ${place}`;
@@ -239,8 +240,9 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const race = async (o) => {
     const speed = o.speed || 1.35, fin = o.fin || [W.t], slowA = Math.min(...fin) - 0.9, slowB = Math.max(...fin) + 0.35;
     let T = -9, nextCut = 0, lastLead = -1, leadCd = 0, k = 0, doneAt = -1, called = false, cand = -1, candF = 0;
-    const views = o.views || [CH, LOW, MAP, SIDE, CH, WIDE, LOW, PACK, SIDE, MAP];
-    for (let i = views.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [views[i], views[j]] = [views[j], views[i]] }
+    /* a steady shot order (rotated by day): the overview shots only early in the race, so the end always stays close on the action */
+    const views = o.views || [CH, SIDE, MAP, LOW, WIDE, CH, SIDE, LOW, WIDE, CH]; k = Math.floor(rnd() * 3);
+    const okView = (v, T) => !((v === MAP && T > W.t * 0.45) || (v === PACK && T > W.t * 0.3));
     while (true) {
       const slow = T > slowA && T < slowB;
       const sec = f / FPS, { r, st } = standings(Math.max(0, T), o.rows || 6), lead = r[0];
@@ -254,8 +256,9 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
         await setView(lead, pickOne([LOW, CH])); nextCut = sec + 2.2 }
       if (lastLead < 0 || held) lastLead = lead;
       if (!slow && sec >= nextCut && T < slowA - 1.2) {
-        const v = views[k++ % views.length]; const tgt = v === MAP || v === PACK ? 0 : (rnd() < 0.62 ? lead : r[Math.min(r.length - 1, 1 + Math.floor(rnd() * Math.min(3, r.length - 1)))]);
-        await setView(o.follow != null ? o.follow : tgt, v); nextCut = sec + 1.5 + rnd() * 0.9 }
+        let v = views[k++ % views.length]; for (let g = 0; g < views.length && !okView(v, T); g++) v = views[k++ % views.length];
+        const tgt = v === MAP || v === PACK ? 0 : (rnd() < 0.75 || r.length < 2 ? lead : r[1]);
+        await setView(o.follow != null ? o.follow : tgt, v); nextCut = sec + (v === MAP || v === WIDE ? 2.0 : 2.3) + rnd() * 0.9 }
       if (T >= slowA - 1.2 && !called) { called = true; await setView(o.follow != null ? o.follow : lead, o.finishView || FINV); if (o.onFinal) await o.onFinal() }
       if (cap && sec - capAt / FPS > (o.capHold || 2.2) && !o.keepCap) hush();
       const st2 = await frame(slow ? speed / FPS / 3 * (o.slowMul || 1) : speed / FPS, { st: o.rows === 0 ? null : st, clk: clockAt(T), cue, line: false });

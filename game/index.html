@@ -3102,7 +3102,7 @@ const CROWD_COL=['#c7ccd3','#e0262f','#2f6fe0','#2fbf5a','#ffd23f','#ff8a1f','#8
 function startBroadcast(list,opt){stopBroadcast();
   const nc=list.filter(o=>o.crowd).length;let inst=null,ci=0;
   if(nc){inst=new THREE.InstancedMesh(new THREE.SphereGeometry(R,16,12),new THREE.MeshStandardMaterial({metalness:.35,roughness:.35,envMap:marbleMat.envMap}),nc);inst.frustumCulled=false;const c=new THREE.Color();
-    for(let k=0;k<nc;k++)inst.setColorAt(k,c.set(CROWD_COL[k%CROWD_COL.length]));scene.add(inst)}
+    list.filter(o=>o.crowd).forEach((o,k)=>inst.setColorAt(k,c.set(o.col||CROWD_COL[k%CROWD_COL.length])));scene.add(inst)}
   BC={inst,view:Object.assign({back:13,up:24,look:9},opt&&opt.view),t:-1.2,g:list.map((o,i)=>{if(o.crowd){const m=new THREE.Object3D();return{...o,m,ci:ci++,tag:null,n:o.d.length/3,end:(o.d.length/3-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}
     const m=new THREE.Mesh(bcGeo,matFor(o.skin));m.castShadow=quality==="high";scene.add(m);const tag=o.tag?tagSprite(o.tag,i===0):null;if(tag){if(i===0){tag.renderOrder=8;tag.scale.multiplyScalar(1.25)}scene.add(tag)}
     const n=o.d.length/3;return{...o,m,tag,n,end:(n-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}),cy:yaw};
@@ -3116,8 +3116,8 @@ function stepBroadcast(dt){BC.t+=dt;const T=Math.max(0,BC.t);
     if(o===BC.g[0]&&dt>0){const sp=dist/dt,yw=Math.atan2(mv.x,mv.z);BC.ls=sp;BC.lt=BC.ly==null?0:angDiff(yw,BC.ly)/dt;if(dist>1e-3)BC.ly=yw}
     o.ck=o.ck||0;if(o.ck<CPS.length){const c=CPS[o.ck];if((PX[c]-_bv.x)**2+(PZ[c]-_bv.z)**2<100){o.ck++;BC.ev=(BC.ev||0)+1}}
     if(!o.done&&T>=o.end)BC.fin=(BC.fin||0)+1;
-    o.last.copy(_bv);o.m.position.copy(_bv);o.done=T>=o.end;{const mk=BC.view.mode==='map'&&BC.bb?BC.bb.h/80:1;if(o.ci==null)o.m.scale.setScalar(mk);if(o.tag){if(!o.tb)o.tb=o.tag.scale.clone();o.tag.scale.copy(o.tb).multiplyScalar(mk>1?mk*.7:1)}}if(o.tag){o.tag.position.set(_bv.x,_bv.y+2.6,_bv.z);if(BC.view.mode==='map'){o.tag.visible=o===BC.g[0];const mk=(BC.bb||(BC.bb=bcBounds())).h/80;o.tag.position.set(_bv.x+cam.up.x*mk*2.2,_bv.y+mk,_bv.z+cam.up.z*mk*2.2)}else o.tag.visible=o===BC.g[0]||((BC.lastL==null||o===BC.lastL||!BC.view.idx&&BC.g.indexOf(o)<3)&&cam.position.distanceTo(_bv)>9)}
-    if(o.ci!=null){const k=T<o.end?1:Math.max(0,1-(T-o.end)/.6);o.m.scale.setScalar(k);o.m.updateMatrix();BC.inst.setMatrixAt(o.ci,o.m.matrix)}}
+    o.last.copy(_bv);o.m.position.copy(_bv);o.done=T>=o.end;{const mk=BC.view.mode==='map'&&BC.bb?BC.bb.h/80:1;if(o.ci==null)o.m.scale.setScalar(mk);if(o.tag){if(!o.tb)o.tb=o.tag.scale.clone();o.tag.scale.copy(o.tb).multiplyScalar(mk>1?mk*.7:1)}}if(o.tag){o.tag.position.set(_bv.x,_bv.y+2.6,_bv.z);if(BC.view.mode==='map'){o.tag.visible=o===BC.g[0];const mk=(BC.bb||(BC.bb=bcBounds())).h/80;o.tag.position.set(_bv.x+cam.up.x*mk*2.2,_bv.y+mk,_bv.z+cam.up.z*mk*2.2)}else{o.tag.visible=o===BC.g[0]||((BC.lastL==null||o===BC.lastL||!BC.view.idx&&BC.g.indexOf(o)<3)&&cam.position.distanceTo(_bv)>9);if(o.tb)o.tag.scale.copy(o.tb).multiplyScalar(Math.min(1,Math.max(.25,cam.position.distanceTo(o.tag.position)/16)))}}
+    if(o.ci!=null){const e=Math.min(o.end,o.hideAt==null?1e9:o.hideAt),k=T<e?1:Math.max(0,1-(T-e)/.5);o.m.scale.setScalar(k);o.m.updateMatrix();BC.inst.setMatrixAt(o.ci,o.m.matrix)}}
   if(BC.inst)BC.inst.instanceMatrix.needsUpdate=true}
 /* broadcast camera shots: chase (default), 'wide' (high and far back), 'side' (beside the racer), 'map' (the whole track from above) */
 function bcBounds(){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y=0;for(let i=0;i<NS;i+=2){x0=Math.min(x0,PX[i]);x1=Math.max(x1,PX[i]);z0=Math.min(z0,PZ[i]);z1=Math.max(z1,PZ[i]);y+=RH[i]}

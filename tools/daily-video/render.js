@@ -72,11 +72,12 @@ function funFacts(E, day, max) {
     const a = await sb.rpc('get_day_summary', { p_day: DAY }), c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 300 });
     if (a.error || c.error) throw a.error || c.error; sum = a.data; rows = c.data;
     const k = await sb.rpc('get_day_cards', { p_day: DAY }); if (!k.error && k.data) cards = k.data;
-    const at = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 3000 }); if (!at.error && at.data) attempts = at.data;
+    { const at = await sb.from('attempts').select('user_id,t,done,d').eq('day', DAY).limit(5000); if (!at.error && at.data && at.data.length) attempts = at.data;
+      else { const a2 = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 3000 }); if (!a2.error && a2.data) attempts = a2.data } }
     const ev = await sb.rpc('get_day_events', { p_day: DAY }); if (!ev.error && ev.data) events = ev.data }
   scrub(rows); scrub(cards); scrub(events);
   const G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map((r, i) => ({
-    d: r.ghost.d, rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: (r.name || 'Racer').slice(0, 16), real: r.best_t }));
+    d: r.ghost.d, rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: (r.name || 'Racer').slice(0, 16), real: r.best_t, uid: r.user_id }));
   if (G.length < 3) { console.log('Not enough runs for a video on', DAY); fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, skip: true })); return }
   G.sort((a, b) => a.real - b.real);
   G.slice(0, 3).forEach((g, i) => g.tag = g.name + ' #' + (i + 1));
@@ -88,12 +89,17 @@ function funFacts(E, day, max) {
      A bit of character: openers and sign-offs rotate by day. One riffs on the viral "Huss Huss Huss" sound
      ("in this town everybody goes out partying... except me"), since our narrator voice sounds just like it. */
   const hday = [...DAY].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  let rs = (hday % 2147483646) + 1; const rnd = () => (rs = rs * 16807 % 2147483647) / 2147483647;
   const spoken = SITE.replace(/dailymarble/i, 'daily marble').replace(/\./g, ' dot ');
   const pl = n => `${n2(n)} ${n === 1 ? 'player' : 'players'}`;
   const [, mo, dd] = DAY.split('-').map(Number), WINTER = mo === 12 || (mo === 1 && dd <= 7), XMAS = (mo === 11 && dd >= 25) || mo === 12 || (mo === 1 && dd <= 2);
   /* Jason's notes (Dec 15): always the "everybody's out partying" opener; fewer random stats; keep talking but
      sell the daily track, the obstacles and beating the times; end on a hook. */
   const OPENER = `In this town, everybody goes out partying. Except these ${pl(racers)}. They stayed in and raced the same track ${n2(races)} times. Huss. Huss. Huss.`;
+  const ATT_N = Math.min(attempts.length, 400);
+  const SWARM = ATT_N >= 12 ? `That's every single attempt from yesterday, all at once.` : null;
+  const CLEAR = ATT_N >= 12 ? pickDay([`Now let's clear out the crashes and keep everyone's best run.`, `Okay, that's chaos. Let's keep just everyone's best run.`, `Delete the fails. Best runs only.`]) : null;
+  function pickDay(a) { return a[hday % a.length] }
   const beat = say(W.real);
   const ENDER = [
     `Think you can beat ${beat}? Today's track is live at ${spoken}.`,
@@ -108,10 +114,11 @@ function funFacts(E, day, max) {
     stk: stk.length ? tts(`And the longest streaks.`) : null,
     end: tts(ENDER)
   };
+  V.swarm = SWARM ? tts(SWARM) : null; V.clear = CLEAR ? tts(CLEAR) : null;
   { const lines = [];
     lines.push(`Everyone races the exact same track, and only your best time counts.`);
     lines.push(`But the track changes every single day.`);
-    lines.push(WINTER ? `You've got to dodge the reindeer and the candy canes.` : `You've got to dodge everything they throw on the road.`);
+    lines.push(WINTER ? pickDay([`You've got to dodge the reindeer and the candy canes.`, `The reindeer are undefeated. Do not touch the reindeer.`, `Candy canes everywhere. Zero mercy.`]) : `You've got to dodge everything they throw on the road.`);
     if (att.length && att[0].n >= 10) lines.push(`${att[0].name} played it ${n2(att[0].n)} times.` + (att[0].n >= 40 ? ` Somebody check on them.` : att[0].n >= 20 ? ` That's dedication.` : ''));
     else lines.push(...funFacts(events, DAY, 1));
     if (S) lines.push(`${S.name} is chasing. ${W.name} is still out front.`);
@@ -121,8 +128,17 @@ function funFacts(E, day, max) {
   const slot = (v, min) => Math.max(min, v ? v.d + 0.6 : 0);
   const phases = [['top', slot(V.top, 4)], ...(att.length ? [['att', slot(V.att, 3.5)]] : []), ...(stk.length ? [['stk', slot(V.stk, 3.5)]] : []), ['end', slot(V.end, 3.5)]];
   const TITLE_S = Math.max(3.5, V.open ? V.open.d + 0.4 : 0);
+  /* when the "clear out" line will start: the opener, then the swarm line, then this one (race time ~ video time - 1.2 s) */
+  const tClear = TITLE_S + 0.6 + (V.swarm ? V.swarm.d + 1.4 : 0);
 
-  const css = `#tops,#hud,#done,#menu,#intro,#ctlTip,#touch,#count,.panel{display:none!important}
+  const fontB = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dirname]) { try { return fs.readFileSync(require.resolve(pkg + '/files/' + file, { paths: [base] })).toString('base64') } catch (e) { } } return null };
+  const AN = fontB('@fontsource/anton', 'anton-latin-400-normal.woff2'), AB = fontB('@fontsource/archivo-black', 'archivo-black-latin-400-normal.woff2');
+  const css = `${AN ? `@font-face{font-family:Anton;src:url(data:font/woff2;base64,${AN}) format('woff2')}` : ''}${AB ? `@font-face{font-family:AB;src:url(data:font/woff2;base64,${AB}) format('woff2')}` : ''}
+#sub2,#hook{position:absolute;left:18px;right:70px;text-align:center;text-transform:uppercase;pointer-events:none}
+#sub2{top:58%;font:400 40px/1.08 Anton,Impact,sans-serif}#hook{top:21%;font:400 52px/1.04 Anton,Impact,sans-serif}
+#sub2 span,#hook span{display:inline-block;margin:0 .13em;-webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000;transform-origin:50% 70%}
+#sub2 span.y,#hook span.y{color:#ffd23f}#hook small{display:block;font:400 21px AB,'Arial Black',sans-serif;text-transform:none;margin-top:6px;-webkit-text-stroke:5px #000;paint-order:stroke fill}
+#tops,#hud,#done,#menu,#intro,#ctlTip,#touch,#count,.panel{display:none!important}
 /* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
 #tt{position:fixed;inset:0;pointer-events:none;z-index:50;font-family:Archivo,Arial,sans-serif;color:#fff}
 #tTitle{position:absolute;left:22px;right:80px;top:140px;display:grid;gap:6px;justify-items:start}
@@ -156,18 +172,32 @@ function funFacts(E, day, max) {
     <div class="box" id="bAtt"><div class="h">MOST ATTEMPTS</div><div class="cards">${att.map(x => card(x, n2(x.n))).join('')}</div></div>
     <div class="box" id="bStk"><div class="h">LONGEST STREAK</div><div class="cards">${stk.map(x => card(x, x.n + ' DAYS')).join('')}</div></div>
     <div class="box" id="bEnd"><b>Can you beat<br>${fmt(W.real)}?</b><span>${esc(SITE)}</span><span>${XMAS ? 'Christmas marbles gone Jan 2' : 'new track every day'}</span></div>
-    <div id="wm">${dateLabel}<br>${esc(DOMAIN)}</div>`;
+    <div id="wm">${dateLabel}<br>${esc(DOMAIN)}</div><div id="hook"></div><div id="sub2"></div>`;
   await p.evaluate((h) => { const d = document.createElement('div'); d.id = 'tt'; d.innerHTML = h.replace(/__SKIN_([\w-]+)__/g, (m, s) => window.__dm.thumb(s)); document.body.append(d) }, html);
   /* what players actually did: every player's best run, each in the marble they raced with; top 3 tagged.
      (No made-up colours and no pile of every attempt: that read as a fake blob.) */
-  const crowd = G.slice(0, 60).map((g, i) => i < 8 ? Object.assign({}, g, { tag: g.name + ' #' + (i + 1) }) : Object.assign({}, g, { tag: null }));
+  const crowd = G.slice(0, 40).map((g, i) => i < 8 ? Object.assign({}, g, { tag: g.name + ' #' + (i + 1) }) : Object.assign({}, g, { tag: null }));
+  if (ATT_N) {
+    const skinOf = {}; for (const g of G) if (g.uid) skinOf[g.uid] = g.skin;
+    const skins = [...new Set(attempts.map(a => skinOf[a.user_id] || 'silver'))];
+    const cols = await p.evaluate(async ids => { const out = {}; for (const id of ids) { try { const st = window.__dm.thumb(id) || '', m = /url\(["']?(data:[^"')]+)/.exec(st); if (!m) { out[id] = '#c7ccd3'; continue }
+      const im = new Image(); im.src = m[1]; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2] } const n = d.length / 4; out[id] = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})` } catch (e) { out[id] = '#c7ccd3' } } return out }, skins);
+    const pool = attempts.filter(a => Array.isArray(a.d) && a.d.length >= 30); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
+    const hide0 = Math.max(4, Math.min(tClear - 1.2 + 0.4, W.t * 0.6));
+    for (const a of pool.slice(0, ATT_N)) crowd.push({ d: a.d, rate: 10, crowd: true, col: cols[skinOf[a.user_id] || 'silver'] || '#c7ccd3', hideAt: hide0 + rnd() * 2.2 });
+    console.log('attempts in the swarm', Math.min(pool.length, ATT_N), 'clear at race', hide0.toFixed(1)) }
   /* camera: don't sit on #1 the whole race. Cut between other racers and back to the leader, then the leader for the finish. */
   const others = G.slice(1, 8).map((g, i) => i + 1), shots = [];
   /* shot list: open on the whole map from above, then mix close chase, wide, side and aerial shots across different racers; leader for the finish */
   const CH = { mode: null, back: 13, up: 6.5, look: 7 }, WIDE = { mode: null, back: 30, up: 19, look: 12 }, SIDE = { mode: 'side', back: 10, up: 3.5, look: 3 }, MAP = { mode: 'map' };
   { const o = k => others.length ? others[k % others.length] : 0;
     const cycle = [[o(0), CH, 4.5], [0, WIDE, 4], [o(1), SIDE, 4], [0, MAP, 3.5], [o(2), CH, 4.5], [0, CH, 4], [o(3), WIDE, 4], [0, SIDE, 3.5]];
-    let t = TITLE_S, k = 0; shots.push([t, 0, CH]); t += 3.5;
+    let t = TITLE_S, k = 0;
+    /* while the swarm of attempts is on the road, stay high and wide so it reads as one huge pack (a chase camera sits inside it) */
+    const HIGH = { mode: null, back: 20, up: 13, look: 10 }, swarmEnd = ATT_N ? tClear + 2.8 : 0;
+    if (swarmEnd) { let h = 0; while (t < swarmEnd && t < W.t - 7) { shots.push([t, 0, h++ % 2 ? WIDE : HIGH]); t += 3.2 } }
+    else { shots.push([t, 0, CH]); t += 3.5 }
     while (t < W.t - 7) { const [idx, v, d] = cycle[k % cycle.length]; shots.push([t, idx, v]); t += d; k++ }
     shots.push([Math.max(t, W.t - 7), 0, CH]) }
   await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 13, up: 6.5, look: 7, mode: 'map' } }), crowd);
@@ -183,6 +213,16 @@ function funFacts(E, day, max) {
   let voiceUntil = 0, callouts = 0, leadCalled = false;
   const lead = W.t, FPS = 30, cues = [];   /* cues: [voice, start seconds] */
   if (V.open) { cues.push([V.open, 0.3]); voiceUntil = 0.3 + V.open.d + 0.5 }
+  if (V.swarm) { cues.push([V.swarm, TITLE_S + 0.6]); voiceUntil = TITLE_S + 0.6 + V.swarm.d + 0.5 }
+  if (V.clear) { const at = Math.max(voiceUntil, tClear); cues.push([V.clear, at]); voiceUntil = at + V.clear.d + 0.6 }
+  /* captions: every spoken line, in pops of a few words, timed across the line */
+  const capAt = (sec) => { for (let i = cues.length - 1; i >= 0; i--) { const [v, at] = cues[i]; if (sec >= at && sec < at + v.d + 0.25) {
+      const words = v.text.replace(/\s+/g, ' ').trim().split(' '), chunks = []; let cur = [];
+      for (const w of words) { cur.push(w); if (cur.length >= 3 && (cur.join(' ').length > 11 || /[.,!?]$/.test(w))) { chunks.push(cur); cur = [] } } if (cur.length) chunks.push(cur);
+      const tot = chunks.reduce((a, c) => a + c.join(' ').length + 3, 0); let acc = 0; const u = (sec - at) / Math.max(0.3, v.d);
+      for (let k = 0; k < chunks.length; k++) { const len = (chunks[k].join(' ').length + 3) / tot; if (u < acc + len || k === chunks.length - 1) return { key: i + ':' + k, words: chunks[k], age: sec - (at + acc * v.d) }; acc += len } } } return null };
+  const HOOK = [`*${n2(races)} runs. *one track.`, `every attempt from ${'yesterday'}`];
+  const hl = (t) => t.split(' ').map(w => w.startsWith('*') ? `<span class="y">${esc(w.slice(1))}</span>` : `<span>${esc(w)}</span>`).join('');
   let fillAt = TITLE_S + 0.6, fi = 0;   /* keep talking through the race: stat lines back to back, only if each fits before the winner finishes */
   let f = 0, leadAt = -1, phase = -1, phaseEnd = 0, zoomed = false, lastT = -9, prevLs = 0, slowF = 0;
   const sfxTrack = [];   /* per frame: leader speed, gate ticks, finishes, crashes (for rolling and crash sounds) */
@@ -202,9 +242,16 @@ function funFacts(E, day, max) {
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }
     const ph = phase >= 0 ? phases[phase][0] : '', sinceTop = leadAt >= 0 ? (f - leadAt) / FPS : 0;
     await p.evaluate(([txt, done, ph, showTitle, allOn]) => { const $ = id => document.getElementById(id);
-      $('tTimer').textContent = txt; $('tTimer').style.visibility = (ph || showTitle) ? 'hidden' : 'visible'; $('tTitle').style.display = showTitle ? 'grid' : 'none';
+      $('tTimer').textContent = txt; $('tTimer').style.visibility = (ph || showTitle) ? 'hidden' : 'visible'; $('tTitle').style.display = 'none';
       $('bTop').style.display = ph === 'top' ? 'block' : 'none'; $('bAtt').style.display = ph === 'att' ? 'block' : 'none'; $('bStk').style.display = ph === 'stk' ? 'block' : 'none'; $('bEnd').classList.toggle('on', ph === 'end');
       document.querySelectorAll('#bTop .cd').forEach((c, i) => c.classList.toggle('on', allOn || !!done[i])) }, [fmt(Math.min(T, lead)), st.done, ph, sec < TITLE_S, sinceTop > 2]);
+    { const c = capAt(sec); await p.evaluate(([c, hook, showHook, hookAge]) => { const s2 = document.getElementById('sub2'), hk = document.getElementById('hook');
+        if (showHook) { if (!hk.dataset.on) { hk.dataset.on = 1; hk.innerHTML = hook[0] + '<small></small>'; hk.querySelector('small').textContent = hook[1] } hk.style.opacity = 1;
+          hk.querySelectorAll('span').forEach((e, i) => { const a = hookAge - i * 0.08; e.style.opacity = a > 0 ? 1 : 0; e.style.transform = `scale(${a > 0 ? 1 + 0.34 * Math.exp(-a * 13) : .6})` }) } else hk.style.opacity = 0;
+        if (!c) { s2.innerHTML = ''; s2.dataset.k = ''; return }
+        if (s2.dataset.k !== c.key) { s2.dataset.k = c.key; s2.innerHTML = ''; for (const w of c.words) { const e = document.createElement('span'); e.textContent = w.replace(/[.,]$/, ''); if (/^[A-Z][a-z]/.test(w) && w.length > 2 || /\d/.test(w)) e.className = 'y'; s2.append(e) } }
+        s2.querySelectorAll('span').forEach((e, i) => { const a = c.age - i * 0.06 + 0.02; e.style.opacity = a > 0 ? 1 : 0; e.style.transform = `scale(${a > 0 ? 1 + 0.28 * Math.exp(-a * 14) : .7})` }) },
+      [c, [hl(HOOK[0]), HOOK[1]], sec < Math.min(TITLE_S, 4.5) && ph === '', sec]) }
     ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 90 }));
     f++; if (f % 150 === 0) console.log('frame', f, T.toFixed(1), ph);
     if (f > FPS * 150 || f >= (+process.env.MAX_FRAMES || 1e9)) break;
@@ -224,8 +271,8 @@ function funFacts(E, day, max) {
   parts.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=first,afade=t=out:st=${Math.max(0, dur - 1.5).toFixed(2)}:d=1.5[a]`);
   execFileSync('ffmpeg', [...args, '-filter_complex', parts.join(';'), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, 'daily.mp4')]);
   fs.unlinkSync(tmp);
-  const caption = `Every player's best run on yesterday's Daily Marble track: ${n2(racers)} players, ${n2(races)} races, one track. ${W.name} won with ${fmt(W.real)}. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying`;
-  fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, title: 'Every player\'s best run (with voice)', races, racers, winner: W.name, time: fmt(W.real), caption,
+  const caption = `Every attempt on yesterday's Daily Marble track at once, then only the best runs: ${n2(racers)} players, ${n2(races)} races, one track. ${W.name} won with ${fmt(W.real)}. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.`;
+  fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, title: 'Every attempt at once, then the best (with voice)', pin: `Play free in your browser: ${SITE} · a new track every day at midnight ET · top 3 every day get a shoutout`, races, racers, winner: W.name, time: fmt(W.real), caption,
     voice: cues.map(([v, at]) => ({ at: +at.toFixed(2), text: v.text })) }, null, 2));
   console.log('done', DAY, f, 'frames', cues.length, 'voice lines');
 })().catch(e => { console.error(e); process.exit(1) });
