@@ -179,11 +179,11 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .panel h1.hd,.panel h2.hd{color:#1b2350}
 .meta{border-color:rgba(27,35,80,.12)}
 .btn{border-radius:10px;border-color:#e7ddcf}
-.btn.go{background:linear-gradient(90deg,#ff5a36,#ff3d7f);border:0;box-shadow:0 4px 0 #c8284f}
+.btn.go{background:linear-gradient(90deg,#d93a17,#d6265f);border:0;box-shadow:0 4px 0 #a81d45}
 .btn.go:hover{background:linear-gradient(90deg,#ff6c4b,#ff5590)}
-.btn.shopb{background:#7b5cff;border-color:#7b5cff;color:#fff;box-shadow:0 3px 0 #5537d8}
+.btn.shopb{background:#6a45f0;border-color:#6a45f0;color:#fff;box-shadow:0 3px 0 #4c2cc4}
 .btn.shopb:hover{background:#8b70ff}
-.btn.boardb{background:#11b8a4;border-color:#11b8a4;color:#fff;box-shadow:0 3px 0 #0a8a7b}
+.btn.boardb{background:#0b8577;border-color:#0b8577;color:#fff;box-shadow:0 3px 0 #06665b}
 .btn.boardb:hover{background:#1bc8b3}
 .btn.dark{background:#1f2a5c;border-color:#1f2a5c;box-shadow:0 3px 0 #121a3d}
 .btn.dark:hover{background:#2a3775}
@@ -327,6 +327,9 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .suplist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #f0d6e0;font-weight:700}
 .suplist li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suplist li .r{width:26px;color:#b3164f}.suplist li .u{color:#7a1238;font-variant-numeric:tabular-nums}.suplist li.me{border-color:#ff3d7f;background:#fff0f5}
 .suplist .empty{justify-content:center;color:var(--soft);font-weight:600}
+.pubnote{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--soft)}
+#consent{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:70;width:min(560px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#consent[hidden]{display:none}#consent p{margin:0;flex:1 1 260px;font-size:13px;line-height:1.4;color:var(--ink)}#consent a{color:#d61f62;font-weight:700}#consent .cbtns{display:flex;gap:8px;margin-left:auto}#consent .btn{width:auto;min-height:40px}
 </style>
 
 <canvas id="c"></canvas>
@@ -379,9 +382,10 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <p class="ictl" id="introCtl"></p>
   <label class="lab" for="introName" style="color:var(--ink);display:block;margin:0 0 6px">Your racer name</label>
   <input id="introName" class="gname" maxlength="16" placeholder="Shown on the leaderboard" autocomplete="off" autocapitalize="off">
-  <p class="gerr" id="introErr"></p>
+  <p class="gerr" id="introErr"></p><p class="pubnote">Your racer name is shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p>
   <button class="btn go" id="bIntroGo">Play today's race</button>
   <button class="lnk" id="bIntroSkip" style="display:block;margin:12px auto 0">Look around first</button>
+  <p class="pubnote" style="text-align:center;margin-top:12px">By playing you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
 </section>
 
 <div id="ctlEdit" hidden>
@@ -394,7 +398,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <h2 class="hd" style="font-size:34px">Pick a racer name</h2>
   <p class="ilead" style="font-size:16px">It shows on the leaderboard and can appear in our daily videos, so keep it friendly.</p>
   <input id="gateName" class="gname" maxlength="16" placeholder="Racer name" autocomplete="off" autocapitalize="off">
-  <p class="gerr" id="gateErr"></p>
+  <p class="gerr" id="gateErr"></p><p class="pubnote">Your racer name is shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p>
   <button class="btn go" id="bGateGo">Let's race</button>
   <button class="lnk" id="bGateBack" style="display:block;margin:12px auto 0">Back</button>
 </section>
@@ -408,7 +412,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="champ" id="mChamp" hidden><div id="mChampT"></div><button class="btn sm" id="bLeader" hidden>Race the leader</button></div>
   <button class="supT" id="supT" hidden aria-label="See the supporters board"><span class="lab"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Supporters</span><span class="trk"><span id="supTrack"></span></span></button>
   <div class="tiles"><div><b id="sBest">--</b><span>Your best</span></div><div><b id="sRacers">--</b><span>Racers today</span></div><div><b id="sRank">--</b><span>Your rank</span></div></div>
-  <div class="namebox"><label class="lab" for="nameIn" style="color:var(--ink)">Racer name</label><div class="nr"><input id="nameIn" maxlength="16" placeholder="Pick a name" autocomplete="off"><button class="btn sm dark" id="bName" style="width:auto">Save</button></div></div>
+  <div class="namebox"><label class="lab" for="nameIn" style="color:var(--ink)">Racer name</label><div class="nr"><input id="nameIn" maxlength="16" placeholder="Pick a name" autocomplete="off"><button class="btn sm dark" id="bName" style="width:auto">Save</button></div><p class="pubnote">Your racer name is shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p></div>
   <button class="btn go" id="bPlay">Race now</button>
   <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
   <button class="btn dark pastb" id="bPast">Past races</button>
@@ -451,6 +455,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <button class="btn dark" id="bBoardBack" style="margin-top:14px">Back</button>
 </section>
 
+<div id="consent" role="region" aria-label="Privacy choices" hidden><p>Daily Marble saves your progress on this device and counts anonymous gameplay stats to improve the game. No ads, no tracking cookies. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p><div class="cbtns"><button class="btn sm" id="bConsEss">Essential only</button><button class="btn sm dark" id="bConsOk">OK</button></div></div>
 <section class="panel" id="sup" hidden>
   <h2 class="hd">Supporters</h2>
   <p class="note" style="margin-bottom:12px">Thank you! Tips help keep a brand new track coming every day.</p>
@@ -503,6 +508,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="setrow" id="remRow" hidden><div>New track reminder<small id="remNote">A notification when tomorrow's track is live</small></div><button class="btn sm" id="bRem" style="width:auto">Off</button></div>
   <div class="setrow" id="codeRow" hidden><div style="flex:1">Save your progress<small id="codeNote">Get a save code. Enter it on any phone or computer to get your coins, marbles and times back.</small><div id="codeShow"></div><div class="nr"><button class="btn sm dark" id="bCode" style="width:auto">Get my save code</button></div><div class="nr"><input id="codeIn" placeholder="Have a code? XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="16"><button class="btn sm" id="bRestore" style="width:auto">Restore</button></div></div></div>
   <div class="setrow" id="acctRow" hidden><div style="flex:1">Save with email<small id="acctNote">Add your email to keep your coins and marbles if you switch devices or clear your browser.</small><div class="nr"><input id="acctEmail" type="email" placeholder="you@example.com" autocomplete="email"><button class="btn sm dark" id="bAcct" style="width:auto">Save</button></div></div></div>
+  <div class="setrow"><div>Gameplay stats<small>Anonymous counts like races finished or trees hit, used for the daily stats and videos. Your times and the leaderboard work either way.</small></div><button class="btn sm" id="bStats" style="width:auto">On</button></div>
   <button class="btn dark" id="bSetBack" style="margin-top:14px">Back</button>
 </section>
 
@@ -1957,8 +1963,8 @@ function placeAt(i){pos.set(PX[i],RH[i]+R+.2,PZ[i]);yaw=camYaw=Math.atan2(TX[i],
 function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNext;
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
-  const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};NET.call('submit_attempt',{...base,p_ev:evPack()}).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){{const bb=$('beatBan');if(bb)bb.remove()}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+  const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};(statsOK()?NET.call('submit_attempt',{...base,p_ev:evPack()}):Promise.reject()).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
+function startRun(){{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
@@ -2283,7 +2289,8 @@ function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(windo
   {const base=store.get('dm-paybase',null);if(location.search.includes('paid=1'))history.replaceState(null,'',location.pathname);if(base!=null&&(p.coins|0)>base){store.set('dm-paybase',null);toast('Coins added. Thank you!','#ffd23f')}}}
 /* ---------- visitor stats: simple counts of what players do, stored in our own database ---------- */
 const trackQ=[];
-function track(ev){try{if(NET)NET.call('track',{p_ev:ev}).catch(()=>{});else if(window.DM_SUPABASE&&trackQ.length<30)trackQ.push(ev)}catch(e){}}
+const statsOK=()=>store.get('dm-consent','')!=='essential';
+function track(ev){try{if(!statsOK())return;if(NET)NET.call('track',{p_ev:ev}).catch(()=>{});else if(window.DM_SUPABASE&&trackQ.length<30)trackQ.push(ev)}catch(e){}}
 function netExtras(){
   for(const ev of trackQ.splice(0))track(ev);track('visit');
   /* coins you already picked up today (on any device) stay gone: each map's 10 coins pay out once */
@@ -2528,6 +2535,10 @@ function secCodes(){const mine=secsOf(lastSplits);if(!mine)return null;
   const ref=refSec&&refSec.sec||secsOf(prevSplits);
   return mine.map((v,i)=>{if(!ref)return'n';const d=v-ref[i];return d<-.05?'p':d<=.25?'g':d<=.75?'y':'r'})}
 const DONATE_URL='https://buy.stripe.com/bJe8wI2jE1N0dRscBZ4ko00';   /* Stripe Payment Link (customers choose what to pay), e.g. https://buy.stripe.com/... */
+function setupConsent(){const c=$('consent'),b=$('bStats'),paint=()=>{b.textContent=statsOK()?'On':'Off'};paint();
+  b.onclick=()=>{store.set('dm-consent',statsOK()?'essential':'all');paint()};
+  if(store.get('dm-consent','')){c.hidden=true;return}c.hidden=false;
+  $('bConsOk').onclick=()=>{store.set('dm-consent','all');c.hidden=true;paint()};$('bConsEss').onclick=()=>{store.set('dm-consent','essential');c.hidden=true;paint()}}
 function tipHref(){return DONATE_URL+(myId&&/^[0-9a-f-]{36}$/i.test(myId)?'?client_reference_id='+myId:'')}
 function setupTip(){const b=$('bTip');if(!b)return;if(!/^https:\/\/(buy|donate)\.stripe\.com\//.test(DONATE_URL)){b.hidden=true;return}
   for(const el of [b,$('bTip2')]){el.href=DONATE_URL;el.onclick=()=>{el.href=tipHref();track('tip_click')}}b.hidden=false;$('tipNote').hidden=false;
@@ -2921,7 +2932,7 @@ addEventListener('pagehide',()=>{if(state==='run'){sendAttempt(false);state='men
 function start(data){
   if(data&&data.skin&&byId(data.skin)&&has(byId(data.skin)))skinId=data.skin;
   if(data&&data.trail&&byId(data.trail)&&has(byId(data.trail)))trailId=data.trail;
-  loadDay();applySkin();$('load').remove();beatBanner();setupTip();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
+  loadDay();applySkin();$('load').remove();beatBanner();setupTip();setupConsent();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
 /* Broadcast replay (used to film the daily video): many ghosts race together, the camera rides
    high behind the leader, and the top five carry name tags. */
 let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);
