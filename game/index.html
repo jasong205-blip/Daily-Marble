@@ -314,14 +314,15 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #beatBan{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);z-index:60;background:#ffd23f;color:#1a1a1a;font:800 15px/1.3 Archivo,system-ui,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:min(92vw,420px);text-align:center;cursor:pointer}
 #speedFx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:3;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,0) 0 2.6deg,rgba(190,248,255,.55) 2.6deg 3deg);-webkit-mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 78%);mask:radial-gradient(circle at 50% 52%,transparent 34%,#000 78%)}
 #speedFx.big{background:repeating-conic-gradient(from 1deg at 50% 52%,rgba(255,255,255,0) 0 2.2deg,rgba(255,170,250,.6) 2.2deg 2.7deg)}
-.tipb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:2px;border:2px solid #ff3d7f;border-radius:14px;color:#d61f62;font-weight:800;font-size:15px;text-decoration:none;background:#fff}.tipb:hover{background:#fff0f5}.tipb[hidden]{display:none}
+.pastb{margin-top:4px}
+.tipb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:16px;border:2px solid #ff3d7f;border-radius:14px;color:#d61f62;font-weight:800;font-size:15px;text-decoration:none;background:#fff}.tipb:hover{background:#fff0f5}.tipb[hidden]{display:none}
 .supT{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin:2px 0 10px;padding:0 12px;border-radius:12px;background:#fff0f5;border:1px solid #ffc2d8;color:#b3164f;font:800 13px/1 inherit;cursor:pointer;overflow:hidden}.supT[hidden]{display:none}
 .supT .lab{display:flex;align-items:center;gap:5px;flex:none;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
 .supT .trk{flex:1;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 #supTrack{display:inline-block;padding-left:100%;animation:supScroll var(--sup-dur,22s) linear infinite;font-weight:700;color:#7a1238}
 @keyframes supScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 @media (prefers-reduced-motion:reduce){#supTrack{animation:none;padding-left:0}}
-.tipnote{margin:6px 0 0;font-size:12px;color:var(--soft);text-align:center}.tipnote[hidden]{display:none}.lnk2{background:none;border:0;padding:0;color:#d61f62;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+.tipnote{margin:10px 0 4px;font-size:12px;color:var(--soft);text-align:center}.tipnote[hidden]{display:none}.lnk2{background:none;border:0;padding:0;color:#d61f62;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 .suplist{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
 .suplist li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #f0d6e0;font-weight:700}
 .suplist li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suplist li .r{width:26px;color:#b3164f}.suplist li .u{color:#7a1238;font-variant-numeric:tabular-nums}.suplist li.me{border-color:#ff3d7f;background:#fff0f5}
@@ -559,6 +560,14 @@ const isHoliday=key=>{const[,m,d]=key.split('-').map(Number);return m===12||(m==
    each new thing debuts on its own day, and any day has at most ONE extra (plenty of days have none).
    Maps before Dec 16 2026 stay exactly as they were raced. */
 const FEAT_FROM='2026-12-16';
+/* Day edits, set ahead of time (never change a day once it has started: everyone's runs are on that track).
+   layout: a different layout for that day ('b', 'c', …); extra: 'boost' | 'bigjump' | 'guest' | 'none'; herd: 'deer' | 'moose' | null; snowmen/gifts: false to remove. */
+const DAY_EDITS={};
+function dayEdit(key){const p=window.__DM_PREVIEW;return p&&p.key===key?p:(DAY_EDITS[key]||{})}
+function applyEdits(f,E){if(!f||!E)return f;
+  if(E.extra!==undefined){f.extra=E.extra==='none'?null:E.extra;f.boost=0;f.bigjump=false;f.guest=null;f.guestN=0;
+    if(E.extra==='boost')f.boost=4;else if(E.extra==='bigjump')f.bigjump=true;else if(E.extra==='guest'){f.guest=E.guest||'penguin';f.guestN=15}}
+  if(E.herd!==undefined)f.herd=E.herd;if(E.snowmen===false)f.snowmen=false;if(E.gifts===false)f.gifts=false;return f}
 const ROLLOUT=[['2026-12-16','boost'],['2026-12-19','guest'],['2026-12-23','bigjump'],['2026-12-28','herd'],['2027-01-03','rollers'],['2027-01-16','theme']];
 const EXTRA_INFO={boost:['Boost pads','Roll over the blue arrows for a burst of speed.'],guest:['Bowling day','Knock over the things along the road.'],
   bigjump:['Big jump','Hit the orange ramp flat out to fly across a bend.'],herd:['Animal crossing','Watch out for animals wandering across the road.'],
@@ -893,7 +902,7 @@ function genTrack(r){
 function buildWorld(key){
   if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});scene.remove(world)}
   world=new THREE.Group();scene.add(world);trees=new Map();cpMeshes=[];
-  const seed=hashStr('daily-marble/'+key),r=rng(seed);
+  const E=dayEdit(key),seed=hashStr('daily-marble/'+key+(E.layout?'/'+E.layout:'')),r=rng(seed);
   biome=biomeFor(key,seed);
   const n1=noise(r),n2=noise(r),n3=noise(r);
   const G0=genTrack(r),wp=G0.wp;TRK=G0;
@@ -978,7 +987,7 @@ function buildWorld(key){
 }}
   /* the big jump: a bright kicker ramp at the road edge, aimed across a bend at a later stretch.
      Hit it flat out and you land on the road far ahead; too slow and you come up short in the rough. */
-  FE=dayFeatures(key,seed,!!biome.winter);BIGJ=null;
+  FE=applyEdits(dayFeatures(key,seed,!!biome.winter),E);BIGJ=null;
   if(FE&&FE.bigjump){const rb=rng(seed^0x3c6ef372),cand=[];
     for(let i=40;i<NS-50;i+=3)for(let j=i+30;j<Math.min(NS-12,i+170);j+=2){const dx=PX[j]-PX[i],dz=PZ[j]-PZ[i],d=Math.hypot(dx,dz),arc=(j-i)*2;if(d<22||d>72||arc-d<25)continue;
       let nx=TZ[i],nz=-TX[i];if(nx*dx+nz*dz<0){nx=-nx;nz=-nz}const sx=PX[i]+nx*(HW-2.2),sz=PZ[i]+nz*(HW-2.2),ex=PX[j]-sx,ez=PZ[j]-sz,e=Math.hypot(ex,ez),ux=ex/e,uz=ez/e;
