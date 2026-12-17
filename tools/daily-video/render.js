@@ -98,7 +98,7 @@ function funFacts(E, day, max) {
   const OPENER = `In this town, everybody goes out partying. Except these ${pl(racers)}. They stayed in and raced the same track ${n2(races)} times. Huss. Huss. Huss.`;
   const ATT_N = Math.min(attempts.length, 400);
   const SWARM = ATT_N >= 12 ? `That's every single attempt from yesterday, all at once.` : null;
-  const CLEAR = ATT_N >= 12 ? pickDay([`Now let's clear out the crashes and keep everyone's best run.`, `Okay, that's chaos. Let's keep just everyone's best run.`, `Delete the fails. Best runs only.`]) : null;
+  const CLEAR = null;   /* everyone's attempts stay on the road the whole race */
   function pickDay(a) { return a[hday % a.length] }
   const beat = say(W.real);
   const ENDER = [
@@ -134,18 +134,18 @@ function funFacts(E, day, max) {
   const fontB = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dirname]) { try { return fs.readFileSync(require.resolve(pkg + '/files/' + file, { paths: [base] })).toString('base64') } catch (e) { } } return null };
   const AN = fontB('@fontsource/anton', 'anton-latin-400-normal.woff2'), AB = fontB('@fontsource/archivo-black', 'archivo-black-latin-400-normal.woff2');
   const css = `${AN ? `@font-face{font-family:Anton;src:url(data:font/woff2;base64,${AN}) format('woff2')}` : ''}${AB ? `@font-face{font-family:AB;src:url(data:font/woff2;base64,${AB}) format('woff2')}` : ''}
-#sub2,#hook{position:absolute;left:18px;right:70px;text-align:center;text-transform:uppercase;pointer-events:none}
-#sub2{top:58%;font:400 40px/1.08 Anton,Impact,sans-serif}#hook{top:21%;font:400 52px/1.04 Anton,Impact,sans-serif}
+#sub2,#hook{position:absolute;left:0;right:0;text-align:center;text-transform:uppercase;pointer-events:none}
+#sub2{top:58%;font:400 36px/1.08 Anton,Impact,sans-serif}#hook{top:21%;font:400 46px/1.04 Anton,Impact,sans-serif}
 #sub2 span,#hook span{display:inline-block;margin:0 .2em;-webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000;transform-origin:50% 70%}
 #sub2 span.y,#hook span.y{color:#ffd23f}#hook small{display:block;font:400 21px AB,'Arial Black',sans-serif;text-transform:none;margin-top:6px;-webkit-text-stroke:5px #000;paint-order:stroke fill}
 #tops,#hud,#done,#menu,#intro,#ctlTip,#touch,#count,.panel{display:none!important}
 /* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
-#tt{position:fixed;inset:0;pointer-events:none;z-index:50;font-family:Archivo,Arial,sans-serif;color:#fff}
+#tt{position:fixed;top:0;bottom:0;left:11%;right:11%;pointer-events:none;z-index:50;font-family:Archivo,Arial,sans-serif;color:#fff}
 #tTitle{position:absolute;left:22px;right:80px;top:140px;display:grid;gap:6px;justify-items:start}
 #tTitle b{background:#111;font:400 30px/1.05 Anton,Impact,sans-serif;padding:8px 12px;text-transform:uppercase}#tTitle span{background:#111;font:800 18px Archivo,Arial;padding:4px 12px}
-#tTimer{position:absolute;left:0;right:0;top:118px;text-align:center;font:700 46px "JetBrains Mono",monospace;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 14px rgba(0,0,0,.25)}
-#wm{position:absolute;right:74px;top:8%;text-align:right;font:900 19px/1.15 Archivo,Arial;text-shadow:0 2px 6px rgba(0,0,0,.45)}
-.box{position:absolute;left:18px;right:18px;top:96px;display:none}.box .h{display:inline-block;background:#111;font:400 17px Anton,Impact;letter-spacing:.06em;padding:3px 9px;margin-bottom:5px}
+#tTimer{position:absolute;left:0;right:0;top:14%;text-align:center;font:700 46px "JetBrains Mono",monospace;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 14px rgba(0,0,0,.25)}
+#wm{position:absolute;left:0;right:0;top:66%;text-align:center;font:900 19px/1.15 Archivo,Arial;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.box{position:absolute;left:0;right:0;top:14%;display:none}.box .h{display:inline-block;background:#111;font:400 17px Anton,Impact;letter-spacing:.06em;padding:3px 9px;margin-bottom:5px}
 .cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cd{background:#111;border:2px solid #222;text-align:center;padding:0 0 6px}
 #bTop .cd{opacity:0}#bTop .cd.on{opacity:1}
 .cd .im{height:64px;display:grid;place-items:center;background:linear-gradient(180deg,#2a3a8a,#1b2350)}.cd .ball{width:46px;height:46px;border-radius:50%;display:block}
@@ -185,7 +185,7 @@ function funFacts(E, day, max) {
       for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2] } const n = d.length / 4; out[id] = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})` } catch (e) { out[id] = '#c7ccd3' } } return out }, skins);
     const pool = attempts.filter(a => Array.isArray(a.d) && a.d.length >= 30); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
     const hide0 = Math.max(4, Math.min(tClear - 1.2 + 0.4, W.t * 0.6));
-    for (const a of pool.slice(0, ATT_N)) crowd.push({ d: a.d, rate: 10, crowd: true, col: cols[skinOf[a.user_id] || 'silver'] || '#c7ccd3', hideAt: hide0 + rnd() * 2.2 });
+    for (const a of pool.slice(0, ATT_N)) crowd.push({ d: a.d, rate: 10, crowd: true, skin: skinOf[a.user_id] || 'silver', col: cols[skinOf[a.user_id] || 'silver'] || '#c7ccd3' });
     console.log('attempts in the swarm', Math.min(pool.length, ATT_N), 'clear at race', hide0.toFixed(1)) }
   /* camera: don't sit on #1 the whole race. Cut between other racers and back to the leader, then the leader for the finish. */
   const others = G.slice(1, 8).map((g, i) => i + 1), shots = [];
@@ -193,14 +193,10 @@ function funFacts(E, day, max) {
   const CH = { mode: null, back: 13, up: 6.5, look: 7 }, WIDE = { mode: null, back: 30, up: 19, look: 12 }, SIDE = { mode: 'side', back: 10, up: 3.5, look: 3 }, MAP = { mode: 'map' };
   { const o = k => others.length ? others[k % others.length] : 0;
     const cycle = [[o(0), CH, 4.5], [0, WIDE, 4], [o(1), SIDE, 4], [0, MAP, 3.5], [o(2), CH, 4.5], [0, CH, 4], [o(3), WIDE, 4], [0, SIDE, 3.5]];
-    let t = TITLE_S, k = 0;
-    /* while the swarm of attempts is on the road, stay high and wide so it reads as one huge pack (a chase camera sits inside it) */
-    const HIGH = { mode: null, back: 20, up: 13, look: 10 }, swarmEnd = ATT_N ? tClear + 2.8 : 0;
-    if (swarmEnd) { let h = 0; while (t < swarmEnd && t < W.t - 7) { shots.push([t, 0, h++ % 2 ? WIDE : HIGH]); t += 3.2 } }
-    else { shots.push([t, 0, CH]); t += 3.5 }
-    while (t < W.t - 7) { const [idx, v, d] = cycle[k % cycle.length]; shots.push([t, idx, v]); t += d; k++ }
-    shots.push([Math.max(t, W.t - 7), 0, CH]) }
-  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 13, up: 6.5, look: 7, mode: 'map' } }), crowd);
+    /* one steady camera for the whole race (cutting between angles made it hard to follow): high behind the leader, the pack in view */
+    void cycle; void o; }
+  const PACKCAM = { mode: null, focus: 1, back: 26, up: 24, look: 18 };
+  await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 26, up: 24, look: 18, mode: null } }), crowd);
 
   const tmp = path.join(OUT, 'race.part.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
@@ -237,7 +233,7 @@ function funFacts(E, day, max) {
     while (shots.length && sec >= shots[0][0]) { const [, idx, v] = shots.shift(); await p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i }, v)), [idx, v]);
       const cv = idx ? callout[idx] : (!leadCalled && callouts ? backToLead : null);
       if (cv && leadAt < 0 && callouts < 3 && sec >= voiceUntil && T + cv.d < lead - 2) { cues.push([cv, sec + 0.15]); voiceUntil = sec + cv.d + 0.8; fillAt = Math.max(fillAt, voiceUntil); if (idx) callouts++; else leadCalled = true } }
-    if (!zoomed && sec > lead - 6) { zoomed = true; await p.evaluate(() => window.__dm.bcView({ back: 11.5, up: 5.5, look: 6 })) }
+    if (!zoomed && sec > lead - 6) { zoomed = true; void PACKCAM }
     if (st.done[0] && leadAt < 0) { leadAt = f; phase = 0; phaseEnd = sec + phases[0][1]; const v = V[phases[0][0]]; if (v) cues.push([v, sec + 0.2]) }
     if (phase >= 0 && sec >= phaseEnd) { phase++; if (phase >= phases.length) break; phaseEnd = sec + phases[phase][1]; const v = V[phases[phase][0]]; if (v) cues.push([v, sec + 0.2]) }
     const ph = phase >= 0 ? phases[phase][0] : '', sinceTop = leadAt >= 0 ? (f - leadAt) / FPS : 0;
@@ -251,7 +247,7 @@ function funFacts(E, day, max) {
         if (!c) { s2.innerHTML = ''; s2.dataset.k = ''; return }
         if (s2.dataset.k !== c.key) { s2.dataset.k = c.key; s2.innerHTML = ''; for (const w of c.words) { const e = document.createElement('span'); e.textContent = w.replace(/[.,]$/, ''); if (/^[A-Z][a-z]/.test(w) && w.length > 2 || /\d/.test(w)) e.className = 'y'; s2.append(e) } }
         s2.querySelectorAll('span').forEach((e, i) => { const a = c.age - i * 0.06 + 0.02; e.style.opacity = a > 0 ? 1 : 0; e.style.transform = `scale(${a > 0 ? 1 + 0.28 * Math.exp(-a * 14) : .7})` }) },
-      [c, [hl(HOOK[0]), HOOK[1]], sec < Math.min(TITLE_S, 4.5) && ph === '', sec]) }
+      [c, [hl(HOOK[0]), HOOK[1]], sec < Math.max(TITLE_S, 9) && ph === '', sec]) }
     ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 90 }));
     f++; if (f % 150 === 0) console.log('frame', f, T.toFixed(1), ph);
     if (f > FPS * 150 || f >= (+process.env.MAX_FRAMES || 1e9)) break;

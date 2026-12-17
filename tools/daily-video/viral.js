@@ -153,23 +153,23 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   await p.addStyleTag({ content: `${ff('AN', an)}${ff('AB', ab)}
 #tops,#hud,#done,#menu,#intro,#touch,#count,#ctlTip,.panel,#consent,#beatBan,#supT,#mini{display:none!important}
 /* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
-#v{position:fixed;inset:0;pointer-events:none;z-index:50;color:#fff;font-family:AB,'Arial Black',sans-serif}
-#cap{position:absolute;left:18px;right:70px;top:22%;text-align:center;font:400 50px/1.06 AN,Impact,sans-serif;text-transform:uppercase}
+#v{position:fixed;top:0;bottom:0;left:11%;right:11%;pointer-events:none;z-index:50;color:#fff;font-family:AB,'Arial Black',sans-serif}
+#cap{position:absolute;left:0;right:0;top:22%;text-align:center;font:400 50px/1.06 AN,Impact,sans-serif;text-transform:uppercase}
 #cap span{display:inline-block;margin:0 .2em;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000;transform-origin:50% 70%}
-#cap span.y{color:#ffd23f}#cap.big{font-size:86px}
-#sub{position:absolute;left:18px;right:70px;top:calc(22% + 6px);text-align:center;font:400 22px/1.2 AB,'Arial Black',sans-serif;-webkit-text-stroke:5px #000;paint-order:stroke fill;opacity:0}
-#st{position:absolute;left:12px;top:118px;display:grid;gap:4px}
-#st div{display:flex;align-items:center;gap:7px;background:rgba(10,12,20,.72);padding:4px 10px 4px 6px;border-radius:7px;font:400 15px AB,'Arial Black';min-width:138px}
+#cap span.y{color:#ffd23f}#cap{font-size:44px}#cap.big{font-size:80px}
+#sub{position:absolute;left:0;right:0;top:calc(22% + 6px);text-align:center;font:400 22px/1.2 AB,'Arial Black',sans-serif;-webkit-text-stroke:5px #000;paint-order:stroke fill;opacity:0}
+#st{position:absolute;left:0;top:15%;display:grid;gap:4px}
+#st div{display:flex;align-items:center;gap:7px;background:rgba(10,12,20,.72);padding:4px 10px 4px 6px;border-radius:7px;font:400 15px AB,'Arial Black';min-width:128px}
 #st div b{width:18px;text-align:center;font:400 17px AN,Impact}#st div:first-child{background:rgba(242,183,5,.92);color:#111}
 #st i{width:16px;height:16px;border-radius:50%;display:block;background-size:cover;flex:none}
-#clk{position:absolute;right:14px;top:118px;font:400 32px AN,Impact;letter-spacing:.02em;-webkit-text-stroke:5px #000;paint-order:stroke fill}
-#url{position:absolute;left:16px;top:73%;text-align:left;font:400 15px AB,'Arial Black';opacity:.85;-webkit-text-stroke:4px rgba(0,0,0,.7);paint-order:stroke fill}
-#line{position:absolute;left:12px;right:12px;top:37%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;opacity:0}
+#clk{position:absolute;right:0;top:15%;font:400 32px AN,Impact;letter-spacing:.02em;-webkit-text-stroke:5px #000;paint-order:stroke fill}
+#url{position:absolute;left:0;right:0;top:69%;text-align:center;font:400 15px AB,'Arial Black';opacity:.85;-webkit-text-stroke:4px rgba(0,0,0,.7);paint-order:stroke fill}
+#line{position:absolute;left:0;right:0;top:37%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;opacity:0}
 #line div{background:rgba(10,12,20,.8);border-radius:10px;padding:6px 3px 6px;text-align:center;border:2px solid rgba(255,255,255,.18)}
-#line b{display:block;font:400 30px/1 AN,Impact;color:#ffd23f}#line i{display:block;width:34px;height:34px;border-radius:50%;margin:5px auto;background-size:cover}
+#line b{display:block;font:400 26px/1 AN,Impact;color:#ffd23f}#line i{display:block;width:28px;height:28px;border-radius:50%;margin:5px auto;background-size:cover}
 #line span{display:block;font:400 11px AB,'Arial Black';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fl{position:absolute;inset:0;background:#fff;opacity:0}
-#bub{position:absolute;left:22px;right:80px;top:21%;background:#fff;color:#111;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;font:400 15px/1.3 AB,'Arial Black',sans-serif}
+#fl{position:absolute;top:0;bottom:0;left:-20%;right:-20%;background:#fff;opacity:0}
+#bub{position:absolute;left:0;right:0;top:21%;background:#fff;color:#111;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;font:400 15px/1.3 AB,'Arial Black',sans-serif}
 #bub b{display:block;font:400 13px AB,'Arial Black';color:#8a8f98;margin-bottom:5px}#bub span{display:block;font:400 22px/1.2 AB,'Arial Black'}` });
   if (FORMAT === 'reply') await p.evaluate(r => { window.__reply = r }, REPLY);
   await p.evaluate(([racers, site, lineup]) => {
@@ -253,13 +253,14 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       const held = f - candF >= 15 && (r.length < 2 || prog[r[0]] - prog[r[1]] >= 2 || T >= racers[r[0]].t);
       if (o.leadCalls !== false && T > 1.5 && T < slowA - 0.5 && lastLead >= 0 && held && lead !== lastLead && sec > leadCd) {
         say(pickOne(['*lead change', '*new leader', 'and *' + racers[lead].name.split(' ')[0] + ' takes it']), { sub: racers[lead].name + ' in front' }); cue = 'whoosh'; leadCd = sec + 3; flash = 0.3;
-        await setView(lead, pickOne([LOW, CH])); nextCut = sec + 2.2 }
+        if (o.follow == null) await setView(lead, o.cam || LOW); nextCut = sec + 2.2 }
       if (lastLead < 0 || held) lastLead = lead;
-      if (!slow && sec >= nextCut && T < slowA - 1.2) {
+      if (o.steady !== false) { if (!called) { called = true; await setView(o.follow != null ? o.follow : lead, o.cam || LOW) } }
+      else if (!slow && sec >= nextCut && T < slowA - 1.2) {
         let v = views[k++ % views.length]; for (let g = 0; g < views.length && !okView(v, T); g++) v = views[k++ % views.length];
         const tgt = v === MAP || v === PACK ? 0 : (rnd() < 0.75 || r.length < 2 ? lead : r[1]);
         await setView(o.follow != null ? o.follow : tgt, v); nextCut = sec + (v === MAP || v === WIDE ? 2.0 : 2.3) + rnd() * 0.9 }
-      if (T >= slowA - 1.2 && !called) { called = true; await setView(o.follow != null ? o.follow : lead, o.finishView || FINV); if (o.onFinal) await o.onFinal() }
+      if (o.steady === false && T >= slowA - 1.2 && !called) { called = true; await setView(o.follow != null ? o.follow : lead, o.finishView || FINV); if (o.onFinal) await o.onFinal() }
       if (cap && sec - capAt / FPS > (o.capHold || 2.2) && !o.keepCap) hush();
       const st2 = await frame(slow ? speed / FPS / 3 * (o.slowMul || 1) : speed / FPS, { st: o.rows === 0 ? null : st, clk: clockAt(T), cue, line: false });
       if (st2 === false) return false;
@@ -279,33 +280,32 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await ffwd(1.15); say('*go', { big: true });
     snd.cueNext = 'go';
     const ok = await race({ fin: [W.t, ...(racers[1].t - W.t < 0.6 ? [racers[1].t] : [])], onDone: async () => { const gap = (G[1].real - W.real).toFixed(2); say(`*#${1} ${W.name} *wins`, { sub: `by ${gap}s` }); flash = 0.3; snd.cueNext = 'win' } , after: 1.7, capHold: 1.4 });
-    if (ok) await setView(0, WIDE);
     if (ok && !LIVE && G.length >= 3) { say(`shoutout *${G[0].name}, *${G[1].name} & *${G[2].name}`, { sub: `${when}'s top 3` }); await hold(1.6, { st: null }) }
     if (ok) { say('did you *pick right?', { sub: 'comment your number ↓' }); await hold(1.5, { st: null }) }
   } else if (FORMAT === 'finish') {
-    const [A, B] = racers; await startRace(SIDE); await ffwd(1.2 + A.t - 1.15);
+    const [A, B] = racers; await startRace(LOW); await ffwd(1.2 + A.t - 1.15);
     say(`*${list.gap} seconds`, { big: false, sub: 'for ' + list.place });
-    await setView(0, SIDE);
+    await setView(0, LOW);
     let T = 0; for (let i = 0; i < 2.1 * FPS; i++) { const s = await frame(1 / FPS / 3, { cue: i === 0 ? 'hit' : null, clk: '' }); if (s === false) return finish(); T = s.t }
     say('watch it from the *start'); flash = 0.9;
     await startRace(LOW); await ffwd(1.2);
     await race({ speed: 1.55, fin: [A.t, B.t], rows: 2, leadCalls: true, slowMul: 0.8, onDone: async () => { say(`*${A.name} by ${list.gap}`, { sub: B.name + ', so close' }); flash = 0.6; snd.cueNext = 'win' }, after: 1.6, capHold: 1.6 });
-    await setView(0, WIDE); say('who did you *have?', { sub: 'comment ↓' }); await hold(1.2);
+    say('who did you *have?', { sub: 'comment ↓' }); await hold(1.2);
   } else if (FORMAT === 'pov') {
     await startRace(LOW); await ffwd(1.2);
     say(`pov: you're *${list.gap}s from *first`); let first = true;
     await race({ follow: 0, rows: 2, views: [LOW, LOW, CH, SIDE, LOW, CH], leadCalls: false, capHold: 3.5, finishView: LOW, fin: [racers[0].t, racers[1].t], onDone: async () => { say('*so close', { sub: `${list.gap} seconds` }); flash = 0.5; snd.cueNext = 'hit' }, after: 1.4 });
     say('could you find *' + list.gap + 's?', { sub: SITE }); await hold(1.3);
   } else if (FORMAT === 'swarm') {
-    await startRace(MAP); await ffwd(1.0);
+    await startRace({ mode: null, focus: 1, back: 24, up: 15, look: 12 }); await ffwd(1.0);
     say(`every run ${when}. *at the same time`, { sub: `${G.length} racers. one track.` });
-    await race({ speed: 1.45, rows: 3, views: [MAP, PACK, MAP, WIDE, MAP, PACK], leadCalls: false, capHold: 2.6, finishView: CH, onFinal: async () => { say(`*${W.name} wins`, { sub: fmt(W.real) + 's' }) }, after: 2.0 });
+    await race({ speed: 1.45, rows: 3, cam: { mode: null, focus: 1, back: 24, up: 15, look: 12 }, leadCalls: false, capHold: 2.6, onFinal: async () => { say(`*${W.name} wins`, { sub: fmt(W.real) + 's' }) }, after: 2.0 });
     say('where would *you finish?', { sub: SITE }); await hold(1.3);
   } else if (FORMAT === 'devlog') {
     await startRace(LOW); await ffwd(1.2 + 1.0);
     say(`*day ${dayN} of building a game`, { sub: 'until it goes viral' });
     const intro = [[`today: *${DEV.text}`, '']];
-    let k = 0, nextCut = 0, nextCap = 2.6, ci = 0, shown = 0; const views = [LOW, CH, SIDE, LOW, CH, SIDE, LOW];
+    let k = 0, nextCut = 0, nextCap = 2.6, ci = 0, shown = 0; const views = [LOW];
     while (true) {
       const sec = f / FPS;
       if (sec >= nextCap && ci < intro.length) { say(intro[ci][0], { sub: intro[ci][1] }); ci++; nextCap = sec + Math.max(2.4, intro[ci - 1][0].split(' ').length * 0.32) }
@@ -323,7 +323,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   } else if (FORMAT === 'secret') {
     await startRace(LOW); await ffwd(1.2 + 1.5);
     const lines = [[`the map says *${trk.shortcuts} shortcuts`, trk.name], ['*there are more', ''], ['some are *really hidden', ''], ['can you find *all of them?', SITE]];
-    let li = 0, nextLine = 0, nextCut = 0, k = 0; const views = [LOW, SIDE, CH, LOW, WIDE, SIDE, LOW];
+    let li = 0, nextLine = 0, nextCut = 0, k = 0; const views = [LOW];
     while (true) {
       const sec = f / FPS;
       if (sec >= nextLine && li < lines.length) { say(lines[li][0], { sub: lines[li][1] }); if (li === 1) { flash = 0.25; snd.cueNext = 'hit' } li++; nextLine = sec + 2.4 }
@@ -336,7 +336,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await startRace(LOW); await ffwd(1.2 + 1.5);
     const lines = [[`*new track *just dropped`, `day ${trk.map}`], [`${trk.km} km`, trk.name], [`${trk.cps} checkpoints`, ''], ...(trk.shortcuts ? [[`*${trk.shortcuts} hidden *shortcuts`, 'can you find them?']] : []),
       [`*same track for *everyone`, ''], [`*24 hours to be the fastest`, SITE]];
-    let li = 0, nextLine = 0, nextCut = 0, k = 0; const views = [LOW, MAP, SIDE, WIDE, CH, LOW, MAP, SIDE];
+    let li = 0, nextLine = 0, nextCut = 0, k = 0; const views = [LOW];
     while (true) {
       const sec = f / FPS;
       if (sec >= nextLine && li < lines.length) { say(lines[li][0], { sub: lines[li][1] }); li++; nextLine = sec + 2.3 }
