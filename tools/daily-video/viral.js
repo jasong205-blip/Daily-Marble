@@ -8,6 +8,9 @@
      drop    new track: a marble rips round the brand new track, fast cuts, the stats as captions
      swarm   every run of the day at the same time, from above
      pov     "POV: you're 0.05 s from first": low camera on #2 chasing #1
+     secret  "the map says 3 shortcuts. there are more": the new track, for maps that hide extra shortcuts (else drop)
+     devlog  "Day X of building a game until it goes viral": that day's line from data/devlog.json, showing off new marbles
+     reply   a reply to a viewer's comment (REPLY_USER, REPLY_TEXT): today's fastest run, "prove it"
    Env: DAY (race day, default yesterday), LIVE=1 (today's race, still going), OUTN (file name, default FORMAT),
         SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SITE_DOMAIN, FAKE_GHOSTS, LOCAL_THREE, MAX_FRAMES, SHOTS, MUSIC_STYLE
    Writes out/<OUTN>.mp4 (music + sounds), out/<OUTN>-nomusic.mp4 (sounds only, to add a trending sound in TikTok), out/<OUTN>.json */
@@ -39,7 +42,11 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 (async () => {
   /* ---------- who raced (each player's best run, as they really drove it) ---------- */
   let G = [];
-  if (FORMAT !== 'drop') {
+  const DEVSTART = process.env.DEVLOG_START || '2026-12-11';
+  let DEV = null; if (FORMAT === 'devlog') { try { DEV = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'devlog.json'), 'utf8'))[DAY] || null } catch (e) { } if (!DEV) FORMAT = 'swarm' }
+  const REPLY = { user: (process.env.REPLY_USER || '').replace(/^@/, '').replace(/[^\w.]/g, '').slice(0, 24), text: (process.env.REPLY_TEXT || '').replace(/\s+/g, ' ').trim().slice(0, 90) };
+  if (FORMAT === 'reply' && !REPLY.text) FORMAT = 'pov';
+  if (!['drop', 'secret', 'devlog'].includes(FORMAT)) {
     let rows;
     if (process.env.FAKE_GHOSTS) rows = JSON.parse(fs.readFileSync(process.env.FAKE_GHOSTS, 'utf8')).rows;
     else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
@@ -52,7 +59,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     if (FORMAT === 'pick' && G.length < 3) FORMAT = G.length >= 2 ? 'finish' : 'pov';
     if ((FORMAT === 'finish' || FORMAT === 'pov') && G.length < 2) skip('not enough runs');
     if (FORMAT === 'swarm' && G.length < 5) FORMAT = G.length >= 3 ? 'pick' : 'finish';
-    if (G.length < 2) skip('not enough runs');
+    if (FORMAT === 'reply' && G.length < 1) skip('no runs today');
+    if (G.length < (FORMAT === 'reply' ? 1 : 2)) skip('not enough runs');
   }
 
   /* ---------- the game, headless, on a virtual clock ---------- */
@@ -74,14 +82,19 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const trk = await p.evaluate(() => window.__dm.track());
   const road = await p.evaluate(() => { const r = []; for (let i = 0; i < 20000; i++) { const q = window.__dm.road(i); if (q[0] === undefined || q[0] === null) break; r.push(q) } return r });
 
-  /* the new-track format races a pace marble round the centre of the road (nobody has raced it yet) */
-  if (FORMAT === 'drop') {
-    const pace = 46, cum = [0]; for (let i = 1; i < road.length; i++) cum.push(cum[i - 1] + Math.hypot(road[i][0] - road[i - 1][0], road[i][1] - road[i - 1][1]));
+  /* pace marbles: a marble rolling the centre of the road (nobody has raced the new track yet); delay staggers several into a line */
+  const paceGhost = (pace, skin, name, delay = 0) => { const cum = [0]; for (let i = 1; i < road.length; i++) cum.push(cum[i - 1] + Math.hypot(road[i][0] - road[i - 1][0], road[i][1] - road[i - 1][1]));
     const total = cum[cum.length - 1], n = Math.floor(total / pace * 10), d = []; let j = 0;
+    for (let k = 0; k < Math.round(delay * 10); k++) d.push(road[0][0], (road[0][2] || 0) + 1, road[0][1]);
     for (let k = 0; k <= n; k++) { const s = k / n * total; while (j < road.length - 2 && cum[j + 1] < s) j++; const f = (s - cum[j]) / Math.max(1e-6, cum[j + 1] - cum[j]);
-      const a = road[j], c = road[j + 1]; d.push(a[0] + (c[0] - a[0]) * f, (a[2] + (c[2] - a[2]) * f || 0) + 0.5, a[1] + (c[1] - a[1]) * f) }
-    G = [{ d, rate: 10, t: n / 10, skin: pickOne(['gold', 'snow', 'red', 'blue']), name: 'New track', real: n / 10 }];
-  }
+      const a = road[j], c = road[j + 1]; d.push(a[0] + (c[0] - a[0]) * f, (a[2] + (c[2] - a[2]) * f || 0) + 1, a[1] + (c[1] - a[1]) * f) }
+    return { d, rate: 10, t: (d.length / 3 - 1) / 10, skin, name, real: n / 10 } };
+  if (FORMAT === 'secret' && !(trk.hidden > 0)) FORMAT = 'drop';
+  if (FORMAT === 'drop' || FORMAT === 'secret') G = [paceGhost(46, pickOne(['gold', 'snow', 'red', 'blue', 'cosmos', 'storm']), 'New track')];
+  const CAT = await p.evaluate(() => window.__dm.catalog());
+  if (FORMAT === 'devlog') { const ids = (DEV.skins && DEV.skins.length ? DEV.skins : ['cosmos', 'heartbeat', 'storm', 'fishbowl']).filter(id => CAT.some(c => c.id === id)).slice(0, 7);
+    G = ids.map((id, k) => Object.assign(paceGhost(40, id, (CAT.find(c => c.id === id) || {}).name || id, k * 0.55), { myst: (CAT.find(c => c.id === id) || {}).myst })) }
+  const dayN = Math.floor((new Date(DAY + 'T12:00:00') - new Date(DEVSTART + 'T12:00:00')) / 864e5) + 1;
 
   /* ---------- who is in the video ---------- */
   let list, capPlan = [], endCaps = [], title = '', caption = '', tags = [];
@@ -112,11 +125,24 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     list = G.slice(0, 80); tags = list.map((g, k) => k === 0 ? g.name : null);
     title = `Every run ${when}, at once`;
     caption = `Every player's best run on ${when}'s Daily Marble track, all racing at the same time. ${W.name} came out on top. Where would you finish? #dailymarble #marblerace #satisfying #oddlysatisfying #gaming #fyp #foryou #race`;
+  } else if (FORMAT === 'devlog') {
+    list = G; tags = G.map(() => null);   /* the captions name each marble; floating tags would collide with them */
+    title = `Day ${dayN} of building a game until it goes viral`;
+    caption = `Day ${dayN} of building a browser game until it goes viral. Today: ${DEV.text}. Play free at ${SITE}, a new track every day. #gamedev #indiedev #buildinpublic #devlog #dailymarble #gaming #fyp #foryou #marblerace #browsergame`;
+  } else if (FORMAT === 'reply') {
+    list = [W]; tags = [null];
+    title = `Reply to @${REPLY.user || 'a comment'}`;
+    caption = `Replying to ${REPLY.user ? '@' + REPLY.user : 'a comment'}: "${REPLY.text}". Today's fastest run on Daily Marble is ${fmt(W.real)}s. Prove it. Free in your browser, link in bio. #dailymarble #reply #challenge #marblerace #gaming #fyp #foryou #browsergame #race`;
+  } else if (FORMAT === 'secret') {
+    list = G; tags = [null];
+    title = `This map hides more than ${trk.shortcuts} shortcuts`;
+    caption = `Today's Daily Marble map says it has ${trk.shortcuts} shortcuts. It's hiding more than that. Find them all and the fastest time is yours. Free in your browser, link in bio. #dailymarble #shortcut #secret #hidden #marblerace #gaming #fyp #foryou #browsergame #race`;
   } else {
     list = G; tags = [null];
     title = 'New track just dropped';
     caption = `Day ${trk.map} on Daily Marble: ${trk.name}, ${trk.km} km, ${trk.cps} checkpoints${trk.shortcuts ? ', ' + trk.shortcuts + ' hidden shortcuts' : ''}. Everyone gets the same track for 24 hours. Fastest time wins. Free in your browser, link in bio. #dailymarble #newtrack #marblerace #gaming #fyp #foryou #browsergame #race`;
   }
+  if (['pick', 'finish', 'pov', 'swarm', 'reply'].includes(FORMAT)) caption = caption.replace(' #', ' Top 3 every day get a shoutout in our videos. #');
   const racers = list.map((g, k) => Object.assign({}, g, { tag: tags[k] || null }));
   if (FORMAT === 'pov') racers[0].name = 'You';
 
@@ -128,7 +154,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 /* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
 #v{position:fixed;inset:0;pointer-events:none;z-index:50;color:#fff;font-family:AB,'Arial Black',sans-serif}
 #cap{position:absolute;left:18px;right:70px;top:22%;text-align:center;font:400 50px/1.06 AN,Impact,sans-serif;text-transform:uppercase}
-#cap span{display:inline-block;margin:0 .1em;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000;transform-origin:50% 70%}
+#cap span{display:inline-block;margin:0 .14em;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000;transform-origin:50% 70%}
 #cap span.y{color:#ffd23f}#cap.big{font-size:86px}
 #sub{position:absolute;left:18px;right:70px;top:calc(22% + 6px);text-align:center;font:400 22px/1.2 AB,'Arial Black',sans-serif;-webkit-text-stroke:5px #000;paint-order:stroke fill;opacity:0}
 #st{position:absolute;left:12px;top:118px;display:grid;gap:4px}
@@ -136,18 +162,22 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 #st div b{width:18px;text-align:center;font:400 17px AN,Impact}#st div:first-child{background:rgba(242,183,5,.92);color:#111}
 #st i{width:16px;height:16px;border-radius:50%;display:block;background-size:cover;flex:none}
 #clk{position:absolute;right:14px;top:118px;font:400 32px AN,Impact;letter-spacing:.02em;-webkit-text-stroke:5px #000;paint-order:stroke fill}
-#url{position:absolute;left:0;right:0;top:70%;text-align:center;font:400 17px AB,'Arial Black';opacity:.95;-webkit-text-stroke:4px rgba(0,0,0,.7);paint-order:stroke fill}
+#url{position:absolute;left:16px;top:73%;text-align:left;font:400 15px AB,'Arial Black';opacity:.85;-webkit-text-stroke:4px rgba(0,0,0,.7);paint-order:stroke fill}
 #line{position:absolute;left:12px;right:12px;top:37%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;opacity:0}
 #line div{background:rgba(10,12,20,.8);border-radius:10px;padding:6px 3px 6px;text-align:center;border:2px solid rgba(255,255,255,.18)}
 #line b{display:block;font:400 30px/1 AN,Impact;color:#ffd23f}#line i{display:block;width:34px;height:34px;border-radius:50%;margin:5px auto;background-size:cover}
 #line span{display:block;font:400 11px AB,'Arial Black';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fl{position:absolute;inset:0;background:#fff;opacity:0}` });
+#fl{position:absolute;inset:0;background:#fff;opacity:0}
+#bub{position:absolute;left:22px;right:80px;top:21%;background:#fff;color:#111;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;font:400 15px/1.3 AB,'Arial Black',sans-serif}
+#bub b{display:block;font:400 13px AB,'Arial Black';color:#8a8f98;margin-bottom:5px}#bub span{display:block;font:400 22px/1.2 AB,'Arial Black'}` });
+  if (FORMAT === 'reply') await p.evaluate(r => { window.__reply = r }, REPLY);
   await p.evaluate(([racers, site, lineup]) => {
     const th = s => window.__dm.thumb(s) || '';
     const d = document.createElement('div'); d.id = 'v';
-    d.innerHTML = `<div id="url">${site}</div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line">${lineup ? racers.map((g, k) => `<div><b>${k + 1}</b><i style="${th(g.skin)}"></i><span></span></div>`).join('') : ''}</div><div id="fl"></div>`;
+    d.innerHTML = `<div id="url">${site}</div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line">${lineup ? racers.map((g, k) => `<div><b>${k + 1}</b><i style="${th(g.skin)}"></i><span></span></div>`).join('') : ''}</div><div id="fl"></div><div id="bub"><b></b><span></span></div>`;
     document.body.append(d);
     if (lineup) d.querySelectorAll('#line span').forEach((s, k) => s.textContent = racers[k].name);
+    if (window.__reply) { d.querySelector('#bub b').textContent = window.__reply.user ? 'Reply to @' + window.__reply.user + '\'s comment' : 'Reply to a comment'; d.querySelector('#bub span').textContent = window.__reply.text }
     const TH = racers.map(g => th(g.skin)); let ck = null;
     window.__vf = s => {
       const cap = document.getElementById('cap'), sub = document.getElementById('sub');
@@ -161,7 +191,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       document.getElementById('clk').textContent = s.clk || '';
       document.getElementById('line').style.opacity = s.line ? 1 : 0;
       document.getElementById('fl').style.opacity = s.fl || 0;
-      document.getElementById('url').style.opacity = s.url === false ? 0 : .95;
+      document.getElementById('url').style.opacity = s.url === false ? 0 : .85;
+      document.getElementById('bub').style.opacity = s.bub ? 1 : 0;
     } }, [racers.map(g => ({ skin: g.skin, name: g.name })), esc(SITE.toUpperCase()), FORMAT === 'pick']);
 
   /* ---------- live standings from where each marble is on the road ---------- */
@@ -191,7 +222,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await p.evaluate(s => window.__step(s), simDt);
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return s ? { t: s.t, ls: s.ls || 0, ev: s.ev || 0, fin: s.fin || 0, done: s.done } : { t: 0, ls: 0, ev: 0, fin: 0, done: [] } });
     const st2 = extra.st || null;
-    await p.evaluate(s => window.__vf(s), { ck: cap ? cap.ck : null, words: cap ? cap.words : [], big: cap && cap.big, sub, ca: cap ? (f - capAt) / FPS : 0, st: st2, clk: extra.clk || '', line: !!extra.line, fl: flash, url: extra.url });
+    await p.evaluate(s => window.__vf(s), { ck: cap ? cap.ck : null, words: cap ? cap.words : [], big: cap && cap.big, sub, ca: cap ? (f - capAt) / FPS : 0, st: st2, clk: extra.clk || '', line: !!extra.line, fl: flash, url: extra.url, bub: !!extra.bub });
     flash = Math.max(0, flash - 0.25);
     ffm.stdin.write(await p.screenshot({ type: 'jpeg', quality: 90 }));
     snd.push({ v: extra.v != null ? extra.v : (st.t > 0 && !st.done[0] ? st.ls : 0), ev: st.ev - (snd.ev || 0), fin: st.fin - (snd.fin || 0), cue: extra.cue || snd.cueNext || null }); snd.cueNext = null; snd.ev = st.ev; snd.fin = st.fin;
@@ -244,6 +275,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await ffwd(1.15); say('*go', { big: true });
     snd.cueNext = 'go';
     const ok = await race({ fin: [W.t, ...(racers[1].t - W.t < 0.6 ? [racers[1].t] : [])], onDone: async () => { const gap = (G[1].real - W.real).toFixed(2); say(`*#${1} ${W.name} *wins`, { sub: `by ${gap}s` }); flash = 0.3; snd.cueNext = 'win' } , after: 1.7, capHold: 1.4 });
+    if (ok && !LIVE && G.length >= 3) { say(`shoutout *${G[0].name}, *${G[1].name} & *${G[2].name}`, { sub: `${when}'s top 3` }); await hold(1.6, { st: null }) }
     if (ok) { say('did you *pick right?', { sub: 'comment your number ↓' }); await hold(1.5, { st: null }) }
   } else if (FORMAT === 'finish') {
     const [A, B] = racers; await startRace(SIDE); await ffwd(1.2 + A.t - 1.15);
@@ -264,6 +296,36 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     say(`every run ${when}. *at the same time`, { sub: `${G.length} racers. one track.` });
     await race({ speed: 1.45, rows: 3, views: [MAP, PACK, MAP, WIDE, MAP, PACK], leadCalls: false, capHold: 2.6, finishView: CH, onFinal: async () => { say(`*${W.name} wins`, { sub: fmt(W.real) + 's' }) }, after: 2.0 });
     say('where would *you finish?', { sub: SITE }); await hold(1.3);
+  } else if (FORMAT === 'devlog') {
+    await startRace(LOW); await ffwd(1.2 + 1.0);
+    say(`*day ${dayN} of building a game`, { sub: 'until it goes viral' });
+    const intro = [[`today: *${DEV.text}`, '']];
+    let k = 0, nextCut = 0, nextCap = 2.6, ci = 0, shown = 0; const views = [LOW, CH, SIDE, LOW, CH, SIDE, LOW];
+    while (true) {
+      const sec = f / FPS;
+      if (sec >= nextCap && ci < intro.length) { say(intro[ci][0], { sub: intro[ci][1] }); ci++; nextCap = sec + Math.max(2.4, intro[ci - 1][0].split(' ').length * 0.32) }
+      if (sec >= nextCut && sec >= 2.6) { const idx = k % racers.length; await setView(idx, views[k % views.length]);
+        if (ci >= intro.length && sec >= nextCap) { say('*' + racers[idx].name, { sub: racers[idx].myst ? racers[idx].myst.toLowerCase() + ' marble' : '' }); shown++ } k++; nextCut = sec + 1.8 }
+      const st = await frame(1.6 / FPS, { st: null, v: 26 }); if (st === false) break;
+      if (sec > 4 && (shown >= racers.length || sec > 22)) break }
+    say(`follow for *day ${dayN + 1}`, { sub: SITE }); await hold(1.6);
+  } else if (FORMAT === 'reply') {
+    await startRace(LOW); await ffwd(1.2);
+    await hold(2.6, { bub: true, st: null });
+    say('*prove it', { sub: `beat ${fmt(W.real)}s` }); flash = 0.25; snd.cueNext = 'whoosh';
+    await race({ follow: 0, rows: 0, views: [LOW, CH, SIDE, MAP, LOW, WIDE], leadCalls: false, capHold: 2.2, fin: [W.t], onDone: async () => { say(`*${fmt(W.real)}s`, { sub: 'to beat today' }); snd.cueNext = 'win' }, after: 1.2 });
+    say('your turn', { sub: SITE }); await hold(1.4);
+  } else if (FORMAT === 'secret') {
+    await startRace(LOW); await ffwd(1.2 + 1.5);
+    const lines = [[`the map says *${trk.shortcuts} shortcuts`, trk.name], ['*there are more', ''], ['some are *really hidden', ''], ['can you find *all of them?', SITE]];
+    let li = 0, nextLine = 0, nextCut = 0, k = 0; const views = [LOW, SIDE, CH, LOW, WIDE, SIDE, LOW];
+    while (true) {
+      const sec = f / FPS;
+      if (sec >= nextLine && li < lines.length) { say(lines[li][0], { sub: lines[li][1] }); if (li === 1) { flash = 0.25; snd.cueNext = 'hit' } li++; nextLine = sec + 2.4 }
+      if (sec >= nextCut) { await setView(0, views[k++ % views.length]); nextCut = sec + 1.6 }
+      const st = await frame(2.0 / FPS, { st: null, v: 30 }); if (st === false) break;
+      if (st.t >= racers[0].t - 0.2 || li >= lines.length && sec > nextLine) break }
+    say('*race it free today', { sub: SITE }); await hold(1.4);
   } else {
     /* drop: open already moving, low and fast */
     await startRace(LOW); await ffwd(1.2 + 1.5);
@@ -293,7 +355,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '.mp4')]);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-af', fade, '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '-nomusic.mp4')]);
     fs.unlinkSync(tmp);
-    fs.writeFileSync(path.join(OUT, OUTN + '.json'), JSON.stringify({ mode: OUTN, format: FORMAT, date: DAY, live: LIVE, title, caption, music: style, seconds: +dur.toFixed(1), track: trk,
+    fs.writeFileSync(path.join(OUT, OUTN + '.json'), JSON.stringify({ mode: OUTN, format: FORMAT, date: DAY, live: LIVE, title, caption, pin: `Play free in your browser: ${SITE} · a new track every day at midnight ET · top 3 every day get a shoutout`, music: style, seconds: +dur.toFixed(1), track: trk,
       top: G.slice(0, 3).map(g => ({ name: g.name, time: fmt(g.real) })) }, null, 2));
     console.log('done', FORMAT, f, 'frames', dur.toFixed(1) + 's');
     process.exit(0);

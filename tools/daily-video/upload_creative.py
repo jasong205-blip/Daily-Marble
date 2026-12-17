@@ -1,6 +1,6 @@
 """Uploads one daytime creative video (out/<SLOT>.mp4 + out/<SLOT>.json, made by clips.js) into today's review list
    at daily/<today>/creative-<slot>.mp4 and adds it to that day's videos.json without touching the nightly three.
-   Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SLOT (am | noon | pm | eve)"""
+   Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SLOT (am | noon | pm | eve | reply)"""
 import json, os, subprocess, datetime, urllib.request
 from zoneinfo import ZoneInfo
 URL, KEY, SLOT = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY'], os.environ['SLOT']
@@ -25,7 +25,7 @@ put(f'{today}/{mode}.mp4', open(p, 'rb').read(), 'video/mp4')
 nm = out + '-nomusic.mp4'; nomusic = None
 if os.path.exists(nm) and os.path.getsize(nm) < 47_000_000: put(f'{today}/{mode}-nomusic.mp4', open(nm, 'rb').read(), 'video/mp4'); nomusic = f'{URL}/storage/v1/object/public/daily/{today}/{mode}-nomusic.mp4'
 man = get(f'{today}/videos.json', {'date': today, 'videos': []})
-man['videos'] = [v for v in man.get('videos', []) if v.get('mode') != mode] + [{'mode': mode, 'title': meta.get('title', ''), 'caption': meta.get('caption', ''),
+man['videos'] = [v for v in man.get('videos', []) if v.get('mode') != mode] + [{'mode': mode, 'title': meta.get('title', ''), 'caption': meta.get('caption', ''), 'pin': meta.get('pin', ''),
     'url': f'{URL}/storage/v1/object/public/daily/{today}/{mode}.mp4', **({'nomusic': nomusic} if nomusic else {})}]
 man.setdefault('date', today)
 put(f'{today}/videos.json', json.dumps(man, indent=2).encode(), 'application/json')

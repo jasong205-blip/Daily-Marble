@@ -28,7 +28,7 @@ for mode, meta, f in (('recap', recap, 'daily.mp4'), ('chase', chase, 'chase.mp4
     put(f'{post}/{mode}.mp4', open(p, 'rb').read(), 'video/mp4')
     nm = p[:-4] + '-nomusic.mp4'; nomusic = None
     if os.path.exists(nm) and os.path.getsize(nm) < 47_000_000: put(f'{post}/{mode}-nomusic.mp4', open(nm, 'rb').read(), 'video/mp4'); nomusic = f'{URL}/storage/v1/object/public/daily/{post}/{mode}-nomusic.mp4'
-    vids.append({'mode': mode, 'title': meta.get('title') or 'Every race from yesterday', 'caption': meta.get('caption', ''),
+    vids.append({'mode': mode, 'title': meta.get('title') or 'Every race from yesterday', 'caption': meta.get('caption', ''), 'pin': meta.get('pin', ''),
                  'url': f'{URL}/storage/v1/object/public/daily/{post}/{mode}.mp4', **({'nomusic': nomusic} if nomusic else {})})
     print('uploaded', mode)
 try:  # keep any daytime creative videos already listed for that day

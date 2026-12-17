@@ -16,13 +16,14 @@ main{padding:8px max(16px,4vw) 40px;display:grid;gap:26px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}.btns a,.btns button{flex:1 1 auto;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:800 13px system-ui;color:var(--ink);text-decoration:none;display:grid;place-items:center;cursor:pointer;padding:0 10px}
 .btns .dl{background:var(--ink);color:#fff;border-color:var(--ink)}
 .none{color:var(--soft);font-size:14px;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px}
-</style></head><body>
-<header><h1>Daily Marble videos</h1><p>Seven new TikToks a day: three overnight (talking recap, Pick a marble, Photo finish) and four in the daytime (new track at 8 AM, POV or photo finish at noon, every run at once at 4 PM, Pick a marble at 8 PM). "No music" gives the same video with game sounds only, so you can add a trending sound in TikTok. Watch them, then download and post the ones you approve. This page isn't linked anywhere.</p></header>
+.when{font-size:12px;font-weight:700;color:#1e88e5;margin:4px 0 0}</style></head><body>
+<header><h1>Daily Marble videos</h1><p>Seven new TikToks a day: three overnight (talking recap, Pick a marble, Photo finish) and four in the daytime (new track or hidden-shortcut teaser by 7 AM, POV / photo finish / every run at noon, the Day X devlog by 4 PM, Pick a marble at 8 PM). Each card says when to post it, and "Copy pinned comment" gives the comment with the link to pin. "No music" gives the same video with game sounds only, so you can add a trending sound in TikTok. Watch them, then download and post the ones you approve. This page isn't linked anywhere.</p></header>
 <main id="list"><p class="none">Loading&hellip;</p></main>
 <script src="config.js"></script>
 <script>
 {
-const NAMES={recap:'Night · Talking recap',chase:'Night · Pick a marble',original:'Night · Photo finish','creative-am':'8 AM · New track','creative-noon':'Noon · POV or photo finish','creative-pm':'4 PM · Every run at once','creative-eve':'8 PM · Pick a marble (today)'};
+const NAMES={recap:'Talking recap',chase:'Pick a marble (yesterday)',original:'Photo finish (yesterday)','creative-am':'New track / hidden shortcuts','creative-noon':'POV, photo finish or every run','creative-pm':'Day X devlog','creative-eve':'Pick a marble (today)','creative-reply':'Reply to a comment'};
+const POST={recap:'9 AM',chase:'1 PM',original:'6 PM','creative-am':'7 AM','creative-noon':'12 PM','creative-pm':'4 PM','creative-eve':'8 PM','creative-reply':'right away'};
 const list=document.getElementById('list');
 const base=window.DM_SUPABASE&&window.DM_SUPABASE.url?window.DM_SUPABASE.url+'/storage/v1/object/public/daily/':null;
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
@@ -41,10 +42,10 @@ async function load(){
       const c=el('div','card');c.append(el('span','tag',NAMES[v.mode]||v.mode),el('h3',null,v.title||''));
       const url=base+day+'/'+v.mode+'.mp4';
       const vid=document.createElement('video');vid.controls=true;vid.preload='metadata';vid.playsInline=true;vid.src=url;c.append(vid);
-      c.append(el('p','cap',v.caption||''));
+      c.append(el('p','cap',v.caption||''));if(POST[v.mode])c.append(el('p','when','Post around '+POST[v.mode]+' ET'));
       const b=el('div','btns');const a=el('a','dl','Download');a.href=url;a.download='daily-marble-'+day+'-'+v.mode+'.mp4';
       const cp=el('button',null,'Copy caption');cp.onclick=async()=>{try{await navigator.clipboard.writeText(v.caption||'');cp.textContent='Copied'}catch(e){cp.textContent='Copy failed'}setTimeout(()=>cp.textContent='Copy caption',1500)};
-      b.append(a);if(v.nomusic){const n=el('a','dl','No music');n.href=v.nomusic;n.download='daily-marble-'+day+'-'+v.mode+'-nomusic.mp4';n.title='Game sounds only: add a trending sound in TikTok';b.append(n)}b.append(cp);c.append(b);row.append(c)}
+      b.append(a);if(v.nomusic){const n=el('a','dl','No music');n.href=v.nomusic;n.download='daily-marble-'+day+'-'+v.mode+'-nomusic.mp4';n.title='Game sounds only: add a trending sound in TikTok';b.append(n)}b.append(cp);if(v.pin){const pn=el('button',null,'Copy pinned comment');pn.onclick=async()=>{try{await navigator.clipboard.writeText(v.pin);pn.textContent='Copied'}catch(e){pn.textContent='Copy failed'}setTimeout(()=>pn.textContent='Copy pinned comment',1500)};b.append(pn)}c.append(b);row.append(c)}
   }
 }
 load();
