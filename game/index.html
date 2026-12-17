@@ -570,6 +570,8 @@ const isHoliday=key=>{const[,m,d]=key.split('-').map(Number);return m===12||(m==
 const FEAT_FROM='2026-12-16';
 /* Day edits, set ahead of time (never change a day once it has started: everyone's runs are on that track).
    layout: a different layout for that day ('b', 'c', …); extra: 'boost' | 'bigjump' | 'guest' | 'none'; herd: 'deer' | 'moose' | null; snowmen/gifts: false to remove. */
+const HIDDEN_FROM='2026-12-18';
+const advShortcuts=()=>Math.min(TRAILS.filter(t=>!t.hidden).length,3)+Math.min(JUMPS.filter(j=>!j.hidden).length,2);
 const DAY_EDITS={'2026-12-17':{layout:'c'}};
 function dayEdit(key){const p=window.__DM_PREVIEW;return p&&p.key===key?p:(DAY_EDITS[key]||{})}
 function applyEdits(f,E){if(!f||!E)return f;
@@ -954,10 +956,13 @@ function buildWorld(key){
   const cpFix=(i,j)=>{const ins=[];CPS.forEach((c,k)=>{if(c>i&&c<j)ins.push(k)});if(!ins.length)return CPS;if(ins.length>1||ins[0]===CPS.length-1)return null;
     const k=ins[0],prev=k?CPS[k-1]:0,next=CPS[k+1],okc=c=>RAMPS.every(r=>Math.abs(r-c)>30);
     for(const c of [j+12,j+20,i-12,i-20])if(c>prev+60&&c<next-60&&c>20&&c<NS-30&&okc(c)){const o=CPS.slice();o[k]=c;return o}return null};
+  /* from Dec 18 every map hides more shortcuts than it admits: up to 2 extra dirt trails, 2 extra rock jumps and a second secret pad.
+     The menu and videos only count the usual ones (3 trails + 2 jumps at most); the rest are for players to find. Earlier maps are unchanged. */
+  const MORE=key>=HIDDEN_FROM,TRL=MORE?5:3,JML=MORE?4:2,SCL=MORE?2:1;
   TRAILS=[];TRAILG=new Map();{const rt=rng(seed^0x1b873593),cand=[];
     for(let i=20;i<NS-20;i+=4)for(let j=i+20;j<NS-10;j+=4){const d=Math.hypot(PX[i]-PX[j],PZ[i]-PZ[j]);if(d<17||d>90||(j-i)*2-d<26||(j-i)*2-d>170||!cpFix(i,j))continue;cand.push([i,j,(j-i)*2-d])}
     cand.sort((a,b)=>b[2]-a[2]);
-    for(const [i,j] of cand){if(TRAILS.length>=3)break;if(TRAILS.some(t=>Math.abs(t.i-i)<30||Math.abs(t.j-j)<30))continue;
+    for(const [i,j] of cand){if(TRAILS.length>=TRL)break;if(TRAILS.some(t=>Math.abs(t.i-i)<30||Math.abs(t.j-j)<30))continue;
       const dx=PX[j]-PX[i],dz=PZ[j]-PZ[i],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,ax=PX[i]+ux*(HW-1),az=PZ[i]+uz*(HW-1),bx=PX[j]-ux*(HW-1),bz=PZ[j]-uz*(HW-1),bend=(rt()-.5)*16;
       const pts=[];let ok=true;const n=Math.max(4,Math.round(Math.hypot(bx-ax,bz-az)/2));
       for(let k=0;k<=n;k++){const f=k/n,o=Math.sin(Math.PI*f)*bend,x=ax+(bx-ax)*f-uz*o,z=az+(bz-az)*f+ux*o;pts.push([x,z]);
@@ -974,7 +979,7 @@ function buildWorld(key){
       let nx=TZ[i],nz=-TX[i];if(nx*dx+nz*dz<0){nx=-nx;nz=-nz}const sx=PX[i]+nx*(HW+.5),sz=PZ[i]+nz*(HW+.5),ex=PX[j]-sx,ez=PZ[j]-sz,e=Math.hypot(ex,ez),ux=ex/e,uz=ez/e;
       if(TX[i]*ux+TZ[i]*uz<.45||TX[j]*ux+TZ[j]*uz<.2||e<20||e>42)continue;cand.push([i,j,turn*20+arc-d+rj()*8,sx,sz,ux,uz,e])}
     cand.sort((a,b)=>b[2]-a[2]);
-    for(const[i,j,,sx,sz,ux,uz,e] of cand){if(JUMPS.length>=2)break;if(JUMPS.some(o=>Math.abs(o.i-i)<50)||TRAILS.some(t=>Math.abs(t.i-i)<25||Math.abs(t.j-j)<25))continue;
+    for(const[i,j,,sx,sz,ux,uz,e] of cand){if(JUMPS.length>=JML)break;if(JUMPS.some(o=>Math.abs(o.i-i)<50)||TRAILS.some(t=>Math.abs(t.i-i)<25||Math.abs(t.j-j)<25))continue;
       const L=8,lx=sx+ux*L,lz=sz+uz*L;let ok=true;
       for(let f=0;f<=1;f+=.04){const x=sx+(PX[j]-sx)*f,z=sz+(PZ[j]-sz)*f,fd=fdAt(x,z);if(natural(x,z,fd)<waterY+1)ok=false;if(f*e<L+1&&fd<HW+.2)ok=false;if(f*e>L+1&&f<.75&&fd<HW-1)ok=false}
       const fx=cpFix(i,j);if(!ok||!fx||Math.abs(RH[j]-Hb(lx,lz))>4)continue;CPS=fx;
@@ -985,7 +990,7 @@ function buildWorld(key){
   SECRETS=[];{const rs=rng(seed^0x1b873593),cand=[];
     for(let i=30;i<NS-40;i+=4)for(let j=i+60;j<NS-10;j+=4){const d=Math.hypot(PX[j]-PX[i],PZ[j]-PZ[i]);if(d<40||d>78||(j-i)*2-d<90||(j-i)*2-d>260||!cpFix(i,j))continue;cand.push([i,j,rs()])}
     cand.sort((a,b)=>a[2]-b[2]);
-    for(const[i,j] of cand){if(SECRETS.length>=1)break;if(JUMPS.some(o=>Math.abs(o.i-i)<30)||TRAILS.some(t=>Math.abs(t.i-i)<30))continue;
+    for(const[i,j] of cand){if(SECRETS.length>=SCL)break;if(JUMPS.some(o=>Math.abs(o.i-i)<30)||TRAILS.some(t=>Math.abs(t.i-i)<30))continue;
       let nx=TZ[i],nz=-TX[i];const dx=PX[j]-PX[i],dz=PZ[j]-PZ[i];if(nx*dx+nz*dz<0){nx=-nx;nz=-nz}const px=PX[i]+nx*(HW+9),pz=PZ[i]+nz*(HW+9);
       if(fdAt(px,pz)<HW+6||natural(px,pz,fdAt(px,pz))<waterY+1.5)continue;let ok=true;
       for(let f=0;f<=1;f+=.04){const x=px+(PX[j]-px)*f,z=pz+(PZ[j]-pz)*f;if(natural(x,z,fdAt(x,z))<waterY+.5)ok=false}
@@ -993,6 +998,25 @@ function buildWorld(key){
       const add=(x,z)=>{const key=Math.floor(x/8)+','+Math.floor(z/8);(CLEARG.get(key)||CLEARG.set(key,[]).get(key)).push([x,z])};
       for(let f=0;f<=1;f+=.1)add(PX[i]+nx*(HW+9*f),PZ[i]+nz*(HW+9*f));add(px,pz);
 }}
+  /* Dec 18+: a looser second search, so compact maps also hide a couple more: shorter dirt cut-throughs and rock jumps across gentler bends */
+  if(MORE){const r2=rng(seed^0x2f6a91c3),addG=(G,x,z)=>{const key=Math.floor(x/8)+','+Math.floor(z/8);(G.get(key)||G.set(key,[]).get(key)).push([x,z])};let added=0;
+    const tc=[];for(let i=16;i<NS-16;i+=3)for(let j=i+14;j<NS-8;j+=3){const d=Math.hypot(PX[i]-PX[j],PZ[i]-PZ[j]);if(d<14||d>70||(j-i)*2-d<16||!cpFix(i,j))continue;tc.push([i,j,(j-i)*2-d+r2()*20])}
+    tc.sort((x,y)=>y[2]-x[2]);
+    for(const[i,j] of tc){if(added>=3||TRAILS.length>=TRL+1)break;if(TRAILS.some(t=>Math.abs(t.i-i)<18||Math.abs(t.j-j)<18)||JUMPS.some(o=>Math.abs(o.i-i)<18))continue;
+      const dx=PX[j]-PX[i],dz=PZ[j]-PZ[i],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,ax=PX[i]+ux*(HW-1),az=PZ[i]+uz*(HW-1),bx=PX[j]-ux*(HW-1),bz=PZ[j]-uz*(HW-1),bend=(r2()-.5)*10;
+      const pts=[];let ok=true;const n=Math.max(4,Math.round(Math.hypot(bx-ax,bz-az)/2));
+      for(let k=0;k<=n;k++){const f=k/n,o=Math.sin(Math.PI*f)*bend,x=ax+(bx-ax)*f-uz*o,z=az+(bz-az)*f+ux*o;pts.push([x,z]);if(f>.15&&f<.85&&fdAt(x,z)<HW+1)ok=false;if(natural(x,z,fdAt(x,z))<waterY+1)ok=false}
+      const fx=cpFix(i,j);if(!ok||!fx)continue;CPS=fx;pts.i=i;pts.j=j;pts.hidden=1;TRAILS.push(pts);added++;for(const[x,z] of pts)addG(TRAILG,x,z)}
+    const jc=[];for(let i=20;i<NS-24;i+=3)for(let j=i+10;j<Math.min(NS-8,i+70);j+=2){const dx=PX[j]-PX[i],dz=PZ[j]-PZ[i],d=Math.hypot(dx,dz),arc=(j-i)*2;if(d<14||d>56||arc-d<6)continue;
+      const turn=Math.acos(clamp(TX[i]*TX[j]+TZ[i]*TZ[j],-1,1));if(turn<.75)continue;
+      let nx=TZ[i],nz=-TX[i];if(nx*dx+nz*dz<0){nx=-nx;nz=-nz}const sx=PX[i]+nx*(HW+.5),sz=PZ[i]+nz*(HW+.5),ex=PX[j]-sx,ez=PZ[j]-sz,e=Math.hypot(ex,ez),ux=ex/e,uz=ez/e;
+      if(TX[i]*ux+TZ[i]*uz<.35||TX[j]*ux+TZ[j]*uz<.1||e<16||e>48)continue;jc.push([i,j,turn*20+arc-d+r2()*10,sx,sz,ux,uz,e])}
+    jc.sort((x,y)=>y[2]-x[2]);
+    for(const[i,j,,sx,sz,ux,uz,e] of jc){if(added>=4||JUMPS.length>=JML)break;if(JUMPS.some(o=>Math.abs(o.i-i)<40)||TRAILS.some(t=>Math.abs(t.i-i)<20||Math.abs(t.j-j)<20)||SECRETS.some(q=>Math.abs(q.i-i)<25))continue;
+      const L=7,lx=sx+ux*L,lz=sz+uz*L;let ok=true;
+      for(let f=0;f<=1;f+=.04){const x=sx+(PX[j]-sx)*f,z=sz+(PZ[j]-sz)*f,fd=fdAt(x,z);if(natural(x,z,fd)<waterY+1)ok=false;if(f*e<L+1&&fd<HW+.2)ok=false;if(f*e>L+1&&f<.75&&fd<HW-1)ok=false}
+      const fx=cpFix(i,j);if(!ok||!fx||Math.abs(RH[j]-Hb(lx,lz))>4)continue;CPS=fx;JUMPS.push({i,j,x:lx,z:lz,ux,uz,L,w:3.4,h:2.3,r:L+1,ramp:1,hidden:1});added++;
+      for(let f=0;f<=1;f+=.04)addG(CLEARG,sx+(PX[j]-sx)*f,sz+(PZ[j]-sz)*f)}}
   /* the big jump: a bright kicker ramp at the road edge, aimed across a bend at a later stretch.
      Hit it flat out and you land on the road far ahead; too slow and you come up short in the rough. */
   FE=applyEdits(dayFeatures(key,seed,!!biome.winter),E);BIGJ=null;
@@ -2760,7 +2784,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
   $('mNo').textContent='#'+mapNo(d);$('mCountL').textContent=today?'New map in':'Mode';tickCountdown();
   $('trkName').textContent=biome.name;
   $('trkSub').textContent=(TRK?TRK.fam:'Flow')+' · '+(TLEN/1000).toFixed(1)+' km · '+(CPS.length-1)+' checkpoints';
-  const g=biome.grip||1;$('trkCond').innerHTML='';$('trkCond').textContent=ELEV+' · '+(g<.85?'icy, low grip':g<1?'slightly loose':'good grip')+((TRAILS.length+JUMPS.length)?' · '+(TRAILS.length+JUMPS.length)+' hidden shortcut'+(TRAILS.length+JUMPS.length>1?'s':''):'')+(COINS.total?' · coins found '+COINS.got+'/'+COINS.total:'');if(FE&&FE.extra&&!(FE.extra==='bigjump'&&!BIGJ)){const info=FE.theme?[FE.theme.name,FE.theme.sub+'.']:(FE.extra==='boost'&&dayKey>=CHAIN_FROM?['Boost pads','Roll over the blue arrows for a burst of speed. They come in pairs now: hit both for a double boost.']:EXTRA_INFO[FE.extra]),th=document.createElement('span');th.className='theme';
+  const g=biome.grip||1;$('trkCond').innerHTML='';$('trkCond').textContent=ELEV+' · '+(g<.85?'icy, low grip':g<1?'slightly loose':'good grip')+(advShortcuts()?' · '+advShortcuts()+' hidden shortcut'+(advShortcuts()>1?'s':''):'')+(COINS.total?' · coins found '+COINS.got+'/'+COINS.total:'');if(FE&&FE.extra&&!(FE.extra==='bigjump'&&!BIGJ)){const info=FE.theme?[FE.theme.name,FE.theme.sub+'.']:(FE.extra==='boost'&&dayKey>=CHAIN_FROM?['Boost pads','Roll over the blue arrows for a burst of speed. They come in pairs now: hit both for a double boost.']:EXTRA_INFO[FE.extra]),th=document.createElement('span');th.className='theme';
     th.textContent=(FE.debut?'New today: ':FE.theme?'Weekend: ':'Today: ')+info[0];const tip=document.createElement('small');tip.className='themetip';tip.textContent=info[1];$('trkCond').append(document.createElement('br'),th,tip)}renderCoins();
   drawThumb();
   $('sBest').textContent=fmt(bestOf(dayKey));
@@ -3113,7 +3137,7 @@ function bcCam(dt){if(BC.view.mode==='map'){bcMapCam();return}
   if(BC.t<-1.1||BC.cut){cam.position.copy(camTarget);BC.cut=false}else cam.position.lerp(camTarget,Math.min(1,(tight?7:3)*dt));
   const gh=H(cam.position.x,cam.position.z)+3;if(cam.position.y<gh)cam.position.y=gh;
   cam.lookAt(C.x+Math.sin(BC.cy)*V.look,C.y,C.z+Math.cos(BC.cy)*V.look);if(Math.abs(cam.fov-56)>.1){cam.fov=56;cam.updateProjectionMatrix()}}
-window.__dm={bcView:v=>{if(BC)Object.assign(BC.view,v)},fly:u=>{FLY=u},pads:()=>BOOSTS.map(b=>[b.i0,b.off,!!b.pair]),supTest:l=>{SUP=l;renderSup()},track:()=>({name:biome.name,km:+(TLEN/1000).toFixed(1),cps:CPS.length-1,shortcuts:(TRAILS.length||0)+(JUMPS.length||0),secret:SECRETS.length>0,map:mapNo(dayDate()),winter:!!biome.winter,feat:FE&&{theme:FE.theme&&FE.theme.name,boost:BOOSTS.length,big:!!BIGJ,rollers:ROLLERS.length,guest:FE.guest,herd:FE.herd}}),runEv:()=>evPack(),ext:()=>({fe:FE,big:BIGJ&&{x:BIGJ.x,z:BIGJ.z,ux:BIGJ.ux,uz:BIGJ.uz,i:BIGJ.i,j:BIGJ.j},boosts:BOOSTS.map(b=>({i:b.i0,off:b.off})),rollers:ROLLERS.map(o=>({i:o.i,x:o.x,z:o.z})),props:PROPS.map(p=>p.kind),herd:DEER.map(d=>d.kind)}),oldEarn:()=>OLD_EARN,catalog:()=>ITEMS.map(i=>({id:i.id,k:i.k,cost:i.price?coinCost(i):null,myst:i.myst||null,season:i.season||null,free:!!i.free})),cane:()=>{for(const L of trees.values())for(const t of L)if(t.cane!==undefined)return{x:t.x,z:t.z,broken:!!t.broken};return null},canesBroken:()=>{let n=0;for(const L of trees.values())for(const t of L)if(t.cane!==undefined&&t.broken)n++;return n},coins:()=>COINS.map(c=>({x:c.x,y:c.y,z:c.z,kind:c.kind,done:!!c.done})),secrets:()=>SECRETS.map(o=>({...o})),props:()=>({props:PROPS.length,deer:DEER.length,hitP:PROPS.filter(p=>p.hit).length,hitD:DEER.filter(d=>d.hit).length,biome:biome.name}),jumps:()=>JUMPS.map(j=>({i:j.i,j:j.j,x:j.x,z:j.z,ux:j.ux,uz:j.uz,L:j.L})),road:i=>[PX[i],PZ[i],RH[i]],put:(x,z,vx,vz)=>{pos.set(x,H(x,z)+R,z);vel.set(vx,0,vz);yaw=camYaw=Math.atan2(vx,vz)},thumb:id=>thumb(byId(id)||byId('silver'),'#1e88e5'),broadcast:startBroadcast,stopBroadcast,bcSeek:t=>{if(BC){BC.t=t;stepBroadcast(0);BC.cut=true}},bc:()=>BC&&{t:BC.t,ev:BC.ev||0,fin:BC.fin||0,ls:BC.ls||0,lt:BC.lt||0,done:BC.g.map(o=>!!o.done),lead:BC.g[0].m.position.toArray(),leadV:BC.g[0].rate},trails:()=>TRAILS.map(t=>[t.i,t.j,t.length*2]),ghost:()=>({on:ghostOn,has:!!ghostData,len:ghostData&&ghostData.length,vis:ghost.visible,gp:ghost.position.toArray().map(v=>+v.toFixed(1)),mp:pos.toArray().map(v=>+v.toFixed(1)),state}),rec:()=>rec,get:()=>({x:pos.x,z:pos.z,v:vel.length(),state,runT,cp:cpNext,cps:CPS.length-1,len:TLEN,road:onRoad,fb:!!(TRK&&TRK.fallback),chain:TRK&&TRK.chain,fam:TRK&&TRK.fam,elev:ELEV,slip,air:airT}),auto,setDay:o=>{dayOff=o;loadDay()},stats:()=>stats};
+window.__dm={bcView:v=>{if(BC)Object.assign(BC.view,v)},fly:u=>{FLY=u},pads:()=>BOOSTS.map(b=>[b.i0,b.off,!!b.pair]),supTest:l=>{SUP=l;renderSup()},track:()=>({name:biome.name,km:+(TLEN/1000).toFixed(1),cps:CPS.length-1,shortcuts:advShortcuts(),hidden:TRAILS.length+JUMPS.length+SECRETS.length-advShortcuts(),secret:SECRETS.length>0,map:mapNo(dayDate()),winter:!!biome.winter,feat:FE&&{theme:FE.theme&&FE.theme.name,boost:BOOSTS.length,big:!!BIGJ,rollers:ROLLERS.length,guest:FE.guest,herd:FE.herd}}),runEv:()=>evPack(),ext:()=>({fe:FE,big:BIGJ&&{x:BIGJ.x,z:BIGJ.z,ux:BIGJ.ux,uz:BIGJ.uz,i:BIGJ.i,j:BIGJ.j},boosts:BOOSTS.map(b=>({i:b.i0,off:b.off})),rollers:ROLLERS.map(o=>({i:o.i,x:o.x,z:o.z})),props:PROPS.map(p=>p.kind),herd:DEER.map(d=>d.kind)}),oldEarn:()=>OLD_EARN,catalog:()=>ITEMS.map(i=>({id:i.id,k:i.k,cost:i.price?coinCost(i):null,myst:i.myst||null,season:i.season||null,free:!!i.free})),cane:()=>{for(const L of trees.values())for(const t of L)if(t.cane!==undefined)return{x:t.x,z:t.z,broken:!!t.broken};return null},canesBroken:()=>{let n=0;for(const L of trees.values())for(const t of L)if(t.cane!==undefined&&t.broken)n++;return n},coins:()=>COINS.map(c=>({x:c.x,y:c.y,z:c.z,kind:c.kind,done:!!c.done})),secrets:()=>SECRETS.map(o=>({...o})),props:()=>({props:PROPS.length,deer:DEER.length,hitP:PROPS.filter(p=>p.hit).length,hitD:DEER.filter(d=>d.hit).length,biome:biome.name}),jumps:()=>JUMPS.map(j=>({i:j.i,j:j.j,x:j.x,z:j.z,ux:j.ux,uz:j.uz,L:j.L})),road:i=>[PX[i],PZ[i],RH[i]],put:(x,z,vx,vz)=>{pos.set(x,H(x,z)+R,z);vel.set(vx,0,vz);yaw=camYaw=Math.atan2(vx,vz)},thumb:id=>thumb(byId(id)||byId('silver'),'#1e88e5'),broadcast:startBroadcast,stopBroadcast,bcSeek:t=>{if(BC){BC.t=t;stepBroadcast(0);BC.cut=true}},bc:()=>BC&&{t:BC.t,ev:BC.ev||0,fin:BC.fin||0,ls:BC.ls||0,lt:BC.lt||0,done:BC.g.map(o=>!!o.done),lead:BC.g[0].m.position.toArray(),leadV:BC.g[0].rate},trails:()=>TRAILS.map(t=>[t.i,t.j,t.length*2]),ghost:()=>({on:ghostOn,has:!!ghostData,len:ghostData&&ghostData.length,vis:ghost.visible,gp:ghost.position.toArray().map(v=>+v.toFixed(1)),mp:pos.toArray().map(v=>+v.toFixed(1)),state}),rec:()=>rec,get:()=>({x:pos.x,z:pos.z,v:vel.length(),state,runT,cp:cpNext,cps:CPS.length-1,len:TLEN,road:onRoad,fb:!!(TRK&&TRK.fallback),chain:TRK&&TRK.chain,fam:TRK&&TRK.fam,elev:ELEV,slip,air:airT}),auto,setDay:o=>{dayOff=o;loadDay()},stats:()=>stats};
 window.claude?.hot?.snapshot?.(()=>({skin:skinId,trail:trailId}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
