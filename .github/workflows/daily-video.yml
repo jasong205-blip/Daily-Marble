@@ -116,3 +116,12 @@ jobs:
           git commit -m "Daily video $(date -u +%F)" || echo "nothing to commit"
           git pull --rebase -q || true
           git push || true
+      - name: YouTube Shorts (only once the YT_* secrets are added)
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 tools/daily-video/youtube.py nightly
