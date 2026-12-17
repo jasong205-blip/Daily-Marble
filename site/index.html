@@ -132,6 +132,8 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .lbr:hover{background:#e4d9c6}
 .lbr.me{background:#ffe1d6}
 .lbr b{font-family:"JetBrains Mono",monospace;font-size:14px}
+.lbmore{width:100%;margin-top:8px;padding:10px;border-radius:8px;background:var(--dark);color:#fff;font-weight:900;font-size:13px}
+.gap{padding:3px 11px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(10,16,26,.74);color:#fff;white-space:nowrap}.gap.up{color:#7dffa8}.gap.down{color:#ffb7c4}
 .gh{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:5px;background:var(--dark);color:#fff}
 .ball.xs{width:22px;height:22px;box-shadow:inset -3px -4px 6px rgba(0,0,0,.35)}
 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
@@ -359,6 +361,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="hmid">
     <div class="timer mono" id="tTime">0:00.000</div>
     <div class="tsub" id="tBest">Best --</div>
+    <div class="gap" id="tGap" hidden></div>
     <div class="cpchip hc"><svg class="arrow" id="arrow" viewBox="0 0 30 30"><path d="M15 2 L26 26 L15 20 L4 26 Z" fill="#38e1ff"/></svg><span id="tCp">Checkpoint 1/5</span><span class="dist" id="tCpd">0 m</span></div>
     <div id="speedFx" aria-hidden="true"></div>
     <div id="split"></div>
@@ -2052,9 +2055,14 @@ const marbleMat=new THREE.MeshPhysicalMaterial({roughness:.35,metalness:0,clearc
 const marble=new THREE.Mesh(new THREE.SphereGeometry(R,40,28),marbleMat);{const gt=new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
   window.boostGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:'#38e1ff',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));boostGlow.visible=false;scene.add(boostGlow)}scene.add(marble);
 const ghost=new THREE.Mesh(new THREE.SphereGeometry(R,24,16),new THREE.MeshBasicMaterial({color:0xbff6ff,transparent:true,opacity:.55,depthWrite:false}));scene.add(ghost);ghost.visible=false;
+const ghostBaseMat=ghost.material,ghostRim=new THREE.Mesh(new THREE.SphereGeometry(R*1.16,24,16),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.45,side:THREE.BackSide,depthWrite:false}));ghost.add(ghostRim);let ghostSkinId=null;
+/* a rival's ghost rolls in their own marble; your own best stays the pale ghost */
+function ghostSkin(){let sk=null;try{if(ghostWho){const e=board(dayKey).find(x=>x.id===ghostWho);sk=e&&e.skin||'silver'}}catch(e){}
+  if(sk===ghostSkinId)return;ghostSkinId=sk;if(!sk){ghost.material=ghostBaseMat;return}
+  try{const m=matFor(sk).clone();m.transparent=true;m.opacity=.62;m.depthWrite=false;ghost.material=m}catch(e){ghost.material=ghostBaseMat;ghostSkinId=null}}
 const ghostTagCv=document.createElement('canvas');ghostTagCv.width=256;ghostTagCv.height=64;
 const ghostTag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(ghostTagCv),transparent:true,depthWrite:false,depthTest:false}));ghostTag.scale.set(4,1,1);ghostTag.position.y=2.2;ghost.add(ghostTag);
-function setGhostTag(txt){txt=String(txt);try{const gold=!!ghostWho&&ghostWho===leaderId();ghost.material.color.set(gold?0xffc21a:0xbff6ff);ghost.material.opacity=gold?.7:.55;if(gold&&!/^\u265b/.test(txt))txt='\u265b '+txt}catch(e){}const g=ghostTagCv.getContext('2d');g.clearRect(0,0,256,64);g.font='800 30px Nunito,system-ui,sans-serif';const w=Math.min(240,g.measureText(txt).width+28);
+function setGhostTag(txt){txt=String(txt);try{const gold=!!ghostWho&&ghostWho===leaderId();ghostRim.material.color.set(gold?0xffc21a:0x7fe8ff);ghostSkin();if(ghost.material===ghostBaseMat){ghost.material.color.set(gold?0xffc21a:0xbff6ff);ghost.material.opacity=gold?.7:.55}if(gold&&!/^\u265b/.test(txt))txt='\u265b '+txt}catch(e){}const g=ghostTagCv.getContext('2d');g.clearRect(0,0,256,64);g.font='800 30px Nunito,system-ui,sans-serif';const w=Math.min(240,g.measureText(txt).width+28);
   g.fillStyle='rgba(10,16,26,.75)';g.beginPath();g.roundRect?g.roundRect(128-w/2,8,w,46,23):g.rect(128-w/2,8,w,46);g.fill();g.fillStyle='#bff6ff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,32,220);ghostTag.material.map.needsUpdate=true}
 setGhostTag('Your best');
 const shTex=new THREE.CanvasTexture(canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}));
@@ -2125,7 +2133,7 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};(statsOK()?NET.call('submit_attempt',{...base,p_ev:evPack()}):Promise.reject()).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
@@ -2358,6 +2366,7 @@ function frame(now){
   if(ghostOn&&ghostData&&(state==='run'||state==='count')){const f=runT*ghostRate,i=Math.floor(f),n=ghostData.length/3-1,a=Math.min(i,n),b=Math.min(i+1,n),t=f-i;
     ghost.visible=true;ghost.position.set(ghostData[a*3]+(ghostData[b*3]-ghostData[a*3])*t,ghostData[a*3+1]+(ghostData[b*3+1]-ghostData[a*3+1])*t,ghostData[a*3+2]+(ghostData[b*3+2]-ghostData[a*3+2])*t)}
   else ghost.visible=false;
+  gapTick();
   if(splitTimer>0){splitTimer-=dt;if(splitTimer<=0)$('split').classList.remove('show')}
   if(BC)stepBroadcast(dt0);
   perfWatch(dt0);
@@ -2403,7 +2412,7 @@ function hud(){if($('hud').hidden)return;
 const mctx=$('mini').getContext('2d');
 function drawMini(){mctx.clearRect(0,0,256,256);if(miniBase)mctx.drawImage(miniBase,0,0);
   CPS.forEach((i,k)=>{const[u,v]=mm(PX[i],PZ[i]);mctx.fillStyle=k===CPS.length-1?'#ffd23f':k<cpNext?'rgba(56,225,255,.35)':'#38e1ff';mctx.beginPath();mctx.arc(u,v,k===cpNext?11:7,0,7);mctx.fill()});
-  if(ghost.visible){const[u,v]=mm(ghost.position.x,ghost.position.z);mctx.fillStyle='rgba(255,255,255,.6)';mctx.beginPath();mctx.arc(u,v,7,0,7);mctx.fill()}
+  if(ghost.visible){const[u,v]=mm(ghost.position.x,ghost.position.z);mctx.fillStyle=ghostWho?'#ff5fa2':'#9ff0ff';mctx.beginPath();mctx.arc(u,v,7,0,7);mctx.fill();mctx.lineWidth=3;mctx.strokeStyle='rgba(10,16,26,.85)';mctx.stroke()}
   const[u,v]=mm(pos.x,pos.z);mctx.fillStyle='#ff4f8b';mctx.strokeStyle='#fff';mctx.lineWidth=3;mctx.beginPath();mctx.arc(u,v,9,0,7);mctx.fill();mctx.stroke()}
 
 /* ---------- daily leaderboard (shared db) ----------
@@ -2637,7 +2646,7 @@ async function names(ids){
     out[id]=isMe(id)?(myName?myName+' (you)':'You'):dn?dn+(id.startsWith('bot-')?' (bot)':''):(ps[id]&&ps[id].name)||'Racer'}return out}
 async function fillBoard(el,k,limit){
   const b=boardView(k),cid=champId();
-  const top=b.slice(0,limit),mi=b.findIndex(e=>isMe(e.id));if(mi>=limit)top.push(b[mi]);
+  const top=b.slice(0,limit),mi=b.findIndex(e=>isMe(e.id));if(mi>=limit&&mi>=0)top.push(b[mi]);
   const nm=await names(top.map(e=>e.id));
   el.textContent='';
   if(!b.length){const p=document.createElement('p');p.className='note';p.textContent=live()?'No times yet. Set the first one.':'';el.append(p);return}
@@ -2647,19 +2656,37 @@ async function fillBoard(el,k,limit){
     const ball=document.createElement('span');ball.className='ball xs';const it=byId(e.skin)||byId('silver');ball.setAttribute('style',thumb(it,isMe(e.id)?paintColor:'#1e88e5'));
     const nmEl=document.createElement('span');nmEl.className='nm';nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const ws=winStreak(e.id),cr=document.createElement('span');cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner';nmEl.append(cr)}
     const tm=document.createElement('span');tm.className='tm';tm.textContent=fmt(e.t);
-    const gh=document.createElement('span');gh.className='gh';gh.textContent='Race';row.append(rk,ball,nmEl,tm,gh);el.append(row)}}
+    const gh=document.createElement('span');gh.className='gh';gh.textContent='Race';row.append(rk,ball,nmEl,tm,gh);el.append(row)}
+  if(b.length>10){const mb=document.createElement('button');mb.className='lbmore';mb.dataset.more='1';mb.textContent=limit<b.length?'Show all '+b.length+' racers':'Show top 10';el.append(mb)}}
+let lbAll=false;
 async function loadMyGhost(){
   const k=dayKey;if(ghostData||myGhost[k]){if(!ghostData){ghostData=myGhost[k];ghostRate=30}return}
   if(!db||!myId)return;
   try{const s=await db.doc('gh/'+myId).get(),d=s.exists?s.data():null;
-    if(k===dayKey&&!ghostData&&d&&d.day===k&&Array.isArray(d.d)&&d.d.length>=9&&d.d.every(v=>typeof v==='number')){ghostData=d.d.slice();ghostRate=10;refreshMenu()}}catch(e){}}
+    const gd=d&&d.day===k?cleanGhost(d.d):null;if(k===dayKey&&!ghostData&&gd){ghostData=gd;ghostRate=10;refreshMenu()}}catch(e){}}
+/* a recording with a few broken points (a frame lost while falling, say) still plays: each bad point takes the one before it */
+function cleanGhost(a){if(!Array.isArray(a))return null;const n=Math.floor(a.length/3);if(n<3)return null;const o=new Array(n*3);let bad=0;
+  for(let i=0;i<n*3;i++){let v=a[i];if(typeof v==='string')v=parseFloat(v);if(typeof v!=='number'||!isFinite(v)){bad++;v=i>=3?o[i-3]:NaN}o[i]=v}
+  for(let ax=0;ax<3;ax++){let f=null;for(let j=0;j<n;j++)if(isFinite(o[j*3+ax])){f=o[j*3+ax];break}if(f==null)return null;for(let j=0;j<n&&!isFinite(o[j*3+ax]);j++)o[j*3+ax]=f}
+  return bad>n?null:o}
 async function raceGhost(id){
   if(isMe(id)){ghostData=myGhost[dayKey]||store.get('dm-ghost-'+dayKey,null);ghostRate=30;ghostWho=null;setGhostTag('Your best');if(!ghostData){await loadMyGhost();if(!ghostData){toast('Finish a run first','#ffb0b0');return}}ghostOn=true;startRun();return}
   if(!db)return;
-  try{const s=await db.doc('gh/'+id).get(),d=s.exists?s.data():null;
-    if(!d||d.day!==dayKey||!Array.isArray(d.d)||d.d.length<9||!d.d.every(v=>typeof v==='number')){toast('No ghost saved for that run','#ffb0b0');return}
-    ghostData=d.d.slice();ghostRate=10;ghostWho=id;ghostOn=true;const nm=await names([id]);setGhostTag(nm[id]);startRun();toast('Racing '+nm[id]+'\u2019s ghost','#ffffff')}
+  try{const s=await db.doc('gh/'+id).get(),d=s.exists?s.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null,nm=await names([id]);
+    if(!gd){toast(nm[id]+'\u2019s replay didn\u2019t save. Try another racer.','#ffb0b0');return}
+    ghostData=gd;ghostRate=10;ghostWho=id;ghostOn=true;setGhostTag(nm[id]);startRun();toast('Racing '+nm[id]+'\u2019s ghost','#ffffff')}
   catch(e){toast('Could not load that ghost','#ffb0b0')}}
+/* how far ahead or behind the ghost you are: find the moment the ghost was where you are now.
+   A slower ghost falls behind the camera, so this is how you know it's still there. */
+let gapI=0,gapAt=0;
+function gapTick(){const el=$('tGap');if(!el)return;
+  if(!(ghostOn&&ghostData&&state==='run')){if(!el.hidden)el.hidden=true;return}
+  const now=performance.now();if(now-gapAt<200)return;gapAt=now;
+  const G=ghostData,n=Math.floor(G.length/3),r=ghostRate,near=(lo,hi)=>{let bi=-1,bd=1e9;for(let j=lo;j<=hi;j++){const dx=G[j*3]-pos.x,dy=(G[j*3+1]-pos.y)*2,dz=G[j*3+2]-pos.z,d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;bi=j}}return[bi,bd]};
+  let [bi,bd]=near(Math.max(0,gapI-r*2),Math.min(n-1,gapI+r*15));if(bd>900)[bi,bd]=near(0,n-1);if(bi<0||bd>900)return;gapI=bi;
+  const g=bi/r-runT,who=ghostWho?((lbDocs.get(ghostWho)||{}).name||'the ghost').slice(0,16):'your best';
+  el.hidden=false;el.className='gap'+(g>.05?' up':g<-.05?' down':'');
+  el.textContent=g>.05?'\u25B2 '+g.toFixed(1)+'s ahead of '+who:g<-.05?'\u25BC '+(-g).toFixed(1)+'s behind '+who:'Level with '+who}
 function summaryText(k){
   if(lbState==='local')return window.DM_SUPABASE?"The leaderboard can't be reached right now. Your times are saved on this device.":'The live leaderboard runs in the published game. Your times are saved on this device.';
   if(lbState==='error')return'The leaderboard is unavailable right now. Your times are saved on this device.';
@@ -2675,7 +2702,7 @@ function refreshBoards(){
   const b=board(dayKey),runs=b.reduce((a,e)=>a+e.n,0),mi=b.findIndex(e=>isMe(e.id)),today=dayKey===todayKey();
   $('live').hidden=!(live()&&today);$('liveN').textContent=runs.toLocaleString();$('liveL').textContent=runs===1?'run today':'runs today';
   $('sRacers').textContent=live()?String(b.length):'--';$('sRank').textContent=live()&&mi>=0?'#'+(mi+1):'--';
-  if(!$('board').hidden){$('bdMedals').innerHTML=medalHtml();$('bdSum').textContent=summaryText(dayKey);fillBoard($('lbList'),dayKey,10)}
+  if(!$('board').hidden){$('bdMedals').innerHTML=medalHtml();$('bdSum').textContent=summaryText(dayKey);fillBoard($('lbList'),dayKey,lbAll?1e9:10)}
   if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();$('fRank').textContent=placeText();renderClose();loadRef()}
   if(state==='menu'||state==='done')chaseAbove();
   renderStreak();renderChamp();
@@ -2742,8 +2769,8 @@ async function renderClose(){const el=$('fClose'),tok=++closeTok,mine=bestOf(day
 let chaseKey='';
 async function chaseAbove(){if(!db||!live()||dayKey!==todayKey()||!ghostOn)return;const mine=bestOf(dayKey);if(mine==null)return;
   const ahead=board(dayKey).filter(e=>!isMe(e.id)&&e.t<mine);if(!ahead.length){chaseKey='';return}const tgt=ahead[ahead.length-1],key=tgt.id+tgt.t+'/'+mine;if(key===chaseKey)return;chaseKey=key;
-  try{const sn=await db.doc('gh/'+tgt.id).get(),d=sn.exists?sn.data():null;if(!d||d.day!==dayKey||!Array.isArray(d.d)||d.d.length<9||!d.d.every(v=>typeof v==='number'))return;
-    if(state==='run'||state==='count')return;const nm=(await names([tgt.id]))[tgt.id];ghostData=d.d.slice();ghostRate=10;ghostWho=tgt.id;setGhostTag('Chase '+nm+' #'+ahead.length)}catch(e){}}
+  try{const sn=await db.doc('gh/'+tgt.id).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;if(!gd)return;
+    const nm=(await names([tgt.id]))[tgt.id];if(state==='run'||state==='count')return;ghostData=gd;ghostRate=10;ghostWho=tgt.id;setGhostTag('Chase '+nm+' #'+ahead.length)}catch(e){}}
 function unlockedIds(){return ITEMS.filter(i=>i.earn&&earned(i.earn)).map(i=>i.id)}
 function finish(){
   sendAttempt(true);state='done';$('ctlTip').hidden=true;
@@ -2943,9 +2970,9 @@ $('bPlay').onclick=playGated;$('bAgain').onclick=playGated;
 $('bBack').onclick=toMenu;$('bMenu').onclick=toMenu;$('bRestart').onclick=startRun;
 $('pCoins').onclick=()=>{tab='c';$('bShop').onclick()};
 $('bShop').onclick=$('bShop2').onclick=()=>{ensureAudio();track('shop_open');sheet=null;renderShop();show('shop');$('shop').scrollTop=0};$('bShopBack').onclick=()=>{sheet=null;show(state==='done'?'done':'menu')};$('bShopX').onclick=()=>{sheet=null;if(state==='done')toMenu();else show('menu')};
-$('bBoard').onclick=()=>{show('board');renderLeagues();$('bdDay').textContent=(dayOff===0?'Today · ':'')+$('mDate').textContent+' · Map '+$('mNo').textContent;refreshBoards()};
+$('bBoard').onclick=()=>{lbAll=false;show('board');renderLeagues();$('bdDay').textContent=(dayOff===0?'Today · ':'')+$('mDate').textContent+' · Map '+$('mNo').textContent;refreshBoards()};
 $('bBoard2').onclick=$('bBoard').onclick;$('bBoardBack').onclick=()=>{show(state==='done'?'done':'menu')};
-for(const id of ['lbList'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-gid]');if(b&&k0()===dayKey)raceGhost(b.dataset.gid)});
+for(const id of ['lbList'])$(id).addEventListener('click',e=>{if(e.target.closest('[data-more]')){lbAll=!lbAll;refreshBoards();return}const b=e.target.closest('[data-gid]');if(b&&k0()===dayKey)raceGhost(b.dataset.gid)});
 const k0=()=>todayKey();
 $('bSnd').onclick=()=>{ensureAudio();setSound(!sndOn);refreshMenu()};
 $('bMus').onclick=()=>{ensureAudio();setMusic(!musOn);refreshMenu()};
