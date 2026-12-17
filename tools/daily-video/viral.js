@@ -125,6 +125,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const ff = (n, buf) => buf ? `@font-face{font-family:${n};src:url(data:font/woff2;base64,${buf.toString('base64')}) format('woff2')}` : '';
   await p.addStyleTag({ content: `${ff('AN', an)}${ff('AB', ab)}
 #tops,#hud,#done,#menu,#intro,#touch,#count,#ctlTip,.panel,#consent,#beatBan,#supT,#mini{display:none!important}
+/* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
 #v{position:fixed;inset:0;pointer-events:none;z-index:50;color:#fff;font-family:AB,'Arial Black',sans-serif}
 #cap{position:absolute;left:18px;right:70px;top:22%;text-align:center;font:400 50px/1.06 AN,Impact,sans-serif;text-transform:uppercase}
 #cap span{display:inline-block;margin:0 .1em;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000;transform-origin:50% 70%}

@@ -34,6 +34,7 @@ const n2 = (n) => Number(n).toLocaleString('en-US');
   const dateLabel = new Date(DAY + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase();
 
   const css = `#tops,#hud,#done,#menu,#intro,#ctlTip,#touch,#count,.panel{display:none!important}
+/* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
 #ov{position:fixed;inset:0;pointer-events:none;z-index:50;font-family:Archivo,Arial,sans-serif;color:#fff}
 #ti{position:absolute;left:22px;top:110px;display:grid;gap:5px;justify-items:start}#ti b{background:#111;font:400 30px/1.05 Anton,Impact;padding:7px 12px;text-transform:uppercase}#ti span{background:#111;font:800 16px Archivo,Arial;padding:4px 12px}
 #clk{position:absolute;left:0;right:0;top:118px;text-align:center;font:700 46px "JetBrains Mono",monospace;text-shadow:0 2px 0 rgba(0,0,0,.35),0 0 14px rgba(0,0,0,.25)}
@@ -54,7 +55,7 @@ const n2 = (n) => Number(n).toLocaleString('en-US');
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('page error:', e.message));
   await p.addInitScript(() => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
-    window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) }; try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true') } catch (e) { } });
+    window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) }; try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-consent', '"all"') } catch (e) { } });
   if (process.env.LOCAL_THREE) { await p.route(/cdnjs/, r => r.fulfill({ body: fs.readFileSync(process.env.LOCAL_THREE), contentType: 'application/javascript' })); await p.route(/jsdelivr|fonts\.g/, r => r.fulfill({ body: '', contentType: 'text/plain' })) }
   await p.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.DM_SUPABASE=null;' }));
   await p.goto('file://' + path.join(ROOT, 'site', 'index.html'));

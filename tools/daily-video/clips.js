@@ -54,7 +54,7 @@ const skip = (why) => { console.log('skip', MODE, why); fs.writeFileSync(path.jo
   p.on('pageerror', e => console.log('page error:', e.message));
   await p.addInitScript(() => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
     window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) };
-    try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-qual', '"high"') } catch (e) { } });
+    try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-consent', '"all"'); localStorage.setItem('dm-qual', '"high"') } catch (e) { } });
   if (process.env.LOCAL_THREE) { await p.route(/cdnjs/, r => r.fulfill({ body: fs.readFileSync(process.env.LOCAL_THREE), contentType: 'application/javascript' })); await p.route(/jsdelivr|fonts\.g/, r => r.fulfill({ body: '', contentType: 'text/plain' })) }
   await p.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.DM_SUPABASE=null;' }));
   await p.goto('file://' + path.join(ROOT, 'site', 'index.html'));
@@ -67,6 +67,7 @@ const skip = (why) => { console.log('skip', MODE, why); fs.writeFileSync(path.jo
 
   /* ---------- overlay ---------- */
   await p.addStyleTag({ content: `#tops,#hud,#done,#menu,#intro,#touch,#count,#ctlTip,.panel{display:none!important}
+/* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
 #ov{position:fixed;inset:0;pointer-events:none;z-index:50;font-family:Archivo,Arial,sans-serif;color:#fff}
 .bar{position:absolute;left:22px;right:22px;display:grid;gap:6px;justify-items:start;transition:opacity .2s}
 .bar b{background:#111;font:400 34px/1.05 Anton,Impact,sans-serif;padding:8px 12px;text-transform:uppercase}.bar span{background:#111;font:800 18px Archivo,Arial;padding:5px 12px}

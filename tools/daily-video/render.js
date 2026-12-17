@@ -123,6 +123,7 @@ function funFacts(E, day, max) {
   const TITLE_S = Math.max(3.5, V.open ? V.open.d + 0.4 : 0);
 
   const css = `#tops,#hud,#done,#menu,#intro,#ctlTip,#touch,#count,.panel{display:none!important}
+/* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
 #tt{position:fixed;inset:0;pointer-events:none;z-index:50;font-family:Archivo,Arial,sans-serif;color:#fff}
 #tTitle{position:absolute;left:22px;right:80px;top:140px;display:grid;gap:6px;justify-items:start}
 #tTitle b{background:#111;font:400 30px/1.05 Anton,Impact,sans-serif;padding:8px 12px;text-transform:uppercase}#tTitle span{background:#111;font:800 18px Archivo,Arial;padding:4px 12px}
@@ -141,7 +142,7 @@ function funFacts(E, day, max) {
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('page error:', e.message));
   await p.addInitScript(() => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
-    window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) }; try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true') } catch (e) { } });
+    window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) }; try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-consent', '"all"') } catch (e) { } });
   if (process.env.LOCAL_THREE) { await p.route(/cdnjs/, r => r.fulfill({ body: fs.readFileSync(process.env.LOCAL_THREE), contentType: 'application/javascript' })); await p.route(/jsdelivr|fonts\.g/, r => r.fulfill({ body: '', contentType: 'text/plain' })) }
   await p.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.DM_SUPABASE=null;' }));
   await p.goto('file://' + path.join(ROOT, 'site', 'index.html'));
