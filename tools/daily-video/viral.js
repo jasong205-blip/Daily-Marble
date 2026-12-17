@@ -206,7 +206,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 
   /* ---------- cameras ---------- */
   const CH = { mode: null, focus: 1, back: 9, up: 3.8, look: 8 }, LOW = { mode: null, focus: 1, back: 8, up: 3, look: 11 }, SIDE = { mode: 'side', focus: 1, back: 8, up: 2.8, look: 3 },
-    WIDE = { mode: null, focus: 1, back: 24, up: 13, look: 12 }, MAP = { mode: 'map' }, PACK = { mode: null, focus: 40, back: 12, up: 6, look: 8 };
+    WIDE = { mode: null, focus: 1, back: 24, up: 13, look: 12 }, MAP = { mode: 'map' }, FINV = { mode: 'side', focus: 1, back: 14, up: 4.5, look: 4 }, PACK = { mode: null, focus: 40, back: 12, up: 6, look: 8 };
   const setView = (idx, v) => p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i, focus: 1 }, v)), [idx, v]);
   const startRace = async (v) => { await p.evaluate(([g, v]) => window.__dm.broadcast(g, { view: v }), [racers, v]); racers.forEach((g, k) => prog[k] = 0) };
 
@@ -256,7 +256,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       if (!slow && sec >= nextCut && T < slowA - 1.2) {
         const v = views[k++ % views.length]; const tgt = v === MAP || v === PACK ? 0 : (rnd() < 0.62 ? lead : r[Math.min(r.length - 1, 1 + Math.floor(rnd() * Math.min(3, r.length - 1)))]);
         await setView(o.follow != null ? o.follow : tgt, v); nextCut = sec + 1.5 + rnd() * 0.9 }
-      if (T >= slowA - 1.2 && !called) { called = true; await setView(o.follow != null ? o.follow : lead, o.finishView || SIDE); if (o.onFinal) await o.onFinal() }
+      if (T >= slowA - 1.2 && !called) { called = true; await setView(o.follow != null ? o.follow : lead, o.finishView || FINV); if (o.onFinal) await o.onFinal() }
       if (cap && sec - capAt / FPS > (o.capHold || 2.2) && !o.keepCap) hush();
       const st2 = await frame(slow ? speed / FPS / 3 * (o.slowMul || 1) : speed / FPS, { st: o.rows === 0 ? null : st, clk: clockAt(T), cue, line: false });
       if (st2 === false) return false;
@@ -276,6 +276,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await ffwd(1.15); say('*go', { big: true });
     snd.cueNext = 'go';
     const ok = await race({ fin: [W.t, ...(racers[1].t - W.t < 0.6 ? [racers[1].t] : [])], onDone: async () => { const gap = (G[1].real - W.real).toFixed(2); say(`*#${1} ${W.name} *wins`, { sub: `by ${gap}s` }); flash = 0.3; snd.cueNext = 'win' } , after: 1.7, capHold: 1.4 });
+    if (ok) await setView(0, WIDE);
     if (ok && !LIVE && G.length >= 3) { say(`shoutout *${G[0].name}, *${G[1].name} & *${G[2].name}`, { sub: `${when}'s top 3` }); await hold(1.6, { st: null }) }
     if (ok) { say('did you *pick right?', { sub: 'comment your number ↓' }); await hold(1.5, { st: null }) }
   } else if (FORMAT === 'finish') {
@@ -286,7 +287,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     say('watch it from the *start'); flash = 0.9;
     await startRace(LOW); await ffwd(1.2);
     await race({ speed: 1.55, fin: [A.t, B.t], rows: 2, leadCalls: true, slowMul: 0.8, onDone: async () => { say(`*${A.name} by ${list.gap}`, { sub: B.name + ', so close' }); flash = 0.6; snd.cueNext = 'win' }, after: 1.6, capHold: 1.6 });
-    say('who did you *have?', { sub: 'comment ↓' }); await hold(1.2);
+    await setView(0, WIDE); say('who did you *have?', { sub: 'comment ↓' }); await hold(1.2);
   } else if (FORMAT === 'pov') {
     await startRace(LOW); await ffwd(1.2);
     say(`pov: you're *${list.gap}s from *first`); let first = true;
