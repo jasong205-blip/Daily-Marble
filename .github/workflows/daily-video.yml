@@ -1,7 +1,7 @@
-# Every night after midnight (New York), render three TikToks (talking recap, Top 100 with game sounds, daily original),
-# upload them to Supabase Storage (public "daily" bucket) for review at /videos.html, and record captions in data/daily-video.json.
-# A Claude scheduled task then turns it into a TikTok draft in Buffer for approval.
-# Repo secrets needed: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY. Repo variable: SITE_DOMAIN.
+# Every night after midnight (New York), render three TikToks at the same time (talking recap, Pick a marble, Photo finish),
+# then upload them to Supabase Storage (public "daily" bucket) for review at /videos.html and record captions in data/daily-video.json.
+# The three render in parallel jobs, so the whole run takes about as long as the slowest video instead of all three added up.
+# Repo secrets needed: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 name: Daily video
 on:
   schedule:
@@ -14,10 +14,17 @@ on:
         default: ""
 permissions:
   contents: write
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 200
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        video: [recap, pick, finish]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,12 +37,16 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-numpy
           npm i --no-save playwright@1.48.2 @supabase/supabase-js@2.45.4 @fontsource/anton@5.0.8 @fontsource/archivo-black@5.0.8
           npx playwright install --with-deps chromium
-          pip install --quiet kokoro-onnx==0.6.1 soundfile numpy
+          pip install --quiet numpy
+      - name: Narrator voice
+        if: matrix.video == 'recap'
+        run: |
+          pip install --quiet kokoro-onnx==0.6.1 soundfile
           mkdir -p voice && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sSL -o voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
       - name: Build site
         run: python3 build.py
-      - name: "Video 1: talking recap (narrator voice)"
-        continue-on-error: true
+      - name: "Talking recap (narrator voice)"
+        if: matrix.video == 'recap'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -44,8 +55,8 @@ jobs:
           KOKORO_DIR: voice
           VOICE: ${{ vars.VOICE || 'am_adam' }}
         run: node tools/daily-video/render.js
-      - name: "Video 2: Pick a marble"
-        continue-on-error: true
+      - name: "Pick a marble"
+        if: matrix.video == 'pick'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -54,8 +65,8 @@ jobs:
           FORMAT: pick
           OUTN: chase
         run: node tools/daily-video/viral.js
-      - name: "Video 3: Photo finish"
-        continue-on-error: true
+      - name: "Photo finish"
+        if: matrix.video == 'finish'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -64,16 +75,44 @@ jobs:
           FORMAT: finish
           OUTN: original
         run: node tools/daily-video/viral.js
+      - name: Keep the finished video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.video }}
+          path: |
+            out/*.mp4
+            out/*.json
+          if-no-files-found: ignore
+          retention-days: 3
+  upload:
+    needs: render
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: out
+          merge-multiple: true
+      - name: Tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Upload for review
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
           UPLOAD_POST_USER: ${{ secrets.UPLOAD_POST_USER }}
-        run: python3 tools/daily-video/upload.py
+        run: ls -la out; python3 tools/daily-video/upload.py
       - name: Save caption
         run: |
           git config user.name "daily-video-bot"; git config user.email "actions@users.noreply.github.com"
           git add data/daily-video.json 2>/dev/null || true
           git commit -m "Daily video $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase -q || true
           git push || true
