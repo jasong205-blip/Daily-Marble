@@ -504,7 +504,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="setrow"><div>Graphics<small>Low turns off shadows for older phones</small></div><button class="btn sm" id="bQual" style="width:auto">High</button></div>
   <div class="setrow"><div>Phone controls<small>Move and resize the buttons, turn the jump button or swipe-to-jump on or off</small></div><button class="btn sm" id="bCtl" style="width:auto">Customize</button></div>
   <div class="setrow"><div>Sound<small>Impacts, checkpoints and rewards</small></div><button class="btn sm" id="bSnd" style="width:auto">On</button></div>
-  <div class="setrow"><div>Music<small>Chill beats while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
+  <div class="setrow"><div>Music<small>Calm music while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
   <div class="setrow" id="remRow" hidden><div>New track reminder<small id="remNote">A notification when tomorrow's track is live</small></div><button class="btn sm" id="bRem" style="width:auto">Off</button></div>
   <div class="setrow" id="codeRow" hidden><div style="flex:1">Save your progress<small id="codeNote">Get a save code. Enter it on any phone or computer to get your coins, marbles and times back.</small><div id="codeShow"></div><div class="nr"><button class="btn sm dark" id="bCode" style="width:auto">Get my save code</button></div><div class="nr"><input id="codeIn" placeholder="Have a code? XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="16"><button class="btn sm" id="bRestore" style="width:auto">Restore</button></div></div></div>
   <div class="setrow" id="acctRow" hidden><div style="flex:1">Save with email<small id="acctNote">Add your email to keep your coins and marbles if you switch devices or clear your browser.</small><div class="nr"><input id="acctEmail" type="email" placeholder="you@example.com" autocomplete="email"><button class="btn sm dark" id="bAcct" style="width:auto">Save</button></div></div></div>
@@ -2103,8 +2103,16 @@ let musOn=store.get('dm-mus',true),musG=null,musBus=null,musTimer=null,musStep=0
 const MBPM=78,M16=60/MBPM/4;
 const PROG=[[53,57,60,64,67],[52,55,59,62,64],[50,53,57,60,64],[48,52,55,59,62]];/* Fmaj9 Em7 Dm9 Cmaj7 */
 const PENTA=[69,72,74,76,79,81,84];
-function setMusic(v){musOn=v;store.set('dm-mus',v);if(musG)musG.gain.setTargetAtTime(v?.33:0,audio.currentTime,.4);if(v)startMusic()}
+function setMusic(v){musOn=v;store.set('dm-mus',v);if(musG)musG.gain.setTargetAtTime(v?(musTimer==='file'?.42:.33):0,audio.currentTime,.4);if(v)startMusic()}
+/* the soundtrack: "Snow Glide", an original calm loop (site/music). Its 40 s loop repeats seamlessly between 40 s and 80 s of the file.
+   If the file can't load, the older built-in lo-fi music plays instead. */
+const MUS_FILE='music/snow-glide.mp3',MUS_LOOP=[40,80];let musBufP=null;
 function startMusic(){if(!audio||musTimer||!musOn)return;
+  musG=audio.createGain();musG.gain.value=0;musG.gain.setTargetAtTime(.42,audio.currentTime,1.5);musG.connect(audio.destination);musTimer='file';
+  (musBufP=musBufP||fetch(MUS_FILE).then(r=>{if(!r.ok)throw new Error('music');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>audio.decodeAudioData(b,ok,no))))
+    .then(buf=>{if(!musG||musTimer!=='file')return;const s=audio.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=MUS_LOOP[0];s.loopEnd=Math.min(MUS_LOOP[1],buf.duration);s.connect(musG);s.start()})
+    .catch(()=>{musBufP=null;try{musG.disconnect()}catch(e){}musG=null;musTimer=null;startSynth()})}
+function startSynth(){if(!audio||musTimer||!musOn)return;
   musG=audio.createGain();musG.gain.value=0;musG.gain.setTargetAtTime(.33,audio.currentTime,1.2);
   const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.Q.value=.4;musBus=audio.createGain();musBus.connect(lp).connect(musG).connect(audio.destination);
   /* vinyl: a quiet hiss bed */
