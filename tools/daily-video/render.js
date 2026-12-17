@@ -136,7 +136,7 @@ function funFacts(E, day, max) {
   const css = `${AN ? `@font-face{font-family:Anton;src:url(data:font/woff2;base64,${AN}) format('woff2')}` : ''}${AB ? `@font-face{font-family:AB;src:url(data:font/woff2;base64,${AB}) format('woff2')}` : ''}
 #sub2,#hook{position:absolute;left:18px;right:70px;text-align:center;text-transform:uppercase;pointer-events:none}
 #sub2{top:58%;font:400 40px/1.08 Anton,Impact,sans-serif}#hook{top:21%;font:400 52px/1.04 Anton,Impact,sans-serif}
-#sub2 span,#hook span{display:inline-block;margin:0 .13em;-webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000;transform-origin:50% 70%}
+#sub2 span,#hook span{display:inline-block;margin:0 .2em;-webkit-text-stroke:7px #000;paint-order:stroke fill;text-shadow:0 4px 0 #000;transform-origin:50% 70%}
 #sub2 span.y,#hook span.y{color:#ffd23f}#hook small{display:block;font:400 21px AB,'Arial Black',sans-serif;text-transform:none;margin-top:6px;-webkit-text-stroke:5px #000;paint-order:stroke fill}
 #tops,#hud,#done,#menu,#intro,#ctlTip,#touch,#count,.panel{display:none!important}
 /* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}

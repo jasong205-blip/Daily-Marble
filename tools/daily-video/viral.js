@@ -155,7 +155,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 /* only the 3D scene and this video's own overlay: no website banners, notices or buttons ever */body>*:not(#c):not(#ov):not(#tt):not(#v){display:none!important}
 #v{position:fixed;inset:0;pointer-events:none;z-index:50;color:#fff;font-family:AB,'Arial Black',sans-serif}
 #cap{position:absolute;left:18px;right:70px;top:22%;text-align:center;font:400 50px/1.06 AN,Impact,sans-serif;text-transform:uppercase}
-#cap span{display:inline-block;margin:0 .14em;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000;transform-origin:50% 70%}
+#cap span{display:inline-block;margin:0 .2em;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-shadow:0 5px 0 #000;transform-origin:50% 70%}
 #cap span.y{color:#ffd23f}#cap.big{font-size:86px}
 #sub{position:absolute;left:18px;right:70px;top:calc(22% + 6px);text-align:center;font:400 22px/1.2 AB,'Arial Black',sans-serif;-webkit-text-stroke:5px #000;paint-order:stroke fill;opacity:0}
 #st{position:absolute;left:12px;top:118px;display:grid;gap:4px}
