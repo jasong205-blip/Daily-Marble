@@ -17,12 +17,12 @@ main{padding:8px max(16px,4vw) 40px;display:grid;gap:26px}
 .btns .dl{background:var(--ink);color:#fff;border-color:var(--ink)}
 .none{color:var(--soft);font-size:14px;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:14px}
 </style></head><body>
-<header><h1>Daily Marble videos</h1><p>Three new TikToks every night: a talking recap with a narrator, a satisfying Top 100 with game sounds only, and an original that changes each day. Watch them, then download and post the ones you approve. This page isn't linked anywhere.</p></header>
+<header><h1>Daily Marble videos</h1><p>Seven new TikToks a day: three overnight (talking recap, Pick a marble, Photo finish) and four in the daytime (new track at 8 AM, POV or photo finish at noon, every run at once at 4 PM, Pick a marble at 8 PM). "No music" gives the same video with game sounds only, so you can add a trending sound in TikTok. Watch them, then download and post the ones you approve. This page isn't linked anywhere.</p></header>
 <main id="list"><p class="none">Loading&hellip;</p></main>
 <script src="config.js"></script>
 <script>
 {
-const NAMES={recap:'1 · Talking recap (voice)',chase:'2 · Top 100 (game sounds)',original:'3 · Daily original','creative-am':'8 AM · New track flyover','creative-noon':'Noon · Today\'s leader so far','creative-pm':'4 PM · Photo finish so far','creative-eve':'8 PM · Top 10 so far'};
+const NAMES={recap:'Night · Talking recap',chase:'Night · Pick a marble',original:'Night · Photo finish','creative-am':'8 AM · New track','creative-noon':'Noon · POV or photo finish','creative-pm':'4 PM · Every run at once','creative-eve':'8 PM · Pick a marble (today)'};
 const list=document.getElementById('list');
 const base=window.DM_SUPABASE&&window.DM_SUPABASE.url?window.DM_SUPABASE.url+'/storage/v1/object/public/daily/':null;
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
@@ -44,7 +44,7 @@ async function load(){
       c.append(el('p','cap',v.caption||''));
       const b=el('div','btns');const a=el('a','dl','Download');a.href=url;a.download='daily-marble-'+day+'-'+v.mode+'.mp4';
       const cp=el('button',null,'Copy caption');cp.onclick=async()=>{try{await navigator.clipboard.writeText(v.caption||'');cp.textContent='Copied'}catch(e){cp.textContent='Copy failed'}setTimeout(()=>cp.textContent='Copy caption',1500)};
-      b.append(a,cp);c.append(b);row.append(c)}
+      b.append(a);if(v.nomusic){const n=el('a','dl','No music');n.href=v.nomusic;n.download='daily-marble-'+day+'-'+v.mode+'-nomusic.mp4';n.title='Game sounds only: add a trending sound in TikTok';b.append(n)}b.append(cp);c.append(b);row.append(c)}
   }
 }
 load();

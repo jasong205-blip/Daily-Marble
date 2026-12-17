@@ -39,8 +39,31 @@ def beep(f, d):
     n = int(d * sr); t = np.arange(n) / sr
     return np.sin(2 * np.pi * f * t) * np.minimum(1, t / 0.005) * np.exp(-t / (d * 0.6)) * 0.5
 
+def whoosh():
+    n = int(0.45 * sr); t = np.arange(n) / sr; x = rng.standard_normal(n)
+    env = np.sin(np.pi * np.clip(t / 0.45, 0, 1)) ** 2
+    out = np.zeros(n); c = np.concatenate([[0], np.cumsum(x)])
+    for k in range(n):   # a band of noise whose smoothing window shrinks: the pitch rises
+        w = max(2, int(60 - 55 * t[k] / t[-1])); a = max(0, k - w); out[k] = (c[k + 1] - c[a]) / (k + 1 - a)
+    return out / (np.max(np.abs(out)) + 1e-9) * env * 0.8
+
+def hit():
+    n = int(0.9 * sr); t = np.arange(n) / sr
+    return (np.sin(2 * np.pi * (70 - 35 * t) * t) * np.exp(-t / 0.25) + rng.standard_normal(n) * np.exp(-t / 0.04) * 0.4) * 0.95
+
+def win():
+    s = np.zeros(int(0.9 * sr))
+    for k, m in enumerate([72, 76, 79, 84]):
+        f = 440 * 2 ** ((m - 69) / 12); n = int(0.6 * sr); t = np.arange(n) / sr
+        tone = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 2 * f * t)) * np.exp(-t / 0.22) * 0.32
+        i = int(k * 0.07 * sr); s[i:i + n] += tone[:len(s) - i]
+    return s
+
+CUES = {'beep': lambda: beep(880, 0.16), 'go': lambda: beep(1320, 0.3), 'whoosh': whoosh, 'hit': hit, 'win': win}
+
 for i, e in enumerate(ev):
     t0 = i / fps
+    if e.get('cue') in CUES: add(CUES[e['cue']](), t0, 1.0)
     for c in range(min(int(e.get('ev', 0)), 8)):            # many marbles through a gate = a cascade of ticks
         add(click(2600 + rng.uniform(-500, 700)), t0 + rng.uniform(0, 1 / fps), 0.55)
     for c in range(min(int(e.get('fin', 0)), 6)):

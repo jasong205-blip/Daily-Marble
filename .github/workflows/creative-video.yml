@@ -1,7 +1,7 @@
 name: Creative video
-# Four extra TikToks during the day, so there's something to post every ~4 hours:
-#   8 AM  flyover of today's new track      12 PM  today's leader so far (full run)
-#   4 PM  photo finish between #1 and #2    8 PM  today's top 10 racing at once ("hours left")
+# Four extra TikToks during the day (tools/daily-video/viral.js: fast cuts, animated captions, loops):
+#   8 AM  new track just dropped             12 PM  POV chasing first / photo finish (alternate days)
+#   4 PM  every run today at once            8 PM  pick a marble from today's top 6
 # Each one is added to that day's list on /videos.html for review. Nothing is posted automatically.
 on:
   schedule:
@@ -29,13 +29,14 @@ jobs:
         run: |
           S="${{ github.event.inputs.slot }}"
           if [ -z "$S" ]; then case "$(date -u +%H)" in 13|14|15) S=am;; 17|18|19) S=noon;; 21|22|23) S=pm;; *) S=eve;; esac; fi
-          case "$S" in am) F=teaser; L=0; D="";; noon) F=winner; L=1; D=$(TZ=America/New_York date +%F);; pm) F=duel; L=1; D=$(TZ=America/New_York date +%F);; *) F=top10; L=1; D=$(TZ=America/New_York date +%F);; esac
+          D=$(TZ=America/New_York date +%F); L=1; J=$((10#$(TZ=America/New_York date +%j)))
+          case "$S" in am) F=drop;; noon) if [ $((J % 2)) -eq 0 ]; then F=pov; else F=finish; fi;; pm) F=swarm;; *) F=pick;; esac
           echo "SLOT=$S" >> $GITHUB_ENV; echo "FORMAT=$F" >> $GITHUB_ENV; echo "LIVE=$L" >> $GITHUB_ENV; echo "DAY=$D" >> $GITHUB_ENV
       - name: Tools
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install --quiet numpy
-          npm i --no-save playwright@1.48.2 @supabase/supabase-js@2.45.4
+          npm i --no-save playwright@1.48.2 @supabase/supabase-js@2.45.4 @fontsource/anton@5.0.8 @fontsource/archivo-black@5.0.8
           npx playwright install --with-deps chromium
       - name: Build site
         run: python3 build.py
@@ -44,8 +45,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SITE_DOMAIN: dailymarble.net
-          MODE: original
-        run: node tools/daily-video/clips.js
+          OUTN: original
+        run: node tools/daily-video/viral.js
       - name: Upload for review
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

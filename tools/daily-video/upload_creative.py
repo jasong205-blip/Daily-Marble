@@ -22,9 +22,11 @@ if os.path.getsize(p) > 47_000_000:
                     '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', p + '.small.mp4'], check=True); os.replace(p + '.small.mp4', p)
 today = datetime.datetime.now(ZoneInfo('America/New_York')).date().isoformat()
 put(f'{today}/{mode}.mp4', open(p, 'rb').read(), 'video/mp4')
+nm = out + '-nomusic.mp4'; nomusic = None
+if os.path.exists(nm) and os.path.getsize(nm) < 47_000_000: put(f'{today}/{mode}-nomusic.mp4', open(nm, 'rb').read(), 'video/mp4'); nomusic = f'{URL}/storage/v1/object/public/daily/{today}/{mode}-nomusic.mp4'
 man = get(f'{today}/videos.json', {'date': today, 'videos': []})
 man['videos'] = [v for v in man.get('videos', []) if v.get('mode') != mode] + [{'mode': mode, 'title': meta.get('title', ''), 'caption': meta.get('caption', ''),
-    'url': f'{URL}/storage/v1/object/public/daily/{today}/{mode}.mp4'}]
+    'url': f'{URL}/storage/v1/object/public/daily/{today}/{mode}.mp4', **({'nomusic': nomusic} if nomusic else {})}]
 man.setdefault('date', today)
 put(f'{today}/videos.json', json.dumps(man, indent=2).encode(), 'application/json')
 idx = get('index.json', [])
