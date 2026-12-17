@@ -581,7 +581,7 @@ const isHoliday=key=>{const[,m,d]=key.split('-').map(Number);return m===12||(m==
 const FEAT_FROM='2026-12-16';
 /* Day edits, set ahead of time (never change a day once it has started: everyone's runs are on that track).
    layout: a different layout for that day ('b', 'c', …); extra: 'boost' | 'bigjump' | 'guest' | 'none'; herd: 'deer' | 'moose' | null; snowmen/gifts: false to remove. */
-const DAY_EDITS={};
+const DAY_EDITS={'2026-12-17':{layout:'c'}};
 function dayEdit(key){const p=window.__DM_PREVIEW;return p&&p.key===key?p:(DAY_EDITS[key]||{})}
 function applyEdits(f,E){if(!f||!E)return f;
   if(E.extra!==undefined){f.extra=E.extra==='none'?null:E.extra;f.boost=0;f.bigjump=false;f.guest=null;f.guestN=0;
