@@ -5,9 +5,9 @@
   "videos": [
     {
       "mode": "recap",
-      "title": "Every player's best run (with voice)",
-      "caption": "Every player's best run on yesterday's Daily Marble track: 25 players, 154 races, one track. Spirp won with 0:27.655. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying",
-      "pin": "",
+      "title": "Every attempt at once, then the best (with voice)",
+      "caption": "Every attempt on yesterday's Daily Marble track at once, then only the best runs: 25 players, 154 races, one track. Spirp won with 0:27.655. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.",
+      "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
       "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-17/recap.mp4"
     },
     {
@@ -20,8 +20,8 @@
     },
     {
       "mode": "original",
-      "title": "0.02 seconds for P9",
-      "caption": "hmoney vs haley: 0.02 seconds apart for P9 on yesterday's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
+      "title": "0.53 seconds for first place",
+      "caption": "Spirp vs ...: 0.53 seconds apart for first place on yesterday's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
       "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
       "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-17/original.mp4",
       "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-17/original-nomusic.mp4"
