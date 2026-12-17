@@ -186,8 +186,9 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       cap.querySelectorAll('span').forEach((e, i) => { const a = s.ca - i * 0.07 + 0.02; e.style.opacity = a > 0 ? 1 : 0; e.style.transform = `scale(${a > 0 ? 1 + 0.34 * Math.exp(-a * 13) : .6}) rotate(${a > 0 ? -5 * Math.exp(-a * 11) : 0}deg)` });
       sub.style.opacity = s.sub && s.ca > 0.25 ? 1 : 0; sub.style.top = `calc(22% + ${cap.offsetHeight + 8}px)`;
       const st = document.getElementById('st');
-      st.innerHTML = (s.st || []).map(([pos, k, txt]) => `<div><b>${pos}</b><i style="${TH[k]}"></i><span></span></div>`).join('');
-      st.querySelectorAll('span').forEach((e, i) => e.textContent = s.st[i][2]);
+      const sk = JSON.stringify(s.st || []);   /* rebuild only when the order changes: the marble pictures are big */
+      if (sk !== window.__stk) { window.__stk = sk; st.innerHTML = (s.st || []).map(([pos, k, txt]) => `<div><b>${pos}</b><i style="${TH[k]}"></i><span></span></div>`).join('');
+        st.querySelectorAll('span').forEach((e, i) => e.textContent = s.st[i][2]) }
       document.getElementById('clk').textContent = s.clk || '';
       document.getElementById('line').style.opacity = s.line ? 1 : 0;
       document.getElementById('fl').style.opacity = s.fl || 0;
