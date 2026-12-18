@@ -420,6 +420,49 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #intro .gerr:empty{min-height:0;margin:0 0 6px}
 .fnext{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--soft)}.fnext:empty{display:none}
 body.tilt #pSteer{display:none}
+
+/* ---- HUD and controls v2: one type system (Archivo with even-width numbers), one glass surface, sentence case ---- */
+.hc{background:rgba(13,19,34,.56);border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.16)}
+.timer{font-family:Archivo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.015em;font-size:clamp(36px,5vw,54px);text-shadow:0 2px 14px rgba(0,0,0,.32),0 1px 2px rgba(0,0,0,.55)}
+.tsub{font-size:12px;font-weight:700;letter-spacing:0}
+.hk{font-size:11.5px;font-weight:700;letter-spacing:0;text-transform:none;gap:14px;padding:7px 12px;border-radius:999px}
+.hk kbd{min-width:20px;height:20px;border-radius:6px;font:800 10.5px Archivo,sans-serif;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1)}
+.cpchip{font-size:13px;font-weight:800;letter-spacing:0;text-transform:none;padding:6px 14px 6px 10px;border-radius:999px}
+.cpchip .dist{font-family:Archivo,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;color:rgba(255,255,255,.72)}
+#split{font-family:Archivo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums;font-size:17px;letter-spacing:0;padding:7px 16px;border-radius:999px;background:rgba(13,19,34,.72);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.hb{width:40px;height:40px;border-radius:50%}
+.hcoin{border-radius:999px;font-size:14px;padding:5px 12px 5px 8px}
+.mapc{border-radius:16px;padding:8px}
+.spd{border-radius:16px;width:88px;padding:8px 0 7px}
+.spd span{font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;opacity:.72}
+.spd b{font-family:Archivo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums;font-size:30px;line-height:1.1}
+.tp{background:rgba(13,19,34,.46);border:1.5px solid rgba(255,255,255,.3);border-radius:18px;font-weight:800;letter-spacing:.04em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 16px rgba(0,0,0,.14);transition:transform .08s cubic-bezier(.23,1,.32,1),background .08s}
+.tp.on{background:rgba(255,255,255,.3);transform:scale(.96)}
+#touch .tp.brk{letter-spacing:.04em;font-size:12.5px}
+#touch .tp.gas{background:var(--orange);border:0;letter-spacing:.04em;font-size:18px;box-shadow:0 5px 0 var(--orangeD),0 10px 22px rgba(0,0,0,.18)}
+#touch .tp.gas.on{background:#ff6a49;transform:translateY(4px);box-shadow:0 1px 0 var(--orangeD)}
+@keyframes gasHint{50%{transform:scale(1.06);box-shadow:0 5px 0 var(--orangeD),0 0 0 10px rgba(255,74,43,.28)}}
+#touch #pJump.jmp,.tp.jmp{background:rgba(13,19,34,.5);border:1.5px solid rgba(255,255,255,.34);letter-spacing:.06em;box-shadow:0 6px 16px rgba(0,0,0,.14)}
+#touch #pJump.jmp.on,.tp.jmp.on{background:rgba(255,255,255,.32);transform:translateY(2px);box-shadow:none}
+
+/* ---- menu v2: the logo, the day's track as the headline, its map up top, today's numbers in one block ---- */
+.mbrand{display:flex;align-items:center;gap:9px;font:800 15px/1 Archivo,sans-serif;color:var(--ink);margin:0 0 20px;letter-spacing:-.005em}
+.mbrand .mlogo{width:28px;height:28px;flex:none;filter:drop-shadow(0 2px 3px rgba(22,33,58,.18))}
+.mkick{font-size:13px;font-weight:800;color:var(--orangeD);margin:0 0 6px}
+#menu .hd{font-size:clamp(42px,7.4vw,58px);line-height:.94}
+#menu .mtag{font-size:14px;margin:10px 0 16px}
+#menu>.trk{grid-template-columns:112px minmax(0,1fr);gap:16px;padding:12px;border-radius:18px;margin:4px 0 2px;align-items:center;background:var(--paper2)}
+#menu>.trk canvas{width:112px;height:112px;border-radius:12px}
+#menu>.trk #trkName{display:none}
+#menu>.trk small{font-size:13px;line-height:1.45}
+#menu>.trk #trkSub{color:var(--ink);font-weight:800;margin-bottom:2px}
+.today{background:var(--paper2);border-radius:18px;margin:0 0 12px;overflow:hidden}
+.today .champ{background:none;border-radius:0;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.today .tiles{gap:0;margin:0}
+.today .tiles div{background:none;border-radius:0;padding:12px 14px}
+.today .tiles div+div{border-left:1px solid var(--line)}
+.tiles b,.stats b{font-family:Archivo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:19px}
+.live b{font-family:Archivo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
 </style>
 
 </head>
@@ -446,9 +489,9 @@ body.tilt #pSteer{display:none}
   </div>
   <div class="hr">
     <div class="hbtns">
-      <button class="hb hc" id="bCp" aria-label="Back to last checkpoint (R)" title="Back to last checkpoint (R)">&#9873;&#xFE0E;</button>
-      <button class="hb hc" id="bRestart" aria-label="Restart (F)" title="Restart (F)">&#8635;&#xFE0E;</button>
-      <button class="hb hc" id="bMenu" aria-label="Menu (Esc)" title="Menu (Esc)">&#9776;&#xFE0E;</button>
+      <button class="hb hc" id="bCp" aria-label="Back to last checkpoint (R)" title="Back to last checkpoint (R)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg></button>
+      <button class="hb hc" id="bRestart" aria-label="Restart (F)" title="Restart (F)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+      <button class="hb hc" id="bMenu" aria-label="Menu (Esc)" title="Menu (Esc)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
     <div class="hc hcoin"><i class="cn"></i><span id="hCoins">0</span></div>
     <div class="hc mapc"><canvas id="mini" width="256" height="256"></canvas><div class="tsub" id="tLeft">0 m to finish</div></div>
@@ -498,16 +541,20 @@ body.tilt #pSteer{display:none}
 </section>
 
 <section class="panel" id="menu" hidden>
+  <div class="mbrand"><svg class="mlogo" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="lgO" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffb08f"/><stop offset=".45" stop-color="#ff5a36"/><stop offset="1" stop-color="#a8260d"/></radialGradient><clipPath id="lgC"><circle cx="16" cy="16" r="14"/></clipPath></defs><circle cx="16" cy="16" r="14" fill="url(#lgO)"/><g clip-path="url(#lgC)" transform="rotate(-24 16 16)"><rect x="-2" y="13" width="36" height="6.4" fill="#16213a"/><rect x="-2" y="13.8" width="36" height="4.8" fill="#fbf9f5"/><g fill="#16213a"><rect x="0" y="13.8" width="2.4" height="2.4"/><rect x="4.8" y="13.8" width="2.4" height="2.4"/><rect x="9.6" y="13.8" width="2.4" height="2.4"/><rect x="14.4" y="13.8" width="2.4" height="2.4"/><rect x="19.2" y="13.8" width="2.4" height="2.4"/><rect x="24" y="13.8" width="2.4" height="2.4"/><rect x="28.8" y="13.8" width="2.4" height="2.4"/><rect x="2.4" y="16.2" width="2.4" height="2.4"/><rect x="7.2" y="16.2" width="2.4" height="2.4"/><rect x="12" y="16.2" width="2.4" height="2.4"/><rect x="16.8" y="16.2" width="2.4" height="2.4"/><rect x="21.6" y="16.2" width="2.4" height="2.4"/><rect x="26.4" y="16.2" width="2.4" height="2.4"/></g></g><ellipse cx="11" cy="9.5" rx="4.2" ry="2.4" fill="#fff" opacity=".55" transform="rotate(-30 11 9.5)"/></svg><span>Daily Marble</span></div>
+  <div class="mkick" id="mKick">Today's track</div>
   <h1 class="hd" id="hTitle">Let's roll</h1>
   <p class="mtag" id="mTag">A new track every day. Everyone races the same one. Fastest time wins.</p>
-  <div class="meta"><div><span class="lab">Date</span><b id="mDate">--</b></div><div><span class="lab" id="mCountL">New map in</span><b id="mCount">--</b></div><div><span class="lab">Map</span><b id="mNo">#1</b></div><div id="mStreakW" class="stk"><span class="lab" id="mStreakL">Streak</span><b id="mStreak">0</b></div></div>
-  <div class="live" id="live" hidden><i></i><b id="liveN">0</b><span id="liveL">runs today</span></div>
   <button class="btn go" id="bPlay">Race now</button>
   <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
-  <div class="trk"><canvas id="thumb" width="128" height="128" aria-hidden="true"></canvas><div><b id="trkName">Track</b><small id="trkSub">--</small><small id="trkCond">--</small></div></div>
+  <div class="trk"><canvas id="thumb" width="256" height="256" aria-hidden="true"></canvas><div><b id="trkName">Track</b><small id="trkSub">--</small><small id="trkCond">--</small></div></div>
+  <div class="meta"><div><span class="lab">Date</span><b id="mDate">--</b></div><div><span class="lab" id="mCountL">New map in</span><b id="mCount">--</b></div><div><span class="lab">Map</span><b id="mNo">#1</b></div><div id="mStreakW" class="stk"><span class="lab" id="mStreakL">Streak</span><b id="mStreak">0</b></div></div>
+  <div class="live" id="live" hidden><i></i><b id="liveN">0</b><span id="liveL">runs today</span></div>
+  <div class="today">
   <div class="champ" id="mChamp" hidden><div id="mChampT"></div><button class="btn sm" id="bLeader" hidden>Race the leader</button></div>
-  <button class="supT" id="supT" hidden aria-label="See the supporters board"><span class="lab"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Supporters</span><span class="trk"><span id="supTrack"></span></span></button>
   <div class="tiles"><div><b id="sBest">--</b><span>Your best</span></div><div><b id="sRacers">--</b><span>Racers today</span></div><div><b id="sRank">--</b><span>Your rank</span></div></div>
+  </div>
+  <button class="supT" id="supT" hidden aria-label="See the supporters board"><span class="lab"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Supporters</span><span class="trk"><span id="supTrack"></span></span></button>
   <div class="namebox"><label class="lab" for="nameIn" style="color:var(--ink)">Racer name</label><div class="nr"><input id="nameIn" maxlength="16" placeholder="Pick a name" autocomplete="off"><button class="btn sm dark" id="bName" style="width:auto">Save</button></div><p class="pubnote">Your racer name is shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p></div>
   <button class="btn dark pastb" id="bPast">Past races</button>
   <a class="tipb" id="bTip" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Support the game</a>
@@ -2960,9 +3007,9 @@ function tickCountdown(){
   if(dayOff!==0){$('mCount').textContent='Practice';{const f=$('fNext');if(f)f.textContent=''}return}
   const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000),left=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m';$('mCount').textContent=left;{const f=$('fNext');if(f)f.textContent=dayKey===todayKey()?'New track in '+left+'. Same track for everyone.':''}}
 setInterval(tickCountdown,30000);
-function drawThumb(){const c=$('thumb').getContext('2d');c.fillStyle=biome.g2;c.fillRect(0,0,128,128);if(miniBase)c.drawImage(miniBase,0,0,128,128)}
+function drawThumb(){const c=$('thumb').getContext('2d'),W=c.canvas.width;c.fillStyle='#16213a';c.fillRect(0,0,W,W);if(miniBase)c.drawImage(miniBase,0,0,W,W)}
 function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
-  $('hTitle').textContent=today?"Let's roll":'Past race';
+  $('hTitle').textContent=biome.name;$('mKick').textContent=today?'Today\u2019s track':'Past race';
   $('mDate').textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('mNo').textContent='#'+mapNo(d);$('mCountL').textContent=today?'New map in':'Mode';tickCountdown();
   $('trkName').textContent=biome.name;
