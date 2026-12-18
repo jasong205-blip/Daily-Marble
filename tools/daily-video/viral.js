@@ -119,7 +119,12 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   if (FORMAT === 'devlog') { const ids = (DEV.skins && DEV.skins.length ? DEV.skins : ['cosmos', 'heartbeat', 'storm', 'fishbowl']).filter(id => CAT.some(c => c.id === id)).slice(0, 7);
     /* the day's new marbles race each other on the current track (every video ends with a winner) */
     const sims = simRace(Math.min(6, Math.max(2, ids.length)));
-    G = ids.slice(0, sims.length).map((id, k) => { const c = CAT.find(x => x.id === id) || {}; return Object.assign(sims[k], { skin: id, name: (c.name || id).slice(0, 16), myst: c.myst, gold: false, tagAlways: false, cname: (c.name || id).split(' ')[0].slice(0, 9).toUpperCase() }) }).sort((a, c) => a.t - c.t) }
+    G = ids.slice(0, sims.length).map((id, k) => { const c = CAT.find(x => x.id === id) || {}; return Object.assign(sims[k], { skin: id, name: (c.name || id).slice(0, 16), myst: c.myst, gold: false, tagAlways: false, cname: (c.name || id).split(' ')[0].slice(0, 9).toUpperCase() }) }).sort((a, c) => a.t - c.t);
+    /* cards and starting grid in a shuffled order (never winner-first), side by side across the start like a real grid */
+    const ord = G.map((g, k) => k); for (let k = ord.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [ord[k], ord[j]] = [ord[j], ord[k]] }
+    G.forEach((g, k) => g.num = ord[k] + 1);
+    const d0 = G[0].d, hx = d0[30] - d0[0], hz = d0[32] - d0[2], hl = Math.hypot(hx, hz) || 1, px = -hz / hl, pz = hx / hl;
+    G.forEach(g => { const o = (g.num - 1 - (G.length - 1) / 2) * 1.7; for (let i = 0; i < 40 && i * 3 < g.d.length; i++) { const w = Math.cos(i / 39 * Math.PI / 2); g.d[i * 3] += px * o * w; g.d[i * 3 + 2] += pz * o * w } }) }
   const dayN = Math.floor((new Date(DAY + 'T12:00:00') - new Date(DEVSTART + 'T12:00:00')) / 864e5) + 1;
 
   /* ---------- who is in the video ---------- */
@@ -229,7 +234,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   await p.evaluate(([racers, site, lineup]) => {
     const th = s => window.__dm.thumb(s) || '', thg = g => g.paint ? `background:radial-gradient(circle at 34% 30%,#ffffffd0 0 9%,${g.paint} 36%,${g.paint} 62%,#00000070 100%)` : th(g.skin), LU = racers.map((g, k) => Object.assign({ num: k + 1 }, g)).sort((a, c) => a.num - c.num);
     const d = document.createElement('div'); d.id = 'v';
-    d.innerHTML = `<div id="url">${site}</div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line">${lineup ? LU.map(g => `<div style="border-color:${g.col || 'rgba(255,255,255,.18)'};background:${g.col ? g.col + '30' : ''}"><i style="${thg(g)}"></i><b style="${g.col ? 'color:' + g.col : ''}">${g.cname || g.num || ''}</b><span></span>${g.wins ? `<small>&#9733; ${g.wins}</small>` : ''}</div>`).join('') : ''}</div><div id="fl"></div><div id="bub"><b></b><span></span></div>`;
+    d.innerHTML = `<div id="url">${site}</div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line" style="${LU.length < 6 ? `grid-template-columns:repeat(${LU.length},minmax(0,1fr));left:${(6 - LU.length) * 50 / 6}%;right:${(6 - LU.length) * 50 / 6}%` : ''}">${lineup ? LU.map(g => `<div style="border-color:${g.col || 'rgba(255,255,255,.18)'};background:${g.col ? g.col + '30' : ''}"><i style="${thg(g)}"></i><b style="${g.col ? 'color:' + g.col : ''}">${g.cname || g.num || ''}</b><span></span>${g.wins ? `<small>&#9733; ${g.wins}</small>` : ''}</div>`).join('') : ''}</div><div id="fl"></div><div id="bub"><b></b><span></span></div>`;
     document.body.append(d);
     if (lineup) d.querySelectorAll('#line div').forEach((el, k) => { const g = LU[k], same = g.cname && (g.name || '').toUpperCase().startsWith(g.cname); if (same) { el.classList.add('one'); el.querySelector('b').textContent = g.name } else el.querySelector('span').textContent = g.name });
     if (window.__reply) { d.querySelector('#bub b').textContent = window.__reply.user ? 'Reply to @' + window.__reply.user + '\'s comment' : 'Reply to a comment'; d.querySelector('#bub span').textContent = window.__reply.text }
@@ -377,10 +382,10 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await startRace(lineV); await p.evaluate(() => window.__adv(16));
     if (!(await opening(1.0))) return finish();
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
-    await ffwd(1.15); say(`today: *${DEV.text}`); await setView(0, Object.assign({}, lineV, { noTags: false }));
+    await ffwd(1.15); say(`today: *${DEV.text}`); await setView(0, lineV);
     snd.cueNext = 'go';
     const [A, B] = PW;
-    const ok = await race({ cam: PACKCAM, finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2, onDone: async () => {
+    const ok = await race({ cam: Object.assign({}, PACKCAM, { noTags: true }), finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9, noTags: true }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2, onDone: async () => {
       say(`*${A.name} wins`, { big: true, sub: `follow for day ${dayN + 1}` }); flash = 0.3; snd.cueNext = 'win' }, after: 1.6 });
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'reply') {
