@@ -105,13 +105,14 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const n = 6, prof = [...Array(n)].map(() => ({ ph: rnd() * 6.283, w: 2 + rnd() * 3, amp: 0.02 + rnd() * 0.025, lp: rnd() * 6.283, lw: 60 + rnd() * 50 }));
     const fac = (q, u) => 1 + q.amp * Math.sin(u * q.w * 6.283 + q.ph);
     const I = prof.map(q => { let a = 0; const N = 2000; for (let k = 0; k < N; k++) a += (total / N) / fac(q, (k + 0.5) / N); return a });
-    const T0 = total / 44, m = 0.02 + rnd() * 0.12, order = [...Array(n).keys()].sort(() => rnd() - 0.5), target = [];
+    const T0 = total / 44, m = 0.05 + rnd() * 0.12, order = [...Array(n).keys()].sort(() => rnd() - 0.5), target = [];
     order.forEach((k, r) => target[k] = T0 + (r === 0 ? 0 : m + (r - 1) * (0.08 + rnd() * 0.14)));
     return prof.map((q, k) => { const base = I[k] / target[k], d = []; let sd = 0, t = 0, next = 0;
-      while (sd < total) { if (t >= next - 1e-9) { const w = at(sd), lane = 2.6 * Math.sin(sd / q.lw + q.lp) * Math.min(1, sd / 40); d.push(w[0] + w[3] * lane, w[2] + 1, w[1] + w[4] * lane); next += 0.1 }
-        sd += base * fac(q, sd / total) * 0.02; t += 0.02 }
+      /* sampled 30 times a second, so the finish order on screen is exactly the order of the times */
+      let tf = 0; while (sd < total) { if (t >= next - 1e-9) { const w = at(Math.min(sd, total)), lane = 2.6 * Math.sin(sd / q.lw + q.lp) * Math.min(1, sd / 40); d.push(w[0] + w[3] * lane, w[2] + 1, w[1] + w[4] * lane); next += 1 / 30 }
+        const v = base * fac(q, sd / total); if (sd + v * 0.005 >= total && !tf) tf = t + (total - sd) / v; sd += v * 0.005; t += 0.005 }
       const w = at(total); d.push(w[0], w[2] + 1, w[1]);
-      return { d, rate: 10, t: (d.length / 3 - 1) / 10, skin: 'silver', name: '', real: target[k] } }) };
+      return { d, rate: 30, t: (d.length / 3 - 1) / 30, skin: 'silver', name: '', real: tf || t } }) };
   if (SIM) G = simRace().sort((a, c) => a.t - c.t);
   const shuffledEmoji = () => { const o = COLORS.map(c => c[2]); for (let k = o.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [o[k], o[j]] = [o[j], o[k]] } return o.join('') };
   const CAT = await p.evaluate(() => window.__dm.catalog());
