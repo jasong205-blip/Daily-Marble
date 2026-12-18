@@ -245,7 +245,8 @@ function funFacts(E, day, max) {
       document.querySelectorAll('#bTop .cd').forEach((c, i) => c.classList.toggle('on', allOn || !!done[i])) }, [fmt(Math.min(T, lead)), st.done, ph, sec < TITLE_S, sinceTop > 2]);
     { const c = capAt(sec); await p.evaluate(([c, hook, showHook, hookAge]) => { const s2 = document.getElementById('sub2'), hk = document.getElementById('hook');
         if (showHook) { if (!hk.dataset.on) { hk.dataset.on = 1; hk.innerHTML = hook[0] + '<small></small>'; hk.querySelector('small').textContent = hook[1] } hk.style.opacity = 1;
-          hk.querySelectorAll('span').forEach((e, i) => { const a = hookAge - i * 0.08; e.style.opacity = a > 0 ? 1 : 0; e.style.transform = `scale(${a > 0 ? 1 + 0.34 * Math.exp(-a * 13) : .6})` }) } else hk.style.opacity = 0;
+          { const n0 = hk.querySelector('span'), N = +(n0.dataset.n || (n0.dataset.n = n0.textContent.replace(/[^0-9]/g, '') || 0)); if (N > 0) n0.textContent = Math.round(N * (0.3 + 0.7 * Math.min(1, hookAge / 1.1))).toLocaleString('en-US') }
+          hk.querySelectorAll('span').forEach((e, i) => { const a = hookAge + 0.6 - i * 0.08; e.style.opacity = a > 0 ? 1 : 0; e.style.transform = `scale(${a > 0 ? 1 + 0.34 * Math.exp(-a * 13) : .6})` }) } else hk.style.opacity = 0;
         if (!c) { s2.innerHTML = ''; s2.dataset.k = ''; return }
         if (s2.dataset.k !== c.key) { s2.dataset.k = c.key; s2.innerHTML = ''; for (const w of c.words) { const e = document.createElement('span'); e.textContent = w.replace(/[.,]$/, ''); if (/^[A-Z][a-z]/.test(w) && w.length > 2 || /\d/.test(w)) e.className = 'y'; s2.append(e) } }
         s2.querySelectorAll('span').forEach((e, i) => { const a = c.age - i * 0.06 + 0.02; e.style.opacity = a > 0 ? 1 : 0; e.style.transform = `scale(${a > 0 ? 1 + 0.28 * Math.exp(-a * 14) : .7})` }) },

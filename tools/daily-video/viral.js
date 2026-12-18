@@ -57,7 +57,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
       const c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 100 }); if (c.error) throw c.error; rows = c.data }
     G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map(r => ({
-      d: r.ghost.d.slice(), rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: cleanName(r.name || 'Racer').slice(0, 14) || 'Racer', real: r.best_t }));
+      d: r.ghost.d.slice(), rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: ((n) => /[a-z0-9]/i.test(n) ? n : 'Racer')(cleanName(r.name || 'Racer').slice(0, 14)), real: r.best_t }));
     G.sort((a, b) => a.real - b.real);
     /* "Racer" twice reads as a bug: number the unnamed ones */
     { let n = 0; const dup = G.filter(g => /^racer$/i.test(g.name)).length > 1; if (dup) G.forEach(g => { if (/^racer$/i.test(g.name)) g.name = 'Racer ' + (++n) }) }
@@ -134,7 +134,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
         for (let st = 2; st < n; st++) { let lead = -1, lv = -1e9; for (const k of ix) { const v = st < series[k].length ? series[k][st] : 1e6 - cand[k].t; if (v > lv) { lv = v; lead = k } }
           if (lead === cur) held++; else { cur = lead; held = 0 } if (held === 1 && cur !== last) { if (last >= 0) lc++; last = cur } }
         const ts = ix.map(k => cand[k].real).sort((a, c) => a - c), gp = ts[1] - ts[0];
-        return Math.min(lc, 4) + (gp < 0.3 ? 2 : 0) + (gp < 0.1 ? 1 : 0) - ix[0] * 0.12 - (ts[ts.length - 1] - ts[0] > 6 ? 1 : 0) };
+        return Math.min(lc, 4) + (gp < 0.3 ? 2 : 0) + (gp < 0.1 ? 1 : 0) - ix[0] * 0.12 - Math.max(0, ts[ts.length - 1] - ts[0] - 1.5) * 0.6 };   /* a tight pack keeps more marbles in shot */
       let bestIx = null, bs = -1e9; const nn = Math.min(6, cand.length);
       for (let s0 = 0; s0 + nn <= cand.length && s0 <= 10; s0++) { const ix = [...Array(nn).keys()].map(k => s0 + k), sc = scoreSet(ix); if (sc > bs) { bs = sc; bestIx = ix } }
       list = bestIx.map(k => cand[k]);
@@ -148,7 +148,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     tags = list.map(g => SIM ? g.cname : g.name);
     const gp = list.length > 1 ? list[1].real - list[0].real : 9, emo = shuffledEmoji(), payoff = gp < 0.1 ? ' Photo Finish!' : gp < 0.3 ? ' Close Finish!' : '';
     list.gap = gp.toFixed(2);
-    title = `${trk.name} Marble Race ${emo} ${SIM ? 'New track!' : 'Pick your color!'}${payoff}`;
+    /* three colour races a day, three different titles */
+    title = SIM ? `Day ${trk.map} New Track Marble Race ${emo}${payoff}` : LIVE ? `Which color wins? ${emo} Today's real runs${payoff}` : `${trk.name} Marble Race ${emo} Pick your color!${payoff}`;
     caption = SIM ? `First race on today's brand new Daily Marble track (${trk.km} km${trk.shortcuts ? ', ' + trk.shortcuts + '+ shortcuts' : ''}). Pick a color before the gate drops 🏁 then race it yourself, free in your browser. #marblerace #pickacolor #satisfying #marblerun #dailymarble`
       : `Pick a color before the gate drops 🏁 6 real players' runs from ${when}'s Daily Marble track${gp < 0.3 ? ', decided by ' + list.gap + 's' : ''}. Comment your color 👇 #marblerace #pickacolor #satisfying #marblerun #dailymarble`;
   } else if (FORMAT === 'finish') {
@@ -307,7 +308,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
         let v = views[k++ % views.length]; for (let g = 0; g < views.length && !okView(v, T); g++) v = views[k++ % views.length];
         const tgt = v === MAP || v === PACK ? 0 : (rnd() < 0.75 || r.length < 2 ? lead : r[1]);
         await setView(o.follow != null ? o.follow : tgt, v); nextCut = sec + (v === MAP || v === WIDE ? 2.0 : 2.3) + rnd() * 0.9 }
-      if (o.finishSide && slow && !o._fs) { o._fs = true; await setView(r[0], FINV) }
+      if (o.finishSide && slow && !o._fs) { o._fs = true; await setView(r[0], o.finCam || FINV) }
       if (o.steady === false && T >= slowA - 1.2 && !called) { called = true; await setView(o.follow != null ? o.follow : lead, o.finishView || FINV); if (o.onFinal) await o.onFinal() }
       if (cap && sec - capAt / FPS > (o.capHold || 2.2) && !o.keepCap) hush();
       const st2 = await frame(slow ? speed / FPS / 3 * (o.slowMul || 1) : speed / FPS, { st: o.rows === 0 ? null : st, clk: clockAt(T), cue, line: false });
@@ -332,7 +333,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await ffwd(1.15); say('*go', { big: true }); await setView(0, Object.assign({}, lineV, { noTags: false }));
     snd.cueNext = 'go';
     const [A, B] = PW, close = B && B.t - A.t < 0.6;
-    const ok = await race({ cam: PACKCAM, finishSide: close, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
+    const ok = await race({ cam: PACKCAM, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
       say(`*${A.cname} wins`, { big: true, col: A.paint, sub: (A.name ? A.name + ' · ' : '') + `by ${list.gap}s · did you pick it?` }); flash = 0.3; snd.cueNext = 'win' }, after: 1.6 });
     result = { color: A.cname, by: +list.gap };
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
