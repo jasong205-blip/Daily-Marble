@@ -1,5 +1,5 @@
 """Game sounds for the satisfying chase video, made from the frame events chase.js records:
-   a pop for the first three finishers and a start beep (no checkpoint clicks).
+   a pop for the first three finishers and a start beep (no checkpoint clicks, no rolling hum).
    usage: python3 sfx.py events.json out.wav"""
 import json, sys, wave, numpy as np
 ev = json.load(open(sys.argv[1])); sr = 44100; fps = 30; N = int(len(ev) / fps * sr) + sr
@@ -10,15 +10,7 @@ def add(sig, at, g=1.0):
     if i < 0 or i >= N: return
     j = min(N, i + len(sig)); out[i:j] += sig[:j - i] * g
 
-# rolling: a soft low rumble that follows the marble's speed ('v', m/s, per frame) when the video records it
-vs = np.array([float(e.get('v', 0) or 0) for e in ev])
-if vs.any():
-    env = np.interp(np.arange(N) / sr, np.arange(len(vs)) / fps, np.clip(vs / 55, 0, 1.2)) if len(vs) > 1 else np.zeros(N)
-    noise = rng.standard_normal(N); k = int(sr / 180)                    # brown-ish noise, low-passed by a moving average
-    rum = np.convolve(np.cumsum(noise) - np.convolve(np.cumsum(noise), np.ones(4000) / 4000, 'same'), np.ones(k) / k, 'same')
-    rum = rum / (np.max(np.abs(rum)) + 1e-9)
-    t = np.arange(N) / sr; rum += 0.25 * np.sin(2 * np.pi * (38 + 0.9 * np.interp(t, np.arange(len(vs)) / fps, vs)) * t)
-    out += rum * env * 0.16
+# no rolling hum. It was a tone that followed the marble's speed, and it warbled into a "gobbling" voice-like sound. Like the game, only real events make sound.
 
 def thud():
     n = int(0.35 * sr); t = np.arange(n) / sr
@@ -75,6 +67,6 @@ for i, e in enumerate(ev):
         add(beep(880, 0.18), t0, 0.8)
 
 fade = int(0.8 * sr); out[-fade:] *= np.linspace(1, 0, fade)
-out = out / (np.max(np.abs(out)) + 1e-9) * 0.89
+pk = np.max(np.abs(out)); out = out * (0.89 / pk if pk > 0.89 else 1.0)   # only ever turned down, never pumped up
 w = wave.open(sys.argv[2], 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
 print('sfx ok', round(N / sr, 1), 's')

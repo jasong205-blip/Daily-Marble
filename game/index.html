@@ -2253,7 +2253,7 @@ function physics(dt){
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=trees.get((ix+a)+','+(iz+b));if(!L)continue;
     for(const t of L){if(pos.y>t.y+t.h||t.broken)continue;const dx=pos.x-t.x,dz=pos.z-t.z,d=Math.hypot(dx,dz),m=t.r+R;
       if(t.cane!==undefined&&d<m){t.broken=1;const z0=new THREE.Matrix4().makeScale(0,0,0);CANES.IP.setMatrixAt(t.cane,z0);CANES.IH.setMatrixAt(t.cane,z0);CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;vel.x*=.45;vel.z*=.45;SFX.thud();burst(t.x,t.y+1.4,t.z,['#e0122a','#ffffff'],30,6);toast('Snap!','#ff8fa0');stats.canes=(stats.canes||0)+1;evAdd('cane');continue}
-      if(d<m&&d>1e-4){const nx=dx/d,nz=dz/d;pos.x=t.x+nx*m;pos.z=t.z+nz*m;const vn=vel.x*nx+vel.z*nz;if(vn<0){if(vn<-2)bump(t,t.kind||'tree');vel.x-=nx*vn*1.5;vel.z-=nz*vn*1.5;vel.multiplyScalar(.75);SFX.thud()}}}}
+      if(d<m&&d>1e-4){const nx=dx/d,nz=dz/d;pos.x=t.x+nx*m;pos.z=t.z+nz*m;const vn=vel.x*nx+vel.z*nz;if(vn<0){if(vn<-2){bump(t,t.kind||'tree');SFX.thud(-vn)}vel.x-=nx*vn*1.5;vel.z-=nz*vn*1.5;vel.multiplyScalar(.75)}}}}
   const vh=Math.hypot(vel.x,vel.z);if(state==='run'){stats.km=(stats.km||0)+vh*dt/1000;if(vh*3.6>(stats.top||0))stats.top=vh*3.6;if(vh*3.6>runTop)runTop=vh*3.6}
   if(vh>.01){tmp.set(vel.z,0,-vel.x).normalize();marble.quaternion.premultiply(qtmp.setFromAxisAngle(tmp,vh*dt/R))}
   wetT=inWater?wetT+dt:0;if(inWater&&!wasWet){SFX.splash();puff(16,'#ffffff');evAdd('splash')}wasWet=inWater;
@@ -2304,6 +2304,7 @@ function hiss(t0,d,o={}){if(!audio)return;const{vol=.2,freq=900,q=1,type='bandpa
   const g=audio.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0006,t0+d);s.connect(f).connect(g).connect(master);s.start(t0);s.stop(t0+d+.05)}
 const N=(n)=>440*2**((n-69)/12);
 function arp(notes,t0,step,o){notes.forEach((n,i)=>tone(N(n),t0+i*step,o.d||.35,o))}
+let thudAt=-1;
 const SFX={
   count(){tone(N(69),now(),.16,{type:'square',vol:.06})},
   go(){const t=now();tone(N(81),t,.4,{type:'square',vol:.07});tone(N(88),t,.4,{type:'triangle',vol:.08})},
@@ -2314,7 +2315,7 @@ const SFX={
   land(v){const t=now(),k=Math.min(1,v/16);tone(2300+Math.random()*500,t,.07,{type:'triangle',vol:.05+.08*k});tone(1500,t+.01,.09,{type:'sine',vol:.04+.05*k});hiss(t,.16,{freq:260,vol:.1+.22*k});tone(75,t,.16,{vol:.08+.18*k,slide:.6})},
   launch(){const t=now();hiss(t,.5,{freq:600,sweep:5,vol:.12,q:.7});tone(330,t,.4,{type:'sawtooth',vol:.05,slide:2.5})},
   whoosh(){const t=now();hiss(t,.7,{freq:1200,sweep:3,vol:.14,q:.9});tone(520,t,.5,{type:'triangle',vol:.06,slide:2})},
-  thud(){const t=now();tone(2000+Math.random()*400,t,.06,{type:'triangle',vol:.1});tone(95,t,.28,{vol:.32,slide:.5});hiss(t,.14,{freq:340,vol:.28})},
+  thud(v){const t=now();if(t-thudAt<.22)return;thudAt=t;const k=v==null?1:Math.max(.25,Math.min(1,v/14));tone(110+Math.random()*20,t,.22,{vol:.26*k,slide:.55,attack:.004});tone(62,t,.3,{vol:.2*k,slide:.7,attack:.008});hiss(t,.09,{freq:420,q:.8,vol:.12*k,type:'lowpass'})},
   splash(){const t=now();hiss(t,.7,{freq:1400,q:.4,vol:.3,sweep:.4});hiss(t+.05,.4,{freq:3000,type:'highpass',vol:.08})},
   coin(){const t=now();arp([88,93],t,.07,{type:'square',vol:.06,d:.22})},
   first(){const t=now();arp([60,64,67,72],t,.09,{type:'triangle',vol:.12,d:.5})},
