@@ -522,6 +522,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="setrow"><div>Sound<small>Impacts, checkpoints and rewards</small></div><button class="btn sm" id="bSnd" style="width:auto">On</button></div>
   <div class="setrow"><div>Music<small>Calm music while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
   <div class="setrow" id="remRow" hidden><div>New track reminder<small id="remNote">A notification when tomorrow's track is live</small></div><button class="btn sm" id="bRem" style="width:auto">Off</button></div>
+  <div class="setrow" id="gRow" hidden><div style="flex:1">Save with Google<small id="gNote">Sign in once and your coins, marbles and times follow you to any phone or computer.</small><div class="nr"><button class="btn sm dark" id="bGoogle" style="width:auto">Sign in with Google</button></div></div></div>
   <div class="setrow" id="codeRow" hidden><div style="flex:1">Save your progress<small id="codeNote">Get a save code. Enter it on any phone or computer to get your coins, marbles and times back.</small><div id="codeShow"></div><div class="nr"><button class="btn sm dark" id="bCode" style="width:auto">Get my save code</button></div><div class="nr"><input id="codeIn" placeholder="Have a code? XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="16"><button class="btn sm" id="bRestore" style="width:auto">Restore</button></div></div></div>
   <div class="setrow" id="acctRow" hidden><div style="flex:1">Save with email<small id="acctNote">Add your email to keep your coins and marbles if you switch devices or clear your browser.</small><div class="nr"><input id="acctEmail" type="email" placeholder="you@example.com" autocomplete="email"><button class="btn sm dark" id="bAcct" style="width:auto">Save</button></div></div></div>
   <div class="setrow"><div>Gameplay stats<small>Anonymous counts like races finished or trees hit, used for the daily stats and videos. Your times and the leaderboard work either way.</small></div><button class="btn sm" id="bStats" style="width:auto">On</button></div>
@@ -2434,7 +2435,17 @@ let db=null,usr=null,myId=null,lbDocs=new Map(),lbState='local',postNote='',wq=P
    coin pickups and stats live on the server, so balances can't be edited in the browser. */
 async function supaBackend(){
   const cfg=window.DM_SUPABASE,sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true}});
-  let{data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  let{data:{session}}=await sb.auth.getSession();
+  /* Save with Google: an anonymous player links Google to this account. If that Google account already has progress
+     (signed in on another browser), sign in to it instead and merge this browser's progress into it with a save code. */
+  {const step=store.get('dm-gstep','');let q;try{q=new URLSearchParams(location.search.slice(1)+'&'+location.hash.slice(1))}catch(e){q=new URLSearchParams()}
+   const err=(q.get('error_code')||'')+' '+(q.get('error_description')||q.get('error')||''),clean=()=>{try{history.replaceState(null,'',location.pathname)}catch(e){}};
+   if(step&&/\S/.test(err)){clean();if(step==='link'&&/already|exists/i.test(err)){store.set('dm-gstep','signin');const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(!r.error)return new Promise(()=>{})}
+     store.set('dm-gstep','');store.set('dm-gmerge','');setTimeout(()=>toast('Google sign-in didn\u2019t finish. Try again in Settings.','#ffb0b0'),2500)}
+   else if(step&&session&&!session.user.is_anonymous){clean();const code=store.get('dm-gmerge','');store.set('dm-gstep','');store.set('dm-gmerge','');
+     if(step==='signin'&&code){try{await sb.rpc('restore_save_code',{p_code:code})}catch(e){}store.set('dm-hascode',false)}
+     setTimeout(()=>toast(step==='signin'?'Signed in with Google. Welcome back!':'Saved to your Google account','#7dffa8'),2500)}}
+  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   const uid=session.user.id,today=()=>todayKey(),call=async(fn,args)=>{const{data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data};
   let pending=null,lastName=null;
   const claimDaily=async()=>{try{const got=await call('claim_daily');if(got>0){addCoins(got);coinToast('+'+got+' coins for finishing today\'s race')}}catch(_){}};
@@ -2504,7 +2515,18 @@ function renderLeagues(){const tabs=$('lgTabs'),box=$('lgBox');if(!NET){tabs.hid
     $('bLgLeave').onclick=async()=>{if($('bLgLeave').dataset.sure!=='1'){$('bLgLeave').dataset.sure='1';$('bLgLeave').textContent='Tap again to leave';return}try{await NET.call('leave_league',{p_code:L.code});lgSel='all';store.set('dm-lg','all');await loadLeagues()}catch(e){$('lgMsg').textContent='Could not leave right now.'}}}}
 
 /* ---------- save code: get your progress back on any device ---------- */
-function renderCodeRow(){$('codeRow').hidden=!NET;$('bCode').textContent=store.get('dm-hascode',false)?'Get a new save code':'Get my save code'}
+const googleOn=()=>!!(window.DM_SUPABASE&&window.DM_SUPABASE.google);
+async function renderGoogleRow(){const row=$('gRow');row.hidden=!(NET&&googleOn());if(row.hidden)return;
+  try{const{data}=await NET.sb.auth.getUser(),u=data&&data.user,g=u&&(u.identities||[]).some(i=>i.provider==='google');
+    $('bGoogle').hidden=!!g;$('gNote').textContent=g?'Saved to Google'+(u.email?' ('+u.email+')':'')+'. Sign in with Google on any other phone or computer to play as you.':'Sign in once and your coins, marbles and times follow you to any phone or computer.'}catch(e){}}
+async function googleSave(){if(!NET||!googleOn())return;const sb=NET.sb,to=location.origin+location.pathname;$('bGoogle').disabled=true;track('google_save');
+  try{const{data}=await sb.auth.getUser(),u=data&&data.user;
+    if(!u||u.is_anonymous){try{store.set('dm-gmerge',await NET.call('make_save_code'))}catch(e){}store.set('dm-gstep','link');const r=await sb.auth.linkIdentity({provider:'google',options:{redirectTo:to}});if(r.error)throw r.error;return}
+    store.set('dm-gstep','signin');const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:to}});if(r.error)throw r.error}
+  catch(e){store.set('dm-gstep','');$('gNote').textContent='Google sign-in isn\u2019t available right now. Try again later, or use a save code below.';$('bGoogle').disabled=false}}
+$('bGoogle').onclick=googleSave;
+if(googleOn()){$('saveHint').querySelector('span').textContent='Sign in with Google so your coins and marbles follow you to any phone or computer.';$('bSaveHint').textContent='Save with Google'}
+function renderCodeRow(){renderGoogleRow();$('codeRow').hidden=!NET;$('bCode').textContent=store.get('dm-hascode',false)?'Get a new save code':'Get my save code'}
 async function makeCode(out){try{const c=await NET.call('make_save_code');store.set('dm-hascode',true);track('save_code');renderCodeRow();
     out.innerHTML=`<span class="code">${c}</span><small>Screenshot this or write it down. Enter it in Settings on any device to get everything back. Getting a new code replaces this one.</small>`}
   catch(e){out.textContent='Could not make a code right now. Try again later.'}}
@@ -2988,7 +3010,7 @@ const back=()=>show(state==='done'?'done':'menu');
 $('bPast').onclick=$('fPast').onclick=()=>{renderPast();show('past')};$('bPastBack').onclick=back;
 $('fHow').onclick=$('pHow').onclick=()=>show('how');$('bHowBack').onclick=back;
 $('fSet').onclick=$('pSet').onclick=()=>{refreshMenu();show('settings')};
-$('bSaveHint').onclick=()=>{store.set('dm-savehint',true);$('saveHint').hidden=true;refreshMenu();show('settings');setTimeout(()=>{const r=$('codeRow');if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid #ffd23f';setTimeout(()=>r.style.outline='',2500)}},250)};$('bSetBack').onclick=back;
+$('bSaveHint').onclick=()=>{store.set('dm-savehint',true);$('saveHint').hidden=true;refreshMenu();if(googleOn()){googleSave();return}show('settings');setTimeout(()=>{const r=$('codeRow');if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid #ffd23f';setTimeout(()=>r.style.outline='',2500)}},250)};$('bSetBack').onclick=back;
 $('fBoard').onclick=()=>$('bBoard').onclick();
 $('bName').onclick=saveName;$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();e.target.blur()}});
 $('pastList').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;dayOff=+b.dataset.off;loadDay();show('menu')});
