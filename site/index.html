@@ -6,8 +6,10 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Daily Marble"><meta name="twitter:description" content="A new marble racing track every day. How fast can you roll?"><meta name="twitter:image" content="https://dailymarble.net/og.jpg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Daily Marble"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23c9d1da'/%3E%3Cstop offset='1' stop-color='%23363c45'/%3E%3C/radialGradient%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://dailymarble.net/"><meta property="og:site_name" content="Daily Marble"><meta property="og:image:alt" content="A marble on a snowy 3D race track in Daily Marble">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Daily Marble","url":"https://dailymarble.net/","image":"https://dailymarble.net/og.jpg","description":"A free 3D marble racing game in your browser with a new track every day. Everyone races the same track: daily leaderboard, ghost races, hidden shortcuts, coins and marble skins.","genre":["Racing","Arcade"],"gamePlatform":["Web browser","Desktop","Mobile"],"operatingSystem":"Any (web browser)","applicationCategory":"Game","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>html,body{margin:0;padding:0}</style>
-<title>Daily Marble</title>
+<title>Daily Marble: a new 3D marble race every day</title>
 <meta name="claude:search" content="Daily Marble is a 3D marble racing game in the browser. Each day brings a new compact, twisty racetrack (snowy winter-wonderland maps with reindeer crossings, snowmen and presents to bowl over through the holidays) (a tight circuit, switchbacks or a flowing loop) with checkpoint gates, hidden shortcuts (faint dirt trails and rock slabs that jump you across tight bends), launch rocks and boulders, plus optional chill lo-fi background music, hidden coins to find off the road, a Pixel Studio to paint your own marble, and a coin shop of marble skins (sports balls, planets, fun designs and limited seasonal holiday drops) and contrails, some earned through challenges and some from mystery boxes; take corners too fast and you slide, so pick your line or cut across the grass. A live daily leaderboard shows runs today and the top 10, lets you race anyone's ghost, and the day's top three times are gold, silver and bronze. The menu is a cream card with a big race button, a new-map countdown, a track card and your racer name. Phones get automatic throttle with steer, brake and jump buttons. Similar to daily racing games like Swervle.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2539,6 +2541,8 @@ async function supaBackend(){
   netExtras();
   /* back from Stripe: the coins can land a few seconds after the page loads, so check again */
   if(location.search.includes('paid=1'))[3000,7000,15000].forEach(ms=>setTimeout(()=>NET.profile().then(applyProfile).catch(()=>{}),ms));
+  /* embedded: checkout ran in another tab, so look for the coins when the player comes back to this one */
+  {let framed=true;try{framed=window.top!==window.self}catch(e){}if(framed)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.get('dm-paybase',null)!=null)[1500,6000,15000].forEach(ms=>setTimeout(()=>NET.profile().then(applyProfile).catch(()=>{}),ms))})}
   return[dbx,usrx]}
 function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(window.DM_SUPABASE&&window.DM_SUPABASE.email);const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned);{const sk=byId(store.get('dm-skin','silver')),tr=byId(store.get('dm-trail','t-none'));if(sk&&has(sk)&&sk.id!==skinId){skinId=sk.id;applySkin()}if(tr&&has(tr)&&tr.id!==trailId){trailId=tr.id;applySkin()}}}
   if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
@@ -2584,7 +2588,9 @@ function renderLeagues(){const tabs=$('lgTabs'),box=$('lgBox');if(!NET){tabs.hid
     $('bLgLeave').onclick=async()=>{if($('bLgLeave').dataset.sure!=='1'){$('bLgLeave').dataset.sure='1';$('bLgLeave').textContent='Tap again to leave';return}try{await NET.call('leave_league',{p_code:L.code});lgSel='all';store.set('dm-lg','all');await loadLeagues()}catch(e){$('lgMsg').textContent='Could not leave right now.'}}}}
 
 /* ---------- save code: get your progress back on any device ---------- */
-const googleOn=()=>!!(window.DM_SUPABASE&&window.DM_SUPABASE.google);
+/* inside another site's frame (itch.io and other game sites) Google sign-in and Stripe Checkout refuse to load, so they open in a new tab or step aside */
+const EMBED=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+const googleOn=()=>!EMBED&&!!(window.DM_SUPABASE&&window.DM_SUPABASE.google);
 async function renderGoogleRow(){const row=$('gRow');row.hidden=!(NET&&googleOn());if(row.hidden)return;
   try{const{data}=await NET.sb.auth.getUser(),u=data&&data.user,g=u&&(u.identities||[]).some(i=>i.provider==='google');
     $('bGoogle').hidden=!!g;$('gNote').textContent=g?'Saved to Google'+(u.email?' ('+u.email+')':'')+'. Sign in with Google on any other phone or computer to play as you.':'Sign in once and your coins, marbles and times follow you to any phone or computer.'}catch(e){}}
@@ -2832,7 +2838,7 @@ function setupTip(){const b=$('bTip');if(!b)return;if(!/^https:\/\/(buy|donate)\
   $('bSupBoard').onclick=openSup;$('supT').onclick=openSup;$('bSupBack').onclick=()=>show('menu');
   try{const q=new URLSearchParams(location.search);if(q.get('thanks')==='1'){const ban=document.createElement('div');ban.id='beatBan';ban.textContent='Thank you for supporting Daily Marble!';ban.onclick=()=>ban.remove();document.body.append(ban);
     const u=new URL(location.href);u.searchParams.delete('thanks');history.replaceState(null,'',u.pathname+u.search+u.hash);track('tip_thanks')}}catch(e){}}
-const GAME_URL=/^https?:/.test(location.protocol)&&!/localhost|127\.0\.0\.1/.test(location.host)?(location.origin+location.pathname.replace(/[^/]*$/,'')).replace(/\/$/,''):'https://dailymarble.net';
+const GAME_URL=/^https?:/.test(location.protocol)&&/(^|\.)dailymarble\.net$|\.github\.io$/.test(location.hostname)?(location.origin+location.pathname.replace(/[^/]*$/,'')).replace(/\/$/,''):'https://dailymarble.net';
 const SQ={p:'\u{1F7EA}',g:'\u{1F7E9}',y:'\u{1F7E8}',r:'\u{1F7E5}',n:'\u{2B1C}'};
 function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';return}
   const lab=refSec?'vs '+(isMe(refSec.who)?'your best':'the leader')+' by section':prevSplits?'vs your best by section':'sections';
@@ -3043,7 +3049,7 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
     if(NET){const id=sheet.id;sheet={wait:1};renderShop();
       const done=r=>{if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
       const fail=e=>{sheet=null;renderShop();toastShop((e&&e.message)||'That didn’t go through. Try again.')};
-      if(id.startsWith('pack-')){track('pack_click');store.set('dm-paybase',coins);NET.checkout(id).then(r=>{if(r&&r.url)location.href=r.url;else fail()}).catch(fail)}
+      if(id.startsWith('pack-')){track('pack_click');store.set('dm-paybase',coins);const tab=EMBED?window.open('','_blank'):null;NET.checkout(id).then(r=>{if(r&&r.url){if(tab){tab.location.href=r.url;sheet=null;renderShop();toastShop('Checkout opened in a new tab. Your coins arrive when you come back.')}else location.href=r.url}else{if(tab)tab.close();fail()}}).catch(e=>{if(tab)tab.close();fail(e)})}
       else if(id.startsWith('box-'))NET.openBox(id.slice(4)).then(r=>{done(r);track('box_open');stats.boxes=(stats.boxes||0)+1;sheet={reveal:r.item,spinning:true,dup:r.dup};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.reveal===r.item){sheet.spinning=false;SFX.reveal(byId(r.item).myst);if(r.dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}).catch(fail);
       else NET.buy(id).then(r=>{done(r);track('buy_item');equip(id);sheet=null;SFX.buy();renderShop()}).catch(fail);
       return}

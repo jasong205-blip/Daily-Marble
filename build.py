@@ -15,12 +15,17 @@ out=f"""<!doctype html>
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Daily Marble"><meta name="twitter:description" content="A new marble racing track every day. How fast can you roll?"><meta name="twitter:image" content="https://dailymarble.net/og.jpg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Daily Marble"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="{fav}">
+<link rel="canonical" href="https://dailymarble.net/"><meta property="og:site_name" content="Daily Marble"><meta property="og:image:alt" content="A marble on a snowy 3D race track in Daily Marble">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"VideoGame","name":"Daily Marble","url":"https://dailymarble.net/","image":"https://dailymarble.net/og.jpg","description":"A free 3D marble racing game in your browser with a new track every day. Everyone races the same track: daily leaderboard, ghost races, hidden shortcuts, coins and marble skins.","genre":["Racing","Arcade"],"gamePlatform":["Web browser","Desktop","Mobile"],"operatingSystem":"Any (web browser)","applicationCategory":"Game","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}}</script>
 <style>html,body{{margin:0;padding:0}}</style>
 {head}</head>
 <body>
 {body}
 </body></html>
 """
+out=out.replace('<title>Daily Marble</title>','<title>Daily Marble: a new 3D marble race every day</title>',1)
 os.makedirs('site',exist_ok=True);open('site/index.html','w').write(out)
+open('site/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://dailymarble.net/sitemap.xml\n')
+open('site/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://dailymarble.net/{u}</loc><changefreq>{c}</changefreq></url>\n' for u,c in (('','daily'),('terms.html','yearly'),('privacy.html','yearly'),('refunds.html','yearly')))+'</urlset>\n')
 if not os.path.exists('site/config.js'):open('site/config.js','w').write("/* Filled in once the Supabase project exists: window.DM_SUPABASE={url:'https://xxxx.supabase.co',key:'sb_publishable_...'} */\nwindow.DM_SUPABASE=null;\n")
 print('built',len(out))
