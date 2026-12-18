@@ -1,6 +1,51 @@
 {
-  "_about": "One line per day for the 'Day X of building a game until it goes viral' video (tools/daily-video/viral.js FORMAT=devlog). Day 1 is 2026-12-11. skins: marbles to show off (game ids); empty = the day's top racers.",
-  "2026-12-16": { "text": "pick-a-marble videos, a supporters board and 7 new legendary marbles", "skins": ["fishbowl", "storm", "heartbeat", "kaleido", "glitch", "cosmos", "liquidgold"] },
-  "2026-12-17": { "text": "7 legendary marbles that glow, pulse and move", "skins": ["cosmos", "heartbeat", "storm", "fishbowl", "glitch", "kaleido", "liquidgold"] },
-  "2026-12-18": { "text": "every map now hides shortcuts it doesn't tell you about", "skins": [] }
+ "_about": "One line per day for the 'Day X of building a game until it goes viral' video (tools/daily-video/viral.js FORMAT=devlog). Day 1 is 2026-12-11. skins: marbles to show off (game ids); empty = the day's top racers.",
+ "2026-12-16": {
+  "text": "pick-a-marble videos, a supporters board and 7 new legendary marbles",
+  "skins": [
+   "fishbowl",
+   "storm",
+   "heartbeat",
+   "kaleido",
+   "glitch",
+   "cosmos",
+   "liquidgold"
+  ]
+ },
+ "2026-12-17": {
+  "text": "7 legendary marbles that glow, pulse and move",
+  "skins": [
+   "cosmos",
+   "heartbeat",
+   "storm",
+   "fishbowl",
+   "glitch",
+   "kaleido",
+   "liquidgold"
+  ]
+ },
+ "2026-12-18": {
+  "text": "every map now hides shortcuts it doesn't tell you about",
+  "skins": []
+ },
+ "2026-12-19": {
+  "text": "Save with Google and a cleaner look for the whole game",
+  "skins": [
+   "kaleido",
+   "glitch",
+   "liquidgold",
+   "cosmos",
+   "storm",
+   "fishbowl"
+  ]
+ },
+ "2026-12-20": {
+  "text": "the Color Cup: every pick-a-color race counts",
+  "skins": [
+   "heartbeat",
+   "cosmos",
+   "kaleido",
+   "storm"
+  ]
+ }
 }
