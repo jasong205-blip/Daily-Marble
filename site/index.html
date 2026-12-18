@@ -378,6 +378,8 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .about details{border-top:1px solid var(--line);padding:8px 0}.about summary{font-weight:800;font-size:14px;cursor:pointer}.about details p{margin:6px 0 2px;color:var(--soft)}
 .about .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--navy);border-bottom:1px solid var(--line);margin:10px 0 4px}
 .about .facts div{padding:6px 0}.about .facts b{display:block;font-size:13px;font-weight:900;color:var(--navy)}.about .facts span{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.otp{font:700 22px/1 "JetBrains Mono",ui-monospace,monospace!important;letter-spacing:.3em;text-align:center}.otp::placeholder{letter-spacing:.04em;font:600 15px Archivo,sans-serif}
+.otpl{display:flex;justify-content:space-between;gap:10px;margin-top:8px}.otpl .lnk:disabled{opacity:.5;cursor:default}
 </style>
 
 </head>
@@ -583,8 +585,11 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="setrow"><div>Music<small>Calm music while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
   <div class="setrow" id="remRow" hidden><div>New track reminder<small id="remNote">A notification when tomorrow's track is live</small></div><button class="btn sm" id="bRem" style="width:auto">Off</button></div>
   <div class="setrow" id="gRow" hidden><div style="flex:1">Save with Google<small id="gNote">Sign in once and your coins, marbles and times follow you to any phone or computer.</small><div class="nr"><button class="btn sm dark" id="bGoogle" style="width:auto">Sign in with Google</button></div></div></div>
+  <div class="setrow" id="acctRow" hidden><div style="flex:1">Save or sign in with email<small id="acctNote">We'll email you a code. No password, no link to click.</small>
+    <div class="nr" id="acctStep1"><input id="acctEmail" type="email" inputmode="email" placeholder="you@example.com" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="send"><button class="btn sm dark" id="bAcct" style="width:auto">Send code</button></div>
+    <div id="acctStep2" hidden><div class="nr"><input id="acctCode" class="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" placeholder="Code" enterkeyhint="done" aria-label="Code from your email"><button class="btn sm go" id="bAcctVerify" style="width:auto">Verify</button></div>
+      <div class="otpl"><button class="lnk" id="bAcctResend">Resend code</button><button class="lnk" id="bAcctBack">Use a different email</button></div></div></div></div>
   <div class="setrow" id="codeRow" hidden><div style="flex:1">Save your progress<small id="codeNote">Get a save code. Enter it on any phone or computer to get your coins, marbles and times back.</small><div id="codeShow"></div><div class="nr"><button class="btn sm dark" id="bCode" style="width:auto">Get my save code</button></div><div class="nr"><input id="codeIn" placeholder="Have a code? XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="16"><button class="btn sm" id="bRestore" style="width:auto">Restore</button></div></div></div>
-  <div class="setrow" id="acctRow" hidden><div style="flex:1">Save with email<small id="acctNote">Add your email to keep your coins and marbles if you switch devices or clear your browser.</small><div class="nr"><input id="acctEmail" type="email" placeholder="you@example.com" autocomplete="email"><button class="btn sm dark" id="bAcct" style="width:auto">Save</button></div></div></div>
   <div class="setrow"><div>Gameplay stats<small>Anonymous counts like races finished or trees hit, used for the daily stats and videos. Your times and the leaderboard work either way.</small></div><button class="btn sm" id="bStats" style="width:auto">On</button></div>
   <button class="btn dark" id="bSetBack" style="margin-top:14px">Back</button>
 </section>
@@ -2505,6 +2510,7 @@ async function supaBackend(){
    else if(step&&session&&!session.user.is_anonymous){clean();const code=store.get('dm-gmerge','');store.set('dm-gstep','');store.set('dm-gmerge','');
      if(step==='signin'&&code){try{await sb.rpc('restore_save_code',{p_code:code})}catch(e){}store.set('dm-hascode',false)}
      setTimeout(()=>toast(step==='signin'?'Signed in with Google. Welcome back!':'Saved to your Google account','#7dffa8'),2500)}}
+  if(store.get('dm-welcome','')){store.set('dm-welcome','');if(session&&!session.user.is_anonymous)setTimeout(()=>toast('Signed in. Welcome back!','#7dffa8'),2500)}
   if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   const uid=session.user.id,today=()=>todayKey(),call=async(fn,args)=>{const{data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data};
   let pending=null,lastName=null;
@@ -2531,7 +2537,7 @@ async function supaBackend(){
   /* back from Stripe: the coins can land a few seconds after the page loads, so check again */
   if(location.search.includes('paid=1'))[3000,7000,15000].forEach(ms=>setTimeout(()=>NET.profile().then(applyProfile).catch(()=>{}),ms));
   return[dbx,usrx]}
-function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(window.DM_SUPABASE&&window.DM_SUPABASE.email);const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned);{const sk=byId(store.get('dm-skin','silver')),tr=byId(store.get('dm-trail','t-none'));if(sk&&has(sk)&&sk.id!==skinId){skinId=sk.id;applySkin()}if(tr&&has(tr)&&tr.id!==trailId){trailId=tr.id;applySkin()}}}
+function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(window.DM_SUPABASE&&window.DM_SUPABASE.email);const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'. Sign in with this email on any other phone or computer to play as you.';$('acctStep1').hidden=$('acctStep2').hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned);{const sk=byId(store.get('dm-skin','silver')),tr=byId(store.get('dm-trail','t-none'));if(sk&&has(sk)&&sk.id!==skinId){skinId=sk.id;applySkin()}if(tr&&has(tr)&&tr.id!==trailId){trailId=tr.id;applySkin()}}}
   if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
   if(typeof p.pixels==='string'&&p.pixels.length===PXW*PXH*7)pxData=p.pixels.match(/.{7}/g);
   renderCoins();if(!$('shop').hidden)renderShop();
@@ -2575,7 +2581,7 @@ function renderLeagues(){const tabs=$('lgTabs'),box=$('lgBox');if(!NET){tabs.hid
     $('bLgLeave').onclick=async()=>{if($('bLgLeave').dataset.sure!=='1'){$('bLgLeave').dataset.sure='1';$('bLgLeave').textContent='Tap again to leave';return}try{await NET.call('leave_league',{p_code:L.code});lgSel='all';store.set('dm-lg','all');await loadLeagues()}catch(e){$('lgMsg').textContent='Could not leave right now.'}}}}
 
 /* ---------- save code: get your progress back on any device ---------- */
-const googleOn=()=>!!(window.DM_SUPABASE&&window.DM_SUPABASE.google);
+const googleOn=()=>!!(window.DM_SUPABASE&&window.DM_SUPABASE.google),emailOn=()=>!!(window.DM_SUPABASE&&window.DM_SUPABASE.email);
 async function renderGoogleRow(){const row=$('gRow');row.hidden=!(NET&&googleOn());if(row.hidden)return;
   try{const{data}=await NET.sb.auth.getUser(),u=data&&data.user,g=u&&(u.identities||[]).some(i=>i.provider==='google');
     $('bGoogle').hidden=!!g;$('gNote').textContent=g?'Saved to Google'+(u.email?' ('+u.email+')':'')+'. Sign in with Google on any other phone or computer to play as you.':'Sign in once and your coins, marbles and times follow you to any phone or computer.'}catch(e){}}
@@ -2585,7 +2591,8 @@ async function googleSave(){if(!NET||!googleOn())return;const sb=NET.sb,to=locat
     store.set('dm-gstep','signin');const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:to}});if(r.error)throw r.error}
   catch(e){store.set('dm-gstep','');$('gNote').textContent='Google sign-in isn\u2019t available right now. Try again later, or use a save code below.';$('bGoogle').disabled=false}}
 $('bGoogle').onclick=googleSave;
-if(googleOn()){$('saveHint').querySelector('span').textContent='Sign in with Google so your coins and marbles follow you to any phone or computer.';$('bSaveHint').textContent='Save with Google'}
+if(emailOn()){$('saveHint').querySelector('span').textContent='Add your email (we send a code, no password) so your coins and marbles follow you to any phone or computer.';$('bSaveHint').textContent='Save my progress'}
+else if(googleOn()){$('saveHint').querySelector('span').textContent='Sign in with Google so your coins and marbles follow you to any phone or computer.';$('bSaveHint').textContent='Save with Google'}
 function renderCodeRow(){renderGoogleRow();$('codeRow').hidden=!NET;$('bCode').textContent=store.get('dm-hascode',false)?'Get a new save code':'Get my save code'}
 async function makeCode(out){try{const c=await NET.call('make_save_code');store.set('dm-hascode',true);track('save_code');renderCodeRow();
     out.innerHTML=`<span class="code">${c}</span><small>Screenshot this or write it down. Enter it in Settings on any device to get everything back. Getting a new code replaces this one.</small>`}
@@ -3058,19 +3065,50 @@ for(const id of ['lbList'])$(id).addEventListener('click',e=>{if(e.target.closes
 const k0=()=>todayKey();
 $('bSnd').onclick=()=>{ensureAudio();setSound(!sndOn);refreshMenu()};
 $('bMus').onclick=()=>{ensureAudio();setMusic(!musOn);refreshMenu()};
-/* website only: turn the anonymous player into a saved account, or sign back in on another device */
-$('bAcct').onclick=async()=>{const em=$('acctEmail').value.trim();if(!NET||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('acctNote').textContent='Enter a valid email.';return}
-  $('bAcct').disabled=true;try{const r=await NET.sb.auth.updateUser({email:em},{emailRedirectTo:location.origin});
-    if(r.error){const r2=await NET.sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false,emailRedirectTo:location.origin}});if(r2.error)throw r2.error;$('acctNote').textContent='That email already has an account. We sent a sign-in link to it: open it on this device.'}
-    else $('acctNote').textContent='Check your email and tap the link to confirm. Your progress is then saved to it.'}
-  catch(e){$('acctNote').textContent='Could not send the email right now. Try again later.'}$('bAcct').disabled=false};
+/* website only: save this player's progress to an email, or sign back in on another device, with a one-time code.
+   The code is in the email's subject and at the top of the body (no link), so phones offer it above the keyboard
+   (autocomplete="one-time-code"). New email: it's attached to this anonymous account (type email_change).
+   Email that already has an account: sign in to it, then merge this browser's progress into it with a save code. */
+const otpLen=()=>(window.DM_SUPABASE&&window.DM_SUPABASE.otpLength)||6;
+let otp=store.get('dm-otp',null);if(otp&&!(Date.now()-otp.at<15*60e3))otp=null;
+const acctSay=t=>{$('acctNote').textContent=t};
+function otpUi(focus){const on=!!otp;$('acctStep1').hidden=on;$('acctStep2').hidden=!on;
+  if(on){acctSay('We sent a code to '+otp.email+'. Enter it here. On a phone, tap the code above your keyboard.');if(focus)setTimeout(()=>{try{$('acctCode').focus()}catch(e){}},50)}}
+let otpCool=0,otpCoolT=0;
+function otpCooldown(){otpCool=60;clearInterval(otpCoolT);const b=$('bAcctResend');const t=()=>{b.disabled=otpCool>0;b.textContent=otpCool>0?'Resend in '+otpCool+'s':'Resend code';if(otpCool--<=0)clearInterval(otpCoolT)};t();otpCoolT=setInterval(t,1000)}
+async function otpSend(em,resend){const sb=NET.sb;let mode=resend?otp.mode:'link',merge=resend?otp.merge:'';
+  if(resend&&mode==='link'){const r=await sb.auth.resend({type:'email_change',email:em});if(r.error)throw r.error}
+  else{if(!resend){const{data}=await sb.auth.getUser(),u=data&&data.user;
+      if(u&&u.is_anonymous){const r=await sb.auth.updateUser({email:em});if(r.error){if(!/already|exist|registered/i.test(r.error.message||'')&&r.error.code!=='email_exists')throw r.error;mode='signin'}}else mode='signin'}
+    if(mode==='signin'){if(!resend){try{merge=await NET.call('make_save_code')}catch(e){}}
+      const r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false}});if(r.error)throw r.error}}
+  otp={email:em,mode,merge,at:Date.now()};store.set('dm-otp',otp);$('acctCode').value='';otpUi(true);otpCooldown();track('email_code_'+mode)}
+async function otpVerify(){const code=$('acctCode').value.replace(/\D/g,'');if(!otp)return;if(code.length<6){acctSay('Enter the code from the email.');return}
+  const vb=$('bAcctVerify');if(vb.disabled)return;vb.disabled=true;
+  try{const r=await NET.sb.auth.verifyOtp({email:otp.email,token:code,type:otp.mode==='link'?'email_change':'email'});
+    if(r.error){acctSay(/expired|invalid|token/i.test(r.error.message||'')?'That code didn\u2019t work. Check the newest email from Daily Marble, or tap Resend code.':'Couldn\u2019t check the code right now. Try again in a moment.');return}
+    const o=otp;otp=null;store.set('dm-otp',null);track('email_'+o.mode);
+    if(o.mode==='signin'){if(o.merge){try{await NET.call('restore_save_code',{p_code:o.merge})}catch(e){}store.set('dm-hascode',false)}store.set('dm-welcome','email');location.reload();return}
+    $('acctStep1').hidden=$('acctStep2').hidden=true;acctSay('Saved to '+o.email+'. Sign in with this email on any other phone or computer to play as you.');toast('Saved to your email','#7dffa8')}
+  catch(e){acctSay('Couldn\u2019t check the code right now. Try again in a moment.')}finally{vb.disabled=false}}
+$('bAcct').onclick=async()=>{const em=$('acctEmail').value.trim().toLowerCase();if(!NET||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){acctSay('Enter a valid email.');return}
+  $('bAcct').disabled=true;acctSay('Sending your code\u2026');
+  try{await otpSend(em,false)}catch(e){acctSay(/rate|seconds|too many/i.test((e&&e.message)||'')?'Too many codes asked for. Wait a minute and try again.':'Couldn\u2019t send the email right now. Try again later.')}
+  $('bAcct').disabled=false};
+$('acctEmail').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bAcct').click()}});
+$('acctCode').addEventListener('input',()=>{const el=$('acctCode'),d=el.value.replace(/\D/g,'').slice(0,10);if(el.value!==d)el.value=d;if(d.length===otpLen())otpVerify()});
+$('acctCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();otpVerify()}});
+$('bAcctVerify').onclick=otpVerify;
+$('bAcctResend').onclick=async()=>{if(!otp||!NET)return;try{await otpSend(otp.email,true);acctSay('New code sent to '+otp.email+'. Use the newest one.')}catch(e){acctSay('Couldn\u2019t send the email right now. Try again in a minute.')}};
+$('bAcctBack').onclick=()=>{otp=null;store.set('dm-otp',null);otpUi();acctSay('We\u2019ll email you a code. No password, no link to click.');setTimeout(()=>{try{$('acctEmail').focus()}catch(e){}},50)};
+if(otp){$('acctEmail').value=otp.email;otpUi(false)}
 $('bGhost').onclick=()=>{ghostOn=!ghostOn;store.set('dm-ghostOn',ghostOn);refreshMenu()};
 $('bQual').onclick=()=>{quality=quality==='high'?'low':'high';store.set('dm-q',quality);setPR();resize();loadDay()};
 const back=()=>show(state==='done'?'done':'menu');
 $('bPast').onclick=$('fPast').onclick=()=>{renderPast();show('past')};$('bPastBack').onclick=back;
 $('fHow').onclick=$('pHow').onclick=()=>show('how');$('bHowBack').onclick=back;$('fAbout').onclick=()=>show('about');$('bAboutBack').onclick=back;
 $('fSet').onclick=$('pSet').onclick=()=>{refreshMenu();show('settings')};
-$('bSaveHint').onclick=()=>{store.set('dm-savehint',true);$('saveHint').hidden=true;refreshMenu();if(googleOn()){googleSave();return}show('settings');setTimeout(()=>{const r=$('codeRow');if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid #ffd23f';setTimeout(()=>r.style.outline='',2500)}},250)};$('bSetBack').onclick=back;
+$('bSaveHint').onclick=()=>{store.set('dm-savehint',true);$('saveHint').hidden=true;refreshMenu();if(googleOn()&&!emailOn()){googleSave();return}show('settings');setTimeout(()=>{const r=$(emailOn()&&NET?'acctRow':'codeRow');if(emailOn()&&NET)try{$(otp?'acctCode':'acctEmail').focus({preventScroll:true})}catch(e){}if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid #ffd23f';setTimeout(()=>r.style.outline='',2500)}},250)};$('bSetBack').onclick=back;
 $('fBoard').onclick=()=>$('bBoard').onclick();
 $('bName').onclick=saveName;$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();e.target.blur()}});
 $('pastList').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;dayOff=+b.dataset.off;loadDay();show('menu')});

@@ -39,7 +39,19 @@ values to send Claude are the two marked "safe to share".
    - Variable: `SITE_DOMAIN` = your domain.
 3. Every night the **Daily video** workflow renders "every race from yesterday", uploads it, and writes the caption to `data/daily-video.json`. A Claude scheduled task then makes a **draft** TikTok post in Buffer for you to approve. Nothing posts without you.
 
-## 5. Google Search (one time)
+## 5. Save with email (sign-in codes, no links)
+Players type their email in **Settings → Save or sign in with email**, get an email whose subject is
+"123456 is your Daily Marble code", and tap the code above their keyboard (iPhone, iPad and most Android keyboards offer it automatically).
+1. **Email sending.** Supabase's built-in sender only emails your own team, a couple of times an hour, so players would get nothing.
+   Make a free account at resend.com, add and verify `dailymarble.net` (it gives you DNS records to add at Namecheap), and create an API key.
+   In Supabase: **Authentication → Emails → SMTP Settings → Enable custom SMTP**: host `smtp.resend.com`, port `465`, user `resend`,
+   password = the Resend API key (type it there yourself), sender `codes@dailymarble.net`, sender name `Daily Marble`.
+   Then **Authentication → Rate Limits**: raise "emails sent per hour" to about 100.
+2. **Code emails.** Supabase → your avatar → **Account → Access Tokens → Generate new token**. In GitHub: **Settings → Secrets and variables → Actions → New repository secret** `SUPABASE_ACCESS_TOKEN` = that token.
+   Then **Actions → Email templates → Run workflow**. It sets the subject and body (code only, no link), 6-digit codes, 15-minute expiry. Run it again any time the files in `supabase/email-templates/` change.
+3. **Turn it on in the game:** in `site/config.js` add `email:true` (next to `google:true`) and push. Then try it on your phone with your own email.
+
+## 6. Google Search (one time)
 1. Go to search.google.com/search-console, **Add property → Domain**, type `dailymarble.net`.
 2. Google shows a TXT record. At Namecheap: **Domain List → Manage → Advanced DNS → Add New Record → TXT**, host `@`, paste the value, save. Back in Search Console press **Verify** (DNS can take up to an hour).
 3. **Sitemaps** → enter `sitemap.xml` → **Submit**.
