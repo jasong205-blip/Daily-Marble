@@ -11,6 +11,25 @@ def put(path, data, ctype):
 def load(name):
     try: return json.load(open(os.path.join(OUT, name)))
     except Exception: return None
+
+def get(path, default):
+    try:
+        with urllib.request.urlopen(f'{URL}/storage/v1/object/public/daily/{path}?t={datetime.datetime.now().timestamp()}', timeout=30) as r: return json.loads(r.read())
+    except Exception: return default
+
+def color_cup(meta, day, mode):
+    """Color Cup: one win for the winning colour of every pick-a-colour race (each race counted once)."""
+    res = (meta or {}).get('result')
+    if not res or not res.get('color'): return
+    cup = get('color-cup.json', {'races': 0, 'wins': {}, 'seen': []})
+    key = f'{day}/{mode}'
+    if key in cup.get('seen', []): return
+    cup['races'] = cup.get('races', 0) + 1
+    cup.setdefault('wins', {})[res['color']] = cup['wins'].get(res['color'], 0) + 1
+    cup['seen'] = (cup.get('seen', []) + [key])[-400:]
+    cup['last'] = {'day': day, 'mode': mode, 'color': res['color'], 'by': res.get('by')}
+    put('color-cup.json', json.dumps(cup, indent=1).encode(), 'application/json')
+    print('color cup', res['color'], cup['wins'])
 recap, chase, original = load('daily.json'), load('chase.json'), load('original.json')
 day = next((j['date'] for j in (recap, chase) if j and j.get('date')), None)
 if not day and original and original.get('date'):
@@ -43,6 +62,8 @@ idx = [post] + [d for d in idx if d != post]
 put('index.json', json.dumps(idx[:60]).encode(), 'application/json')
 os.makedirs('data', exist_ok=True)
 json.dump({'date': post, 'race_day': day, 'posted': False, 'videos': vids}, open('data/daily-video.json', 'w'), indent=2)
+try: color_cup(chase, post, 'chase')
+except Exception as e: print('color cup not updated', e)
 print('post date', post, len(vids), 'videos')
 
 # Optional: send each video to your TikTok drafts through Upload-Post (https://upload-post.com, paid plan needed for TikTok).

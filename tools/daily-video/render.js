@@ -197,6 +197,8 @@ function funFacts(E, day, max) {
     void cycle; void o; }
   const PACKCAM = { mode: null, focus: 1, back: 26, up: 24, look: 18 };
   await p.evaluate(g => window.__dm.broadcast(g, { view: { focus: 1, back: 26, up: 24, look: 18, mode: null } }), crowd);
+  /* no empty road at the start: the very first frame already has every marble on screen, launching off the line */
+  const T0 = 0.5; await p.evaluate(t => window.__dm.bcSeek(t), T0);
 
   const tmp = path.join(OUT, 'race.part.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg', '-i', '-', '-vf', 'format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-maxrate', '6M', '-bufsize', '12M', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', '30', tmp]);
@@ -229,7 +231,7 @@ function funFacts(E, day, max) {
     const T = Math.max(0, st.t), sec = f / FPS; lastT = st.t;
     const decel = (prevLs - st.ls) * (slow ? 90 : 30); prevLs = st.ls;
     sfxTrack.push({ v: st.t > 0 && !st.done[0] ? st.ls : 0, ev: st.ev - (sfxTrack.ev || 0), fin: st.fin - (sfxTrack.fin || 0), t: st.t, crash: st.t > 0.5 && decel > 28 ? Math.round(decel) : 0 }); sfxTrack.ev = st.ev; sfxTrack.fin = st.fin;
-    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt && sec >= voiceUntil) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead + 1.2 + slowF / FPS) { cues.push([v, sec]); fillAt = sec + v.d + 1.4; voiceUntil = sec + v.d + 0.6 } fi++ }
+    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt && sec >= voiceUntil) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead - T0 + slowF / FPS) { cues.push([v, sec]); fillAt = sec + v.d + 1.4; voiceUntil = sec + v.d + 0.6 } fi++ }
     while (shots.length && sec >= shots[0][0]) { const [, idx, v] = shots.shift(); await p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i }, v)), [idx, v]);
       const cv = idx ? callout[idx] : (!leadCalled && callouts ? backToLead : null);
       if (cv && leadAt < 0 && callouts < 3 && sec >= voiceUntil && T + cv.d < lead - 2) { cues.push([cv, sec + 0.15]); voiceUntil = sec + cv.d + 0.8; fillAt = Math.max(fillAt, voiceUntil); if (idx) callouts++; else leadCalled = true } }
@@ -257,7 +259,8 @@ function funFacts(E, day, max) {
 
   /* ---------- sound: lo-fi music, lowered under the narrator ---------- */
   const dur = f / FPS, wav = path.join(OUT, 'music.wav');
-  execFileSync('python3', [path.join(__dirname, 'music.py'), wav, String(Math.ceil(dur + 1))]);
+  /* a real track when tools/daily-video/music has any (kept low under the narrator), else the generated one */
+  try { execFileSync('python3', [path.join(__dirname, 'track.py'), wav, String(Math.ceil(dur + 1)), String(hday % 100000), 'recap'], { stdio: 'inherit' }) } catch (e) { execFileSync('python3', [path.join(__dirname, 'music.py'), wav, String(Math.ceil(dur + 1))]) }
   const args = ['-y', '-loglevel', 'error', '-i', tmp, '-i', wav], parts = [], mix = [];
   const sfxEv = path.join(OUT, 'recap-events.json'), sfxWav = path.join(OUT, 'recap-sfx.wav');
   fs.writeFileSync(sfxEv, JSON.stringify(sfxTrack)); execFileSync('python3', [path.join(__dirname, 'sfx.py'), sfxEv, sfxWav]);

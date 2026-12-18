@@ -45,7 +45,7 @@ def text_for(meta):
     for h in re.findall(r'#\w+', cap):
         if h.lower() not in seen: seen.add(h.lower()); tags.append(h)
     body = re.sub(r'\s*#\w+', '', cap).strip()
-    tags = (['#Shorts'] + [h for h in tags if h.lower() != '#shorts'])[:10]   # YouTube ignores every hashtag past 15
+    tags = [h for h in tags if h.lower() not in ('#shorts', '#fyp', '#foryou')][:3]   # 3 at most on YouTube
     pin = str(meta.get('pin') or '').strip()
     desc = '\n\n'.join(x for x in (body, pin if pin and pin not in body else '', '' if 'dailymarble.net' in body + pin else 'Play free in your browser: dailymarble.net', ' '.join(tags)) if x)
     return clean(meta.get('title') or 'Daily Marble', 100), clean(desc, 4900)
@@ -61,14 +61,19 @@ def upload(path, meta, post_day, mode, tok):
     title, desc = text_for(meta)
     at = when(post_day, mode)
     status = {'privacyStatus': 'private', 'publishAt': at.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} if at else {'privacyStatus': 'public'}
-    status.update({'selfDeclaredMadeForKids': False, 'embeddable': True})
-    body = json.dumps({'snippet': {'title': title, 'description': desc, 'categoryId': '20', 'defaultLanguage': 'en',
+    status.update({'selfDeclaredMadeForKids': False, 'embeddable': True, 'containsSyntheticMedia': False})
+    body = json.dumps({'snippet': {'title': title, 'description': desc, 'categoryId': '20', 'defaultLanguage': 'en', 'defaultAudioLanguage': 'en',
                                    'tags': ['daily marble', 'marble race', 'marble run', 'browser game', 'racing game', 'daily game']},
-                       'status': status}).encode()
+                       'status': status, 'paidProductPlacementDetails': {'hasPaidProductPlacement': False}}).encode()
     size = os.path.getsize(path)
-    req = urllib.request.Request('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', data=body, method='POST',
-        headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(size)})
-    with urllib.request.urlopen(req, timeout=60) as r: loc = r.headers['Location']
+    def start(parts, b):
+        req = urllib.request.Request(f'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part={parts}', data=b, method='POST',
+            headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(size)})
+        with urllib.request.urlopen(req, timeout=60) as r: return r.headers['Location']
+    try: loc = start('snippet,status,paidProductPlacementDetails', body)
+    except urllib.error.HTTPError as e:   # older API without that part: upload without it
+        if e.code != 400: raise
+        b2 = json.loads(body); b2.pop('paidProductPlacementDetails', None); b2['status'].pop('containsSyntheticMedia', None); loc = start('snippet,status', json.dumps(b2).encode())
     with open(path, 'rb') as f:
         req = urllib.request.Request(loc, data=f.read(), method='PUT', headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'video/mp4'})
     with urllib.request.urlopen(req, timeout=600) as r: vid = json.loads(r.read())['id']
@@ -107,5 +112,13 @@ elif sys.argv[1:2] == ['creative'] and len(sys.argv) > 2:
     if sys.argv[2] == 'reply': print('comment replies stay on TikTok'); raise SystemExit(0)
     today = datetime.datetime.now(NY).date().isoformat()
     run([('out/original.mp4', load('out/original.json'), 'creative-' + sys.argv[2])], today)
+elif sys.argv[1:2] == ['repost'] and len(sys.argv) > 3:
+    # re-send a video that's already on the review page (e.g. after a failed upload): python3 youtube.py repost DAY MODE
+    day, mode = sys.argv[2], sys.argv[3]
+    man = get(f'{day}/videos.json', {})
+    v = next((x for x in man.get('videos', []) if x.get('mode') == mode), None)
+    if not v: print('no such video', day, mode); raise SystemExit(1)
+    urllib.request.urlretrieve(v['url'], '/tmp/repost.mp4')
+    run([('/tmp/repost.mp4', {'title': v.get('title'), 'caption': v.get('caption'), 'pin': v.get('pin')}, mode)], day)
 else:
     print(__doc__); raise SystemExit(2)

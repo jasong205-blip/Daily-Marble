@@ -12,6 +12,20 @@ def get(path, default):
     try:
         with urllib.request.urlopen(f'{URL}/storage/v1/object/public/daily/{path}?t={datetime.datetime.now().timestamp()}', timeout=30) as r: return json.loads(r.read())
     except Exception: return default
+
+def color_cup(meta, day, mode):
+    """Color Cup: one win for the winning colour of every pick-a-colour race (each race counted once)."""
+    res = (meta or {}).get('result')
+    if not res or not res.get('color'): return
+    cup = get('color-cup.json', {'races': 0, 'wins': {}, 'seen': []})
+    key = f'{day}/{mode}'
+    if key in cup.get('seen', []): return
+    cup['races'] = cup.get('races', 0) + 1
+    cup.setdefault('wins', {})[res['color']] = cup['wins'].get(res['color'], 0) + 1
+    cup['seen'] = (cup.get('seen', []) + [key])[-400:]
+    cup['last'] = {'day': day, 'mode': mode, 'color': res['color'], 'by': res.get('by')}
+    put('color-cup.json', json.dumps(cup, indent=1).encode(), 'application/json')
+    print('color cup', res['color'], cup['wins'])
 mode, out = 'creative-' + SLOT, 'out/original'
 try: meta = json.load(open(out + '.json'))
 except Exception: meta = None
@@ -31,4 +45,5 @@ man.setdefault('date', today)
 put(f'{today}/videos.json', json.dumps(man, indent=2).encode(), 'application/json')
 idx = get('index.json', [])
 if today not in idx: put('index.json', json.dumps(([today] + idx)[:60]).encode(), 'application/json')
+color_cup(meta, today, mode)
 print('uploaded', mode, 'for', today)

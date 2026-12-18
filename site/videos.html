@@ -25,6 +25,7 @@ h2{margin:0;font-size:20px}h2 small{font-weight:600;color:var(--soft);font-size:
 .cap{font-size:13px;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:7.5em;overflow:auto}
 .btns{display:flex;gap:8px;flex-wrap:wrap}.btns a,.btns button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:800 13px system-ui;color:var(--ink);text-decoration:none;display:inline-grid;place-items:center;cursor:pointer;padding:0 12px}
 .btns .dl{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tip{font-size:12.5px;color:#5a6470;margin:8px 0 0}
 .posted{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;cursor:pointer;user-select:none}.posted input{width:20px;height:20px}
 details.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}details.day summary{cursor:pointer;font-weight:800}
 details.day .plan{margin-top:12px}
@@ -72,8 +73,8 @@ function slot(post,p,v,isToday){
     info.append(el('h3',null,p.name+(v.title?' — '+v.title:'')));
     info.append(el('p','cap',v.caption||''));
     const b=el('div','btns');const a=el('a','dl','Download');a.href=url;a.download='daily-marble-'+post+'-'+p.mode+'.mp4';b.append(a);
-    if(v.nomusic){const n=el('a','dl','No music');n.href=v.nomusic;n.download='daily-marble-'+post+'-'+p.mode+'-nomusic.mp4';b.append(n)}
-    b.append(copyBtn('Copy caption',v.caption||''));if(v.pin)b.append(copyBtn('Copy pinned comment',v.pin));info.append(b);
+    if(v.nomusic){const n=el('a','dl','For TikTok (add a trending sound)');n.href=v.nomusic;n.download='daily-marble-'+post+'-'+p.mode+'-nomusic.mp4';n.title='Game sounds only. In TikTok tap Add sound and pick something from Trending.';b.prepend(n)}
+    b.append(copyBtn('Copy caption',v.caption||''));if(v.nomusic)info.append(el('p','tip','TikTok: post the no-music version, then tap Add sound → Trending and pick one that fits. YouTube gets the version with our music automatically.'));if(v.pin)b.append(copyBtn('Copy pinned comment',v.pin));info.append(b);
     const k='dm-posted-'+post+'-'+p.mode,lab=el('label','posted'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!store.get(k);
     lab.append(cb,document.createTextNode('Posted'));cb.onchange=()=>{store.set(k,cb.checked?'1':null);s.classList.toggle('done',cb.checked);s.dataset.posted=cb.checked?'1':'';if(s.parentElement&&s.parentElement.dataset.today)markNext(s.parentElement)};info.append(lab);
     if(cb.checked)s.classList.add('done');s.dataset.ready='1';s.dataset.posted=cb.checked?'1':''}
