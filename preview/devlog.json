@@ -1,0 +1,44 @@
+{
+  "mode": "original",
+  "format": "devlog",
+  "date": "2026-12-18",
+  "live": true,
+  "title": "Day 8 of building a game until it goes viral",
+  "caption": "Day 8 of building a browser game until it goes viral. Today: every map now hides shortcuts it doesn't tell you about. Play free at dailymarble.net, a new track every day. #gamedev #indiedev #buildinpublic #devlog #dailymarble #gaming #fyp #foryou #marblerace #browsergame",
+  "result": null,
+  "pin": "Play free in your browser: dailymarble.net · a new track every day at midnight ET · top 3 every day get a shoutout",
+  "music": "sleigh",
+  "seconds": 32.4,
+  "track": {
+    "name": "Winter Wonderland",
+    "km": 1.5,
+    "cps": 5,
+    "shortcuts": 2,
+    "hidden": 1,
+    "secret": false,
+    "map": 352,
+    "winter": true,
+    "feat": {
+      "theme": null,
+      "boost": 6,
+      "big": false,
+      "rollers": 0,
+      "guest": null,
+      "herd": "deer"
+    }
+  },
+  "top": [
+    {
+      "name": "Fishbowl",
+      "time": "33.63"
+    },
+    {
+      "name": "Bottled Storm",
+      "time": "33.77"
+    },
+    {
+      "name": "Pocket Universe",
+      "time": "33.95"
+    }
+  ]
+}
