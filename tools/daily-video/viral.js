@@ -35,7 +35,7 @@ const fmt = (t) => t < 60 ? t.toFixed(2) : Math.floor(t / 60) + ':' + (t % 60 < 
 const esc = (x) => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const skip = (why) => { console.log('skip', FORMAT, why); fs.writeFileSync(path.join(OUT, OUTN + '.json'), JSON.stringify({ mode: OUTN, date: DAY, skip: why })); process.exit(0) };
 /* a different but repeatable choice each day (camera order, wording, music) */
-let seed = [...(DAY + FORMAT)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) || 1;
+let seed = [...(DAY + FORMAT + (LIVE ? 'live' : ''))].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) || 1;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const pickOne = (a) => a[Math.floor(rnd() * a.length)];
 const hrsLeft = () => { const ny = nyDate(0); return Math.max(1, 24 - ny.getHours() - (ny.getMinutes() > 30 ? 1 : 0)) };
@@ -138,8 +138,11 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
           if (lead === cur) held++; else { cur = lead; held = 0 } if (held === 1 && cur !== last) { if (last >= 0) lc++; last = cur } }
         const ts = ix.map(k => cand[k].real).sort((a, c) => a - c), gp = ts[1] - ts[0];
         return Math.min(lc, 4) + (gp < 0.3 ? 2 : 0) + (gp < 0.1 ? 1 : 0) - ix[0] * 0.12 - Math.max(0, ts[ts.length - 1] - ts[0] - 1.5) * 0.6 };   /* a tight pack keeps more marbles in shot */
+      /* never race the same six twice on one track: the evening video (today's runs) and the nightly one (same track, a day later) pick different windows */
+      const uid = g => g.name, used = ((CUP && CUP.picks) || []).filter(q => q.track === DAY).map(q => new Set(q.ids || []));
       let bestIx = null, bs = -1e9; const nn = Math.min(6, cand.length);
-      for (let s0 = 0; s0 + nn <= cand.length && s0 <= 10; s0++) { const ix = [...Array(nn).keys()].map(k => s0 + k), sc = scoreSet(ix); if (sc > bs) { bs = sc; bestIx = ix } }
+      for (let s0 = 0; s0 + nn <= cand.length && s0 <= 10; s0++) { const ix = [...Array(nn).keys()].map(k => s0 + k), same = Math.max(0, ...used.map(u => ix.filter(k => u.has(uid(cand[k]))).length)), sc = scoreSet(ix) - (same >= 3 ? 8 + same : 0); if (sc > bs) { bs = sc; bestIx = ix } }
+      if (used.length) console.log('pick: avoided', used.length, 'earlier race(s) on this track; window starts at rank', bestIx[0] + 1);
       list = bestIx.map(k => cand[k]);
     } else list = G.slice();
     list.sort((a, c) => a.t - c.t);
@@ -343,7 +346,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const [A, B] = PW, close = B && B.t - A.t < 0.6;
     const ok = await race({ cam: PACKCAM, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
       say(`*${A.cname} wins`, { big: true, col: A.paint, sub: (A.name ? A.name + ' · ' : '') + `by ${list.gap}s · did you pick it?` }); flash = 0.3; snd.cueNext = 'win' }, after: 1.6 });
-    result = { color: A.cname, by: +list.gap };
+    result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(g => g.name) };
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'finish') {
     const [A, B] = racers; await startRace(LOW); await ffwd(1.2 + A.t - 1.15);

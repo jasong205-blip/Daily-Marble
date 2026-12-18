@@ -8,5 +8,5 @@ function nameOk(p) {
   const x = w.replace(/[^a-z]/g, '').replace(ALLOW, '');
   return !BAD.test(x) && !WORDS.test(w);
 }
-const clean = n => (n && nameOk(n) ? n : 'Racer');
+const clean = n => (n && nameOk(n) && /[\p{L}\p{N}]/u.test(n) ? n : 'Racer');   /* a name of only dots or symbols reads as a glitch on screen */
 module.exports = { nameOk, clean };

@@ -23,10 +23,13 @@ def color_cup(meta, day, mode):
     if not res or not res.get('color'): return
     cup = get('color-cup.json', {'races': 0, 'wins': {}, 'seen': []})
     key = f'{day}/{mode}'
-    if key in cup.get('seen', []): return
+    ids = sorted(res.get('ids') or [])
+    rkey = 'race:' + str(res.get('track')) + ':' + '/'.join(ids) if ids else None   # the same six runs re-posted are one race
+    if key in cup.get('seen', []) or (rkey and rkey in cup.get('seen', [])): return
     cup['races'] = cup.get('races', 0) + 1
     cup.setdefault('wins', {})[res['color']] = cup['wins'].get(res['color'], 0) + 1
-    cup['seen'] = (cup.get('seen', []) + [key])[-400:]
+    cup['seen'] = (cup.get('seen', []) + [key] + ([rkey] if rkey else []))[-400:]
+    if ids: cup['picks'] = (cup.get('picks', []) + [{'track': res.get('track'), 'ids': ids}])[-40:]   # read by viral.js so a track's six are never raced twice
     cup['last'] = {'day': day, 'mode': mode, 'color': res['color'], 'by': res.get('by')}
     put('color-cup.json', json.dumps(cup, indent=1).encode(), 'application/json')
     print('color cup', res['color'], cup['wins'])
