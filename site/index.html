@@ -463,6 +463,11 @@ body.tilt #pSteer{display:none}
 .today .tiles div+div{border-left:1px solid var(--line)}
 .tiles b,.stats b{font-family:Archivo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;font-size:19px}
 .live b{font-family:Archivo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* numbers everywhere in one face: Archivo with even-width digits (no monospace) */
+.mono,.tm,.lbr b{font-family:Archivo,sans-serif;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.big.mono{letter-spacing:-.02em}
+.tm{font-weight:700}
 </style>
 
 </head>
@@ -596,7 +601,7 @@ body.tilt #pSteer{display:none}
   <p class="lbsum" id="bdSum"></p>
   <div class="lb" id="lbList"></div>
   <div class="lgbox" id="lgBox" hidden></div>
-  <p class="note">The top 3 every day get a shoutout in our daily videos. Tap anyone to race their ghost. Gold, silver and bronze go to the day's top three. Placement rewards unlock once a day is over.</p>
+  <p class="note">The top 3 every day get a shoutout in our daily videos. Tap anyone to race their ghost. Placement rewards for the day's top three unlock once the day is over.</p>
   <button class="btn dark" id="bBoardBack" style="margin-top:14px">Back</button>
 </section>
 
