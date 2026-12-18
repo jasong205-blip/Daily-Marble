@@ -418,6 +418,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .lbgap{text-align:center;color:var(--soft);font-weight:800;letter-spacing:.2em;padding:2px 0;line-height:1}
 .frz{display:inline-flex;align-items:center;gap:1px;margin-left:6px;font-size:.8em;color:#2f8fd8}.frz svg{width:1em;height:1em}
 #intro .gerr:empty{min-height:0;margin:0 0 6px}
+.fnext{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--soft)}.fnext:empty{display:none}
 </style>
 
 </head>
@@ -536,6 +537,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div id="fUnl"></div>
   <div id="fAsk"></div>
   <p class="note" id="fNote"></p>
+  <p class="fnext" id="fNext"></p>
 </section>
 
 <section class="panel" id="board" hidden>
@@ -2954,8 +2956,8 @@ const PANELS=['intro','nameGate','menu','done','shop','board','past','how','sett
 function show(id){PANELS.forEach(k=>$(k).hidden=k!==id);$('tops').hidden=!id}
 function tickCountdown(){
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){loadDay();return}
-  if(dayOff!==0){$('mCount').textContent='Practice';return}
-  const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000);$('mCount').textContent=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m'}
+  if(dayOff!==0){$('mCount').textContent='Practice';{const f=$('fNext');if(f)f.textContent=''}return}
+  const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000),left=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m';$('mCount').textContent=left;{const f=$('fNext');if(f)f.textContent=dayKey===todayKey()?'New track in '+left+'. Same track for everyone.':''}}
 setInterval(tickCountdown,30000);
 function drawThumb(){const c=$('thumb').getContext('2d');c.fillStyle=biome.g2;c.fillRect(0,0,128,128);if(miniBase)c.drawImage(miniBase,0,0,128,128)}
 function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
