@@ -467,8 +467,8 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <h1 class="hd">Daily Marble</h1>
   <p class="ilead">A new marble race every day. Everyone gets the <b>same track</b>. Fastest time wins.</p>
   <p class="ictl" id="introCtl"></p>
-  <label class="lab" for="introName" style="color:var(--ink);display:block;margin:0 0 6px">Racer name <span style="font-weight:500;color:var(--soft)">(optional)</span></label>
-  <input id="introName" class="gname" maxlength="16" placeholder="Leave blank and we'll pick one" autocomplete="off" autocapitalize="off">
+  <label class="lab" for="introName" style="color:var(--ink);display:block;margin:0 0 6px">Your racer name</label>
+  <input id="introName" class="gname" maxlength="16" placeholder="Shown on the leaderboard" autocomplete="off" autocapitalize="off">
   <p class="gerr" id="introErr"></p>
   <p class="pubnote" style="margin:0 0 14px">Shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p>
   <button class="btn go" id="bIntroGo">Play today's race</button>
@@ -522,7 +522,6 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="secs" id="fSec"></div>
   <div class="close" id="fClose" hidden></div>
   <div id="fStreak"></div>
-  <p class="fguest" id="fGuest" hidden>You're racing as <b id="fGuestN"></b>. <button class="lnk" id="bGuestName">Change name</button></p>
   <div id="saveHint" hidden><b>Don't lose your progress</b><span>Get a save code so you can get your coins and marbles back on any device.</span><button class="btn sm dark" id="bSaveHint" style="width:auto">Get my save code</button></div>
   <div class="medals" id="fMedals"></div>
   <p class="mnote" id="fMedalNote"></p>
@@ -2945,7 +2944,6 @@ function finish(){
   if(dayKey!==todayKey())notes.push('Older days are for practice; only today’s times go on the leaderboard.');
   if(vsFriend){const fn=challengeName||'your friend',dd=vsFriend.t-t;notes.unshift(dd>0?'You beat '+fn+' by '+dd.toFixed(2)+'s. Send it back with Challenge a friend.':fn+' is still '+(-dd).toFixed(2)+'s ahead. Their ghost stays for your next run.');if(dd<=0){challengeId=vsFriend.id;challengeDone=false}}
   $('fNote').textContent=notes.join(' ');
-  {const gn=$('fGuest');gn.hidden=!store.get('dm-autoname',false);$('fGuestN').textContent=myName}
   $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}${stats.frzNew?' You earned a streak freeze: it covers a day you miss.':''}</div>`:'';stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
   refSec=null;refKey='';renderSecs();loadRef();renderAsk();
   track('race_finish');if(stats.fin===1)track('first_finish');if(stats.fin===3)track('finish_3');if(stats.fin===10)track('finish_10');
@@ -2978,7 +2976,7 @@ function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='
 function saveName(given){
   const v=typeof given==='string'?given:cleanName($('nameIn').value),bad=nameProblem(v);
   if(bad){$('nameIn').value=myName;toast(bad,'#ff8a65');return false}
-  myName=v;store.set('dm-name',v);$('nameIn').value=v;if(typeof given!=='string'){store.set('dm-autoname',false);const gn=$('fGuest');if(gn)gn.hidden=true}
+  myName=v;store.set('dm-name',v);$('nameIn').value=v;
   $('bName').textContent='Saved';setTimeout(()=>$('bName').textContent='Save',1200);
   if(db&&myId)wq=wq.then(async()=>{const ref=db.doc('lb/'+myId),sn=await ref.get(),dd=sn.exists?JSON.parse(JSON.stringify(sn.data())):{};if(!dd.days||typeof dd.days!=='object')dd.days={};if(v)dd.name=v;else delete dd.name;await ref.set(dd)}).catch(()=>{});
   refreshBoards();return true}
@@ -3103,14 +3101,8 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
 
 /* everyone needs a racer name before their first race */
 let gateThen=null;
-/* nobody waits on a form before their first race: a blank name gets a friendly guest name, changeable after the finish */
-function guestName(){const A=['Swift','Lucky','Happy','Brave','Calm','Bold','Sunny','Zippy','Fizzy','Jolly','Witty','Rapid','Quick','Shiny','Misty','Frosty','Cosmic','Turbo'],
-  N=['Otter','Panda','Fox','Koala','Moose','Gecko','Lynx','Puffin','Robin','Badger','Bison','Llama','Tiger','Hawk','Owl','Seal','Wombat','Lemur'],r=a=>a[Math.floor(Math.random()*a.length)];
-  for(let i=0;i<20;i++){const v=r(A)+' '+r(N)+' '+(10+Math.floor(Math.random()*90));if(v.length<=16&&nameOk(v))return v}return'Marble '+(100+Math.floor(Math.random()*900))}
-function autoName(){const v=guestName();saveName(v);store.set('dm-autoname',true);track('name_auto');return v}
-function needName(then){if(myName&&nameOk(myName))return false;autoName();return false}
+function needName(then){if(myName&&nameOk(myName))return false;gateThen=then;$('gateName').value='';$('gateErr').textContent='';show('nameGate');setTimeout(()=>{try{$('gateName').focus()}catch(e){}},50);return true}
 function playGated(){if(!needName(startRun))startRun()}
-$('bGuestName').onclick=()=>{refreshMenu();show('menu');setTimeout(()=>{const i=$('nameIn');if(i){i.scrollIntoView({block:'center'});i.select();try{i.focus()}catch(e){}}},250)};
 $('bGateGo').onclick=()=>{const v=cleanName($('gateName').value),bad=nameProblem(v);if(bad){$('gateErr').textContent=bad;return}saveName(v);track('name_set');const f=gateThen;gateThen=null;(f||(()=>{refreshMenu();show('menu')}))()};
 $('gateName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bGateGo').click()}});
 $('bGateBack').onclick=()=>{gateThen=null;refreshMenu();show('menu')};
@@ -3267,7 +3259,7 @@ function swipeHint(){const h=$('swipeHint');if(!CTL.swipe||!touch.used&&!matchMe
     else if(drag.g==='s')CTL.sy=Math.round(Math.min(0,Math.max(-160,drag.sy+dy)));else CTL.py=Math.round(Math.min(0,Math.max(-160,drag.py+dy)));applyCtl();t.classList.remove('nojump')},true);
   for(const ev of ['pointerup','pointercancel'])t.addEventListener(ev,e=>{if(!drag)return;e.stopPropagation();drag=null;saveCtl();t.classList.remove('nojump')},true)}
 $('introCtl').innerHTML=ctlText();
-$('bIntroGo').onclick=()=>{const v=cleanName($('introName').value);if(v){const bad=nameProblem(v);if(bad){$('introErr').textContent=bad;return}saveName(v)}else autoName();store.set('dm-intro',true);track('intro_go');startRun()};
+$('bIntroGo').onclick=()=>{const v=cleanName($('introName').value),bad=nameProblem(v);if(bad){$('introErr').textContent=bad;return}saveName(v);store.set('dm-intro',true);track('intro_go');startRun()};
 $('introName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bIntroGo').click()}});$('bIntroSkip').onclick=()=>{store.set('dm-intro',true);track('intro_skip');refreshMenu();show('menu')};
 addEventListener('contextmenu',e=>e.preventDefault());
 /* closing the tab mid-race still counts that attempt for the nightly video */
