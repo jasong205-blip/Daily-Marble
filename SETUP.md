@@ -39,5 +39,13 @@ values to send Claude are the two marked "safe to share".
    - Variable: `SITE_DOMAIN` = your domain.
 3. Every night the **Daily video** workflow renders "every race from yesterday", uploads it, and writes the caption to `data/daily-video.json`. A Claude scheduled task then makes a **draft** TikTok post in Buffer for you to approve. Nothing posts without you.
 
+## 5. Google Search (one time)
+1. Go to search.google.com/search-console, **Add property → Domain**, type `dailymarble.net`.
+2. Google shows a TXT record. At Namecheap: **Domain List → Manage → Advanced DNS → Add New Record → TXT**, host `@`, paste the value, save. Back in Search Console press **Verify** (DNS can take up to an hour).
+3. **Sitemaps** → enter `sitemap.xml` → **Submit**.
+4. **URL Inspection** → `https://dailymarble.net/` → **Request indexing**. Do the same for each landing page in the sitemap.
+5. Optional: Bing Webmaster Tools → **Import from Google Search Console** (covers Bing, DuckDuckGo and Yahoo).
+6. For links back to the site, submit the game to CrazyGames, itch.io (tags: marble, racing, daily) and the writers of "games like Wordle" roundups.
+
 ## Updating the game
 The game source is `game/index.html`. `python3 build.py` turns it into `site/index.html`. Push to `main` and Netlify publishes it.

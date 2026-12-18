@@ -6,7 +6,7 @@ h2{font-size:19px;margin:28px 0 6px}a{color:#5b3fd6}.top{display:flex;gap:14px;f
 .date{color:#6f6555;font-size:14px;margin-bottom:20px}li{margin:4px 0}</style>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;700;800&display=swap" rel="stylesheet">"""
 def page(fn,title,body):
-  open('site/'+fn,'w').write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Daily Marble</title>{CSS}</head>
+  open('site/'+fn,'w').write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Daily Marble</title><meta name="description" content="Daily Marble {title.lower()}."><link rel="canonical" href="https://dailymarble.net/{fn}">{CSS}</head>
 <body><main><nav class="top"><a href="./">&larr; Back to the game</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a></nav>
 <h1>{title}</h1><p class="date">Last updated December 16, 2026</p>{body}</main></body></html>""")
 page('terms.html','Terms of Use',f"""

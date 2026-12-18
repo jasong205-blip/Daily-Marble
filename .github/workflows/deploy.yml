@@ -5,7 +5,7 @@ name: Deploy website
 on:
   push:
     branches: [main]
-    paths: ["game/**", "site/**", "build.py", "legal.py", ".github/workflows/deploy.yml"]
+    paths: ["game/**", "site/**", "build.py", "seo.py", "legal.py", ".github/workflows/deploy.yml"]
   workflow_dispatch: {}
 permissions:
   contents: read
