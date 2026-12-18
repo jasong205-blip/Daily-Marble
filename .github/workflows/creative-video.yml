@@ -81,7 +81,7 @@ jobs:
           ffmpeg -y -loglevel error $(for i in $(seq 0 11); do echo -n "-i a$i.jpg "; done) -filter_complex hstack=inputs=12 -q:v 4 $FORMAT-all.jpg
           cp $GITHUB_WORKSPACE/out/original.json $FORMAT.json; cp $M $FORMAT.mp4; rm -f s*.jpg a*.jpg
           git clone -q --depth 1 -b video-sheets "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vs
-          mkdir -p vs/preview && mv $FORMAT-* $FORMAT.json $FORMAT.mp4 vs/preview/ && cd vs && git add -A && git -c user.name=bot -c user.email=actions@users.noreply.github.com commit -qm "preview $FORMAT" && git push -q
+          mkdir -p vs/preview && mv $FORMAT-* $FORMAT.json $FORMAT.mp4 vs/preview/ && cd vs && git add -A && git -c user.name=bot -c user.email=actions@users.noreply.github.com commit -qm "preview $FORMAT" && for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 7; done
       - name: Upload for review
         if: github.event.inputs.preview != 'true'
         env:
