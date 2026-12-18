@@ -1,0 +1,16 @@
+# Contact sheets of the last two days of posted videos, pushed to the "video-sheets" branch for review. Run by hand.
+name: Video sheets
+on: workflow_dispatch
+jobs:
+  sheets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: |
+          python3 tools/daily-video/sheets.py /tmp/sheets $(TZ=America/New_York date +%F) $(TZ=America/New_York date -d yesterday +%F)
+          cd /tmp/sheets && git init -q -b video-sheets && git add -A && git -c user.name=bot -c user.email=actions@users.noreply.github.com commit -qm "sheets $(date -u +%FT%H:%M)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" video-sheets
+    permissions:
+      contents: write
