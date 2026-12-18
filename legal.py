@@ -1,9 +1,9 @@
 import html
 EMAIL='jasongentile205@gmail.com'
-CSS="""<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fffaf3;color:#13232b;font:16px/1.6 Archivo,system-ui,-apple-system,sans-serif}
-main{max-width:760px;margin:0 auto;padding:40px max(5vw,16px) 64px}h1{font:400 44px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#1b2350;margin:0 0 6px}
-h2{font-size:19px;margin:28px 0 6px}a{color:#5b3fd6}.top{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px;font-weight:800}.top a{text-decoration:none}
-.date{color:#6f6555;font-size:14px;margin-bottom:20px}li{margin:4px 0}</style>
+CSS="""<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fbf9f5;color:#16213a;font:16px/1.6 Archivo,system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px max(5vw,16px) 64px}h1{font:400 44px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#16213a;margin:0 0 6px}
+h2{font-size:19px;margin:28px 0 6px}a{color:#16213a;text-decoration-color:#ff4a2b;text-decoration-thickness:2px;text-underline-offset:3px}::selection{background:#ffd2c7}.top{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px;font-weight:800}.top a{text-decoration:none}
+.date{color:#5d6474;font-size:14px;margin-bottom:20px}li{margin:4px 0}</style>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;700;800&display=swap" rel="stylesheet">"""
 def page(fn,title,body):
   open('site/'+fn,'w').write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Daily Marble</title>{CSS}</head>

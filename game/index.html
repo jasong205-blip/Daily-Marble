@@ -174,28 +174,6 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
   .hk,.spd{display:none}.hud{grid-template-columns:minmax(0,1fr) auto;gap:8px}.hmid{grid-column:1;grid-row:1;justify-items:start}.hr{grid-column:2;grid-row:1}
   .timer{font-size:30px}#mini{width:92px;height:92px}.tops{top:calc(env(safe-area-inset-top,0px) + 10px)}}
 @media(prefers-reduced-motion:reduce){.spin{animation:none}#split{transition:none}}
-/* ---- v10 colour pass ---- */
-.panel{border:0;background:linear-gradient(180deg,#dff1ff 0,#fffaf3 150px)}
-#done.panel{background:linear-gradient(180deg,#ffe9d6 0,#fffaf3 170px)}
-#shop.panel{background:linear-gradient(180deg,#efe6ff 0,#fffaf3 160px)}
-.panel h1.hd,.panel h2.hd{color:#1b2350}
-.meta{border-color:rgba(27,35,80,.12)}
-.btn{border-radius:10px;border-color:#e7ddcf}
-.btn.go{background:linear-gradient(90deg,#d93a17,#d6265f);border:0;box-shadow:0 4px 0 #a81d45}
-.btn.go:hover{background:linear-gradient(90deg,#ff6c4b,#ff5590)}
-.btn.shopb{background:#6a45f0;border-color:#6a45f0;color:#fff;box-shadow:0 3px 0 #4c2cc4}
-.btn.shopb:hover{background:#8b70ff}
-.btn.boardb{background:#0b8577;border-color:#0b8577;color:#fff;box-shadow:0 3px 0 #06665b}
-.btn.boardb:hover{background:#1bc8b3}
-.btn.dark{background:#1f2a5c;border-color:#1f2a5c;box-shadow:0 3px 0 #121a3d}
-.btn.dark:hover{background:#2a3775}
-.btn.shopb .badge{background:#ffd23f;color:#1b2350}
-.trk{background:#e4f6e8}
-.tiles div:nth-child(1),.stats div:nth-child(1){background:#e2f2ff}.tiles div:nth-child(1) b,.stats div:nth-child(1) b{color:#1d5fc2}
-.tiles div:nth-child(2),.stats div:nth-child(2){background:#fff0d4}.tiles div:nth-child(2) b,.stats div:nth-child(2) b{color:#a05a00}
-.tiles div:nth-child(3),.stats div:nth-child(3){background:#ffe3ef}.tiles div:nth-child(3) b,.stats div:nth-child(3) b{color:#c0256a}
-.skin.on{border-color:#7b5cff;background:#f1ecff}
-.price{background:#7b5cff}
 .lim{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;background:#e0262f;color:#fff;font-size:10px;letter-spacing:.06em;vertical-align:1px}
 .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .xb{flex:none;width:40px;height:40px;border-radius:50%;background:#1f2a5c;color:#fff;font-size:17px;font-weight:900;display:grid;place-items:center;margin:-4px -6px 0 0}
@@ -232,7 +210,7 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .lgtabs button.on{background:#7b5cff;color:#fff}
 .lgbox{margin-top:10px;padding:10px;border-radius:8px;background:var(--paper2);font-weight:800;font-size:13px}
 .lgbox input{min-width:0;flex:1}
-.crown{color:var(--gold);margin-left:4px}
+.crown{display:inline-flex;align-items:center;gap:2px;margin-left:5px;color:#a77a00;font-size:12px;font-weight:900;vertical-align:-1px}.crown::before{content:'';width:14px;height:14px;background:#e0a800;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/%3E%3C/svg%3E") center/contain no-repeat}
 .gname{width:100%;min-height:48px;font-size:17px;padding:0 14px;border-radius:10px;border:2px solid #d8d2c6;background:#fff;color:#13232b;font-weight:700;margin:0 0 4px}
 .gerr{min-height:20px;margin:2px 0 10px;color:#d8352a;font-weight:800;font-size:14px}
 .fstreak{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff1e0;color:#b23c00;font-weight:900;font-size:14px}
@@ -333,6 +311,97 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #consent{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:70;width:min(560px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #consent[hidden]{display:none}#consent p{margin:0;flex:1 1 260px;font-size:13px;line-height:1.4;color:var(--ink)}#consent a{color:#d61f62;font-weight:700}#consent .cbtns{display:flex;gap:8px;margin-left:auto}#consent .btn{width:auto;min-height:40px}
 #saveHint{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#fff7d6;border:1px solid #f2d36b;display:grid;gap:6px;justify-items:start;text-align:left}#saveHint[hidden]{display:none}#saveHint span{font-size:13px;color:var(--soft)}
+
+/* ---- design pass: one paper, one ink, one accent ----
+   The track is the picture; the card is the race programme beside it. Every surface is the same warm paper,
+   text is one deep ink, and race red is kept for the one thing to press (and for "you"). No rainbow buttons,
+   no tracked-out capitals, no glyphs standing in for icons. */
+:root{--paper:#fbf9f5;--paper2:#f1ede6;--paper3:#e8e2d8;--line:#e2dbd0;--ink:#16213a;--ink2:#2a3654;--soft:#5d6474;--orange:#ff4a2b;--orangeD:#d9381c;--accentL:#ffe7e1;--ease-out:cubic-bezier(.23,1,.32,1)}
+.panel{background:var(--paper);border:0;border-radius:20px;box-shadow:0 30px 70px -20px rgba(8,16,36,.45),0 2px 8px rgba(8,16,36,.12);animation:pin .22s var(--ease-out)}
+@keyframes pin{from{opacity:0}}
+.panel h1.hd,.panel h2.hd{color:var(--ink)}
+.panel h1.hd{font-size:clamp(46px,8vw,58px)}
+.panel h3{font-size:14px;font-weight:800;letter-spacing:0;text-transform:none;color:var(--ink);margin:20px 0 8px}
+.lab{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--soft)}
+.mtag{font-size:14px;font-weight:600;line-height:1.4}
+.meta{gap:26px;padding:10px 0 12px;margin:12px 0 14px;border-top:0;border-bottom:1px solid var(--line)}
+.meta b{font-size:17px;font-weight:800;text-transform:none;font-variant-numeric:tabular-nums}
+.btn{min-height:48px;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;background:#fff;border:1px solid var(--line);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.06);transition:transform .12s var(--ease-out),background-color .15s ease,box-shadow .15s ease}
+.btn:hover{background:#fff;box-shadow:0 2px 8px rgba(16,24,40,.1)}
+.btn:active{transform:scale(.97)}
+.btn.go{min-height:58px;border:0;border-radius:14px;background:var(--orange);color:#fff;font-size:19px;font-weight:900;letter-spacing:.01em;box-shadow:0 12px 24px -10px rgba(255,74,43,.75),inset 0 -2px 0 rgba(0,0,0,.14)}
+.btn.go:hover{background:#ff5d40;box-shadow:0 14px 28px -10px rgba(255,74,43,.85),inset 0 -2px 0 rgba(0,0,0,.14)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none}
+.btn.dark:hover{background:var(--ink2)}
+.btn.sm{min-height:40px;font-size:13px;border-radius:10px}
+.btn.shopb,.btn.boardb{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn svg{flex:none}
+.badge{top:-7px;right:8px;background:var(--orange);color:#fff;font-size:10px;letter-spacing:.02em;padding:2px 7px;box-shadow:0 0 0 2px var(--paper)}
+.btn.shopb .badge{background:var(--orange);color:#fff}
+#bPast{display:none}
+#menu .two{margin:8px 0 14px}
+.live{background:none;color:var(--ink);padding:0;margin:0 0 12px;font-size:14px;font-weight:700}
+.live b{font-size:16px;color:var(--ink)}
+.live i{background:#22b357;box-shadow:0 0 0 4px rgba(34,179,87,.18)}
+.trk{background:var(--paper2);border-radius:14px;padding:10px;margin-bottom:10px}
+.trk canvas{border-radius:10px}
+.theme{background:var(--accentL);color:#a8301a;letter-spacing:0;font-weight:800}
+.champ{background:var(--paper2);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.champ .btn{background:var(--ink);border-color:var(--ink);color:#fff}
+.tiles div,.stats div{background:var(--paper2);border-radius:12px;padding:10px 12px}
+.tiles b,.stats b{color:var(--ink);font-size:17px}
+.tiles span,.stats span{font-size:12px;font-weight:600}
+.namebox{background:var(--paper2);border:0;border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.nr input,.gname{border:1px solid var(--line);border-radius:10px;background:#fff}
+.nr input:focus,.gname:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:transparent}
+.foot{gap:18px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.lnk{font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--soft)}
+.lnk:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.pill{font-size:13px;font-weight:800;letter-spacing:0;text-transform:none;height:34px}
+.pill.r{width:34px}
+.pill svg{flex:none}
+.xb{background:var(--ink);font-size:0}
+.xb:hover{background:var(--ink2)}
+.xb:focus-visible{outline:3px solid var(--orange)}
+.tabs{border-radius:12px}
+.tab{letter-spacing:0;text-transform:none;font-size:13px;border-radius:9px;transition:background-color .15s ease}
+.tab.on{background:var(--ink);color:#fff}
+.lgtabs button.on{background:var(--ink);color:#fff}
+.skin{background:#fff;border:1px solid var(--line);border-radius:14px;transition:transform .12s var(--ease-out)}
+.skin:active{transform:scale(.97)}
+.skin.on{border:2px solid var(--orange);background:#fff}
+.price,.pack .price{background:var(--ink);color:#fff}
+.price.co{background:var(--ink);color:#ffd23f}
+.mys,.studio{background:var(--paper2)}
+.pack{background:#fff;border:1px solid var(--line)}
+.pack b{color:var(--ink)}.pack small{color:var(--soft)}
+.wallet{background:var(--ink);border-radius:12px}
+.close{background:var(--ink);border-radius:14px}
+.close.lead{background:#f2b705;color:var(--ink)}.close.lead small{color:#4a3a00}.close.lead b{color:var(--ink)}
+.lbr{border-radius:10px}
+.lbr:nth-child(odd){background:transparent}
+.lbr:hover{background:var(--paper2)}
+.lbr.me{background:var(--accentL)}
+.gh{background:transparent;border:1px solid var(--line);color:var(--ink);letter-spacing:0;text-transform:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:8px}
+.lbr:hover .gh{background:var(--ink);border-color:var(--ink);color:#fff}
+.lbmore{background:var(--ink);border-radius:12px}
+.medal{background:var(--paper2);border-radius:10px}
+.pr{border-radius:12px}.pr:hover{background:var(--paper3)}
+.setrow .btn{min-height:36px;font-size:13px}
+.supT{background:var(--paper2);border:0;color:var(--ink)}
+.supT .lab{letter-spacing:0;text-transform:none;font-size:12px;color:#c2321b}
+#supTrack{color:var(--ink2)}
+.tipb{border:1px solid var(--line);border-radius:12px;color:var(--ink);background:#fff;font-size:14px;min-height:44px}.tipb svg{color:var(--orange)}
+.tipb:hover{background:#fff;box-shadow:0 2px 8px rgba(16,24,40,.1)}
+.lnk2{color:#c2321b}
+.suplist li{border-color:var(--line)}.suplist li.me{border-color:var(--orange);background:var(--accentL)}.suplist li .r,.suplist li .u{color:var(--ink)}
+.isteps b{background:var(--ink)}
+.ictl{background:var(--paper2);color:var(--ink)}
+.streak{box-shadow:none;border:1px solid var(--line)}
+::selection{background:#ffd2c7;color:var(--ink)}
+.panel{scrollbar-width:thin;scrollbar-color:var(--paper3) transparent}
+@media(max-width:600px){.panel{border-radius:22px 22px 0 0}.panel h1.hd{font-size:46px}.meta{gap:18px}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}.btn,.skin{transition:none}}
 </style>
 
 <canvas id="c"></canvas>
@@ -340,8 +409,8 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 
 <div class="tops" id="tops" hidden>
   <button class="pill" id="pCoins" aria-label="Coins"><i class="cn"></i><span id="coinN">0</span></button>
-  <button class="pill" id="pHow">&#9654;&#xFE0E; How to play</button>
-  <button class="pill r" id="pSet" aria-label="Settings">&#9881;&#xFE0E;</button>
+  <button class="pill" id="pHow"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>How to play</button>
+  <button class="pill r" id="pSet" aria-label="Settings"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </div>
 
 <div id="ctlTip" hidden></div>
@@ -369,7 +438,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 <div id="count"></div>
 
 <div id="touch">
-  <div class="steer" id="pSteer" data-g="s"><div class="sz"><div class="tp" id="pL" aria-label="Steer left">&#9664;&#xFE0E;</div></div><div class="sz"><div class="tp" id="pR" aria-label="Steer right">&#9654;&#xFE0E;</div></div></div>
+  <div class="steer" id="pSteer" data-g="s"><div class="sz"><div class="tp" id="pL" aria-label="Steer left"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div></div><div class="sz"><div class="tp" id="pR" aria-label="Steer right"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div></div></div>
   <div class="pedals" id="pPedal" data-g="p"><div class="pz"><div class="tp brk" id="pBrake">BRAKE</div></div><div class="pz"><div class="tp gas hint" id="pGas">GAS</div></div></div>
   <div class="tp jmp" id="pJump">JUMP</div>
   <div class="swipehint" id="swipeHint">&#8593; SWIPE UP ON GAS TO JUMP</div>
@@ -409,16 +478,16 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 
 <section class="panel" id="menu" hidden>
   <h1 class="hd" id="hTitle">Let's roll</h1>
-  <p class="mtag" id="mTag">One new race a day &middot; same track for everyone &middot; fastest time wins</p>
+  <p class="mtag" id="mTag">A new track every day. Everyone races the same one. Fastest time wins.</p>
   <div class="meta"><div><span class="lab">Date</span><b id="mDate">--</b></div><div><span class="lab" id="mCountL">New map in</span><b id="mCount">--</b></div><div><span class="lab">Map</span><b id="mNo">#1</b></div><div id="mStreakW" class="stk"><span class="lab" id="mStreakL">Streak</span><b id="mStreak">0</b></div></div>
   <div class="live" id="live" hidden><i></i><b id="liveN">0</b><span id="liveL">runs today</span></div>
+  <button class="btn go" id="bPlay">Race now</button>
+  <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
   <div class="trk"><canvas id="thumb" width="128" height="128" aria-hidden="true"></canvas><div><b id="trkName">Track</b><small id="trkSub">--</small><small id="trkCond">--</small></div></div>
   <div class="champ" id="mChamp" hidden><div id="mChampT"></div><button class="btn sm" id="bLeader" hidden>Race the leader</button></div>
   <button class="supT" id="supT" hidden aria-label="See the supporters board"><span class="lab"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Supporters</span><span class="trk"><span id="supTrack"></span></span></button>
   <div class="tiles"><div><b id="sBest">--</b><span>Your best</span></div><div><b id="sRacers">--</b><span>Racers today</span></div><div><b id="sRank">--</b><span>Your rank</span></div></div>
   <div class="namebox"><label class="lab" for="nameIn" style="color:var(--ink)">Racer name</label><div class="nr"><input id="nameIn" maxlength="16" placeholder="Pick a name" autocomplete="off"><button class="btn sm dark" id="bName" style="width:auto">Save</button></div><p class="pubnote">Your racer name is shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p></div>
-  <button class="btn go" id="bPlay">Race now</button>
-  <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
   <button class="btn dark pastb" id="bPast">Past races</button>
   <a class="tipb" id="bTip" href="#" target="_blank" rel="noopener" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Support the game</a>
   <p class="tipnote" id="tipNote" hidden>Tips put your racer name on the <button class="lnk2" id="bSupBoard">Supporters board</button>.</p>
@@ -519,13 +588,13 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 </section>
 
 <section class="panel" id="shop" hidden>
-  <div class="phead"><h2 class="hd">Shop</h2><button class="xb" id="bShopX" aria-label="Close shop">&#10005;</button></div>
+  <div class="phead"><h2 class="hd">Shop</h2><button class="xb" id="bShopX" aria-label="Close shop"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="shopBody"></div>
   <button class="btn dark" id="bShopBack" style="margin-top:16px">Done</button>
 </section>
 
 <section class="panel" id="pixel" hidden>
-  <div class="phead"><h2 class="hd">Pixel Studio</h2><button class="xb" id="bPixX" aria-label="Close Pixel Studio">&#10005;</button></div>
+  <div class="phead"><h2 class="hd">Pixel Studio</h2><button class="xb" id="bPixX" aria-label="Close Pixel Studio"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <p class="note" style="margin:6px 0 10px">Paint your own marble, pixel by pixel. The left half is the front of the ball. Each pixel you change costs 1 coin when you save.</p>
   <canvas id="pxEd" width="512" height="256" aria-label="Pixel canvas"></canvas>
   <div class="pxrow"><span class="ball" id="pxPrev"></span><div class="pxtools">
@@ -2539,7 +2608,7 @@ async function loadSup(force){if(!NET||(!force&&Date.now()-supAt<300000))return;
   try{const r=await NET.call('get_supporters',{p_limit:30});SUP=Array.isArray(r)?r:[]}catch(e){return}renderSup()}
 function usdText(v){const n=+v||0;return '$'+(n%1?n.toFixed(2):n.toFixed(0))}
 function renderSup(){const t=$('supT'),tr=$('supTrack');if(!t)return;
-  if(!SUP.length){t.hidden=true}else{t.hidden=false;tr.textContent=SUP.slice(0,15).map((x,i)=>(i<3?['🥇','🥈','🥉'][i]+' ':'')+x.name+' '+usdText(x.usd)).join('   ·   ')+'   ·   Thank you!';
+  if(!SUP.length){t.hidden=true}else{t.hidden=false;tr.textContent=SUP.slice(0,15).map((x,i)=>(i<3?['1st','2nd','3rd'][i]+' ':'')+x.name+' '+usdText(x.usd)).join('   ·   ')+'   ·   Thank you!';
     tr.style.setProperty('--sup-dur',Math.max(14,Math.min(60,tr.textContent.length*.28))+'s')}
   const ol=$('supList');if(!ol)return;ol.textContent='';
   if(!SUP.length){const li=document.createElement('li');li.className='empty';li.textContent='Be the first supporter!';ol.append(li);return}
@@ -2589,7 +2658,7 @@ const champId=()=>{const b=live()?board(yKey()):[];return b[0]&&!b[0].local?b[0]
 /* win streak: how many finished days in a row (ending yesterday) this player took first. Today never counts until it's over. */
 function winStreak(id){if(!id||!live())return 0;let n=0;const d=nyNow();d.setHours(12,0,0,0);
   for(let i=1;i<=14;i++){d.setDate(d.getDate()-1);const b=board(keyOf(d));if(b[0]&&!b[0].local&&b[0].id===id)n++;else break}return n}
-const streakBadge=n=>n<1?'':n===1?'♛':'♛'+n+'🔥';
+const streakBadge=n=>n<2?'':'×'+n;
 const leaderId=()=>{const b=live()?board(todayKey()):[];return b[0]?b[0].id:null};
 let champTok=0;
 async function renderChamp(){const el=$('mChamp'),tok=++champTok;if(!live()||dayOff!==0){el.hidden=true;return}
@@ -2824,12 +2893,12 @@ function show(id){PANELS.forEach(k=>$(k).hidden=k!==id);$('tops').hidden=!id}
 function tickCountdown(){
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){loadDay();return}
   if(dayOff!==0){$('mCount').textContent='Practice';return}
-  const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000);$('mCount').textContent=Math.floor(sec/3600)+'H '+Math.floor(sec%3600/60)+'M'}
+  const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000);$('mCount').textContent=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m'}
 setInterval(tickCountdown,30000);
 function drawThumb(){const c=$('thumb').getContext('2d');c.fillStyle=biome.g2;c.fillRect(0,0,128,128);if(miniBase)c.drawImage(miniBase,0,0,128,128)}
 function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
   $('hTitle').textContent=today?"Let's roll":'Past race';
-  $('mDate').textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric'}).toUpperCase();
+  $('mDate').textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('mNo').textContent='#'+mapNo(d);$('mCountL').textContent=today?'New map in':'Mode';tickCountdown();
   $('trkName').textContent=biome.name;
   $('trkSub').textContent=(TRK?TRK.fam:'Flow')+' · '+(TLEN/1000).toFixed(1)+' km · '+(CPS.length-1)+' checkpoints';
