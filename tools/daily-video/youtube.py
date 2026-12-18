@@ -10,6 +10,15 @@ from zoneinfo import ZoneInfo
 NY = ZoneInfo('America/New_York')
 CID, CSEC, RTOK = (os.environ.get(k, '').strip() for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'))
 if not (CID and CSEC and RTOK): print('YouTube not set up (no YT_* secrets); skipping'); raise SystemExit(0)
+if sys.argv[1:2] == ['check']:
+    import urllib.parse as _u, urllib.request as _r, json as _j
+    try:
+        b = _u.urlencode({'client_id': CID, 'client_secret': CSEC, 'refresh_token': RTOK, 'grant_type': 'refresh_token'}).encode()
+        with _r.urlopen(_r.Request('https://oauth2.googleapis.com/token', data=b), timeout=30) as r: t = _j.loads(r.read())
+        print('YouTube login OK; scope:', t.get('scope'))
+    except urllib.error.HTTPError as e:
+        print('YouTube login FAILED', e.code, e.read()[:300].decode('utf-8', 'replace')); raise SystemExit(1)
+    raise SystemExit(0)
 URL, KEY = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY']
 SLOT_TIME = {'creative-am': '07:00', 'recap': '09:00', 'creative-noon': '12:00', 'chase': '13:00', 'creative-pm': '16:00', 'original': '18:00', 'creative-eve': '20:00', 'creative-reply': None}
 
