@@ -2820,7 +2820,7 @@ function refreshBoards(){
   if(!$('board').hidden){$('bdMedals').innerHTML=medalHtml();$('bdSum').textContent=summaryText(dayKey);fillBoard($('lbList'),dayKey,lbAll?1e9:10)}
   if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();{const mn=$('fMedalNote');if(mn)mn.textContent=medalNote()}$('fRank').textContent=placeText();renderClose();loadRef()}
   if(state==='menu'||state==='done')chaseAbove();
-  applyFreezes();renderStreak();renderChamp();
+  applyFreezes();loadChallenge();renderStreak();renderChamp();
   const lead=medalTimes()[0],bb=bestOf(dayKey);
   $('tBest').textContent='Best '+fmt(bb)+(lead!=null?' · Leader '+fmt(lead):'')}
 function placeText(){if(!live())return'--';const b=board(dayKey),i=b.findIndex(e=>isMe(e.id));return i<0?'--':'#'+(i+1)+' of '+b.length}
@@ -2877,13 +2877,18 @@ function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';ret
    leader, green = within a quarter second, yellow = within 0.75 s, red = slower), place and streak, then the link.
    No track or route is given away. */
 function shareText(){const st=streakNow().n,pl=placeText(),bb=bestOf(dayKey),last=$('fTime').textContent,t=bb!=null?fmt(bb):last,today=dayKey===todayKey(),c=t===last?secCodes():null;   /* always your best time; the squares only when they belong to it */
-  const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey;
+  const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey+(today&&myId&&/^[0-9a-f-]{36}$/i.test(myId)&&bb!=null?'&g='+myId:'');   /* friends race your ghost */
   const grid=c&&c.some(x=>x!=='n')?c.map(x=>SQ[x]).join(''):'';
   const place=pl!=='--'&&today?pl+' today':'';
   const md=today&&live()?medalOf(bestOf(dayKey)):-1;
   return ['Daily Marble #'+mapNo(dayDate())+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
 /* a friend's challenge link (?beat=0:31.418&d=2026-12-16): show it on the menu if it's for today's track */
-function beatBanner(){try{const q=new URLSearchParams(location.search),t=q.get('beat'),d=q.get('d');
+let challengeId=null,challengeDone=false,challengeName='';
+async function loadChallenge(){if(!challengeId||challengeDone||!db||!live()||dayKey!==todayKey()||isMe(challengeId)||state==='run'||state==='count')return;challengeDone=true;
+  try{const sn=await db.doc('gh/'+challengeId).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;if(!gd){challengeId=null;return}
+    const nm=(await names([challengeId]))[challengeId]||'Your friend';challengeName=nm;if(state==='run'||state==='count')return;ghostData=gd;ghostRate=10;ghostWho=challengeId;ghostOn=true;setGhostTag(nm);
+    const b=$('beatBan'),e=board(dayKey).find(x=>x.id===challengeId);if(b)b.textContent=nm+' ran '+(e?fmt(e.t):'today\u2019s track')+'. Their ghost is on the track. Beat it.';track('challenge_ghost')}catch(e){challengeId=null}}
+function beatBanner(){try{const q=new URLSearchParams(location.search),t=q.get('beat'),d=q.get('d'),g=q.get('g');if(g&&/^[0-9a-f-]{36}$/i.test(g)&&d===todayKey())challengeId=g;
   if(!t||!/^\d{1,2}:\d{2}\.\d{1,3}$/.test(t)||d!==todayKey())return;const b=document.createElement('div');b.id='beatBan';
   b.textContent='Your friend ran '+t+' on today\u2019s track. Can you beat it?';b.onclick=()=>b.remove();document.body.append(b)}catch(e){}}
 /* "so close": how far your best is from the next place up */
@@ -2899,13 +2904,14 @@ async function renderClose(){const el=$('fClose'),tok=++closeTok,mine=bestOf(day
   el.append(head,sub)}
 /* chase: after a run, load the ghost of the player one place above your best, so there's always someone close to beat */
 let chaseKey='';
-async function chaseAbove(){if(!db||!live()||dayKey!==todayKey()||!ghostOn)return;const mine=bestOf(dayKey);if(mine==null)return;
+async function chaseAbove(){if(!db||!live()||dayKey!==todayKey()||!ghostOn||challengeId)return;const mine=bestOf(dayKey);if(mine==null)return;
   const ahead=board(dayKey).filter(e=>!isMe(e.id)&&e.t<mine);if(!ahead.length){chaseKey='';return}const tgt=ahead[ahead.length-1],key=tgt.id+tgt.t+'/'+mine;if(key===chaseKey)return;chaseKey=key;
   try{const sn=await db.doc('gh/'+tgt.id).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;if(!gd)return;
     const nm=(await names([tgt.id]))[tgt.id];if(state==='run'||state==='count')return;ghostData=gd;ghostRate=10;ghostWho=tgt.id;setGhostTag('Chase '+nm+' #'+ahead.length)}catch(e){}}
 function unlockedIds(){return ITEMS.filter(i=>i.earn&&earned(i.earn)).map(i=>i.id)}
 function finish(){
   sendAttempt(true);state='done';$('ctlTip').hidden=true;
+  const vsFriend=challengeId&&ghostWho===challengeId&&ghostData?{id:challengeId,t:(ghostData.length/3-1)/ghostRate}:null;challengeId=null;
   if(!NET&&dayKey===todayKey()&&!store.get('dm-daily-'+dayKey,false)){store.set('dm-daily-'+dayKey,true);setTimeout(()=>{addCoins(DAILY_COINS);coinToast('+'+DAILY_COINS+' coins for finishing today\'s race')},1200)}
   const before=unlockedIds();
   const t=runT,bk='dm-best-'+dayKey,prev=bestOf(dayKey),best=prev==null||t<prev;
@@ -2935,6 +2941,7 @@ function finish(){
   $('fUnl').innerHTML=fresh.length?`<div class="unl">Unlocked: ${fresh.join(', ')}. Equip it in Marbles.</div>`:'';
   const notes=[];if(clean)notes.push('Clean run: you never touched the grass.');if(airT>=1)notes.push(airT.toFixed(1)+' s in the air.');
   if(dayKey!==todayKey())notes.push('Older days are for practice; only today’s times go on the leaderboard.');
+  if(vsFriend){const fn=challengeName||'your friend',dd=vsFriend.t-t;notes.unshift(dd>0?'You beat '+fn+' by '+dd.toFixed(2)+'s. Send it back with Challenge a friend.':fn+' is still '+(-dd).toFixed(2)+'s ahead. Their ghost stays for your next run.');if(dd<=0){challengeId=vsFriend.id;challengeDone=false}}
   $('fNote').textContent=notes.join(' ');
   {const gn=$('fGuest');gn.hidden=!store.get('dm-autoname',false);$('fGuestN').textContent=myName}
   $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}${stats.frzNew?' You earned a streak freeze: it covers a day you miss.':''}</div>`:'';stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
