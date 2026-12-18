@@ -408,6 +408,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .frz{display:inline-flex;align-items:center;gap:1px;margin-left:6px;font-size:.8em;color:#2f8fd8}.frz svg{width:1em;height:1em}
 #intro .gerr:empty{min-height:0;margin:0 0 6px}
 .fnext{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--soft)}.fnext:empty{display:none}
+body.tilt #pSteer{display:none}
 </style>
 
 <canvas id="c"></canvas>
@@ -588,6 +589,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="setrow"><div>Ghost<small>Race your best run (or someone else's)</small></div><button class="btn sm" id="bGhost" style="width:auto">On</button></div>
   <div class="setrow"><div>Graphics<small>Low turns off shadows for older phones</small></div><button class="btn sm" id="bQual" style="width:auto">High</button></div>
   <div class="setrow"><div>Phone controls<small>Move and resize the buttons, turn the jump button or swipe-to-jump on or off</small></div><button class="btn sm" id="bCtl" style="width:auto">Customize</button></div>
+  <div class="setrow" id="tiltRow" hidden><div>Tilt to steer<small id="tiltNote">Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.</small></div><button class="btn sm" id="bTilt" style="width:auto">Off</button></div>
   <div class="setrow"><div>Sound<small>Impacts, checkpoints and rewards</small></div><button class="btn sm" id="bSnd" style="width:auto">On</button></div>
   <div class="setrow"><div>Music<small>Calm music while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
   <div class="setrow" id="remRow" hidden><div>New track reminder<small id="remNote">A notification when tomorrow's track is live</small></div><button class="btn sm" id="bRem" style="width:auto">Off</button></div>
@@ -2201,11 +2203,11 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};(statsOK()?NET.call('submit_attempt',{...base,p_ev:evPack()}):Promise.reject()).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
-const ctlText=()=>isTouch?'Hold <b>GAS</b> to roll &middot; steer with the <b>left side</b> &middot; tap <b>JUMP</b> or swipe up on <b>GAS</b> to hop':'<b>W</b> or <b>&uarr;</b> to roll &middot; <b>A</b> <b>D</b> to steer &middot; <b>Space</b> to jump';
+const ctlText=()=>isTouch?'Hold <b>GAS</b> to roll &middot; '+(tiltOn?'<b>tilt your phone</b> to steer':'steer with the <b>left side</b>')+' &middot; tap <b>JUMP</b> or swipe up on <b>GAS</b> to hop':'<b>W</b> or <b>&uarr;</b> to roll &middot; <b>A</b> <b>D</b> to steer &middot; <b>Space</b> to jump';
 
 /* ---------- physics: forward, back, left, right and jump ----------
    Grip is limited: turning harder than the tyres-equivalent can hold makes the marble slide
@@ -2956,7 +2958,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
   $('sBest').textContent=fmt(bestOf(dayKey));
   if(document.activeElement!==$('nameIn'))$('nameIn').value=myName;
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
-  $('bQual').textContent=quality==='high'?'High':'Low';$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
+  $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bTilt').textContent=tiltOn?'On':'Off';$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
   refreshBoards()}
 function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(given){
@@ -3114,6 +3116,9 @@ const back=()=>show(state==='done'?'done':'menu');
 $('bPast').onclick=$('fPast').onclick=()=>{renderPast();show('past')};$('bPastBack').onclick=back;
 $('fHow').onclick=$('pHow').onclick=()=>show('how');$('bHowBack').onclick=back;
 $('fSet').onclick=$('pSet').onclick=()=>{refreshMenu();show('settings')};
+$('bTilt').onclick=()=>{if(tiltOn){tiltOn=false;store.set('dm-tilt',false);tiltListen(false);refreshMenu();track('tilt_off');return}
+  tiltPermit().then(ok=>{if(!ok){$('tiltNote').textContent='Your phone blocked motion access. Reload the page and tap Allow when it asks.';return}
+    tiltOn=true;store.set('dm-tilt',true);tiltListen(true);$('tiltNote').textContent='Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.';refreshMenu();track('tilt_on')})};
 $('bSaveHint').onclick=()=>{store.set('dm-savehint',true);$('saveHint').hidden=true;refreshMenu();if(googleOn()){googleSave();return}show('settings');setTimeout(()=>{const r=$('codeRow');if(r){r.scrollIntoView({block:'center'});r.style.outline='3px solid #ffd23f';setTimeout(()=>r.style.outline='',2500)}},250)};$('bSetBack').onclick=back;
 $('fBoard').onclick=()=>$('bBoard').onclick();
 $('bName').onclick=saveName;$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();e.target.blur()}});
@@ -3167,12 +3172,23 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;ke
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const touch={L:0,R:0,back:0,gas:0,used:false};
+/* tilt to steer (optional, phones): the phone's roll against gravity along the screen's own left-right axis, so it works
+   in portrait and landscape however far back the phone is leaned. Full lock at about 22 degrees, a small dead zone, no drift. */
+let tiltOn=store.get('dm-tilt',false),tiltOK=false,tiltRoll=0,tiltSm=0;
+const hasTilt=()=>typeof DeviceOrientationEvent!=='undefined';
+function onTilt(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,gx=Math.sin(g)*Math.cos(b),gy=-Math.sin(b);
+  const a0=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0),ang=((a0%360)+360)%360;
+  const sx=ang===90?-gy:ang===270?gy:ang===180?-gx:gx;tiltRoll=Math.asin(Math.max(-1,Math.min(1,sx)));if(!tiltOK){tiltOK=true;document.body.classList.toggle('tilt',tiltOn)}}
+function tiltPermit(){try{if(typeof DeviceOrientationEvent.requestPermission==='function')return DeviceOrientationEvent.requestPermission().then(r=>r==='granted').catch(()=>false);return Promise.resolve(true)}catch(e){return Promise.resolve(false)}}
+function tiltListen(on){removeEventListener('deviceorientation',onTilt);if(on)addEventListener('deviceorientation',onTilt);document.body.classList.toggle('tilt',on&&tiltOK)}
+function tiltSteer(){if(!tiltOn||!tiltOK)return 0;const dz=.035,mx=.38,r=tiltRoll,m=Math.max(0,Math.abs(r)-dz)/(mx-dz),t=-Math.sign(r)*Math.min(1,Math.pow(m,1.2));tiltSm+=(t-tiltSm)*.45;return tiltSm}
+if(tiltOn&&hasTilt())tiltListen(true);
 const auto={on:false,skill:1,noise:0,turbo:0};
 function readKeys(){
   const k=c=>keys[c]?1:0;
   input.back=Math.max(k('KeyS')|k('ArrowDown'),touch.back);
   input.thr=Math.max(k('KeyW')|k('ArrowUp'),touch.gas&&!touch.back?1:0);
-  input.steer=clamp((k('KeyA')|k('ArrowLeft'))-(k('KeyD')|k('ArrowRight'))+touch.L-touch.R,-1,1);
+  input.steer=clamp((k('KeyA')|k('ArrowLeft'))-(k('KeyD')|k('ArrowRight'))+touch.L-touch.R+tiltSteer(),-1,1);
   if(auto.on&&state==='run'){const q=roadQ(pos.x,pos.z),i=q.ok?q.i:0,j=Math.min(NS-1,i+10),d=angDiff(Math.atan2(PX[j]-pos.x,PZ[j]-pos.z),yaw);
     let target=99;for(let k=4;k<=70;k+=3){const a=Math.min(NS-1,i+k),b=Math.min(NS-1,a+8),tn=Math.abs(angDiff(Math.atan2(TX[b],TZ[b]),Math.atan2(TX[a],TZ[a]))),vmax=Math.sqrt(GRIP_ROAD*(biome.grip||1)*(.42+.25*auto.skill)*16/Math.max(tn,1e-3));target=Math.min(target,Math.sqrt(vmax*vmax+2*22*k*2))}
     const sp=Math.hypot(vel.x,vel.z);input.thr=sp<target?1:0;input.back=sp>target+3?1:0;input.steer=clamp(d*2.5+(Math.random()-.5)*auto.noise,-1,1)}}
