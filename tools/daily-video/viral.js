@@ -98,11 +98,11 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   /* new-track mornings: nobody has raced it yet, so six colours race it: each rolls the road in its own lane, its pace
      rising and falling along the track so the lead changes, and the finish is close (a few hundredths to a few tenths) */
   const SIM = FORMAT === 'drop' || FORMAT === 'secret';
-  const simRace = () => { const cum = [0]; for (let i = 1; i < road.length; i++) cum.push(cum[i - 1] + Math.hypot(road[i][0] - road[i - 1][0], road[i][1] - road[i - 1][1]));
+  const simRace = (nn) => { const cum = [0]; for (let i = 1; i < road.length; i++) cum.push(cum[i - 1] + Math.hypot(road[i][0] - road[i - 1][0], road[i][1] - road[i - 1][1]));
     const total = cum[cum.length - 1], at = (s) => { let lo = 0, hi = cum.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m }
       const u = (s - cum[lo]) / Math.max(1e-6, cum[hi] - cum[lo]), a = road[lo], c = road[hi], tl = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
       return [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u, ((a[2] || 0) + ((c[2] || 0) - (a[2] || 0)) * u), -(c[1] - a[1]) / tl, (c[0] - a[0]) / tl] };
-    const n = 6, prof = [...Array(n)].map(() => ({ ph: rnd() * 6.283, w: 2 + rnd() * 3, amp: 0.02 + rnd() * 0.025, lp: rnd() * 6.283, lw: 60 + rnd() * 50 }));
+    const n = nn || 6, prof = [...Array(n)].map(() => ({ ph: rnd() * 6.283, w: 2 + rnd() * 3, amp: 0.02 + rnd() * 0.025, lp: rnd() * 6.283, lw: 60 + rnd() * 50 }));
     const fac = (q, u) => 1 + q.amp * Math.sin(u * q.w * 6.283 + q.ph);
     const I = prof.map(q => { let a = 0; const N = 2000; for (let k = 0; k < N; k++) a += (total / N) / fac(q, (k + 0.5) / N); return a });
     const T0 = total / 44, m = 0.05 + rnd() * 0.12, order = [...Array(n).keys()].sort(() => rnd() - 0.5), target = [];
@@ -117,7 +117,9 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const shuffledEmoji = () => { const o = COLORS.map(c => c[2]); for (let k = o.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [o[k], o[j]] = [o[j], o[k]] } return o.join('') };
   const CAT = await p.evaluate(() => window.__dm.catalog());
   if (FORMAT === 'devlog') { const ids = (DEV.skins && DEV.skins.length ? DEV.skins : ['cosmos', 'heartbeat', 'storm', 'fishbowl']).filter(id => CAT.some(c => c.id === id)).slice(0, 7);
-    G = ids.map((id, k) => Object.assign(paceGhost(40, id, (CAT.find(c => c.id === id) || {}).name || id, k * 0.55), { myst: (CAT.find(c => c.id === id) || {}).myst })) }
+    /* the day's new marbles race each other on the current track (every video ends with a winner) */
+    const sims = simRace(Math.min(6, Math.max(2, ids.length)));
+    G = ids.slice(0, sims.length).map((id, k) => { const c = CAT.find(x => x.id === id) || {}; return Object.assign(sims[k], { skin: id, name: (c.name || id).slice(0, 16), myst: c.myst, gold: false, tagAlways: false, cname: (c.name || id).split(' ')[0].slice(0, 9).toUpperCase() }) }).sort((a, c) => a.t - c.t) }
   const dayN = Math.floor((new Date(DAY + 'T12:00:00') - new Date(DEVSTART + 'T12:00:00')) / 864e5) + 1;
 
   /* ---------- who is in the video ---------- */
@@ -175,7 +177,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     title = `Every run ${when}, at once`;
     caption = `Every player's best run on ${when}'s Daily Marble track, all racing at the same time. ${W.name} came out on top. Where would you finish? #dailymarble #marblerace #satisfying #oddlysatisfying #gaming #fyp #foryou #race`;
   } else if (FORMAT === 'devlog') {
-    list = G; tags = G.map(() => null);   /* the captions name each marble; floating tags would collide with them */
+    list = G; tags = G.map(g => g.name);
     title = `Day ${dayN} of building a game until it goes viral`;
     caption = `Day ${dayN} of building a browser game until it goes viral. Today: ${DEV.text}. Play free at ${SITE}, a new track every day. #gamedev #indiedev #buildinpublic #devlog #dailymarble #gaming #fyp #foryou #marblerace #browsergame`;
   } else if (FORMAT === 'reply') {
@@ -215,6 +217,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 #line{position:absolute;left:0;right:0;top:37%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;opacity:0}
 #line div{background:rgba(10,12,20,.8);border-radius:10px;padding:6px 3px 6px;text-align:center;border:2px solid rgba(255,255,255,.18)}
 #line b{display:block;font:400 16px/1 AN,Impact;color:#ffd23f;letter-spacing:.02em}#line i{display:block;width:34px;height:34px;border-radius:50%;margin:2px auto 5px;background-size:cover}#line small{display:block;font:400 11px AB,'Arial Black';color:#ffd23f;margin-top:3px}
+#line div.one b{font:400 15px/1.05 AN,Impact;min-height:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 2px}
 #line span{display:block;font:400 11px AB,'Arial Black';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fl{position:absolute;top:0;bottom:0;left:-20%;right:-20%;background:#fff;opacity:0}
 #bub{position:absolute;left:0;right:0;top:21%;background:#fff;color:#111;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;font:400 15px/1.3 AB,'Arial Black',sans-serif}
@@ -225,7 +228,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const d = document.createElement('div'); d.id = 'v';
     d.innerHTML = `<div id="url">${site}</div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line">${lineup ? LU.map(g => `<div style="border-color:${g.col || 'rgba(255,255,255,.18)'};background:${g.col ? g.col + '30' : ''}"><i style="${thg(g)}"></i><b style="${g.col ? 'color:' + g.col : ''}">${g.cname || g.num || ''}</b><span></span>${g.wins ? `<small>&#9733; ${g.wins}</small>` : ''}</div>`).join('') : ''}</div><div id="fl"></div><div id="bub"><b></b><span></span></div>`;
     document.body.append(d);
-    if (lineup) d.querySelectorAll('#line span').forEach((s, k) => s.textContent = LU[k].name);
+    if (lineup) d.querySelectorAll('#line div').forEach((el, k) => { const g = LU[k], same = g.cname && (g.name || '').toUpperCase().startsWith(g.cname); if (same) { el.classList.add('one'); el.querySelector('b').textContent = g.name } else el.querySelector('span').textContent = g.name });
     if (window.__reply) { d.querySelector('#bub b').textContent = window.__reply.user ? 'Reply to @' + window.__reply.user + '\'s comment' : 'Reply to a comment'; d.querySelector('#bub span').textContent = window.__reply.text }
     const TH = racers.map(g => thg(g)); let ck = null;
     window.__vf = s => {
@@ -233,17 +236,21 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       if (s.ck !== ck) { ck = s.ck; cap.className = s.big ? 'big' : ''; cap.innerHTML = ''; (s.words || []).forEach(([w, y]) => { const e = document.createElement('span'); e.textContent = w; if (y) { e.className = 'y'; if (s.col) e.style.color = s.col } cap.append(e) });
         sub.textContent = s.sub || ''; }
       cap.querySelectorAll('span').forEach((e, i) => { const a = s.ca - i * 0.07 + 0.02; e.style.opacity = a > 0 ? 1 : 0; e.style.transform = `scale(${a > 0 ? 1 + 0.34 * Math.exp(-a * 13) : .6}) rotate(${a > 0 ? -5 * Math.exp(-a * 11) : 0}deg)` });
-      sub.style.opacity = s.sub && s.ca > 0.25 ? 1 : 0; sub.style.top = `calc(22% + ${cap.offsetHeight + 8}px)`;
       const st = document.getElementById('st');
       const sk = JSON.stringify(s.st || []);   /* rebuild only when the order changes: the marble pictures are big */
       if (sk !== window.__stk) { window.__stk = sk; st.innerHTML = (s.st || []).map(([pos, k, txt]) => `<div style="${racers[k].col ? 'box-shadow:inset 5px 0 0 ' + racers[k].col : ''}"><b>${pos}</b><i style="${TH[k]}"></i><span></span></div>`).join('');
         st.querySelectorAll('span').forEach((e, i) => e.textContent = s.st[i][2]) }
+      /* a caption never sits on the standings: it moves down to just under them when both show */
+      const capTop = !s.big && s.st && s.st.length && cap.childNodes.length ? Math.max(innerHeight * .22, st.getBoundingClientRect().bottom + 14) : innerHeight * .22;
+      cap.style.top = capTop + 'px'; sub.style.opacity = s.sub && s.ca > 0.25 ? 1 : 0; sub.style.top = (capTop + cap.offsetHeight + 8) + 'px';
       document.getElementById('clk').textContent = s.clk || '';
       document.getElementById('line').style.opacity = s.line ? 1 : 0;
+      /* long marble names shrink to fit their card instead of breaking mid-word */
+      if (s.line && !window.__fit && document.fonts.status === 'loaded') { window.__fit = 1; document.querySelectorAll('#line div.one b').forEach(b => { for (let fs = 15; fs > 9 && b.scrollWidth > b.clientWidth + 1; fs--) b.style.fontSize = fs + 'px' }) }
       document.getElementById('fl').style.opacity = s.fl || 0;
       document.getElementById('url').style.opacity = s.url === false ? 0 : .85;
       document.getElementById('bub').style.opacity = s.bub ? 1 : 0;
-    } }, [racers.map(g => ({ skin: g.skin, name: g.name, num: g.num, col: g.tagCol, cname: g.cname, paint: g.paint, wins: g.cname && CUP && CUP.wins ? CUP.wins[g.cname] || 0 : 0 })), esc(SITE.toUpperCase()), FORMAT === 'pick' || SIM]);
+    } }, [racers.map(g => ({ skin: g.skin, name: g.name, num: g.num, col: g.tagCol, cname: g.cname, paint: g.paint, wins: g.cname && CUP && CUP.wins ? CUP.wins[g.cname] || 0 : 0 })), esc(SITE.toUpperCase()), FORMAT === 'pick' || SIM || FORMAT === 'devlog']);
 
   /* ---------- live standings from where each marble is on the road ---------- */
   const prog = racers.map(() => 0);
@@ -283,7 +290,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const hold = async (sec, extra = {}) => { const n = Math.round(sec * FPS); for (let i = 0; i < n; i++) { const c = i === 0 ? extra.cue : null; if ((await frame(0.0005, Object.assign({}, extra, { cue: c }))) === false) return false } return true };
   const ffwd = async (sec) => { await p.evaluate(s => { const b = window.__dm.bc(); if (window.__dm.bcSeek && b) window.__dm.bcSeek(b.t + s); else { let r = s; while (r > 0) { window.__step(Math.min(r, 0.5)); r -= 0.5 } } }, sec); await p.evaluate(() => window.__adv(16)) };
   const clockAt = (T) => T > 0 ? fmt(T) : '';
-  const standings = (T, k = 6) => { const r = ranking(T); return { r, st: r.slice(0, k).map((idx, i) => [i + 1, idx, (racers[idx].cname ? racers[idx].cname + (racers[idx].name ? ' · ' + racers[idx].name : '') : racers[idx].name)]) } };
+  const standings = (T, k = 6) => { const r = ranking(T); return { r, st: r.slice(0, k).map((idx, i) => [i + 1, idx, (racers[idx].cname && !(racers[idx].name || '').toUpperCase().startsWith(racers[idx].cname) ? racers[idx].cname + (racers[idx].name ? ' · ' + racers[idx].name : '') : racers[idx].name || racers[idx].cname)]) } };
 
   /* the race itself: sped up, a cut every ~2 s, lead changes called out, slow-motion finish */
   const race = async (o) => {
@@ -361,18 +368,18 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await race({ speed: 1.45, rows: 3, cam: { mode: null, focus: 1, back: 24, up: 15, look: 12 }, leadCalls: false, capHold: 2.6, onFinal: async () => { say(`*${W.name} wins`, { sub: fmt(W.real) + 's' }) }, after: 2.0 });
     say('where would *you finish?', { sub: SITE }); await hold(1.3);
   } else if (FORMAT === 'devlog') {
-    await startRace(LOW); await ffwd(1.2 + 1.0);
-    say(`*day ${dayN} of building a game`, { sub: 'until it goes viral' });
-    const intro = [[`today: *${DEV.text}`, '']];
-    let k = 0, nextCut = 0, nextCap = 2.6, ci = 0, shown = 0; const views = [LOW];
-    while (true) {
-      const sec = f / FPS;
-      if (sec >= nextCap && ci < intro.length) { say(intro[ci][0], { sub: intro[ci][1] }); ci++; nextCap = sec + Math.max(2.4, intro[ci - 1][0].split(' ').length * 0.32) }
-      if (sec >= nextCut && sec >= 2.6) { const idx = k % racers.length; await setView(idx, views[k % views.length]);
-        if (ci >= intro.length && sec >= nextCap) { say('*' + racers[idx].name, { sub: racers[idx].myst ? racers[idx].myst.toLowerCase() + ' marble' : '' }); shown++ } k++; nextCut = sec + 1.8 }
-      const st = await frame(1.6 / FPS, { st: null, v: 26 }); if (st === false) break;
-      if (sec > 4 && (shown >= racers.length || sec > 22)) break }
-    say(`follow for *day ${dayN + 1}`, { sub: SITE }); await hold(1.6);
+    /* the day's new marbles line up and race: hook on frame 0, gate at 1.5 s, slow-motion finish, winner, loop */
+    const lineV = Object.assign({}, PACK, { back: 19, up: 14, look: 2, noTags: true }), PW = racers.slice().sort((a, c) => a.t - c.t);
+    const opening = async (sec) => { say(`*day ${dayN} of building a game`, { sub: 'until it goes viral' }); return hold(sec, { line: true, st: null }) };
+    await startRace(lineV); await p.evaluate(() => window.__adv(16));
+    if (!(await opening(1.0))) return finish();
+    for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
+    await ffwd(1.15); say(`today: *${DEV.text}`); await setView(0, Object.assign({}, lineV, { noTags: false }));
+    snd.cueNext = 'go';
+    const [A, B] = PW;
+    const ok = await race({ cam: PACKCAM, finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2, onDone: async () => {
+      say(`*${A.name} wins`, { big: true, sub: `follow for day ${dayN + 1}` }); flash = 0.3; snd.cueNext = 'win' }, after: 1.6 });
+    if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'reply') {
     await startRace(LOW); await ffwd(1.2);
     await hold(2.6, { bub: true, st: null });
