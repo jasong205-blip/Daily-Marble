@@ -402,6 +402,11 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .panel{scrollbar-width:thin;scrollbar-color:var(--paper3) transparent}
 @media(max-width:600px){.panel{border-radius:22px 22px 0 0}.panel h1.hd{font-size:46px}.meta{gap:18px}}
 @media(prefers-reduced-motion:reduce){.panel{animation:none}.btn,.skin{transition:none}}
+.fguest{margin:10px 0 0;font-size:14px;color:var(--soft);font-weight:500}.fguest b{color:var(--ink);font-weight:800}.fguest .lnk{font-size:14px;padding:0;margin-left:2px;color:var(--orangeD);text-decoration:underline;text-underline-offset:2px}
+.mnote{margin:-4px 0 10px;font-size:13px;font-weight:600;color:var(--soft)}.mnote:empty{display:none}
+.lbgap{text-align:center;color:var(--soft);font-weight:800;letter-spacing:.2em;padding:2px 0;line-height:1}
+.frz{display:inline-flex;align-items:center;gap:1px;margin-left:6px;font-size:.8em;color:#2f8fd8}.frz svg{width:1em;height:1em}
+#intro .gerr:empty{min-height:0;margin:0 0 6px}
 </style>
 
 <canvas id="c"></canvas>
@@ -447,18 +452,19 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 <section class="panel" id="intro" hidden>
   <h1 class="hd">Daily Marble</h1>
   <p class="ilead">A new marble race every day. Everyone gets the <b>same track</b>. Fastest time wins.</p>
-  <ol class="isteps">
+  <p class="ictl" id="introCtl"></p>
+  <label class="lab" for="introName" style="color:var(--ink);display:block;margin:0 0 6px">Racer name <span style="font-weight:500;color:var(--soft)">(optional)</span></label>
+  <input id="introName" class="gname" maxlength="16" placeholder="Leave blank and we'll pick one" autocomplete="off" autocapitalize="off">
+  <p class="gerr" id="introErr"></p>
+  <p class="pubnote" style="margin:0 0 14px">Shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p>
+  <button class="btn go" id="bIntroGo">Play today's race</button>
+  <p class="pubnote" style="text-align:center;margin-top:12px">By playing you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+  <button class="lnk" id="bIntroSkip" style="display:block;margin:12px auto 0">Look around first</button>
+  <ol class="isteps" style="margin-top:22px">
     <li><b>1</b><div><strong>Race today's track</strong><span>Roll your marble through every checkpoint to the finish line.</span></div></li>
     <li><b>2</b><div><strong>Retry as much as you want</strong><span>Only your best time counts. Look for shortcuts and hidden coins.</span></div></li>
     <li><b>3</b><div><strong>Top today's leaderboard</strong><span>Beat your friends. At midnight a brand new track appears.</span></div></li>
   </ol>
-  <p class="ictl" id="introCtl"></p>
-  <label class="lab" for="introName" style="color:var(--ink);display:block;margin:0 0 6px">Your racer name</label>
-  <input id="introName" class="gname" maxlength="16" placeholder="Shown on the leaderboard" autocomplete="off" autocapitalize="off">
-  <p class="gerr" id="introErr"></p><p class="pubnote">Your racer name is shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p>
-  <button class="btn go" id="bIntroGo">Play today's race</button>
-  <button class="lnk" id="bIntroSkip" style="display:block;margin:12px auto 0">Look around first</button>
-  <p class="pubnote" style="text-align:center;margin-top:12px">By playing you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
 </section>
 
 <div id="ctlEdit" hidden>
@@ -502,8 +508,10 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="secs" id="fSec"></div>
   <div class="close" id="fClose" hidden></div>
   <div id="fStreak"></div>
+  <p class="fguest" id="fGuest" hidden>You're racing as <b id="fGuestN"></b>. <button class="lnk" id="bGuestName">Change name</button></p>
   <div id="saveHint" hidden><b>Don't lose your progress</b><span>Get a save code so you can get your coins and marbles back on any device.</span><button class="btn sm dark" id="bSaveHint" style="width:auto">Get my save code</button></div>
   <div class="medals" id="fMedals"></div>
+  <p class="mnote" id="fMedalNote"></p>
   <div class="stats">
     <div><b id="fBest">--</b><span>Best</span></div>
     <div><b id="fTries">0</b><span>Attempts</span></div>
@@ -522,6 +530,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
   <div class="lab" id="bdDay" style="margin-top:6px">Today</div>
   <div class="lgtabs" id="lgTabs" hidden></div>
   <div class="medals" id="bdMedals"></div>
+  <p class="mnote">Medals: Gold within 6% of today's fastest time, Silver within 20%, Bronze within 50%.</p>
   <p class="lbsum" id="bdSum"></p>
   <div class="lb" id="lbList"></div>
   <div class="lgbox" id="lgBox" hidden></div>
@@ -566,7 +575,8 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
     <li>From December to early January every map is a <b>winter wonderland</b>: watch for reindeer crossing, and feel free to bowl over the snowmen.</li>
     <li>Take a tight corner too fast and you <b>slide wide</b>: ease off, brake, or cut across.</li>
     <li><b>Smooth pale rocks</b> launch you if you hit them fast. <b>Dark jagged boulders</b> and trees stop you. Water sends you back to your last checkpoint.</li>
-    <li>Gold, silver and bronze are <b>today's top three</b>. Tap a name on the leaderboard to race their ghost.</li>
+    <li><b>Medals:</b> finish within 6% of today's fastest time for <b>gold</b>, 20% for <b>silver</b>, 50% for <b>bronze</b>. Tap a name on the leaderboard to race their ghost.</li>
+    <li><b>Streaks:</b> finish the track on days in a row. Every 7 days in a row earns a <b>streak freeze</b> (hold up to 2): if you miss a day, one is used automatically so your streak survives.</li>
     <li><b>Phone:</b> you roll forward on your own. Steer with the arrows, hold Brake to slow or reverse, tap Jump.</li>
   </ul>
   <button class="btn dark" id="bHowBack" style="margin-top:14px">Back</button>
@@ -2529,9 +2539,11 @@ async function supaBackend(){
   /* embedded: checkout ran in another tab, so look for the coins when the player comes back to this one */
   {let framed=true;try{framed=window.top!==window.self}catch(e){}if(framed)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.get('dm-paybase',null)!=null)[1500,6000,15000].forEach(ms=>setTimeout(()=>NET.profile().then(applyProfile).catch(()=>{}),ms))})}
   return[dbx,usrx]}
+let profSeen=false;
 function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(window.DM_SUPABASE&&window.DM_SUPABASE.email);const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned);{const sk=byId(store.get('dm-skin','silver')),tr=byId(store.get('dm-trail','t-none'));if(sk&&has(sk)&&sk.id!==skinId){skinId=sk.id;applySkin()}if(tr&&has(tr)&&tr.id!==trailId){trailId=tr.id;applySkin()}}}
-  if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
+  if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if((k==='frozen'||k==='played')&&Array.isArray(v)){stats[k]=[...new Set([...(stats[k]||[]),...v.filter(x=>typeof x==='string')])];continue}if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
   if(typeof p.pixels==='string'&&p.pixels.length===PXW*PXH*7)pxData=p.pixels.match(/.{7}/g);
+  profSeen=true;try{applyFreezes()}catch(e){}
   renderCoins();if(!$('shop').hidden)renderShop();
   {const base=store.get('dm-paybase',null);if(location.search.includes('paid=1'))history.replaceState(null,'',location.pathname);if(base!=null&&(p.coins|0)>base){store.set('dm-paybase',null);toast('Coins added. Thank you!','#ffd23f')}}}
 /* ---------- visitor stats: simple counts of what players do, stored in our own database ---------- */
@@ -2728,12 +2740,12 @@ async function names(ids){
     out[id]=isMe(id)?(myName?myName+' (you)':'You'):dn?dn+(id.startsWith('bot-')?' (bot)':''):(ps[id]&&ps[id].name)||'Racer'}return out}
 async function fillBoard(el,k,limit){
   const b=boardView(k),cid=champId();
-  const top=b.slice(0,limit),mi=b.findIndex(e=>isMe(e.id));if(mi>=limit&&mi>=0)top.push(b[mi]);
+  const top=b.slice(0,limit),mi=b.findIndex(e=>isMe(e.id));if(mi>=limit&&mi>=0)for(let j=Math.max(limit,mi-1);j<=Math.min(b.length-1,mi+1);j++)top.push(b[j]);   /* outside the top: you plus the racer just ahead and just behind */
   const nm=await names(top.map(e=>e.id));
   el.textContent='';
   if(!b.length){const p=document.createElement('p');p.className='note';p.textContent=live()?'No times yet. Set the first one.':'';el.append(p);return}
-  for(const e of top){
-    const i=b.indexOf(e),row=document.createElement('button');row.className='lbr'+(isMe(e.id)?' me':'');row.dataset.gid=e.id;row.title='Race this ghost';
+  let prevI=-1;for(const e of top){
+    const i=b.indexOf(e);if(i>prevI+1&&prevI>=0){const g=document.createElement('div');g.className='lbgap';g.setAttribute('aria-hidden','true');g.textContent='\u22EF';el.append(g)}prevI=i;const row=document.createElement('button');row.className='lbr'+(isMe(e.id)?' me':'');row.dataset.gid=e.id;row.title='Race this ghost';
     const rk=document.createElement('b');rk.textContent='#'+(i+1);
     const ball=document.createElement('span');ball.className='ball xs';const it=byId(e.skin)||byId('silver');ball.setAttribute('style',thumb(it,isMe(e.id)?paintColor:'#1e88e5'));
     const nmEl=document.createElement('span');nmEl.className='nm';nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const ws=winStreak(e.id),cr=document.createElement('span');cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner';nmEl.append(cr)}
@@ -2774,31 +2786,49 @@ function summaryText(k){
   if(lbState==='error')return'The leaderboard is unavailable right now. Your times are saved on this device.';
   const b=boardView(k),runs=b.reduce((a,e)=>a+e.n,0),mi=b.findIndex(e=>isMe(e.id));
   let t=(curLeague()?curLeague().name+': ':'')+b.length+(b.length===1?' racer · ':' racers · ')+runs+(runs===1?' run':' runs')+(k===todayKey()?' today':' that day');
-  if(mi>=0)t+=' · you are #'+(mi+1);
+  if(mi>=0){t+=' · you are #'+(mi+1);{const pc=Math.max(1,Math.ceil((mi+1)/b.length*100));if(b.length>=20&&k===todayKey()&&pc<=50)t+=', top '+pc+'%'}}
   if(lbState==='loading')t='Loading the leaderboard...';if(lbState==='slow')t="The leaderboard can't be reached yet. "+t;
   return t+(postNote?' '+postNote:'')}
-const MED=[['Gold','var(--gold)'],['Silver','var(--silver)'],['Bronze','var(--bronze)']];
-function medalHtml(){const mt=medalTimes(),b=board(dayKey),mi=b.findIndex(e=>isMe(e.id));
-  return MED.map(([n,c],i)=>`<div class="medal${live()&&mi===i?' got':''}"><i style="background:${c}"></i>${n} ${mt[i]==null?'--':fmt1(mt[i])}</div>`).join('')}
+/* medal targets, Trackmania style, so every racer has a goal: Gold within 6% of today's fastest time, Silver within 20%, Bronze within 50% */
+const MED=[['Gold','var(--gold)',1.06,'\u{1F947}'],['Silver','var(--silver)',1.2,'\u{1F948}'],['Bronze','var(--bronze)',1.5,'\u{1F949}']];
+function medalTargets(){const t1=medalTimes()[0];return MED.map(m=>t1==null?null:Math.ceil(t1*m[2]*10-1e-6)/10)}
+function medalOf(t){if(t==null)return-1;const mt=medalTargets();for(let i=0;i<3;i++)if(mt[i]!=null&&t<=mt[i])return i;return-1}
+function medalHtml(){const mt=medalTargets(),mine=medalOf(live()&&dayKey===todayKey()?bestOf(dayKey):null);
+  return MED.map(([n,c],i)=>`<div class="medal${mine===i?' got':''}"><i style="background:${c}"></i>${n} ${mt[i]==null?'--':fmt1(mt[i])}</div>`).join('')}
+function medalNote(){const bb=bestOf(dayKey);if(!live()||dayKey!==todayKey()||bb==null)return'';const mt=medalTargets();if(mt[0]==null)return'';const i=medalOf(bb);
+  if(i===0)return medalTimes()[0]!=null&&bb<=medalTimes()[0]?'Gold, and the fastest time today.':'Gold medal. Within 6% of today\u2019s fastest time.';
+  const nx=i<0?2:i-1,gap=bb-mt[nx];return(i<0?'':MED[i][0]+' medal. ')+MED[nx][0]+' at '+fmt1(mt[nx])+', '+gap.toFixed(1)+'s away.'}
 function refreshBoards(){
   const b=board(dayKey),runs=b.reduce((a,e)=>a+e.n,0),mi=b.findIndex(e=>isMe(e.id)),today=dayKey===todayKey();
   $('live').hidden=!(live()&&today);$('liveN').textContent=runs.toLocaleString();$('liveL').textContent=runs===1?'run today':'runs today';
   $('sRacers').textContent=live()?String(b.length):'--';$('sRank').textContent=live()&&mi>=0?'#'+(mi+1):'--';
   if(!$('board').hidden){$('bdMedals').innerHTML=medalHtml();$('bdSum').textContent=summaryText(dayKey);fillBoard($('lbList'),dayKey,lbAll?1e9:10)}
-  if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();$('fRank').textContent=placeText();renderClose();loadRef()}
+  if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();{const mn=$('fMedalNote');if(mn)mn.textContent=medalNote()}$('fRank').textContent=placeText();renderClose();loadRef()}
   if(state==='menu'||state==='done')chaseAbove();
-  renderStreak();renderChamp();
+  applyFreezes();renderStreak();renderChamp();
   const lead=medalTimes()[0],bb=bestOf(dayKey);
   $('tBest').textContent='Best '+fmt(bb)+(lead!=null?' · Leader '+fmt(lead):'')}
 function placeText(){if(!live())return'--';const b=board(dayKey),i=b.findIndex(e=>isMe(e.id));return i<0?'--':'#'+(i+1)+' of '+b.length}
 
 /* ---------- daily streak: days in a row you finished that day's track ---------- */
 function playedSet(){const st=new Set(stats.played||[]),me=myId&&lbDocs.get(myId);if(me&&me.days)for(const k in me.days)st.add(k);return st}
-function streakNow(){const st=playedSet(),d=nyNow();d.setHours(12,0,0,0);const today=st.has(keyOf(d));if(!today)d.setDate(d.getDate()-1);let n=0;while(st.has(keyOf(d))){n++;d.setDate(d.getDate()-1)}return{n,today}}
+/* streak freezes, Duolingo style: every 7 days in a row earns one (hold up to 2), and a missed day is covered automatically */
+function freezesLeft(){return Math.max(0,Math.min(2,(stats.frzEarned|0)-(stats.frozen||[]).length))}
+let frzChecked='';
+function applyFreezes(){const tk=todayKey();if(frzChecked===tk||!live()||(NET&&!profSeen))return;   /* wait for your days from every device */
+  frzChecked=tk;
+  const st=playedSet();for(const k of(stats.frozen||[]))st.add(k);const d=nyNow();d.setHours(12,0,0,0);d.setDate(d.getDate()-1);const gap=[];
+  while(gap.length<3&&!st.has(keyOf(d))){gap.push(keyOf(d));d.setDate(d.getDate()-1)}
+  if(!gap.length||!st.has(keyOf(d))||gap.length>freezesLeft())return;
+  let n=0;while(st.has(keyOf(d))){n++;d.setDate(d.getDate()-1)}
+  stats.frozen=(stats.frozen||[]).concat(gap);store.set('dm-stats',stats);if(NET)NET.stats(stats).catch(()=>{});track('freeze_used');
+  const ban=document.createElement('div');ban.id='beatBan';ban.textContent=(gap.length>1?gap.length+' streak freezes':'A streak freeze')+' saved your '+n+'-day streak. Race today to keep it going.';ban.onclick=()=>ban.remove();document.body.append(ban);setTimeout(()=>ban.remove(),9000);renderStreak()}
+function streakNow(){const st=playedSet();for(const k of(stats.frozen||[]))st.add(k);const d=nyNow();d.setHours(12,0,0,0);const today=st.has(keyOf(d));if(!today)d.setDate(d.getDate()-1);let n=0;while(st.has(keyOf(d))){n++;d.setDate(d.getDate()-1)}return{n,today}}
 const FLAME='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9.5 0 1.4.7 2.6 1.8 3.2-.3-2 1-3.4 2.2-4.7.4 2.4 3 3.3 3 6 0 2.5-2 4-4 4s-6-1.5-6-6.2C6 8.6 10.6 6.8 12 2z" fill="#ff5a1f"/><path d="M12.3 13c1.6 1.6 2.4 2.7 2.4 4.3 0 1.5-1.2 2.7-2.7 2.7s-2.7-1.2-2.7-2.7c0-1.7 1.5-2.6 3-4.3z" fill="#ffd23f"/></svg>';
 function renderStreak(){const{n,today}=streakNow(),w=$('mStreakW'),due=n&&!today;
   w.className='stk'+(n?'':' cold')+(due?' due':'');w.title=!n?'Finish today\u2019s track to start a streak':today?'Done for today':'Race today to keep your streak';
-  $('mStreakL').textContent=due?'Race today!':'Streak';$('mStreak').innerHTML=FLAME+(n?n+(n===1?' day':' days'):'0')}
+  $('mStreakL').textContent=due?'Race today!':'Streak';$('mStreak').innerHTML=FLAME+(n?n+(n===1?' day':' days'):'0');{const f=freezesLeft();if(f){const sp=document.createElement('span');sp.className='frz';sp.title=f+' streak freeze'+(f>1?'s':'')+': each covers a day you miss';sp.innerHTML=ICE+'\u00d7'+f;$('mStreak').append(sp)}}}
+const ICE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#2f8fd8" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>';
 /* ---------- result sharing: one coloured square per section of the track ---------- */
 let lastSplits=null,prevSplits=null,refSec=null,refKey='',closeTok=0;
 const secLens=()=>CPS.map((c,i)=>{const a=i?CPS[i-1]:0;return((c-a+NS)%NS)||NS});
@@ -2831,11 +2861,12 @@ function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';ret
 /* the shareable result, Wordle-style: map number and time, one square per section (purple = faster than the
    leader, green = within a quarter second, yellow = within 0.75 s, red = slower), place and streak, then the link.
    No track or route is given away. */
-function shareText(){const st=streakNow().n,pl=placeText(),t=$('fTime').textContent,today=dayKey===todayKey(),c=secCodes();
+function shareText(){const st=streakNow().n,pl=placeText(),bb=bestOf(dayKey),last=$('fTime').textContent,t=bb!=null?fmt(bb):last,today=dayKey===todayKey(),c=t===last?secCodes():null;   /* always your best time; the squares only when they belong to it */
   const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey;
   const grid=c&&c.some(x=>x!=='n')?c.map(x=>SQ[x]).join(''):'';
   const place=pl!=='--'&&today?pl+' today':'';
-  return ['Daily Marble #'+mapNo(dayDate())+' \u{1F3C1} '+t,grid,[place,st>1?'\u{1F525} '+st+' days':''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
+  const md=today&&live()?medalOf(bestOf(dayKey)):-1;
+  return ['Daily Marble #'+mapNo(dayDate())+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
 /* a friend's challenge link (?beat=0:31.418&d=2026-12-16): show it on the menu if it's for today's track */
 function beatBanner(){try{const q=new URLSearchParams(location.search),t=q.get('beat'),d=q.get('d');
   if(!t||!/^\d{1,2}:\d{2}\.\d{1,3}$/.test(t)||d!==todayKey())return;const b=document.createElement('div');b.id='beatBan';
@@ -2864,7 +2895,7 @@ function finish(){
   const before=unlockedIds();
   const t=runT,bk='dm-best-'+dayKey,prev=bestOf(dayKey),best=prev==null||t<prev;
   prevSplits=bestSplits?bestSplits.slice():null;lastSplits=splits.slice();
-  let grew=0;if(dayKey===todayKey()){const s0=streakNow().n;stats.played=stats.played||[];if(!stats.played.includes(dayKey))stats.played.push(dayKey);const s1=streakNow().n;stats.bestStreak=Math.max(stats.bestStreak||0,s1);if(s1>s0)grew=s1}
+  let grew=0;if(dayKey===todayKey()){const s0=streakNow().n;stats.played=stats.played||[];if(!stats.played.includes(dayKey))stats.played.push(dayKey);const s1=streakNow().n;if(s1>s0&&s1%7===0&&freezesLeft()<2){stats.frzEarned=(stats.frzEarned|0)+1;stats.frzNew=1}stats.bestStreak=Math.max(stats.bestStreak||0,s1);if(s1>s0)grew=s1}
   if(NET)setTimeout(()=>NET.stats(stats).catch(()=>{}),1500);
   if(ghostWho&&ghostData&&t<(ghostData.length/3-1)/ghostRate)stats.ghosts=(stats.ghosts||0)+1;stats.ownedN=owned.length;
   if(best){store.set(bk,t);store.set('dm-ghost-'+dayKey,rec);store.set('dm-splits-'+dayKey,splits);myBest[dayKey]=t;myGhost[dayKey]=rec.slice();bestSplits=splits.slice()}
@@ -2890,7 +2921,8 @@ function finish(){
   const notes=[];if(clean)notes.push('Clean run: you never touched the grass.');if(airT>=1)notes.push(airT.toFixed(1)+' s in the air.');
   if(dayKey!==todayKey())notes.push('Older days are for practice; only today’s times go on the leaderboard.');
   $('fNote').textContent=notes.join(' ');
-  $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}</div>`:'';if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
+  {const gn=$('fGuest');gn.hidden=!store.get('dm-autoname',false);$('fGuestN').textContent=myName}
+  $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}${stats.frzNew?' You earned a streak freeze: it covers a day you miss.':''}</div>`:'';stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
   refSec=null;refKey='';renderSecs();loadRef();renderAsk();
   track('race_finish');if(stats.fin===1)track('first_finish');if(stats.fin===3)track('finish_3');if(stats.fin===10)track('finish_10');
   $('touch').classList.remove('show');$('hud').hidden=true;show('done');refreshBoards()}
@@ -2922,7 +2954,7 @@ function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='
 function saveName(given){
   const v=typeof given==='string'?given:cleanName($('nameIn').value),bad=nameProblem(v);
   if(bad){$('nameIn').value=myName;toast(bad,'#ff8a65');return false}
-  myName=v;store.set('dm-name',v);$('nameIn').value=v;
+  myName=v;store.set('dm-name',v);$('nameIn').value=v;if(typeof given!=='string'){store.set('dm-autoname',false);const gn=$('fGuest');if(gn)gn.hidden=true}
   $('bName').textContent='Saved';setTimeout(()=>$('bName').textContent='Save',1200);
   if(db&&myId)wq=wq.then(async()=>{const ref=db.doc('lb/'+myId),sn=await ref.get(),dd=sn.exists?JSON.parse(JSON.stringify(sn.data())):{};if(!dd.days||typeof dd.days!=='object')dd.days={};if(v)dd.name=v;else delete dd.name;await ref.set(dd)}).catch(()=>{});
   refreshBoards();return true}
@@ -3047,8 +3079,14 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
 
 /* everyone needs a racer name before their first race */
 let gateThen=null;
-function needName(then){if(myName&&nameOk(myName))return false;gateThen=then;$('gateName').value='';$('gateErr').textContent='';show('nameGate');setTimeout(()=>{try{$('gateName').focus()}catch(e){}},50);return true}
+/* nobody waits on a form before their first race: a blank name gets a friendly guest name, changeable after the finish */
+function guestName(){const A=['Swift','Lucky','Happy','Brave','Calm','Bold','Sunny','Zippy','Fizzy','Jolly','Witty','Rapid','Quick','Shiny','Misty','Frosty','Cosmic','Turbo'],
+  N=['Otter','Panda','Fox','Koala','Moose','Gecko','Lynx','Puffin','Robin','Badger','Bison','Llama','Tiger','Hawk','Owl','Seal','Wombat','Lemur'],r=a=>a[Math.floor(Math.random()*a.length)];
+  for(let i=0;i<20;i++){const v=r(A)+' '+r(N)+' '+(10+Math.floor(Math.random()*90));if(v.length<=16&&nameOk(v))return v}return'Marble '+(100+Math.floor(Math.random()*900))}
+function autoName(){const v=guestName();saveName(v);store.set('dm-autoname',true);track('name_auto');return v}
+function needName(then){if(myName&&nameOk(myName))return false;autoName();return false}
 function playGated(){if(!needName(startRun))startRun()}
+$('bGuestName').onclick=()=>{refreshMenu();show('menu');setTimeout(()=>{const i=$('nameIn');if(i){i.scrollIntoView({block:'center'});i.select();try{i.focus()}catch(e){}}},250)};
 $('bGateGo').onclick=()=>{const v=cleanName($('gateName').value),bad=nameProblem(v);if(bad){$('gateErr').textContent=bad;return}saveName(v);track('name_set');const f=gateThen;gateThen=null;(f||(()=>{refreshMenu();show('menu')}))()};
 $('gateName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bGateGo').click()}});
 $('bGateBack').onclick=()=>{gateThen=null;refreshMenu();show('menu')};
@@ -3205,7 +3243,7 @@ function swipeHint(){const h=$('swipeHint');if(!CTL.swipe||!touch.used&&!matchMe
     else if(drag.g==='s')CTL.sy=Math.round(Math.min(0,Math.max(-160,drag.sy+dy)));else CTL.py=Math.round(Math.min(0,Math.max(-160,drag.py+dy)));applyCtl();t.classList.remove('nojump')},true);
   for(const ev of ['pointerup','pointercancel'])t.addEventListener(ev,e=>{if(!drag)return;e.stopPropagation();drag=null;saveCtl();t.classList.remove('nojump')},true)}
 $('introCtl').innerHTML=ctlText();
-$('bIntroGo').onclick=()=>{const v=cleanName($('introName').value),bad=nameProblem(v);if(bad){$('introErr').textContent=bad;return}saveName(v);store.set('dm-intro',true);track('intro_go');startRun()};
+$('bIntroGo').onclick=()=>{const v=cleanName($('introName').value);if(v){const bad=nameProblem(v);if(bad){$('introErr').textContent=bad;return}saveName(v)}else autoName();store.set('dm-intro',true);track('intro_go');startRun()};
 $('introName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bIntroGo').click()}});$('bIntroSkip').onclick=()=>{store.set('dm-intro',true);track('intro_skip');refreshMenu();show('menu')};
 addEventListener('contextmenu',e=>e.preventDefault());
 /* closing the tab mid-race still counts that attempt for the nightly video */
