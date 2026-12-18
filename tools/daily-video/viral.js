@@ -28,6 +28,8 @@ const DAY = process.env.DAY || key(nyDate(LIVE ? 0 : -1));
 let FORMAT = process.env.FORMAT || 'pick';
 const OUTN = process.env.OUTN || FORMAT;
 const SITE = process.env.SITE_DOMAIN || 'dailymarble.net';
+/* pick-a-marble tag colours: [background, text] */
+const PICK_COL = [['#ff3b3b', '#fff'], ['#2f7bff', '#fff'], ['#22c55e', '#fff'], ['#ffd23f', '#111'], ['#a855f7', '#fff'], ['#ff8a1f', '#111']];
 const FPS = 30, MAX = +process.env.MAX_FRAMES || 1e9;
 const fmt = (t) => t < 60 ? t.toFixed(2) : Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(2);
 const esc = (x) => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -100,11 +102,20 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   let list, capPlan = [], endCaps = [], title = '', caption = '', tags = [];
   const W = G[0], when = LIVE ? 'today' : 'yesterday', When = LIVE ? 'Today' : 'Yesterday';
   if (FORMAT === 'pick') {
-    list = G.slice(0, Math.min(6, G.length));
+    /* six real runs that LOOK different: the winner, then the fastest runs with a marble not already in the lineup, then the
+       fastest of the rest. Grid numbers are shuffled (seeded by day), so #1 isn't always the winner, and every marble gets
+       its own bright tag colour, so even two silver marbles are easy to tell apart and follow */
+    const pool = G.slice(0, 16), pickL = [G[0]];
+    for (const g of pool) if (pickL.length < 6 && !pickL.some(x => x.skin === g.skin)) pickL.push(g);
+    for (const g of pool) if (pickL.length < 6 && !pickL.includes(g)) pickL.push(g);
+    list = pickL.sort((a, c) => a.t - c.t);
+    const nums = list.map((g, k) => k + 1); for (let k = nums.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [nums[k], nums[j]] = [nums[j], nums[k]] }
+    if (nums[0] === 1 && nums.length > 1) { const j = 1 + Math.floor(rnd() * (nums.length - 1)); [nums[0], nums[j]] = [nums[j], nums[0]] }
+    list.forEach((g, k) => { g.num = nums[k]; const c = PICK_COL[g.num - 1]; g.tagCol = c[0]; g.tagInk = c[1]; g.gold = false; g.tagAlways = true });
     /* a starting grid: spread the marbles side by side for the first second, then they run their real lines */
     const d0 = list[0].d, hx = d0[30] - d0[0], hz = d0[32] - d0[2], hl = Math.hypot(hx, hz) || 1, px = -hz / hl, pz = hx / hl;
-    list.forEach((g, k) => { const o = (k - (list.length - 1) / 2) * 1.7; for (let i = 0; i < 14 && i * 3 < g.d.length; i++) { const w = Math.cos(i / 13 * Math.PI / 2); g.d[i * 3] += px * o * w; g.d[i * 3 + 2] += pz * o * w } });
-    tags = list.map((g, k) => String(k + 1));
+    list.forEach((g, k) => { const o = (g.num - 1 - (list.length - 1) / 2) * 1.7; for (let i = 0; i < 14 && i * 3 < g.d.length; i++) { const w = Math.cos(i / 13 * Math.PI / 2); g.d[i * 3] += px * o * w; g.d[i * 3 + 2] += pz * o * w } });
+    tags = list.map(g => String(g.num));
     title = 'Pick a marble';
     caption = `Pick a number before they start. No switching. These are real players' best runs on ${when}'s Daily Marble track. Comment your pick 👇 #dailymarble #marblerace #pickone #marblerun #satisfying #gaming #fyp #foryou #browsergame #race`;
   } else if (FORMAT === 'finish') {
@@ -173,11 +184,11 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 #bub b{display:block;font:400 13px AB,'Arial Black';color:#8a8f98;margin-bottom:5px}#bub span{display:block;font:400 22px/1.2 AB,'Arial Black'}` });
   if (FORMAT === 'reply') await p.evaluate(r => { window.__reply = r }, REPLY);
   await p.evaluate(([racers, site, lineup]) => {
-    const th = s => window.__dm.thumb(s) || '';
+    const th = s => window.__dm.thumb(s) || '', LU = racers.map((g, k) => Object.assign({ num: k + 1 }, g)).sort((a, c) => a.num - c.num);
     const d = document.createElement('div'); d.id = 'v';
-    d.innerHTML = `<div id="url">${site}</div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line">${lineup ? racers.map((g, k) => `<div><b>${k + 1}</b><i style="${th(g.skin)}"></i><span></span></div>`).join('') : ''}</div><div id="fl"></div><div id="bub"><b></b><span></span></div>`;
+    d.innerHTML = `<div id="url">${site}</div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line">${lineup ? LU.map(g => `<div style="border-color:${g.col || 'rgba(255,255,255,.18)'};background:${g.col ? g.col + '33' : ''}"><b style="${g.col ? 'color:' + g.col : ''}">${g.num || ''}</b><i style="${th(g.skin)}"></i><span></span></div>`).join('') : ''}</div><div id="fl"></div><div id="bub"><b></b><span></span></div>`;
     document.body.append(d);
-    if (lineup) d.querySelectorAll('#line span').forEach((s, k) => s.textContent = racers[k].name);
+    if (lineup) d.querySelectorAll('#line span').forEach((s, k) => s.textContent = LU[k].name);
     if (window.__reply) { d.querySelector('#bub b').textContent = window.__reply.user ? 'Reply to @' + window.__reply.user + '\'s comment' : 'Reply to a comment'; d.querySelector('#bub span').textContent = window.__reply.text }
     const TH = racers.map(g => th(g.skin)); let ck = null;
     window.__vf = s => {
@@ -188,14 +199,14 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       sub.style.opacity = s.sub && s.ca > 0.25 ? 1 : 0; sub.style.top = `calc(22% + ${cap.offsetHeight + 8}px)`;
       const st = document.getElementById('st');
       const sk = JSON.stringify(s.st || []);   /* rebuild only when the order changes: the marble pictures are big */
-      if (sk !== window.__stk) { window.__stk = sk; st.innerHTML = (s.st || []).map(([pos, k, txt]) => `<div><b>${pos}</b><i style="${TH[k]}"></i><span></span></div>`).join('');
+      if (sk !== window.__stk) { window.__stk = sk; st.innerHTML = (s.st || []).map(([pos, k, txt]) => `<div style="${racers[k].col ? 'box-shadow:inset 5px 0 0 ' + racers[k].col : ''}"><b>${pos}</b><i style="${TH[k]}"></i><span></span></div>`).join('');
         st.querySelectorAll('span').forEach((e, i) => e.textContent = s.st[i][2]) }
       document.getElementById('clk').textContent = s.clk || '';
       document.getElementById('line').style.opacity = s.line ? 1 : 0;
       document.getElementById('fl').style.opacity = s.fl || 0;
       document.getElementById('url').style.opacity = s.url === false ? 0 : .85;
       document.getElementById('bub').style.opacity = s.bub ? 1 : 0;
-    } }, [racers.map(g => ({ skin: g.skin, name: g.name })), esc(SITE.toUpperCase()), FORMAT === 'pick']);
+    } }, [racers.map(g => ({ skin: g.skin, name: g.name, num: g.num, col: g.tagCol })), esc(SITE.toUpperCase()), FORMAT === 'pick']);
 
   /* ---------- live standings from where each marble is on the road ---------- */
   const prog = racers.map(() => 0);
@@ -217,7 +228,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   ffm.stderr.pipe(process.stderr);
   let f = 0, cap = null, capAt = 0, flash = 0, sub = '';
   const snd = [];   /* per frame: v (rolling speed), ev (gate ticks), fin (finishes), cue (one-off sounds) */
-  const say = (text, o = {}) => { const words = text.split(/\s+/).filter(Boolean).map(w => w.startsWith('*') ? [w.slice(1), true] : [w, false]); cap = { words, big: !!o.big, ck: text + '|' + f }; capAt = f; sub = o.sub || '' };
+  const say = (text, o = {}) => { const words = text.split(/\s+/).filter(Boolean).map(w => w.startsWith('*') ? [w.slice(1), true] : [w, false]); cap = { words, big: !!o.big, ck: text + '|' + f }; capAt = f === 0 ? -20 : f; sub = o.sub || '' };   /* the opening hook is fully on screen in the very first frame */
   const hush = () => { cap = null; sub = '' };
   const frame = async (simDt, extra = {}) => {
     if (f >= MAX) return false;
@@ -234,7 +245,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const hold = async (sec, extra = {}) => { const n = Math.round(sec * FPS); for (let i = 0; i < n; i++) { const c = i === 0 ? extra.cue : null; if ((await frame(0.0005, Object.assign({}, extra, { cue: c }))) === false) return false } return true };
   const ffwd = async (sec) => { await p.evaluate(s => { const b = window.__dm.bc(); if (window.__dm.bcSeek && b) window.__dm.bcSeek(b.t + s); else { let r = s; while (r > 0) { window.__step(Math.min(r, 0.5)); r -= 0.5 } } }, sec); await p.evaluate(() => window.__adv(16)) };
   const clockAt = (T) => T > 0 ? fmt(T) : '';
-  const standings = (T, k = 6) => { const r = ranking(T); return { r, st: r.slice(0, k).map((idx, i) => [i + 1, idx, (FORMAT === 'pick' ? '#' + (idx + 1) + ' ' : '') + racers[idx].name]) } };
+  const standings = (T, k = 6) => { const r = ranking(T); return { r, st: r.slice(0, k).map((idx, i) => [i + 1, idx, (racers[idx].num ? '#' + racers[idx].num + ' ' : '') + racers[idx].name]) } };
 
   /* the race itself: sped up, a cut every ~2 s, lead changes called out, slow-motion finish */
   const race = async (o) => {
@@ -279,7 +290,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.42, { line: true, cue: 'beep' }))) return finish() }
     await ffwd(1.15); say('*go', { big: true });
     snd.cueNext = 'go';
-    const ok = await race({ fin: [W.t, ...(racers[1].t - W.t < 0.6 ? [racers[1].t] : [])], onDone: async () => { const gap = (G[1].real - W.real).toFixed(2); say(`*#${1} ${W.name} *wins`, { sub: `by ${gap}s` }); flash = 0.3; snd.cueNext = 'win' } , after: 1.7, capHold: 1.4 });
+    const ok = await race({ fin: [W.t, ...(racers[1].t - W.t < 0.6 ? [racers[1].t] : [])], onDone: async () => { const gap = (G[1].real - W.real).toFixed(2); say(`*#${W.num || 1} ${W.name} *wins`, { sub: `by ${gap}s` }); flash = 0.3; snd.cueNext = 'win' } , after: 1.7, capHold: 1.4 });
     if (ok && !LIVE && G.length >= 3) { say(`shoutout *${G[0].name}, *${G[1].name} & *${G[2].name}`, { sub: `${when}'s top 3` }); await hold(1.6, { st: null }) }
     if (ok) { say('did you *pick right?', { sub: 'comment your number ↓' }); await hold(1.5, { st: null }) }
   } else if (FORMAT === 'finish') {

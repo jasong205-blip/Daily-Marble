@@ -3143,8 +3143,8 @@ function start(data){
    high behind the leader, and the top five carry name tags. */
 let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);
 function matFor(id){if(bcMats.has(id))return bcMats.get(id);const s=byId(id)||byId('silver'),m=skinMat(new THREE.MeshPhysicalMaterial({envMap:marbleMat.envMap}),s);bcMats.set(id,m);if(s.fx){m.userData.ei=s.ei||1;fxMats.set(m,s.fx)}return m}
-function tagSprite(txt,gold){const cv=document.createElement('canvas');cv.width=320;cv.height=72;const g=cv.getContext('2d');g.font='900 34px Archivo,system-ui,sans-serif';const w=Math.min(312,g.measureText(txt).width+30);
-  g.fillStyle=gold?'rgba(242,183,5,.92)':'rgba(12,18,24,.72)';g.beginPath();g.roundRect((320-w)/2,8,w,56,28);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,160,37);
+function tagSprite(txt,gold,col,ink){const cv=document.createElement('canvas');cv.width=320;cv.height=72;const g=cv.getContext('2d');g.font='900 34px Archivo,system-ui,sans-serif';const w=Math.min(312,g.measureText(txt).width+30);
+  g.fillStyle=col||(gold?'rgba(242,183,5,.92)':'rgba(12,18,24,.72)');g.beginPath();g.roundRect((320-w)/2,8,w,56,28);g.fill();if(col){g.lineWidth=5;g.strokeStyle='#fff';g.stroke()}g.fillStyle=ink||'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,160,37);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));sp.scale.set(5,1.125,1);sp.renderOrder=5;return sp}
 /* a big crowd (every attempt of the day) is drawn as one instanced mesh, so hundreds of marbles stay fast */
 const CROWD_COL=['#c7ccd3','#e0262f','#2f6fe0','#2fbf5a','#ffd23f','#ff8a1f','#8a4dff','#f4f4f4','#2a2f36','#38c6ff','#ff4f8b'];
@@ -3154,7 +3154,7 @@ function startBroadcast(list,opt){stopBroadcast();
   for(const[k,arr]of groups){const im=new THREE.InstancedMesh(bcGeo,k?matFor(k):new THREE.MeshStandardMaterial({metalness:.35,roughness:.35,envMap:marbleMat.envMap}),arr.length);im.frustumCulled=false;
     if(!k){const c=new THREE.Color();arr.forEach((o,j)=>im.setColorAt(j,c.set(o.col||CROWD_COL[j%CROWD_COL.length])))}arr.forEach((o,j)=>{o._inst=im;o._ci=j});scene.add(im);insts.push(im)}
   BC={insts,view:Object.assign({back:13,up:24,look:9},opt&&opt.view),t:-1.2,g:list.map((o,i)=>{if(o.crowd){const m=new THREE.Object3D();return{...o,m,ci:o._ci,inst:o._inst,tag:null,n:o.d.length/3,end:(o.d.length/3-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}
-    const m=new THREE.Mesh(bcGeo,matFor(o.skin));m.castShadow=quality==="high";scene.add(m);const tag=o.tag?tagSprite(o.tag,i===0):null;if(tag){if(i===0){tag.renderOrder=8;tag.scale.multiplyScalar(1.25)}scene.add(tag)}
+    const m=new THREE.Mesh(bcGeo,matFor(o.skin));m.castShadow=quality==="high";scene.add(m);const gold=o.gold!=null?!!o.gold:i===0,tag=o.tag?tagSprite(o.tag,gold,o.tagCol,o.tagInk):null;if(tag){if(gold){tag.renderOrder=8;tag.scale.multiplyScalar(1.25)}scene.add(tag)}
     const n=o.d.length/3;return{...o,m,tag,n,end:(n-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}),cy:yaw};
   marble.visible=false;ghost.visible=false;trail.visible=false;state='bcast';$('hud').hidden=true;show(null)}
 function stopBroadcast(){if(!BC)return;if(BC.fogSave&&scene.fog){scene.fog.near=BC.fogSave[0];scene.fog.far=BC.fogSave[1]}cam.up.set(0,1,0);for(const o of BC.g){scene.remove(o.m);if(o.tag)scene.remove(o.tag)}for(const im of BC.insts||[]){scene.remove(im);im.dispose()}BC=null;marble.visible=true;applySkin()}
@@ -3166,7 +3166,7 @@ function stepBroadcast(dt){BC.t+=dt;const T=Math.max(0,BC.t);
     if(o===BC.g[0]&&dt>0){const sp=dist/dt,yw=Math.atan2(mv.x,mv.z);BC.ls=sp;BC.lt=BC.ly==null?0:angDiff(yw,BC.ly)/dt;if(dist>1e-3)BC.ly=yw}
     o.ck=o.ck||0;if(o.ck<CPS.length){const c=CPS[o.ck];if((PX[c]-_bv.x)**2+(PZ[c]-_bv.z)**2<100){o.ck++;BC.ev=(BC.ev||0)+1}}
     if(!o.done&&T>=o.end)BC.fin=(BC.fin||0)+1;
-    o.last.copy(_bv);o.m.position.copy(_bv);o.done=T>=o.end;{if(o.ci==null)o.m.scale.setScalar(1);if(o.tag){if(!o.tb)o.tb=o.tag.scale.clone();o.tag.scale.copy(o.tb)}}if(o.tag){o.tag.position.set(_bv.x,_bv.y+2.6,_bv.z);if(BC.view.mode==='map'||BC.view.mode==='mapall'){o.tag.visible=o===BC.g[0]||o===BC.g[BC.view.idx||0];o.tag.position.set(_bv.x+cam.up.x*3.2,_bv.y+1.5,_bv.z+cam.up.z*3.2);if(o.tb)o.tag.scale.copy(o.tb).multiplyScalar(2.6)}else{o.tag.visible=o===BC.g[0]||((BC.lastL==null||o===BC.lastL||!BC.view.idx&&BC.g.indexOf(o)<3)&&cam.position.distanceTo(_bv)>9);if(o.tb)o.tag.scale.copy(o.tb).multiplyScalar(Math.min(1,Math.max(.25,cam.position.distanceTo(o.tag.position)/16)))}}
+    o.last.copy(_bv);o.m.position.copy(_bv);o.done=T>=o.end;{if(o.ci==null)o.m.scale.setScalar(1);if(o.tag){if(!o.tb)o.tb=o.tag.scale.clone();o.tag.scale.copy(o.tb)}}if(o.tag){o.tag.position.set(_bv.x,_bv.y+2.6,_bv.z);if(BC.view.mode==='map'||BC.view.mode==='mapall'){o.tag.visible=o===BC.g[0]||o===BC.g[BC.view.idx||0];o.tag.position.set(_bv.x+cam.up.x*3.2,_bv.y+1.5,_bv.z+cam.up.z*3.2);if(o.tb)o.tag.scale.copy(o.tb).multiplyScalar(2.6)}else{o.tag.visible=!!o.tagAlways||o===BC.g[0]&&o.gold!==false||((BC.lastL==null||o===BC.lastL||!BC.view.idx&&BC.g.indexOf(o)<3)&&cam.position.distanceTo(_bv)>9);if(o.tb)o.tag.scale.copy(o.tb).multiplyScalar(Math.min(1,Math.max(.25,cam.position.distanceTo(o.tag.position)/16)))}}
     if(o.ci!=null){const e=Math.min(o.end,o.hideAt==null?1e9:o.hideAt),k=T<e?1:Math.max(0,1-(T-e)/.5);o.m.scale.setScalar(k);o.m.updateMatrix();o.inst.setMatrixAt(o.ci,o.m.matrix)}}
   for(const im of BC.insts)im.instanceMatrix.needsUpdate=true}
 /* broadcast camera shots: chase (default), 'wide' (high and far back), 'side' (beside the racer), 'map' (the whole track from above) */
