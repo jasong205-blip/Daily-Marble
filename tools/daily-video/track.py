@@ -21,7 +21,8 @@ rms = np.array([np.sqrt(np.mean(x[i:i + win] ** 2)) for i in range(0, max(0, len
 start = float(np.argmax(rms >= 0.8 * rms.max()) * 0.5) if len(rms) else 0.0
 dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip() or 0)
 if dur and start + secs > dur: start = max(0.0, dur - secs)
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{start:.2f}', '-t', f'{secs:.2f}', '-i', src,
+loop = ['-stream_loop', '-1'] if dur and dur < secs + 0.5 else []   # short loop tracks repeat
+subprocess.run(['ffmpeg', '-y', '-v', 'error', *loop, '-ss', f'{start:.2f}', '-t', f'{secs:.2f}', '-i', src,
                 '-af', f'afade=t=in:d=0.08,afade=t=out:st={max(0, secs - 0.3):.2f}:d=0.3,loudnorm=I=-16:TP=-1.5:LRA=11',
                 '-ar', '44100', '-ac', '2', out], check=True)
 print('music', os.path.basename(src), 'from', start)
