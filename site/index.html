@@ -88,6 +88,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .medal.got{outline:2px solid var(--ink)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-weight:800}
 .setrow small{display:block;font-weight:600;color:var(--soft);font-size:12px}
+.tsr{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;font-weight:700;color:var(--soft)}
+.tsr input{flex:1;min-width:0;accent-color:var(--orange);height:28px;margin:0}
+.tsv{min-width:74px;text-align:right;font-size:13px}
 .past{display:grid;gap:4px}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;background:var(--paper2);text-align:left;width:100%}
 .pr:hover{background:#e4d9c6}
@@ -656,6 +659,7 @@ body.tilt #pSteer{display:none}
   <div class="setrow"><div>Phone controls<small>Move and resize the buttons, turn the jump button or swipe-to-jump on or off</small></div><button class="btn sm" id="bCtl" style="width:auto">Customize</button></div>
   <div class="setrow"><div>Steering help<small>Slows you before sharp bends and keeps you lined up with the road. Good for your first races.</small></div><button class="btn sm" id="bAssist" style="width:auto">Off</button></div>
   <div class="setrow" id="tiltRow" hidden><div>Tilt to steer<small id="tiltNote">Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.</small></div><button class="btn sm" id="bTilt" style="width:auto">Off</button></div>
+  <div class="setrow" id="tiltSRow" hidden><div style="flex:1">Tilt sensitivity<small>How far you tilt the phone for a full turn. Lower is calmer.</small><div class="tsr"><span>Calm</span><input type="range" id="tiltS" min="1" max="5" step="1" value="2" aria-label="Tilt sensitivity"><span>Quick</span></div></div><b id="tiltSV" class="tsv">Low</b></div>
   <div class="setrow"><div>Sound<small>Impacts, checkpoints and rewards</small></div><button class="btn sm" id="bSnd" style="width:auto">On</button></div>
   <div class="setrow"><div>Music<small>Calm music while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
   <div class="setrow" id="remRow" hidden><div>New track reminder<small id="remNote">A notification when tomorrow's track is live</small></div><button class="btn sm" id="bRem" style="width:auto">Off</button></div>
@@ -987,8 +991,8 @@ function birdMesh(col,span,glide){const g=new THREE.Group(),m=new THREE.MeshLamb
 /* ---------- track + terrain ---------- */
 const R=1,HW=7,HALF=400,GN=201,NCP=5;
 const CHAIN_FROM='2026-12-17';
-/* from this day on, tight bends get a wide kerb and a low barrier on the outside (see buildWorld) */
-const TURNSAFE_FROM='2026-12-19';let SAFE=new Int8Array(0),SAFE_ON=false;
+/* from this day on, tight bends get a kerb and extra run-off room on the outside, with no wall (see buildWorld) */
+const TURNSAFE_FROM='2026-12-19';let SAFE=new Int8Array(0),SAFE_ON=false,RO=new Float32Array(0);const TRAPF=1.7;
 let FE=null,BIGJ=null,BOOSTS=[],ROLLERS=[],CANES=null,XMASB=null,CHIMNEYS=[],SLEIGH=null,COINS=[],SECRETS=[],PROPS=[],DEER=[],SNOW=null,JUMPS=[],CLEARG=new Map(),WATERN=null,BEES=[],BIRDS=[],BUTTERFLIES=[],CLOUDS=[],TRAILS=[],TRAILG=new Map(),H=()=>0,rockAt=()=>0,ROCKS=new Map(),RAMPS=[],waterY=-12,biome=BIOMES[0],world=null,trees=new Map(),ELEV='Rolling';
 let PX,PZ,TX,TZ,RH,NS=0,TLEN=0,CPS=[],FD,FI,cpMeshes=[],miniBase=null,miniB=null;
 const Q={d:0,h:0,i:0,t:0,ok:false};
@@ -1107,7 +1111,7 @@ function buildWorld(key){
       for(let a=-rr;a<=rr;a++)for(let b=-rr;b<=rr;b++){if(Math.max(Math.abs(a),Math.abs(b))!==rr)continue;const L=cell.get(ck(cx+a,cz+b));if(!L)continue;
         for(const i of L){const d=(PX[i]-x)**2+(PZ[i]-z)**2;if(d<bd){bd=d;bi=i}}}}
     FD[gz*GN+gx]=bi<0?200:Math.sqrt(bd);FI[gz*GN+gx]=bi}
-  const Hb=(x,z)=>{let h=natural(x,z,fdAt(x,z));const q=roadQ(x,z);if(q.ok&&q.d<HW+26)h=q.h+(h-q.h)*sstep(HW+1.5,HW+26,q.d);return h};
+  RO=new Float32Array(0);const Hb=(x,z)=>{let h=natural(x,z,fdAt(x,z));const q=roadQ(x,z);if(q.ok){let e=0;if(RO.length){const ro=RO[q.i];if(ro&&((x-PX[q.i])*TZ[q.i]-(z-PZ[q.i])*TX[q.i])*ro>0)e=Math.abs(ro)*TRAPF}if(q.d<HW+26+e)h=q.h+(h-q.h)*sstep(HW+1.5+e,HW+26+e,q.d)}return h};
   /* dirt trails: worn paths across the grass where two parts of the road pass close together.
      Dirt is quicker than grass, so each one hints at a shortcut, and none of them skips a gate. */
   /* a shortcut may never skip a gate: if one sits inside its span, the gate slides just past it */
@@ -1189,6 +1193,26 @@ function buildWorld(key){
       JUMPS=JUMPS.filter(o=>Math.abs(o.i-i)>=25);
       for(let f=0;f<=1;f+=.04){const x=sx+(PX[j]-sx)*f,z=sz+(PZ[j]-sz)*f,key=Math.floor(x/8)+','+Math.floor(z/8);(CLEARG.get(key)||CLEARG.set(key,[]).get(key)).push([x,z])}
       break}}
+  /* run-off on bends: the outside of tight bends (or bends where the ground falls away) gets a red-and-white kerb and
+     about 6 m of extra flat tarmac you can roll on, so a racer who runs wide has room to turn back in. There is no wall:
+     carry too much speed and you still roll off past it. Shortcuts stay open: nothing goes near a hidden shortcut, jump,
+     ramp or trail. Only on tracks from TURNSAFE_FROM, so earlier tracks are unchanged. */
+  SAFE=new Int8Array(NS);SAFE_ON=false;
+  if(key>=TURNSAFE_FROM){const w=10,S1=new Int8Array(NS);
+    for(let i=w;i<NS-w;i++){const ax=TX[i-w],az=TZ[i-w],bx=TX[i+w],bz=TZ[i+w],ang=Math.atan2(Math.abs(ax*bz-az*bx),ax*bx+az*bz),rad=(4*w)/Math.max(ang,1e-4);
+      const out=((bx-ax)*TZ[i]-(bz-az)*TX[i])>0?-1:1,ox=PX[i]+TZ[i]*out*(HW+7),oz=PZ[i]-TX[i]*out*(HW+7),drop=RH[i]-Hb(ox,oz);
+      if(rad<80||(rad<120&&drop>2.5))S1[i]=out}   /* about the bends that get chevron boards, plus any bend that falls away */
+    for(let i=0;i<NS;i++)if(S1[i])for(let k=-8;k<=8;k++){const j=i+k;if(j>=0&&j<NS&&!SAFE[j])SAFE[j]=S1[i]}
+    const near=(i,d)=>SECRETS.some(o=>Math.abs(o.i-i)<d||Math.abs(o.j-i)<d)||JUMPS.some(o=>Math.abs(o.i-i)<d||Math.abs(o.j-i)<d)||RAMPS.some(q=>i>q-12&&i<q+4)||TRAILS.some(t=>Math.abs(t.i-i)<d)||(BIGJ&&(Math.abs(BIGJ.i-i)<d+5||Math.abs(BIGJ.j-i)<d));
+    for(let i=0;i<NS;i++)if(SAFE[i]&&(i<12||i>NS-12||near(i,25)))SAFE[i]=0;
+    for(let i=0;i<NS;){if(!SAFE[i]){i++;continue}let j=i;while(j<NS&&SAFE[j]===SAFE[i])j++;if(j-i<10)for(let k=i;k<j;k++)SAFE[k]=0;i=j}
+    for(let i=0;i<NS;i++)if(SAFE[i]){SAFE_ON=true;break}
+    RO=new Float32Array(NS);
+    for(let i=0;i<NS;){if(!SAFE[i]){i++;continue}const sd=SAFE[i];let j=i;while(j<NS-1&&SAFE[j+1]===sd)j++;
+      for(let k=Math.max(0,i-6);k<=Math.min(NS-1,j+6);k++){const f=Math.min(1,(k-(i-6))/8,(j+6-k)/8);if(f>0&&Math.abs(RO[k])<6*f)RO[k]=sd*6*f}
+      i=j+1}
+    /* keep trees, rocks and props off the run-off */
+    for(let i=0;i<NS;i+=2)if(Math.abs(RO[i])>.5){const sd=Math.sign(RO[i]);for(const o of [HW+2.5,HW+Math.abs(RO[i])*TRAPF]){const x=PX[i]+TZ[i]*sd*o,z=PZ[i]-TX[i]*sd*o,key=Math.floor(x/8)+','+Math.floor(z/8);(CLEARG.get(key)||CLEARG.set(key,[]).get(key)).push([x,z])}}}
   /* rocks: smooth light "launch" rocks are part of the ground, so rolling over one fast throws
      you into the air (great for clearing a corner, bad if you land in trees or water);
      dark jagged boulders are solid and stop you dead */
@@ -1200,19 +1224,6 @@ function buildWorld(key){
     for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const key=(Math.floor(x/16)+a)+','+(Math.floor(z/16)+c);(ROCKS.get(key)||ROCKS.set(key,[]).get(key)).push(rk)}}
   H=(x,z)=>{let h=Hb(x,z);const L=ROCKS.get(Math.floor(x/16)+','+Math.floor(z/16));if(L){let m=0;for(const k of L){if(k.ramp){const ex=x-k.x,ez=z-k.z,sa=ex*k.ux+ez*k.uz,ta=-ex*k.uz+ez*k.ux;if(Math.abs(ta)<k.w&&sa>-k.L&&sa<.9){const lat=.5*(1+Math.cos(Math.PI*ta/k.w)),v=(sa<0?k.h*Math.pow((sa+k.L)/k.L,1.7):k.h*(1-sa/.9))*lat;if(v>m)m=v}continue}const d=Math.hypot(x-k.x,z-k.z);if(d<k.r){const v=k.h*.5*(1+Math.cos(Math.PI*d/k.r));if(v>m)m=v}}h+=m}return h};
   rockAt=(x,z)=>H(x,z)-Hb(x,z);
-  /* turn safety: the outside of tight bends (or bends where the ground falls away) gets a wide red-and-white kerb you
-     can roll on, then a low barrier, so a racer on the normal line can't fly off the edge. Shortcuts stay open: nothing
-     goes near a hidden shortcut, jump, ramp or trail. Only on tracks from TURNSAFE_FROM, so earlier tracks are unchanged. */
-  SAFE=new Int8Array(NS);SAFE_ON=false;
-  if(key>=TURNSAFE_FROM){const w=10,S1=new Int8Array(NS);
-    for(let i=w;i<NS-w;i++){const ax=TX[i-w],az=TZ[i-w],bx=TX[i+w],bz=TZ[i+w],ang=Math.atan2(Math.abs(ax*bz-az*bx),ax*bx+az*bz),rad=(4*w)/Math.max(ang,1e-4);
-      const out=((bx-ax)*TZ[i]-(bz-az)*TX[i])>0?-1:1,ox=PX[i]+TZ[i]*out*(HW+7),oz=PZ[i]-TX[i]*out*(HW+7),drop=RH[i]-Hb(ox,oz);
-      if(rad<80||(rad<120&&drop>2.5))S1[i]=out}   /* about the bends that get chevron boards, plus any bend that falls away */
-    for(let i=0;i<NS;i++)if(S1[i])for(let k=-8;k<=8;k++){const j=i+k;if(j>=0&&j<NS&&!SAFE[j])SAFE[j]=S1[i]}
-    const near=(i,d)=>SECRETS.some(o=>Math.abs(o.i-i)<d||Math.abs(o.j-i)<d)||JUMPS.some(o=>Math.abs(o.i-i)<d||Math.abs(o.j-i)<d)||RAMPS.some(q=>i>q-12&&i<q+4)||TRAILS.some(t=>Math.abs(t.i-i)<d)||(BIGJ&&(Math.abs(BIGJ.i-i)<d+5||Math.abs(BIGJ.j-i)<d));
-    for(let i=0;i<NS;i++)if(SAFE[i]&&(i<12||i>NS-12||near(i,25)))SAFE[i]=0;
-    for(let i=0;i<NS;){if(!SAFE[i]){i++;continue}let j=i;while(j<NS&&SAFE[j]===SAFE[i])j++;if(j-i<10)for(let k=i;k<j;k++)SAFE[k]=0;i=j}
-    for(let i=0;i<NS;i++)if(SAFE[i]){SAFE_ON=true;break}}
 
   const SEG=quality==='high'?240:170,shadows=shadowsOn();
   renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;marble.castShadow=shadows;
@@ -1264,17 +1275,27 @@ function buildWorld(key){
     const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=shadows;return m}
   world.add(ribbon(0,NS-1,HW,.14,roadTex,28));
   if(SAFE_ON){const kerbTex=new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.fillStyle='#e0262f';x.fillRect(0,0,w,h/2)}));kerbTex.wrapT=THREE.RepeatWrapping;
-    const wallTex=new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{x.fillStyle='#f4f6f8';x.fillRect(0,0,w,h);x.fillStyle='#e0262f';x.fillRect(0,0,w/2,h);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h-6,w,6);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(0,0,w,3)}));wallTex.wrapS=THREE.RepeatWrapping;
-    const kM=new THREE.MeshLambertMaterial({map:kerbTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),wM=new THREE.MeshLambertMaterial({map:wallTex,side:THREE.DoubleSide});
+        const kM=new THREE.MeshLambertMaterial({map:kerbTex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
     const strip=(i0,i1,sd,a,b,flat,m,rep)=>{const P=[],U=[],I=[];for(let i=i0;i<=i1;i++){const nx=TZ[i]*sd,nz=-TX[i]*sd,v=(i-i0)*2/rep;
         for(const[o,u] of [[a,0],[b,1]]){const x=PX[i]+nx*o,z=PZ[i]+nz*o;P.push(x,flat?Math.max(H(x,z),RH[i]-.6)+.16:0,z);U.push(u,v)}
-        if(i<i1){const q=(i-i0)*2;I.push(q,q+2,q+1,q+1,q+2,q+3)}}
+        if(i<i1){const q=(i-i0)*2;if(sd>0)I.push(q,q+2,q+1,q+1,q+2,q+3);else I.push(q,q+1,q+2,q+1,q+3,q+2)}}
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const me=new THREE.Mesh(g,m);me.receiveShadow=shadows;return me};
-    const wall=(i0,i1,sd,o)=>{const P=[],U=[],I=[];for(let i=i0;i<=i1;i++){const x=PX[i]+TZ[i]*sd*o,z=PZ[i]-TX[i]*sd*o,y=Math.max(H(x,z),RH[i]-.6),u=(i-i0)*2/4;
-        P.push(x,y-.4,z,x,y+1.05,z);U.push(u,0,u,1);if(i<i1){const q=(i-i0)*2;I.push(q,q+2,q+1,q+1,q+2,q+3)}}
-      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const me=new THREE.Mesh(g,wM);me.castShadow=me.receiveShadow=shadows;return me};
+    const roCv=canvasTex(64,128,(x,w,h)=>{x.fillStyle='#4a4f57';x.fillRect(0,0,w,h);const rr=rng(23);for(let k=0;k<900;k++){const v=rr();x.fillStyle=v<.5?'rgba(0,0,0,.10)':'rgba(255,255,255,.07)';x.fillRect(rr()*w,rr()*h,1+rr()*2,1+rr()*2)}
+        x.fillStyle='rgba(20,20,22,.16)';for(let k=0;k<3;k++){const y0=rr()*h;x.fillRect(0,y0,w,2+rr()*3)}x.fillStyle='#f4f6f8';x.fillRect(w-7,0,4,h)}),roTex=new THREE.CanvasTexture(roCv);roTex.wrapT=THREE.RepeatWrapping;
+    const roM=new THREE.MeshLambertMaterial({map:roTex,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    const trCv=canvasTex(64,128,(x,w,h)=>{const wi=!!biome.winter,rr=rng(31);x.fillStyle=wi?'#eef3fa':'#cdb48a';x.fillRect(0,0,w,h);
+        for(let k=0;k<1400;k++){const v=rr();x.fillStyle=wi?(v<.5?'rgba(120,150,190,.16)':'rgba(255,255,255,.7)'):(v<.5?'rgba(90,70,40,.22)':'rgba(255,245,220,.35)');const r0=.6+rr()*1.6;x.beginPath();x.arc(rr()*w,rr()*h,r0,0,6.3);x.fill()}
+        x.fillStyle=wi?'rgba(110,140,185,.18)':'rgba(90,70,40,.18)';for(let k=0;k<5;k++){const y0=rr()*h;x.fillRect(0,y0,w,1+rr()*2)}
+        const gr=x.createLinearGradient(w-14,0,w,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,wi?'rgba(255,255,255,.9)':'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(w-14,0,14,h)}),trTex=new THREE.CanvasTexture(trCv);trTex.wrapT=THREE.RepeatWrapping;
+    const trM=new THREE.MeshLambertMaterial({map:trTex,transparent:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+    const stripV=(i0,i1,sd,fa,fb,m,rep)=>{const P=[],U=[],I=[];for(let i=i0;i<=i1;i++){const nx=TZ[i]*sd,nz=-TX[i]*sd,v=(i-i0)*2/rep;
+        for(const[o,u] of [[fa(i),0],[fb(i),1]]){const x=PX[i]+nx*o,z=PZ[i]+nz*o;P.push(x,Math.max(H(x,z),RH[i]-.6)+.16,z);U.push(u,v)}
+        if(i<i1){const q=(i-i0)*2;if(sd>0)I.push(q,q+2,q+1,q+1,q+2,q+3);else I.push(q,q+1,q+2,q+1,q+3,q+2)}}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();const me=new THREE.Mesh(g,m);me.receiveShadow=shadows;return me};
+    for(let i=0;i<NS;){if(!RO[i]){i++;continue}const sd=Math.sign(RO[i]);let j=i;while(j<NS-1&&Math.sign(RO[j+1])===sd)j++;
+      world.add(stripV(i,j,sd,k=>HW+Math.max(1.3,Math.abs(RO[k]))-.05,k=>HW+Math.max(1.3,Math.abs(RO[k])*TRAPF),trM,4),stripV(i,j,sd,()=>HW+1.2,k=>HW+Math.max(1.3,Math.abs(RO[k])),roM,5),strip(i,j,sd,HW-.2,HW+1.5,true,kM,3.2));
+      i=j+1}
     for(let i=0;i<NS;){if(!SAFE[i]){i++;continue}const sd=SAFE[i];let j=i;while(j<NS-1&&SAFE[j+1]===sd)j++;
-      world.add(strip(i,j,sd,HW-.2,HW+3.3,true,kM,3.2),wall(i,j,sd,HW+3.5));
       const ii=Math.min(NS-1,i+2),jj=Math.max(0,j-2);if(jj>ii)world.add(strip(ii,jj,-sd,HW-.2,HW+1.3,true,kM,3.2));
       i=j+1}}
   for(const i of ramps){const t=new THREE.CanvasTexture(hazCv);t.wrapS=t.wrapT=THREE.RepeatWrapping;world.add(ribbon(i-9,i,HW*.7,.2,t,4))}
@@ -1302,7 +1323,7 @@ function buildWorld(key){
   let lastTurn=-99;
   for(let i=20;i<NS-20;i+=2){const t=angDiff(Math.atan2(TX[i+10],TZ[i+10]),Math.atan2(TX[i-10],TZ[i-10]));
     if(Math.abs(t)>.55&&i-lastTurn>40){lastTurn=i;const left=t>0;
-      for(const o of [-8,0,8]){const j=clamp(i+o,0,NS-1),sx=left?-TZ[j]:TZ[j],sz=left?TX[j]:-TX[j],so=SAFE_ON&&SAFE[j]===(left?-1:1)?HW+5.4:HW+3,bx=PX[j]+sx*so,bz=PZ[j]+sz*so,by=H(bx,bz);
+      for(const o of [-8,0,8]){const j=clamp(i+o,0,NS-1),sx=left?-TZ[j]:TZ[j],sz=left?TX[j]:-TX[j],so=RO.length&&RO[j]&&Math.sign(RO[j])===(left?-1:1)?HW+Math.abs(RO[j])+3.2:HW+3,bx=PX[j]+sx*so,bz=PZ[j]+sz*so,by=H(bx,bz);
         const b=new THREE.Mesh(boardG,left?matL:matR);b.position.set(bx,by+2.6,bz);b.rotation.y=Math.atan2(-TX[j],-TZ[j]);b.castShadow=shadows;world.add(b);
         const p=new THREE.Mesh(postG,postM);p.position.set(bx,by+1.1,bz);world.add(p);
         for(const f of [-1.8,-.6,.6,1.8]){const cx=bx+TZ[j]*f,cz=bz-TX[j]*f,key=Math.floor(cx/10)+','+Math.floor(cz/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x:cx,z:cz,y:by,h:3.9,r:.65,kind:'sign'})}}}}
@@ -1469,7 +1490,7 @@ function buildWorld(key){
     /* candy cane posts down both sides of the road, garlands and lights on every gate, cabins and Santa overhead */
     {const cvs=canvasTex(64,64,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);x.fillStyle='#e0122a';for(let k=-64;k<128;k+=16){x.beginPath();x.moveTo(k,0);x.lineTo(k+8,0);x.lineTo(k+8+64,64);x.lineTo(k+64,64);x.fill()}}),ct=new THREE.CanvasTexture(cvs);ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(1,3);
       const cm=new THREE.MeshLambertMaterial({map:ct}),post=new THREE.CylinderGeometry(.16,.16,2.6,10),hook=new THREE.TorusGeometry(.42,.16,8,16,Math.PI);
-      const pts2=[];for(let i=8;i<NS-6;i+=11)for(const sd of [-1,1]){const x=PX[i]+TZ[i]*sd*(HW+1.1),z=PZ[i]-TX[i]*sd*(HW+1.1);if(fdAt(x,z)<HW+.6||H(x,z)<waterY+.5)continue;pts2.push([x,z,Math.atan2(TX[i],TZ[i]),sd])}
+      const pts2=[];for(let i=8;i<NS-6;i+=11)for(const sd of [-1,1]){const ro=RO.length&&RO[i]&&Math.sign(RO[i])===sd?Math.abs(RO[i]):0,x=PX[i]+TZ[i]*sd*(HW+1.1+ro),z=PZ[i]-TX[i]*sd*(HW+1.1+ro);if(fdAt(x,z)<HW+.6||H(x,z)<waterY+.5)continue;pts2.push([x,z,Math.atan2(TX[i],TZ[i]),sd])}
       const IP=new THREE.InstancedMesh(post,cm,pts2.length),IH=new THREE.InstancedMesh(hook,cm,pts2.length),M2=new THREE.Matrix4(),Q2=new THREE.Quaternion(),E2=new THREE.Euler();
       pts2.forEach(([x,z,a,sd],k)=>{const y=H(x,z);M2.compose(new THREE.Vector3(x,y+1.3,z),Q2.setFromEuler(E2.set(0,a,0)),new THREE.Vector3(1,1,1));IP.setMatrixAt(k,M2);
         M2.compose(new THREE.Vector3(x-TZ[0]*0,y+2.6,z),Q2.setFromEuler(E2.set(0,a+Math.PI/2*sd,0)),new THREE.Vector3(1,1,1));M2.multiply(new THREE.Matrix4().makeTranslation(.42,0,0));IH.setMatrixAt(k,M2)});
@@ -2312,18 +2333,13 @@ const ctlText=()=>isTouch?'Hold <b>GAS</b> to roll &middot; '+(tiltOn?'<b>tilt y
    Grip is limited: turning harder than the tyres-equivalent can hold makes the marble slide
    wide and scrub speed, so tight corners need a lift, a brake or a cut across the grass. */
 const G=32,ACC=24,TURN=2.1,CAP=40,GRASS_CAP=.86,ROAD_DRAG=.1,GRASS_DRAG=.4,GRIP_ROAD=30,GRIP_GRASS=20,JUMP_V=10.5;
-let boostT=0,boostBig=false,boostFx=0,jumpBuf=0,jumpCD=0,airT=0,grassT=0,slip=0,onDirt=false,wasWet=false;
-/* the low barrier on the outside of a tight bend: you roll along it and get turned back in, not stopped dead */
-function barrier(){const Qs=roadQ(pos.x,pos.z);if(!Qs.ok)return;const i=Qs.i,sd=SAFE[i];if(!sd)return;
-  const o=((pos.x-PX[i])*TZ[i]-(pos.z-PZ[i])*TX[i])*sd,lim=HW+3.5-R;if(o<=lim||o>HW+8||pos.y>Qs.h+2.6)return;
-  const nx=TZ[i]*sd,nz=-TX[i]*sd,pen=o-lim;pos.x-=nx*pen;pos.z-=nz*pen;const vo=vel.x*nx+vel.z*nz;
-  if(vo>0){vel.x-=nx*vo*1.35;vel.z-=nz*vo*1.35;vel.x*=.97;vel.z*=.97;if(vo>3)SFX.thud(vo);if(vo>6&&state==='run')evAdd('barrier')}}
+let onTrap=false,boostT=0,boostBig=false,boostFx=0,jumpBuf=0,jumpCD=0,airT=0,grassT=0,slip=0,onDirt=false,wasWet=false;
 function physics(dt){
   const sp0=Math.hypot(vel.x,vel.z);
   yaw+=input.steer*TURN*(1-.3*clamp(sp0/CAP,0,1))*dt*(grounded?1:.5);
   const gx=Math.sin(yaw),gz=Math.cos(yaw);
   vel.y-=G*dt;
-  const q=roadQ(pos.x,pos.z);onRoad=q.ok&&q.d<HW+.4;if(SAFE_ON&&!onRoad&&q.ok&&SAFE[q.i]){const lt=((pos.x-PX[q.i])*TZ[q.i]-(pos.z-PZ[q.i])*TX[q.i])*SAFE[q.i];if(lt>0?q.d<HW+3.1:q.d<HW+1.2)onRoad=true}onDirt=!onRoad&&onTrail(pos.x,pos.z,3.1);
+  const q=roadQ(pos.x,pos.z);onRoad=q.ok&&q.d<HW+.4;onTrap=false;if(SAFE_ON&&!onRoad&&q.ok&&RO[q.i]){const ro=RO[q.i],ar=Math.abs(ro),lt=((pos.x-PX[q.i])*TZ[q.i]-(pos.z-PZ[q.i])*TX[q.i])*ro;if(lt>0?q.d<HW+Math.max(1.4,ar):SAFE[q.i]&&q.d<HW+1.2)onRoad=true;else if(lt>0&&ar>1.5&&q.d<HW+ar*TRAPF+.3)onTrap=true}onDirt=!onRoad&&onTrail(pos.x,pos.z,3.1);
   const onIce=biome.winter&&H(pos.x,pos.z)<waterY+.05,inWater=!biome.winter&&pos.y-R*.3<waterY;
   slip=0;
   if(grounded||inWater){
@@ -2335,7 +2351,7 @@ function physics(dt){
     side.crossVectors(nrm,fwd).normalize();
     const lat=vel.dot(side),grip=(onIce?3.2:onRoad?GRIP_ROAD:onDirt?24:GRIP_GRASS)*(biome.grip||1)*(inWater?.5:1)*dt,fix=clamp(lat,-grip,grip);
     vel.addScaledVector(side,-fix);slip=Math.abs(lat-fix);
-    vel.multiplyScalar(1-((onIce?.03:onRoad?ROAD_DRAG:onDirt?.2:GRASS_DRAG)+Math.min(.8,slip*.05))*dt);
+    vel.multiplyScalar(1-((onIce?.03:onRoad?ROAD_DRAG:onDirt?.2:GRASS_DRAG)+(onTrap?2.2:0)+Math.min(.8,slip*.05))*dt);if(onTrap&&grounded&&Math.random()<dt*10)puff(2,biome.winter?'#ffffff':'#cdb48a');
     if(!onRoad&&!onDirt&&!inWater&&!onIce)grassT+=dt;
     if(onIce)stats.ice=(stats.ice||0)+dt;
     if(onRoad&&BOOSTS.length&&q.ok)for(const b of BOOSTS){if(b.cd>0||q.i<b.i0||q.i>b.i1)continue;const lat=(pos.x-PX[q.i])*TZ[q.i]-(pos.z-PZ[q.i])*TX[q.i];if(Math.abs(lat-b.off)>2.5)continue;
@@ -2348,7 +2364,6 @@ function physics(dt){
   if(jumpBuf>0&&(grounded||inWater)&&jumpCD<=0){if(vel.y<JUMP_V)vel.y=JUMP_V;jumpBuf=0;jumpCD=.45;grounded=false;SFX.jump();evAdd('jump')}
   const sp=vel.length(),cap=CAP*(grounded&&!onRoad&&!onIce?(onDirt?.95:GRASS_CAP):1)*(boostT>0?(boostBig?1.45:1.35):1);if(grounded&&sp>cap)vel.multiplyScalar(1-(1-cap/sp)*Math.min(1,2*dt));
   pos.addScaledVector(vel,dt);
-  if(SAFE_ON)barrier();
   const gh=biome.winter?Math.max(H(pos.x,pos.z),waterY):H(pos.x,pos.z),was=grounded;
   if(pos.y<gh+R){pos.y=gh+R;normalAt(pos.x,pos.z,nrm);if(biome.winter&&gh===waterY)nrm.set(0,1,0);const vn=vel.dot(nrm);
     if(vn<0){vel.addScaledVector(nrm,-vn*(vn<-14?1.25:1));if(vn<-6&&!was){SFX.land(-vn);puff(-vn>14?14:6)}}grounded=true}
@@ -3064,7 +3079,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
   $('sBest').textContent=fmt(bestOf(dayKey));
   if(document.activeElement!==$('nameIn'))$('nameIn').value=myName;
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
-  $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
+  $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('tiltSRow').hidden=$('tiltRow').hidden||!tiltOn;$('tiltS').value=tiltS;$('tiltSV').textContent=TILT_N[tiltS-1];$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
   refreshBoards()}
 function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(given){
@@ -3223,6 +3238,7 @@ $('bPast').onclick=$('fPast').onclick=()=>{renderPast();show('past')};$('bPastBa
 $('fHow').onclick=$('pHow').onclick=()=>show('how');$('bHowBack').onclick=back;
 $('fSet').onclick=$('pSet').onclick=()=>{refreshMenu();show('settings')};
 $('bAssist').onclick=()=>{assistOn=!assistOn;store.set('dm-assist',assistOn);refreshMenu();track(assistOn?'assist_on':'assist_off')};
+$('tiltS').oninput=e=>{tiltS=clamp(Math.round(+e.target.value)||2,1,5);store.set('dm-tiltS',tiltS);$('tiltSV').textContent=TILT_N[tiltS-1]};$('tiltS').onchange=()=>track('tilt_sens_'+tiltS);
 $('bTilt').onclick=()=>{if(tiltOn){tiltOn=false;store.set('dm-tilt',false);tiltListen(false);refreshMenu();track('tilt_off');return}
   tiltPermit().then(ok=>{if(!ok){$('tiltNote').textContent='Your phone blocked motion access. Reload the page and tap Allow when it asks.';return}
     tiltOn=true;store.set('dm-tilt',true);tiltListen(true);$('tiltNote').textContent='Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.';refreshMenu();track('tilt_on')})};
@@ -3282,14 +3298,16 @@ const touch={L:0,R:0,back:0,gas:0,used:false};
 let assistOn=store.get('dm-assist',false),asI=0;
 /* tilt to steer (optional, phones): the phone's roll against gravity along the screen's own left-right axis, so it works
    in portrait and landscape however far back the phone is leaned. Full lock at about 34 degrees, gentle near the middle, no drift. */
-let tiltOn=store.get('dm-tilt',false),tiltOK=false,tiltRoll=0,tiltSm=0;
+let tiltOn=store.get('dm-tilt',false),tiltOK=false,tiltRoll=0,tiltSm=0,tiltS=clamp(Math.round(+store.get('dm-tiltS',2))||2,1,5);
+/* sensitivity 1..5: dead zone, tilt for a full turn (radians), curve. 3 is the old setting; 2 is the default */
+const TILT_S=[[.08,.95,1.7],[.07,.75,1.6],[.06,.6,1.6],[.05,.47,1.5],[.04,.36,1.4]],TILT_N=['Very low','Low','Medium','High','Very high'];
 const hasTilt=()=>typeof DeviceOrientationEvent!=='undefined';
 function onTilt(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,gx=Math.sin(g)*Math.cos(b),gy=-Math.sin(b);
   const a0=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0),ang=((a0%360)+360)%360;
   const sx=ang===90?-gy:ang===270?gy:ang===180?-gx:gx;tiltRoll=Math.asin(Math.max(-1,Math.min(1,sx)));if(!tiltOK){tiltOK=true;document.body.classList.toggle('tilt',tiltOn)}}
 function tiltPermit(){try{if(typeof DeviceOrientationEvent.requestPermission==='function')return DeviceOrientationEvent.requestPermission().then(r=>r==='granted').catch(()=>false);return Promise.resolve(true)}catch(e){return Promise.resolve(false)}}
 function tiltListen(on){removeEventListener('deviceorientation',onTilt);if(on)addEventListener('deviceorientation',onTilt);document.body.classList.toggle('tilt',on&&tiltOK)}
-function tiltSteer(){if(!tiltOn||!tiltOK)return 0;const dz=.06,mx=.6,r=tiltRoll,m=Math.max(0,Math.abs(r)-dz)/(mx-dz),t=-Math.sign(r)*Math.min(1,Math.pow(m,1.6));tiltSm+=(t-tiltSm)*.3;return tiltSm}
+function tiltSteer(){if(!tiltOn||!tiltOK)return 0;const[dz,mx,cv]=TILT_S[tiltS-1],r=tiltRoll,m=Math.max(0,Math.abs(r)-dz)/(mx-dz),t=-Math.sign(r)*Math.min(1,Math.pow(m,cv));tiltSm+=(t-tiltSm)*.3;return tiltSm}
 if(tiltOn&&hasTilt())tiltListen(true);
 const auto={on:false,skill:1,noise:0,turbo:0};
 function readKeys(){
