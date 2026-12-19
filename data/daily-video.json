@@ -1,30 +1,30 @@
 {
-  "date": "2026-12-18",
-  "race_day": "2026-12-17",
+  "date": "2026-12-19",
+  "race_day": "2026-12-18",
   "posted": false,
   "videos": [
     {
       "mode": "recap",
       "title": "Every attempt at once, then the best (with voice)",
-      "caption": "Every attempt on yesterday's Daily Marble track at once, then only the best runs: 21 players, 66 races, one track. ... won with 0:27.450. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.",
+      "caption": "Every attempt on yesterday's Daily Marble track at once, then only the best runs: 8 players, 30 races, one track. Racer won with 0:30.399. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.",
       "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-18/recap.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-19/recap.mp4"
     },
     {
       "mode": "chase",
-      "title": "Winter Wonderland Marble Race \ud83d\udfe1\ud83d\udfe2\ud83d\udd34\ud83d\udd35\ud83d\udfe3\ud83d\udfe0 Pick your color! Close Finish!",
-      "caption": "Pick a color before the gate drops \ud83c\udfc1 6 real players' runs from yesterday's Daily Marble track, decided by 0.11s. Comment your color \ud83d\udc47 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
+      "title": "RED and YELLOW are tied at the top \ud83d\udfe0\ud83d\udfe2\ud83d\udfe1\ud83d\udd34\ud83d\udfe3\ud83d\udd35 Marble Race Photo Finish!",
+      "caption": "Pick a color before the gate drops \ud83c\udfc1 6 real players' runs from yesterday's Daily Marble track, decided by 0.04s. Comment your color \ud83d\udc47 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
       "pin": "Which color did you pick? \ud83d\udc47 Race today's track free in your browser: dailymarble.net",
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-18/chase.mp4",
-      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-18/chase-nomusic.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-19/chase.mp4",
+      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-19/chase-nomusic.mp4"
     },
     {
       "mode": "original",
-      "title": "0.11 seconds for first place",
-      "caption": "Racer vs Spirp: 0.11 seconds apart for first place on yesterday's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
+      "title": "0.04 seconds for first place",
+      "caption": "Racer vs ball: 0.04 seconds apart for first place on yesterday's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
       "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-18/original.mp4",
-      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-18/original-nomusic.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-19/original.mp4",
+      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-19/original-nomusic.mp4"
     }
   ]
 }
