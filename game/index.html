@@ -641,6 +641,7 @@ body.tilt #pSteer{display:none}
   <div class="setrow"><div>Ghost<small>Race your best run (or someone else's)</small></div><button class="btn sm" id="bGhost" style="width:auto">On</button></div>
   <div class="setrow"><div>Graphics<small>Low turns off shadows for older phones</small></div><button class="btn sm" id="bQual" style="width:auto">High</button></div>
   <div class="setrow"><div>Phone controls<small>Move and resize the buttons, turn the jump button or swipe-to-jump on or off</small></div><button class="btn sm" id="bCtl" style="width:auto">Customize</button></div>
+  <div class="setrow"><div>Steering help<small>Slows you before sharp bends and keeps you lined up with the road. Good for your first races.</small></div><button class="btn sm" id="bAssist" style="width:auto">Off</button></div>
   <div class="setrow" id="tiltRow" hidden><div>Tilt to steer<small id="tiltNote">Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.</small></div><button class="btn sm" id="bTilt" style="width:auto">Off</button></div>
   <div class="setrow"><div>Sound<small>Impacts, checkpoints and rewards</small></div><button class="btn sm" id="bSnd" style="width:auto">On</button></div>
   <div class="setrow"><div>Music<small>Calm music while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
@@ -2286,7 +2287,7 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};(statsOK()?NET.call('submit_attempt',{...base,p_ev:evPack()}):Promise.reject()).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){asI=0;if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
@@ -3020,6 +3021,7 @@ function finish(){
   const notes=[];if(clean)notes.push('Clean run: you never touched the grass.');if(airT>=1)notes.push(airT.toFixed(1)+' s in the air.');
   if(dayKey!==todayKey())notes.push('Older days are for practice; only today’s times go on the leaderboard.');
   if(vsFriend){const fn=challengeName||'your friend',dd=vsFriend.t-t;notes.unshift(dd>0?'You beat '+fn+' by '+dd.toFixed(2)+'s. Send it back with Challenge a friend.':fn+' is still '+(-dd).toFixed(2)+'s ahead. Their ghost stays for your next run.');if(dd<=0){challengeId=vsFriend.id;challengeDone=false}}
+  {const lead=medalTimes()[0];if(!assistOn&&(stats.fin||0)<15&&lead!=null&&t>lead*1.7)notes.push('Finding the bends tricky? Turn on Steering help in Settings.')}
   $('fNote').textContent=notes.join(' ');
   $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}${stats.frzNew?' You earned a streak freeze: it covers a day you miss.':''}</div>`:'';stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
   refSec=null;refKey='';renderSecs();loadRef();renderAsk();
@@ -3047,7 +3049,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
   $('sBest').textContent=fmt(bestOf(dayKey));
   if(document.activeElement!==$('nameIn'))$('nameIn').value=myName;
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
-  $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bTilt').textContent=tiltOn?'On':'Off';$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
+  $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
   refreshBoards()}
 function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(given){
@@ -3205,6 +3207,7 @@ const back=()=>show(state==='done'?'done':'menu');
 $('bPast').onclick=$('fPast').onclick=()=>{renderPast();show('past')};$('bPastBack').onclick=back;
 $('fHow').onclick=$('pHow').onclick=()=>show('how');$('bHowBack').onclick=back;
 $('fSet').onclick=$('pSet').onclick=()=>{refreshMenu();show('settings')};
+$('bAssist').onclick=()=>{assistOn=!assistOn;store.set('dm-assist',assistOn);refreshMenu();track(assistOn?'assist_on':'assist_off')};
 $('bTilt').onclick=()=>{if(tiltOn){tiltOn=false;store.set('dm-tilt',false);tiltListen(false);refreshMenu();track('tilt_off');return}
   tiltPermit().then(ok=>{if(!ok){$('tiltNote').textContent='Your phone blocked motion access. Reload the page and tap Allow when it asks.';return}
     tiltOn=true;store.set('dm-tilt',true);tiltListen(true);$('tiltNote').textContent='Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.';refreshMenu();track('tilt_on')})};
@@ -3261,6 +3264,7 @@ addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;ke
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const touch={L:0,R:0,back:0,gas:0,used:false};
+let assistOn=store.get('dm-assist',false),asI=0;
 /* tilt to steer (optional, phones): the phone's roll against gravity along the screen's own left-right axis, so it works
    in portrait and landscape however far back the phone is leaned. Full lock at about 34 degrees, gentle near the middle, no drift. */
 let tiltOn=store.get('dm-tilt',false),tiltOK=false,tiltRoll=0,tiltSm=0;
@@ -3280,7 +3284,15 @@ function readKeys(){
   input.steer=clamp((k('KeyA')|k('ArrowLeft'))-(k('KeyD')|k('ArrowRight'))+touch.L-touch.R+tiltSteer(),-1,1);
   if(auto.on&&state==='run'){const q=roadQ(pos.x,pos.z),i=q.ok?q.i:0,j=Math.min(NS-1,i+10),d=angDiff(Math.atan2(PX[j]-pos.x,PZ[j]-pos.z),yaw);
     let target=99;for(let k=4;k<=70;k+=3){const a=Math.min(NS-1,i+k),b=Math.min(NS-1,a+8),tn=Math.abs(angDiff(Math.atan2(TX[b],TZ[b]),Math.atan2(TX[a],TZ[a]))),vmax=Math.sqrt(GRIP_ROAD*(biome.grip||1)*(.42+.25*auto.skill)*16/Math.max(tn,1e-3));target=Math.min(target,Math.sqrt(vmax*vmax+2*22*k*2))}
-    const sp=Math.hypot(vel.x,vel.z);input.thr=sp<target?1:0;input.back=sp>target+3?1:0;input.steer=clamp(d*2.5+(Math.random()-.5)*auto.noise,-1,1)}}
+    const sp=Math.hypot(vel.x,vel.z);input.thr=sp<target?1:0;input.back=sp>target+3?1:0;input.steer=clamp(d*2.5+(Math.random()-.5)*auto.noise,-1,1)}
+  /* Steering help (optional, for newer players): eases off before bends it would be hard to make, and keeps the marble lined up
+     with the road while you're not steering. It only ever makes you safer, never faster than a good driver. */
+  else if(assistOn&&state==='run'){const q=roadQ(pos.x,pos.z);if(q.ok&&q.i>=asI-10&&q.i<=asI+30&&q.d<HW+6)asI=Math.max(asI,q.i);{const i=Math.min(asI,NS-2);
+    /* follows its own progress along the road, so a jump that lands on a later stretch can't make it skip checkpoints */
+    let target=99;for(let k=4;k<=70;k+=3){const a=Math.min(NS-1,i+k),b=Math.min(NS-1,a+8),tn=Math.abs(angDiff(Math.atan2(TX[b],TZ[b]),Math.atan2(TX[a],TZ[a]))),vmax=Math.sqrt(GRIP_ROAD*(biome.grip||1)*.5*16/Math.max(tn,1e-3));target=Math.min(target,Math.sqrt(vmax*vmax+2*22*k*2))}
+    if(RAMPS.some(r=>r>i&&r-i<30))target=Math.min(target,24);
+    const sp=Math.hypot(vel.x,vel.z);if(sp>target+1.5){input.thr=0;input.back=1}
+    if(Math.abs(input.steer)<.15){const j=Math.min(NS-1,i+8),d=angDiff(Math.atan2(PX[j]-pos.x,PZ[j]-pos.z),yaw);input.steer=clamp(input.steer+d*1.6,-.7,.7)}}}}
 let isTouch=matchMedia('(pointer:coarse)').matches;
 {let lastTap=0;
   document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<350&&!(e.target.closest&&e.target.closest('input,textarea,select,a')))e.preventDefault();lastTap=now},{passive:false});
