@@ -20,6 +20,9 @@ if sys.argv[1:2] == ['check']:
         print('YouTube login FAILED', e.code, e.read()[:300].decode('utf-8', 'replace')); raise SystemExit(1)
     raise SystemExit(0)
 URL, KEY = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY']
+# 5 Shorts a day on YouTube (Jason, Dec 18): the noon slot and the nightly red-vs-blue photo finish repeat formats the other
+# slots already cover, so they stay on the review page for TikTok but don't go to YouTube. A whole channel of near-copies hurts reach.
+YT_SKIP = {'creative-noon', 'original'}
 SLOT_TIME = {'creative-am': '07:00', 'recap': '09:00', 'creative-noon': '12:00', 'chase': '13:00', 'creative-pm': '16:00', 'original': '18:00', 'creative-eve': '20:00', 'creative-reply': None}
 
 def put(path, data, ctype):
@@ -82,7 +85,7 @@ def upload(path, meta, post_day, mode, tok):
 
 def run(items, post_day):
     done = get(f'{post_day}/yt.json', {})
-    todo = [(p, m, mode) for p, m, mode in items if m and not m.get('skip') and os.path.exists(p) and mode not in done]
+    todo = [(p, m, mode) for p, m, mode in items if m and not m.get('skip') and mode not in YT_SKIP and os.path.exists(p) and mode not in done]
     if not todo: print('nothing new for YouTube'); return
     tok, failed = token(), 0
     for p, m, mode in todo:

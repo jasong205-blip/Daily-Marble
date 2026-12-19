@@ -47,6 +47,28 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   /* the Color Cup: wins per colour across every pick-a-colour race, kept in the public video bucket (written after upload) */
   let CUP = null; try { if (process.env.SUPABASE_URL) { const r = await fetch(process.env.SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/object/public/daily/color-cup.json?t=' + Date.now()); if (r.ok) CUP = await r.json() } } catch (e) { }
   const cupLine = () => 'color cup · race ' + (((CUP && CUP.races) || 0) + 1);
+  /* the Color Cup as a running season, so every colour race continues a story (a streak, a drought, a leader, a rematch)
+     and its hook and title come from that story; the kind used last time is skipped, so back-to-back videos differ */
+  const hexOf = c => (COLORS.find(x => x[0] === c) || [0, '#fff'])[1];
+  const cupStory = () => {
+    const races = (CUP && CUP.races) || 0, W = (CUP && CUP.wins) || {}, H = ((CUP && CUP.hist) || []), hist = H.map(h => h.color);
+    const order = COLORS.map(c => [c[0], W[c[0]] || 0]).sort((a, b) => b[1] - a[1] || (rnd() - .5)), cands = [];
+    if (hist.length >= 2) { const c = hist[hist.length - 1]; let k = 0; for (let i = hist.length - 1; i >= 0 && hist[i] === c; i--) k++;
+      if (k >= 2) cands.push({ kind: 'streak', w: 5 + k, c, k, hook: `*${c} won the last ${k}`, sub: `${k + 1} in a row?`, title: `Can anyone stop ${c}? ${k} wins in a row` }) }
+    if (order[0][1] >= 2 && order[0][1] > order[1][1]) cands.push({ kind: 'leader', w: 3, c: order[0][0], hook: `*${order[0][0]} leads the color cup`, sub: `${order[0][1]} wins · ${order[1][0].toLowerCase()} has ${order[1][1]}`, title: `${order[0][0]} leads the Color Cup with ${order[0][1]} wins` });
+    if (order[0][1] >= 1 && order[0][1] === order[1][1]) cands.push({ kind: 'tie', w: 3, c: order[0][0], c2: order[1][0], hook: `*${order[0][0]} and *${order[1][0]} are tied`, sub: `${order[0][1]} wins each · race ${races + 1}`, title: `${order[0][0]} and ${order[1][0]} are tied at the top` });
+    const zero = order.filter(x => x[1] === 0).map(x => x[0]);
+    if (races >= 4 && zero.length) { const c = zero[Math.floor(rnd() * zero.length)]; cands.push({ kind: 'drought', w: 4, c, hook: `*${c} has never won`, sub: `${races} races · is today the day?`, title: `${c} has never won a Color Cup race. Today?` }) }
+    const last = H[H.length - 1]; if (last && last.by != null && last.by < 0.15) cands.push({ kind: 'rematch', w: 3, c: last.color, hook: `last race: *${last.color} by ${(+last.by).toFixed(2)}s`, sub: 'rematch', title: `${last.color} won the last one by ${(+last.by).toFixed(2)}s. Rematch` });
+    const pool = cands.filter(c => c.kind !== (CUP && CUP.lastStory)), use = pool.length ? pool : cands;
+    if (!use.length) return { kind: 'race', hook: races ? `color cup race *${races + 1}` : 'race *1 of the color cup', sub: 'pick a color before the gate', title: races ? `Color Cup race ${races + 1}: pick your color` : 'Color Cup race 1: pick your color' };
+    let tot = use.reduce((a, c) => a + c.w, 0), x = rnd() * tot; for (const c of use) { x -= c.w; if (x <= 0) return c } return use[0] };
+  /* what the result means for the season, for the winner card */
+  const storyEnd = (st, win, W) => { const n = ((W || {})[win] || 0) + 1;
+    if (st.kind === 'streak') return win === st.c ? `${st.c} makes it ${st.k + 1} in a row!` : `streak over! ${win} now has ${n}`;
+    if (st.kind === 'drought' && win === st.c) return `${win}'s first ever win!`;
+    if (st.kind === 'tie') return win === st.c || win === st.c2 ? `${win} takes the lead · ${n} wins` : `${win} now has ${n}`;
+    return `${win} now has ${n} win${n > 1 ? 's' : ''}` };
   const DEVSTART = process.env.DEVLOG_START || '2026-12-11';
   let DEV = null; if (FORMAT === 'devlog') { try { DEV = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'devlog.json'), 'utf8'))[DAY] || null } catch (e) { } if (!DEV) FORMAT = 'swarm' }
   const REPLY = { user: (process.env.REPLY_USER || '').replace(/^@/, '').replace(/[^\w.]/g, '').slice(0, 24), text: (process.env.REPLY_TEXT || '').replace(/\s+/g, ' ').trim().slice(0, 90) };
@@ -129,7 +151,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 
   /* ---------- who is in the video ---------- */
   let result = null;
-  let list, capPlan = [], endCaps = [], title = '', caption = '', tags = [];
+  let list, capPlan = [], endCaps = [], title = '', caption = '', tags = [], STORY = null;
   const W = G[0], when = LIVE ? 'today' : 'yesterday', When = LIVE ? 'Today' : 'Yesterday';
   if (FORMAT === 'pick' || SIM) {
     if (!SIM) {
@@ -160,7 +182,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const gp = list.length > 1 ? list[1].real - list[0].real : 9, emo = shuffledEmoji(), payoff = gp < 0.1 ? ' Photo Finish!' : gp < 0.3 ? ' Close Finish!' : '';
     list.gap = gp.toFixed(2);
     /* three colour races a day, three different titles */
-    title = SIM ? `Day ${trk.map} New Track Marble Race ${emo}${payoff}` : LIVE ? `Which color wins? ${emo} Today's real runs${payoff}` : `${trk.name} Marble Race ${emo} Pick your color!${payoff}`;
+    STORY = cupStory();
+    title = (SIM ? `New track! ${STORY.title}` : STORY.title) + ` ${emo} Marble Race${payoff}`;
     caption = SIM ? `First race on today's brand new Daily Marble track (${trk.km} km${trk.shortcuts ? ', ' + trk.shortcuts + '+ shortcuts' : ''}). Pick a color before the gate drops 🏁 then race it yourself, free in your browser. #marblerace #pickacolor #satisfying #marblerun #dailymarble`
       : `Pick a color before the gate drops 🏁 6 real players' runs from ${when}'s Daily Marble track${gp < 0.3 ? ', decided by ' + list.gap + 's' : ''}. Comment your color 👇 #marblerace #pickacolor #satisfying #marblerun #dailymarble`;
   } else if (FORMAT === 'finish') {
@@ -340,9 +363,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     /* frame 0 is the start gate with all six marbles and the hook; the gate drops at 1.5 s; the finish is in slow motion;
        the winner card; then the opening frame again, so it loops */
     const lineV = Object.assign({}, PACK, { back: 19, up: 14, look: 2, noTags: true }), PW = racers.slice().sort((a, c) => a.t - c.t), CUPLINE = cupLine();
-    const HOOK = SIM ? pickOne(['new track. *pick a color', 'pick a *color. new track', 'which color wins the *new track?']) : pickOne(['pick a *color. no switching', 'pick one before the *gate drops', 'which color *wins?', 'pick your *color']);
-    const HSUB = CUPLINE || (SIM ? `day ${trk.map} · ${trk.name}` : `real runs from ${when}`);
-    const opening = async (sec) => { say(HOOK, { sub: HSUB }); return hold(sec, { line: true, st: null }) };
+    const HOOK = STORY.hook, HSUB = (SIM ? 'new track · ' : '') + STORY.sub;
+    const opening = async (sec) => { say(HOOK, { sub: HSUB, col: STORY.c ? hexOf(STORY.c) : '' }); return hold(sec, { line: true, st: null }) };
     await startRace(lineV); await p.evaluate(() => window.__adv(16));
     if (!(await opening(0.6))) return finish();
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
@@ -350,8 +372,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     snd.cueNext = 'go';
     const [A, B] = PW, close = B && B.t - A.t < 0.6;
     const ok = await race({ cam: PACKCAM, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
-      say(`*${A.cname} wins`, { big: true, col: A.paint, sub: (A.name ? A.name + ' · ' : '') + `by ${list.gap}s · did you pick it?` }); flash = 0.3; snd.cueNext = 'win' }, after: 1.6 });
-    result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(g => g.name) };
+      say(`*${A.cname} wins`, { big: true, col: A.paint, sub: storyEnd(STORY, A.cname, CUP && CUP.wins) + ` · by ${list.gap}s` }); flash = 0.3; snd.cueNext = 'win' }, after: 1.6 });
+    result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(g => g.name), story: STORY.kind };
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'finish') {
     const [A, B] = racers; await startRace(LOW); await ffwd(1.2 + A.t - 1.15);

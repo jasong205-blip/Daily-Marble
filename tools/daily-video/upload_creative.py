@@ -27,6 +27,8 @@ def color_cup(meta, day, mode):
     cup['seen'] = (cup.get('seen', []) + [key] + ([rkey] if rkey else []))[-400:]
     if ids: cup['picks'] = (cup.get('picks', []) + [{'track': res.get('track'), 'ids': ids}])[-40:]   # read by viral.js so a track's six are never raced twice
     cup['last'] = {'day': day, 'mode': mode, 'color': res['color'], 'by': res.get('by')}
+    cup['hist'] = (cup.get('hist', []) + [{'day': day, 'color': res['color'], 'by': res.get('by')}])[-60:]   # the season so far, for streaks and droughts
+    if res.get('story'): cup['lastStory'] = res['story']
     put('color-cup.json', json.dumps(cup, indent=1).encode(), 'application/json')
     print('color cup', res['color'], cup['wins'])
 mode, out = 'creative-' + SLOT, 'out/original'
