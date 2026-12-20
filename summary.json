@@ -1,0 +1,110 @@
+{
+ "updated": "2026-12-20T03:30Z",
+ "kinds": {
+  "recap": {
+   "n": 2,
+   "median_24h": 850,
+   "median_72h": null,
+   "median_now": 477.0,
+   "score": 5.7
+  },
+  "chase": {
+   "n": 2,
+   "median_24h": 3,
+   "median_72h": null,
+   "median_now": 2.5,
+   "score": 1.242
+  },
+  "color": {
+   "n": 5,
+   "median_24h": 1033,
+   "median_72h": null,
+   "median_now": 1033,
+   "score": 6.78
+  },
+  "devlog": {
+   "n": 2,
+   "median_24h": 4,
+   "median_72h": null,
+   "median_now": 2.5,
+   "score": 1.151
+  },
+  "finish": {
+   "n": 2,
+   "median_24h": 6.0,
+   "median_72h": null,
+   "median_now": 6.0,
+   "score": 1.946
+  }
+ },
+ "stories": {},
+ "top": [
+  {
+   "title": "Which color wins? \ud83d\udfe1\ud83d\udfe2\ud83d\udd34\ud83d\udd35\ud83d\udfe3\ud83d\udfe0 Today's real runs Close Finish!",
+   "views": 1227,
+   "day": "2026-12-17",
+   "id": "e3CGgjLxsfc"
+  },
+  {
+   "title": "New track! YELLOW and RED are tied at the top \ud83d\udd34\ud83d\udd35\ud83d\udfe1\ud83d\udfe2\ud83d\udfe3\ud83d\udfe0 Marble Race Photo Finish!",
+   "views": 1038,
+   "day": "2026-12-19",
+   "id": "oLu3F7UwKmU"
+  },
+  {
+   "title": "Day 352 New Track Marble Race \ud83d\udd35\ud83d\udfe0\ud83d\udfe3\ud83d\udd34\ud83d\udfe1\ud83d\udfe2 Photo Finish!",
+   "views": 1033,
+   "day": "2026-12-18",
+   "id": "uQjEt4SGdLo"
+  },
+  {
+   "title": "YELLOW leads the Color Cup with 2 wins \ud83d\udfe1\ud83d\udd35\ud83d\udfe3\ud83d\udfe0\ud83d\udfe2\ud83d\udd34 Marble Race",
+   "views": 921,
+   "day": "2026-12-18",
+   "id": "Klfp-xjUips"
+  },
+  {
+   "title": "Every attempt at once, then the best (with voice)",
+   "views": 850,
+   "day": "2026-12-18",
+   "id": "Re1CVO6f57E"
+  },
+  {
+   "title": "Can anyone stop RED? 3 wins in a row \ud83d\udd35\ud83d\udfe2\ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34 Marble Race",
+   "views": 432,
+   "day": "2026-12-19",
+   "id": "VbHnc4Nxliw"
+  },
+  {
+   "title": "Every attempt at once, then the best (with voice)",
+   "views": 104,
+   "day": "2026-12-19",
+   "id": "xMgww_h8a6I"
+  },
+  {
+   "title": "0.11 seconds for first place",
+   "views": 6,
+   "day": "2026-12-18",
+   "id": "qL5Ygaei4Hg"
+  },
+  {
+   "title": "0.58 seconds for first place",
+   "views": 6,
+   "day": "2026-12-18",
+   "id": "zdQcq-LeQBI"
+  },
+  {
+   "title": "Day 8 of building a game until it goes viral",
+   "views": 4,
+   "day": "2026-12-18",
+   "id": "3wy_AiqZYIQ"
+  }
+ ],
+ "weights": {
+  "recap": 0.707,
+  "chase": 0.15,
+  "color": 1.0,
+  "devlog": 0.15,
+  "finish": 0.15
+ }
+}
