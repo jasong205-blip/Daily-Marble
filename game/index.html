@@ -572,6 +572,7 @@ body.focus #scrim{opacity:1}
 .demotag[hidden]{display:none}
 @media(min-width:601px){.demotag{left:auto;right:max(20px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 62px)}}
 .lbr.ld{opacity:.55;cursor:progress;background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);background-size:200% 100%;animation:lbld 1s linear infinite}@keyframes lbld{from{background-position:200% 0}to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.lbr.ld{animation:none}}
+#bCp.nudge{animation:due 1s ease-in-out infinite;box-shadow:0 0 0 3px #ffd23f}@media(prefers-reduced-motion:reduce){#bCp.nudge{animation:none}}
 </style>
 
 <canvas id="c"></canvas>
@@ -2677,7 +2678,7 @@ function frame(now){
   if(ghostOn&&ghostData&&(state==='run'||state==='count')){const f=runT*ghostRate,i=Math.floor(f),n=ghostData.length/3-1,a=Math.min(i,n),b=Math.min(i+1,n),t=f-i;
     ghost.visible=true;ghost.position.set(ghostData[a*3]+(ghostData[b*3]-ghostData[a*3])*t,ghostData[a*3+1]+(ghostData[b*3+1]-ghostData[a*3+1])*t,ghostData[a*3+2]+(ghostData[b*3+2]-ghostData[a*3+2])*t)}
   else ghost.visible=false;
-  gapTick();
+  gapTick();stuckWatch(dt0);
   if(splitTimer>0){splitTimer-=dt0;if(splitTimer<=0)$('split').classList.remove('show')}
   if(BC)stepBroadcast(dt0);
   perfWatch(dt0);
@@ -3508,6 +3509,13 @@ $('bPixBack').onclick=$('bPixX').onclick=()=>{renderShop();show('shop')};
    Keyboard: W A S D / arrows, Space jump, R back to last checkpoint, F or Backspace restart,
    G ghost on/off, Esc menu; on the finish screen Space or Enter races again.
    Phones: throttle is automatic (as in Swervle); steer pads on the left, brake and jump on the right. */
+/* stuck off the track (in a hollow, against a bank) for a few seconds: point at the Recover button instead of leaving
+   someone rolling in place. Only a hint, never automatic, so coin hunters exploring off the road aren't sent back. */
+let stuckT=0,stuckSaid=false;
+function stuckWatch(dt){const b=$('bCp');if(state!=='run'||auto.on){stuckT=0;stuckSaid=false;if(b)b.classList.remove('nudge');return}
+  const q=roadQ(pos.x,pos.z),sp=Math.hypot(vel.x,vel.z),off=!q.ok||q.d>HW+4||pos.y<RH[q.i]-4;
+  if(sp<1.5&&off){stuckT+=dt;if(stuckT>3&&!stuckSaid){stuckSaid=true;if(b)b.classList.add('nudge');toast(isTouch?'Stuck? Tap the flag to go back':'Stuck? Press R to go back','#ffd23f');track('stuck_hint')}}
+  else if(sp>4){stuckT=0;if(stuckSaid){stuckSaid=false;if(b)b.classList.remove('nudge')}}}
 function backToCp(){if(state!=='run')return;evAdd('recover');const back=cpNext?CPS[cpNext-1]:0;placeAt(back);wetT=0;snapCam();toast('Back to checkpoint','#ffd23f')}
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.code]=true;
   if((e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Backspace')&&state!=='menu')e.preventDefault();
