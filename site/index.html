@@ -844,7 +844,9 @@ const FEAT_FROM='2026-12-16';
    layout: a different layout for that day ('b', 'c', …); extra: 'boost' | 'bigjump' | 'guest' | 'none'; herd: 'deer' | 'moose' | null; snowmen/gifts: false to remove. */
 const HIDDEN_FROM='2026-12-18';
 const advShortcuts=()=>Math.min(TRAILS.filter(t=>!t.hidden).length,3)+Math.min(JUMPS.filter(j=>!j.hidden).length,2);
-const DAY_EDITS={'2026-12-17':{layout:'c'}};
+const DAY_EDITS={'2026-12-17':{layout:'c'},
+  /* Jason's picks for Dec 21-31 (Dec 23 keeps its standard layout; Dec 25 uses option B, option A had a hole by the finish). Each turns on by itself at midnight. */
+  '2026-12-21':{layout:'d'},'2026-12-22':{layout:'b'},'2026-12-24':{layout:'b'},'2026-12-25':{layout:'d'},'2026-12-26':{layout:'e'},'2026-12-27':{layout:'b'},'2026-12-28':{layout:'e'},'2026-12-29':{layout:'h'},'2026-12-30':{layout:'g'},'2026-12-31':{layout:'c'}};
 function dayEdit(key){const p=window.__DM_PREVIEW;return p&&p.key===key?p:(DAY_EDITS[key]||{})}
 function applyEdits(f,E){if(!f||!E)return f;
   if(E.extra!==undefined){f.extra=E.extra==='none'?null:E.extra;f.boost=0;f.bigjump=false;f.guest=null;f.guestN=0;
