@@ -834,7 +834,11 @@ const BIOMES=[
  {name:'Frosty Pines',fw:[3,0,0,2,1],grip:.8,top:'#6a9fd8',sky:'#eaf3fb',sunC:'#ffffff',g1:'#72a866',g2:'#4a8350',g3:'#a9cf98',dirt:'#8b7e70',rock:'#949ca6',peak:'#ffffff',shore:'#dfe7ee',water:'#5fa8d6',pine:'#2b4f42',leaf:['#3f6b55','#4f7d62'],trunk:'#4a3a2c',flower:['#ffffff','#bfe9ff','#d9c9ff'],pines:.9,snowLine:12}
 ];
 /* holiday season: every map from Dec 1 to Jan 6 is a snowy wonderland with reindeer and snowmen */
-const WINTER={name:'Winter Wonderland',winter:1,fw:[0,0,0,0,0],grip:.86,top:'#4f8bd0',sky:'#e6f0fa',sunC:'#fff2dc',g1:'#f3f7fb',g2:'#dde8f1',g3:'#ffffff',dirt:'#c4d2de',rock:'#8a94a0',peak:'#ffffff',shore:'#e4ecf3',water:'#78b2dc',pine:'#2b5a44',leaf:['#2f5a46'],trunk:'#4a3a2c',flower:['#ffffff'],pines:1,snowLine:-999};
+/* LOOK2: the visual overhaul, previewed with ?look=2 (or localStorage dm-look=2) until it's approved for a date */
+const LOOK2=(()=>{try{return window.__DM_LOOK===2||/[?&]look=2/.test(location.search)||localStorage.getItem('dm-look')==='2'}catch(e){return false}})();
+const WINTER0={name:'Winter Wonderland',winter:1,fw:[0,0,0,0,0],grip:.86,top:'#4f8bd0',sky:'#e6f0fa',sunC:'#fff2dc',g1:'#f3f7fb',g2:'#dde8f1',g3:'#ffffff',dirt:'#c4d2de',rock:'#8a94a0',peak:'#ffffff',shore:'#e4ecf3',water:'#78b2dc',pine:'#2b5a44',leaf:['#2f5a46'],trunk:'#4a3a2c',flower:['#ffffff'],pines:1,snowLine:-999};
+/* overhaul palette: snow is never pure white (it reads as overexposed); shade goes cool blue, rock goes dark slate */
+const WINTER=LOOK2?Object.assign({},WINTER0,{top:'#3c74bd',sky:'#cbdbea',sunC:'#ffe9cc',g1:'#f1f5f9',g2:'#dbe5ee',g3:'#fbfcfd',dirt:'#b9c6d2',rock:'#5d6672',peak:'#eef2f6',shore:'#d6e1ea'}):WINTER0;
 const isHoliday=key=>{const[,m,d]=key.split('-').map(Number);return m===12||(m===1&&d<=6)};
 /* extras that change day to day, rolled out slowly so new players aren't overwhelmed:
    each new thing debuts on its own day, and any day has at most ONE extra (plenty of days have none).
@@ -882,6 +886,7 @@ const biomeFor=(key,seed)=>isHoliday(key)?WINTER:BIOMES[seed%BIOMES.length];
 /* ---------- three setup ---------- */
 const canvas=$('c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+
 let quality=store.get('dm-q',null)||((matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||8)<=4))?'low':'high');let qAuto=!store.get('dm-q',null);
 const shadowsOn=()=>quality==='high';
 const PRMAX=()=>Math.min(devicePixelRatio||1,quality==='high'?2:(matchMedia('(pointer:coarse)').matches?2:1.5));
@@ -890,8 +895,8 @@ const setPR=()=>{prNow=Math.min(prNow,PRMAX());renderer.setPixelRatio(prNow)};
 setPR();
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(62,1,.3,2400);
-const hemi=new THREE.HemisphereLight(0xffffff,0x445533,.6);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffffff,1.05);sun.position.set(-120,200,-60);scene.add(sun);scene.add(sun.target);
+const hemi=LOOK2?new THREE.HemisphereLight(0xf2f7ff,0x52606e,.6):new THREE.HemisphereLight(0xffffff,0x445533,.6);scene.add(hemi);
+const sun=LOOK2?new THREE.DirectionalLight(0xfff4e6,1.05):new THREE.DirectionalLight(0xffffff,1.05);sun.position.set(-120,200,-60);scene.add(sun);scene.add(sun.target);
 const SUNDIR=new THREE.Vector3(-.55,.62,-.45).normalize();
 const coarse=matchMedia('(pointer:coarse)').matches;
 sun.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);
@@ -1188,6 +1193,19 @@ function genTrack(r){
   const wp=[];for(let i=0;i<=40;i++){const th=i/40*5.4;wp.push([Math.sin(th)*240,Math.cos(th)*240])}
   return{wp,cp:[wp[7],wp[14],wp[21],wp[28],wp[34],wp[40]],fam:'Flow',fallback:true}}
 
+/* distant mountain ranges in three layers, outside the play area: ridged peaks with snow on top, fading into the sky
+   with distance (aerial perspective). Unlit by fog on purpose: the fog would erase them; the haze is baked into their colour. */
+function farRange(seed){const g=new THREE.Group(),r=rng(seed^0x51ed27),hz=new THREE.Color(biome.sky),rock=new THREE.Color(LOOK2?'#55606e':biome.rock),snow=new THREE.Color('#f1f5f9'),cc=new THREE.Color();
+  [[1050,1.0,.48],[1350,.8,.64],[1700,.62,.78]].forEach(([R0,amp,haze],li)=>{const nn=noise(rng(seed+li*977)),A=256,RN=6,pos=[],col=[],idx=[];
+    for(let j=0;j<=RN;j++)for(let i=0;i<=A;i++){const a=i/A*Math.PI*2,rr=R0+j*55,u=Math.cos(a)*3+li*11,v=Math.sin(a)*3,
+        ridge=1-Math.abs(nn(u*1.3,v*1.3)),pk=Math.pow(ridge,2.2)*(.55+.45*(nn(u*.45+5,v*.45)*.5+.5)),
+        prof=Math.sin(Math.PI*j/RN),y=-25+prof*(60+340*amp*pk)+(j===0||j===RN?-40:0);
+      pos.push(Math.sin(a)*rr,y,Math.cos(a)*rr);
+      const sn=sstep(120*amp,200*amp,y+nn(u*4,v*4)*30);cc.copy(rock).lerp(snow,sn).lerp(hz,haze);col.push(cc.r,cc.g,cc.b)}
+    for(let j=0;j<RN;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+1,c=a+A+1,d=c+1;idx.push(a,c,b,b,c,d)}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,fog:false}));m.renderOrder=-.5;g.add(m)});
+  return g}
 function buildWorld(key){
   if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});scene.remove(world)}
   world=new THREE.Group();scene.add(world);trees=new Map();cpMeshes=[];
@@ -1206,8 +1224,10 @@ function buildWorld(key){
   ELEV=['Flat','Rolling','Hilly','Highlands'][Math.floor(r()*4)];const amp={Flat:7,Rolling:15,Hilly:26,Highlands:38}[ELEV];
 
   const natural=(x,z,fd)=>{let h=fbm(n1,x*.006,z*.006)*amp+n2(x*.03,z*.03)*1.5;
-    const m=Math.max(0,n3(x*.0045+7,z*.0045-3)+.1);h+=m*m*150*sstep(45,140,fd);
-    const e=Math.max(Math.abs(x),Math.abs(z))-(HALF-28);if(e>0)h+=e*e*.12;return h};
+    const m=Math.max(0,n3(x*.0045+7,z*.0045-3)+.1);h+=LOOK2?m*m*(95+55*sstep(-.3,.5,n2(x*.011,z*.011)))*sstep(70,190,fd):m*m*150*sstep(45,140,fd);
+    if(LOOK2){/* broad foothills that rise over the last 150 m and never touch the road, instead of a 90 m wall in the last 28 m */
+      const e=Math.max(Math.abs(x),Math.abs(z))-(HALF-150);if(e>0)h+=e*e*(.0032+.0042*sstep(-.4,.6,n2(x*.004+3,z*.004-5)))*sstep(22,85,fd)}
+    else{const e=Math.max(Math.abs(x),Math.abs(z))-(HALF-28);if(e>0)h+=e*e*.12}return h};
   waterY=-(amp*.8+4);
   const raw=new Float32Array(NS);for(let i=0;i<NS;i++)raw[i]=natural(PX[i],PZ[i],0);
   let A=raw;for(let pass=0;pass<2;pass++){const B=new Float32Array(NS);for(let i=0;i<NS;i++){let s=0,c=0;for(let k=-10;k<=10;k++){const j=i+k;if(j>=0&&j<NS){s+=A[j];c++}}B[i]=s/c}A=B}
@@ -1348,7 +1368,7 @@ function buildWorld(key){
   const pos=g.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,H(pos.getX(i),pos.getZ(i)));
   g.computeVertexNormals();
   const nor=g.attributes.normal,col=new Float32Array(pos.count*3),c=new THREE.Color();
-  const rkc=new THREE.Color(),C=k=>new THREE.Color(biome[k]);const g1=C('g1'),g2=C('g2'),g3=C('g3'),cr=C('rock'),cp=C('peak'),cs=C('shore'),cd=C('dirt');
+  const rkc=new THREE.Color(),COOL=new THREE.Color('#b3c6db'),C=k=>new THREE.Color(biome[k]);const g1=C('g1'),g2=C('g2'),g3=C('g3'),cr=C('rock'),cp=C('peak'),cs=C('shore'),cd=C('dirt');
   for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ny=nor.getY(i);
     c.copy(g1).lerp(g2,sstep(-.6,.6,n3(x*.009,z*.009))*.75).lerp(g3,sstep(-.2,.7,n1(x*.022+40,z*.022))*.45);
     const fd=fdAt(x,z);if(fd<HW+5)c.lerp(g2,.18);
@@ -1357,13 +1377,14 @@ function buildWorld(key){
     if(biome.snowLine&&y>biome.snowLine)c.lerp(cp,sstep(biome.snowLine,biome.snowLine+14,y)*(.6+.4*ny));
     if(y>70)c.lerp(cp,sstep(70,100,y));
     const rim=sstep(HALF-50,HALF-30,Math.max(Math.abs(x),Math.abs(z)));
-    if(ny<.82){const k=sstep(.82,.62,ny)*(1-rim*.35),band=.82+.3*(.5+.5*Math.sin(y*.42+n1(x*.02,z*.02)*3.2))+.12*n2(x*.11,z*.11);rkc.copy(cr).multiplyScalar(band);if(biome.winter)rkc.lerp(cp,sstep(.15,.55,n1(x*.05+y*.06,z*.05-y*.04))*.75);c.lerp(rkc,k)}if(rim>0)c.lerp(g2,rim*.6*sstep(.45,.85,ny));
+    if(ny<.82){const k=sstep(.82,.62,ny)*(1-rim*.35)*(LOOK2&&biome.winter?sstep(.05,.55,n1(x*.028+11,z*.028-7)+(.62-ny)*1.6):1),band=.82+.3*(.5+.5*Math.sin(y*.42+n1(x*.02,z*.02)*3.2))+.12*n2(x*.11,z*.11);rkc.copy(cr).multiplyScalar(band);if(biome.winter)rkc.lerp(cp,sstep(.15,.55,n1(x*.05+y*.06,z*.05-y*.04))*.75);c.lerp(rkc,k)}if(rim>0)c.lerp(g2,rim*.6*sstep(.45,.85,ny));
+    if(LOOK2&&biome.winter){const ndl=Math.max(0,nor.getX(i)*SUNDIR.x+ny*SUNDIR.y+nor.getZ(i)*SUNDIR.z);c.lerp(COOL,clamp(1-ndl/.66,0,1)*.38);if(fd>HW&&fd<HW+2.6)c.lerp(cd,.35*(1-(fd-HW)/2.6))}
     c.multiplyScalar(.95+.05*n1(x*.07,z*.07));col.set([c.r,c.g,c.b],i*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));
   const detail=new THREE.CanvasTexture(canvasTex(256,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);const rr=rng(77);
     for(let i=0;i<9000;i++){const v=222+Math.floor(rr()*33),a=rr()*.8-.4,l=2+rr()*5,x0=rr()*w,y0=rr()*h;x.strokeStyle=`rgb(${v},${v},${v})`;x.lineWidth=1;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+Math.sin(a)*l,y0-Math.cos(a)*l);x.stroke()}}));
   detail.wrapS=detail.wrapT=THREE.RepeatWrapping;detail.repeat.set(HALF/2.5,HALF/2.5);detail.anisotropy=4;
-  const ground=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:detail}));ground.receiveShadow=shadows;world.add(ground);
+  const ground=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:detail}));ground.receiveShadow=shadows;world.add(ground);if(LOOK2)world.add(farRange(seed));
 
   const wn=new THREE.CanvasTexture(canvasTex(128,128,(x,w,h)=>{const im=x.createImageData(w,h),nn=noise(rng(91)),hgt=(a,b)=>nn(a/16,b/16)+.5*nn(a/8+7,b/8);
     for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=hgt(xx+1,yy)-hgt(xx-1,yy),dy=hgt(xx,yy+1)-hgt(xx,yy-1),k=(yy*w+xx)*4;im.data[k]=128+dx*90;im.data[k+1]=128+dy*90;im.data[k+2]=255;im.data[k+3]=255}x.putImageData(im,0,0)}));
@@ -1460,13 +1481,14 @@ function buildWorld(key){
   let tn=0;
   for(let k=0;k<18000&&tn<want;k++){const x=(rd()-.5)*(HALF*2-70),z=(rd()-.5)*(HALF*2-70);
     if(n3(x*.012+9,z*.012)<-.05)continue;
+    if(LOOK2&&rd()>sstep(-.05,.45,n3(x*.012+9,z*.012))*.85+.15*sstep(.2,.6,n1(x*.05+3,z*.05)))continue; /* denser in the middle of a stand, thinning at its edges */
     if(fdAt(x,z)<HW+5||blockedAt(x,z,4))continue;
     const y=H(x,z);if(y<waterY+1)continue;
     const sl=Math.abs(H(x+1,z)-H(x-1,z))+Math.abs(H(x,z+1)-H(x,z-1));if(sl>1.6)continue;
     const conifer=rd()<biome.pines,u=rd(),type=biome.winter?'snowpine':conifer?(u<.55?'pine':'spruce'):(u<.4?'oak':u<.7?'round':'birch'),m=TM[type];
-    const s=.7+rd()*.65,rot=rd()*6.28,shade=.8+rd()*.32;Qt.setFromAxisAngle(Y,rot);Sv.set(s,s*(.9+rd()*.25),s);Pv.set(x,y-.1,z);M.compose(Pv,Qt,Sv);
+    const s=LOOK2?.5+Math.pow(rd(),1.6)*1.15+.25*sstep(0,.5,n3(x*.012+9,z*.012)):.7+rd()*.65,rot=rd()*6.28,shade=.8+rd()*.32;Qt.setFromAxisAngle(Y,rot);Sv.set(s,s*(.9+rd()*.25),s);Pv.set(x,y-.1,z);M.compose(Pv,Qt,Sv);
     m.tr.setMatrixAt(m.n,M);m.cn.setMatrixAt(m.n,M);
-    if(biome.winter)tc.setRGB(1,1,1);else if(conifer)tc.set(biome.pine).lerp(new THREE.Color(biome.g2),rd()*.25);else if(type==='birch')tc.set(biome.leaf[Math.floor(rd()*biome.leaf.length)]).lerp(new THREE.Color('#d8f08a'),.3);else tc.set(biome.leaf[Math.floor(rd()*biome.leaf.length)]);
+    if(biome.winter){if(LOOK2){const v=.86+rd()*.16;tc.setRGB(v*.97,v,v*1.02)}else tc.setRGB(1,1,1)}else if(conifer)tc.set(biome.pine).lerp(new THREE.Color(biome.g2),rd()*.25);else if(type==='birch')tc.set(biome.leaf[Math.floor(rd()*biome.leaf.length)]).lerp(new THREE.Color('#d8f08a'),.3);else tc.set(biome.leaf[Math.floor(rd()*biome.leaf.length)]);
     m.cn.setColorAt(m.n,tc.multiplyScalar(shade));tc.setRGB(1,1,1).multiplyScalar(.85+rd()*.2);m.tr.setColorAt(m.n++,tc);
     const key=Math.floor(x/10)+','+Math.floor(z/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x,z,y,h:9*s,r:(type==='oak'?1.2:1.05)*s,kind:'tree'});tn++}
   for(const t of TT){const m=TM[t];m.tr.count=m.cn.count=m.n;for(const im of [m.tr,m.cn]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=shadows;world.add(im)}}
@@ -1475,20 +1497,20 @@ function buildWorld(key){
   const rb=rng(seed^0x27d4eb2f);
   for(let k=0;k<6000&&bould.length<70;k++){const x=(rb()-.5)*(HALF*2-120),z=(rb()-.5)*(HALF*2-120),fd=fdAt(x,z);if(fd<HW+4||fd>110||blockedAt(x,z,4))continue;
     const y=H(x,z);if(y<waterY+1||rockAt(x,z)>.2)continue;bould.push({x,z,y,r:1.6+rb()*1.6,h:3+rb()*3.5,rot:rb()*6.28})}
-  const rockGeo=(sd,detail,rough,flat,base,moss)=>{const geo=new THREE.IcosahedronGeometry(1,detail),pp=geo.attributes.position,cc=new Float32Array(pp.count*3),b=new THREE.Color(base),mo=new THREE.Color(moss),t=new THREE.Color();
-    for(let i=0;i<pp.count;i++){let x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i);const n=Math.sin(x*3.1+sd)*Math.cos(z*2.7-sd)*.5+Math.sin(y*4.3+x*1.9+sd*2)*.5;const k=1+rough*n;x*=k;y*=k;z*=k;if(y<-.35)y=-.35;pp.setXYZ(i,x,y,z)}
+  const rockGeo=(sd,detail,rough,flat,base,moss)=>{if(LOOK2)detail=Math.max(detail,3);const geo=new THREE.IcosahedronGeometry(1,detail),pp=geo.attributes.position,cc=new Float32Array(pp.count*3),b=new THREE.Color(base),mo=new THREE.Color(moss),t=new THREE.Color();
+    for(let i=0;i<pp.count;i++){let x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i);const n=Math.sin(x*3.1+sd)*Math.cos(z*2.7-sd)*.5+Math.sin(y*4.3+x*1.9+sd*2)*.5;const k=1+rough*n+(LOOK2?.09*Math.sin(x*9.3+sd*3)*Math.sin(z*8.1-y*6.2)+.05*Math.sin(y*13+z*11+sd):0);x*=k;y*=k;z*=k;if(y<-.35)y=-.35;pp.setXYZ(i,x,y,z)}
     geo.computeVertexNormals();const nn=geo.attributes.normal;
-    for(let i=0;i<pp.count;i++){const ny=nn.getY(i),v=.85+.25*Math.abs(Math.sin(pp.getX(i)*7+pp.getZ(i)*5+sd));t.copy(b).multiplyScalar(v);if(ny>.55)t.lerp(mo,sstep(.55,.95,ny)*.55);cc.set([t.r,t.g,t.b],i*3)}
+    for(let i=0;i<pp.count;i++){const ny=nn.getY(i),v=.85+.25*Math.abs(Math.sin(pp.getX(i)*7+pp.getZ(i)*5+sd));t.copy(b).multiplyScalar(v);if(LOOK2&&biome.winter){t.lerp(new THREE.Color('#f4f7fa'),sstep(.35,.7,ny+.15*Math.sin(pp.getX(i)*6+sd)));if(ny<-.2)t.multiplyScalar(.8)}else if(ny>.55)t.lerp(mo,sstep(.55,.95,ny)*.55);cc.set([t.r,t.g,t.b],i*3)}
     geo.setAttribute('color',new THREE.BufferAttribute(cc,3));return geo};
   const pale=new THREE.Color(biome.rock).lerp(new THREE.Color('#ffffff'),.35).getStyle(),dark=new THREE.Color(biome.rock).multiplyScalar(.55).getStyle();
   for(let v=0;v<3;v++){
     const lg=rockGeo(v*3.7+1,2,.12,false,pale,biome.g2),bg=rockGeo(v*5.1+2,1,.35,true,dark,biome.g2);
     const ls=launch.filter(k=>!k.ramp).filter((_,i)=>i%3===v),bs=bould.filter((_,i)=>i%3===v);
-    const lm=new THREE.InstancedMesh(lg,new THREE.MeshLambertMaterial({vertexColors:true}),ls.length||1),bm=new THREE.InstancedMesh(bg,FLAT({vertexColors:true}),bs.length||1);
+    const lm=new THREE.InstancedMesh(lg,new THREE.MeshLambertMaterial({vertexColors:true}),ls.length||1),bm=new THREE.InstancedMesh(bg,LOOK2?new THREE.MeshLambertMaterial({vertexColors:true}):FLAT({vertexColors:true}),bs.length||1);
     ls.forEach((k,i)=>{Qt.setFromAxisAngle(Y,k.x);Sv.set(k.r*.88,k.h*1.15,k.r*.88);Pv.set(k.x,k.y,k.z);M.compose(Pv,Qt,Sv);lm.setMatrixAt(i,M)});lm.count=ls.length;
     bs.forEach((b,i)=>{Qt.setFromAxisAngle(Y,b.rot);Sv.set(b.r*1.15,b.h*.62,b.r);Pv.set(b.x,b.y+b.h*.3,b.z);M.compose(Pv,Qt,Sv);bm.setMatrixAt(i,M)});bm.count=bs.length;
     for(const m of [lm,bm]){m.instanceMatrix.needsUpdate=true;m.castShadow=shadows;m.receiveShadow=shadows;world.add(m)}}
-  for(const jp of JUMPS){const nS=14,nT=8,P=[],C=[],I=[],base=new THREE.Color(pale),mo=new THREE.Color(biome.g2),t=new THREE.Color();
+  for(const jp of JUMPS){const nS=LOOK2?36:14,nT=LOOK2?18:8,P=[],C=[],I=[],base=new THREE.Color(pale),mo=new THREE.Color(biome.g2),t=new THREE.Color();
     for(let a=0;a<=nS;a++)for(let c=0;c<=nT;c++){const sa=-jp.L+(jp.L+.9)*a/nS,ta=-jp.w+2*jp.w*c/nT,x=jp.x+jp.ux*sa-jp.uz*ta,z=jp.z+jp.uz*sa+jp.ux*ta,y=H(x,z)+.04;P.push(x,y,z);
       const v=.86+.22*Math.abs(Math.sin(x*1.7+z*2.3));t.copy(base).multiplyScalar(v);if(a<nS*.35)t.lerp(mo,.35*(1-a/(nS*.35)));C.push(t.r,t.g,t.b)}
     for(let a=0;a<nS;a++)for(let c=0;c<nT;c++){const q=a*(nT+1)+c;I.push(q,q+1,q+nT+1,q+1,q+nT+2,q+nT+1)}
@@ -2355,10 +2377,19 @@ const microCv=canvasTex(256,256,(x,w,h)=>{const im=x.createImageData(w,h),nn=noi
 const microTex=new THREE.CanvasTexture(microCv);microTex.wrapS=microTex.wrapT=THREE.RepeatWrapping;microTex.repeat.set(2,1);
 function finishFor(s){const metal=s.metal??0,mirror=s.id==='chrome';
   return{metal:metal>=.9?metal:metal*.2,rough:mirror?.1:metal>=.9?Math.max(s.rough??.2,.33):Math.max(s.rough??.2,.4),coat:metal>=.9?(mirror?.35:.15):.45,coatR:metal>=.9?.35:.24,env:metal>=.9?(mirror?.95:.7):.4}}
+let SILVERCV=[];
+/* mm=1: the metalness mask, so the band is glossy painted enamel while the rest stays polished metal */
+function silverCv(mm=0){if(SILVERCV[mm])return SILVERCV[mm];return SILVERCV[mm]=canvasTex(512,256,(x,w,h)=>{x.fillStyle='#ffffff';x.fillRect(0,0,w,h);
+  /* one tilted orange band and two fine grey pinstripes: a great circle on the ball, so every roll and turn shows */
+  const band=(off,th,col)=>{x.strokeStyle=col;x.lineWidth=th;x.beginPath();for(let i=0;i<=w;i+=4){const y=h/2+Math.sin(i/w*Math.PI*2)*h*.22+off;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()};
+  const O=mm?'#000000':'#ff5a36';band(0,10,O);if(!mm){band(-13,2,'#8d959f');band(13,2,'#8d959f')}
+  x.fillStyle=O;for(const[cx,cy]of[[w*.25,h*.12],[w*.75,h*.88]]){x.beginPath();x.arc(cx,cy,8,0,7);x.fill()}})}
 function skinMat(m,s,col){m.userData.fxs=1;if(s.pixel){s.cv=pxCanvas(pxData);s.url=null}else prep(s);for(const k of ['map','emissiveMap','bumpMap'])if(m[k]&&m[k]!==microTex){m[k].dispose();m[k]=null}
   if(s.cv){m.map=new THREE.CanvasTexture(s.cv);if(s.pixel){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestFilter;m.map.generateMipmaps=false}}if(s.ecv){m.emissiveMap=new THREE.CanvasTexture(s.ecv);m.emissive.set('#ffffff');m.emissiveIntensity=s.ei||1}else m.emissive.set('#000000');
   const f=Object.assign(finishFor(s),s.fin||{});m.color.set(col||s.color||'#ffffff');m.metalness=f.metal;m.roughness=f.rough;m.clearcoat=f.coat;m.clearcoatRoughness=f.coatR??.16;m.envMapIntensity=f.env;
   if(s.fx&&s.fx.scroll)for(const k of ['map','emissiveMap'])if(m[k]){m[k].wrapS=THREE.RepeatWrapping;m[k].needsUpdate=true}
+  if(m.metalnessMap){m.metalnessMap.dispose();m.metalnessMap=null}
+  if(LOOK2&&s===byId('silver')&&!s.cv){m.map=new THREE.CanvasTexture(silverCv());m.map.anisotropy=4;m.metalnessMap=new THREE.CanvasTexture(silverCv(1))}
   m.roughnessMap=microTex;if(s.bcv){m.bumpMap=new THREE.CanvasTexture(s.bcv);m.bumpScale=s.bs||.02}else{m.bumpMap=microTex;m.bumpScale=.0025}m.needsUpdate=true;return m}
 const marbleMat=new THREE.MeshPhysicalMaterial({roughness:.35,metalness:0,clearcoat:.7,clearcoatRoughness:.16});
 const marble=new THREE.Mesh(new THREE.SphereGeometry(R,40,28),marbleMat);{const gt=new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
