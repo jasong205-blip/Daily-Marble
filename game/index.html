@@ -828,16 +828,20 @@ const LOOK_PREVIEW=LOOK2&&LOOK_DAY<LOOK_FROM&&window.__DM_LOOK===undefined;
 /* LOOK2 atmosphere: sky-matched exponential haze plus height fog that pools in valleys, warmed toward the sun (Quilez).
    Replaces three's linear fog for every material; the uniforms are shared, so each day's look just updates the values. */
 const FOGU={uSun:{value:new THREE.Vector3(-.55,.62,-.45).normalize()},uFogSun:{value:new THREE.Color('#ffe2b8')},uFogP:{value:new THREE.Vector4(1/1400,.02,.05,0)},
-  uWrap:{value:0},uWrapL:{value:0},uKnee:{value:0}};
+  uWrap:{value:0},uWrapL:{value:0},uKnee:{value:0},uGrade:{value:new THREE.Vector2(.55,.14)}};
+/* LOOK2 colour grade, last step of every hazed material and of the sky: vibrance (lifts the dull, near-grey colours most, leaves
+   already-strong ones alone, so snow shade turns clear blue and firs turn green rather than grey) and a gentle S-curve for contrast */
+const DMGRADE='vec3 dmGrade(vec3 c){float l=dot(c,vec3(.2126,.7152,.0722)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),st=(mx-mn)/(mx+.001);c=max(mix(vec3(l),c,1.+uGrade.x*(1.-st)),0.);return mix(c,c*c*(3.-2.*c),uGrade.y);}';
 if(LOOK2){
   THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float fogDepth;varying vec3 vFogW;\n#endif';
   THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\nfogDepth=-mvPosition.z;vFogW=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
-  THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor,uFogSun,uSun;uniform vec4 uFogP;uniform float fogNear,fogFar;varying float fogDepth;varying vec3 vFogW;\n#endif';
+  THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor,uFogSun,uSun;uniform vec4 uFogP;uniform vec2 uGrade;uniform float fogNear,fogFar;varying float fogDepth;varying vec3 vFogW;\n'+DMGRADE+'\n#endif';
   THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
   float fd_=max(length(vFogW),.001);vec3 rd_=vFogW/fd_;float k_=rd_.y*uFogP.z;
   float hf_=uFogP.y*exp(-(cameraPosition.y-uFogP.w)*uFogP.z)*(abs(k_)>1e-4?(1.-exp(-fd_*k_))/k_:fd_);
   float ff_=clamp(1.-exp(-(fd_*uFogP.x+hf_)),0.,1.);
   gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uFogSun,pow(max(dot(rd_,uSun),0.),8.)*.85),ff_);
+  gl_FragColor.rgb=dmGrade(gl_FragColor.rgb);
 #endif`}
 /* LOOK2 light shaping, all driven by the shared FOGU uniforms (so a day's look just sets numbers, nothing recompiles):
    - wrap lighting: sunlight wraps a little past the terminator, the soft subsurface look of snow, and low winter sun still lights flat ground
@@ -916,14 +920,14 @@ function dayFeatures(key,seed,winter){if(key<FEAT_FROM)return null;
    A theme only overrides what it changes; WINTER fills in the rest. */
 const WT={
   dawn:{cir:.6,snowLoad:0.9,tname:'Alpenglow Dawn',top:'#5a6ea6',sky:'#f4c7b8',sunC:'#ffa88a',g1:'#f3e9e6',g2:'#dcdcef',g3:'#fff3ee',dirt:'#c4c6dc',rock:'#5a5466',peak:'#ffd6c8',pine:'#24453f',sunDir:[.86,.12,.5],sunI:0.88,hemiI:0.74,hemiS:'#aab3e6',hemiG:'#8a88a8',fog:[140,900],cloud:.58,night:0,rib:['#8e1f2f','#d9a441'],bulb:['#ffd9a0'],metal:'#d9a441'},
-  noon:{cir:.35,snowLoad:1.0,tname:'Sugar Peak Noon',top:'#2f6fc4',sky:'#cfe3f4',sunC:'#ffeacc',g1:'#eef3f8',g2:'#dfe8f2',g3:'#fafcfe',dirt:'#c2cfdc',rock:'#4f5a68',peak:'#f4f8fb',pine:'#1f4a3c',sunDir:[-.31,.41,.86],sunI:0.74,hemiI:0.64,hemiS:'#c0d4f2',hemiG:'#9aa8b8',fog:[200,1200],cloud:.5,night:0,rib:['#d42a32','#f7f7f2'],bulb:['#ffe8c0'],metal:'#c9d1d9'},
+  noon:{cir:.35,snowLoad:1.0,tname:'Sugar Peak Noon',top:'#1d62cf',sky:'#b9d7f5',sunC:'#fff0d2',g1:'#eef3f8',g2:'#dfe8f2',g3:'#fafcfe',dirt:'#c2cfdc',rock:'#55606f',peak:'#f4f8fb',pine:'#1a5a3e',sunDir:[-.31,.41,.86],sunI:0.74,hemiI:0.64,hemiS:'#a6c3f0',hemiG:'#9aa8b8',fog:[200,1200],cloud:.5,night:0,rib:['#d42a32','#f7f7f2'],bulb:['#ffe8c0'],metal:'#c9d1d9'},
   eve:{glow:[-.41,.25,.71],cir:.15,moon:[17,0],snowLoad:1.15,tname:'Christmas Eve Aurora',top:'#06142b',sky:'#1b3a5c',sunC:'#c4d6ff',g1:'#e6edf6',g2:'#d2dcea',g3:'#f0f4fa',dirt:'#b9c4d6',rock:'#3a4558',peak:'#dfe7f2',pine:'#1a3438',sunDir:[-.41,.57,.71],sunI:.28,hemiI:.9,hemiS:'#8499c8',hemiG:'#34466a',fog:[110,760],cloud:.62,night:1,aurora:1,rib:['#c4182c','#e8b54a'],bulb:['#ffd28a','#ffd28a','#ffd28a','#ff3b3b'],metal:'#e8b54a'},
-  morning:{fogSun:'#f8efe2',cir:.5,snowLoad:1.0,tname:'Christmas Morning',top:'#4a86d4',sky:'#f3ead8',sunC:'#ffe3b8',g1:'#f5f1ea',g2:'#dfe4f0',g3:'#fffaf2',dirt:'#cdd2dc',rock:'#5e5a64',peak:'#fff6ea',pine:'#23483d',sunDir:[.48,.31,.82],sunI:0.88,hemiI:0.7,hemiS:'#b6cbee',hemiG:'#a49c9a',fog:[170,1050],cloud:.7,night:0,rib:['#d42a32','#1f7a4a'],bulb:['#ffe0a8'],metal:'#e0b13c'},
+  morning:{fogSun:'#f8efe2',cir:.5,snowLoad:1.0,tname:'Christmas Morning',top:'#3478d8',sky:'#f3ead8',sunC:'#ffe3b8',g1:'#f5f1ea',g2:'#dfe4f0',g3:'#fffaf2',dirt:'#cdd2dc',rock:'#5e5a64',peak:'#fff6ea',pine:'#1d5640',sunDir:[.48,.31,.82],sunI:0.88,hemiI:0.7,hemiS:'#b6cbee',hemiG:'#a49c9a',fog:[170,1050],cloud:.7,night:0,rib:['#d42a32','#1f7a4a'],bulb:['#ffe0a8'],metal:'#e0b13c'},
   whiteout:{cir:0,snowLoad:1.4,tname:'Whiteout Ridge',top:'#8d9aa8',sky:'#c9d1d9',sunC:'#e6ebf0',g1:'#e7ebef',g2:'#d6dde5',g3:'#f0f2f5',dirt:'#b8c0c9',rock:'#3f4650',peak:'#e3e8ee',pine:'#2a3f3a',sunDir:[-.41,.85,.34],sunI:.32,hemiI:0.82,hemiS:'#dfe6ee',hemiG:'#a8b0ba',fog:[55,420],cloud:.12,night:0,disc:0,rib:['#9e1b2a','#2d5a3d'],bulb:['#ffb347'],metal:'#b9c3cc'},
   golden:{fogSun:'#f7d5ae',mid:'#94a6c6',cir:.65,snowLoad:0.55,tname:'Gingerbread Hollow',top:'#46679e',sky:'#eed6c2',sunC:'#ffbf80',g1:'#f6ece2',g2:'#ddd6ea',g3:'#fff5e8',dirt:'#cfc2bc',rock:'#6a5a5c',peak:'#f6e4d4',pine:'#26463a',sunDir:[-.92,.21,.33],sunI:0.9,hemiI:0.68,hemiS:'#b8b6e2',hemiG:'#9a8a90',fog:[150,950],cloud:.56,night:0,rib:['#d33a2c','#8fd6b8'],bulb:['#ff6b5e','#ffd23f'],metal:'#e0b13c'},
-  falls:{cir:.3,snowLoad:1.05,tname:'Frozen Falls',top:'#5d8fbf',sky:'#d8e8ee',sunC:'#f2f8ff',g1:'#e8f0f4',g2:'#d4e3ec',g3:'#f4f8fa',dirt:'#b4c6d2',rock:'#3d4a57',peak:'#eef5f8',pine:'#2c4f52',sunDir:[-.88,.34,.32],sunI:0.66,hemiI:0.68,hemiS:'#cde2f0',hemiG:'#94aab8',fog:[150,950],cloud:.3,night:0,rib:['#b9c3cc','#23395b'],bulb:['#e6f6ff'],metal:'#c9d3dc'},
+  falls:{cir:.3,snowLoad:1.05,tname:'Frozen Falls',top:'#3f86c8',sky:'#c6e0f0',sunC:'#f2f8ff',g1:'#e8f0f4',g2:'#d4e3ec',g3:'#f4f8fa',dirt:'#b4c6d2',rock:'#3d4a57',peak:'#eef5f8',pine:'#1f5a50',sunDir:[-.88,.34,.32],sunI:0.66,hemiI:0.68,hemiS:'#cde2f0',hemiG:'#94aab8',fog:[150,950],cloud:.3,night:0,rib:['#b9c3cc','#23395b'],bulb:['#e6f6ff'],metal:'#c9d3dc'},
   bluehour:{cir:.5,stars:.35,fogSun:'#d9a2a6',snowLoad:1.1,tname:'Lamplight Valley',top:'#1c2f5e',sky:'#a493b8',sunC:'#8ea6e0',g1:'#e4eaf6',g2:'#d0d8ec',g3:'#eef2fa',dirt:'#b6c0d8',rock:'#363c58',peak:'#e6dcef',pine:'#1c2f3a',sunDir:[-.91,.37,.16],sunI:.24,hemiI:.9,hemiS:'#8a9bd0',hemiG:'#46507a',fog:[130,850],cloud:.55,night:1,aurora:0,glow:[-.98,-.07,.17],disc:0,rib:['#b81f2e','#2f5d43'],bulb:['#ffcf8a'],metal:'#d9a441'},
-  lighthouse:{fogSun:'#f4efe6',cir:.55,snowLoad:0.7,tname:'Lighthouse Bay',top:'#6f8fb3',sky:'#e9e4da',sunC:'#fff0d8',g1:'#eeede8',g2:'#d9dfe6',g3:'#f7f6f2',dirt:'#b9b8ae',rock:'#5a5552',peak:'#f2efe8',pine:'#23403a',sunDir:[-.25,.21,.94],sunI:0.82,hemiI:0.7,hemiS:'#c8d5e4',hemiG:'#9a9c9c',fog:[120,800],cloud:.44,night:0,rib:['#1f3a5f','#c8312b'],bulb:['#ffe0a8'],metal:'#c9d1d9'},
+  lighthouse:{fogSun:'#f4efe6',cir:.55,snowLoad:0.7,tname:'Lighthouse Bay',top:'#4d84bd',sky:'#dfe6e6',sunC:'#fff0d8',g1:'#eeede8',g2:'#d9dfe6',g3:'#f7f6f2',dirt:'#b9b8ae',rock:'#5a5552',peak:'#f2efe8',pine:'#1f4f40',sunDir:[-.25,.21,.94],sunI:0.82,hemiI:0.7,hemiS:'#c8d5e4',hemiG:'#9a9c9c',fog:[120,800],cloud:.44,night:0,rib:['#1f3a5f','#c8312b'],bulb:['#ffe0a8'],metal:'#c9d1d9'},
   nye:{glow:[.41,.16,.49],cir:.2,moon:[14,1.45],snowLoad:0.9,tname:"New Year's Ice Palace",top:'#0b0a26',sky:'#2a2357',sunC:'#c8cfff',g1:'#e4e6f6',g2:'#d6d8ee',g3:'#eef0fa',dirt:'#b4b6d4',rock:'#2e2c4a',peak:'#dcdcf0',pine:'#18263a',sunDir:[.41,.77,.49],sunI:.2,hemiI:.9,hemiS:'#8a8cc4',hemiG:'#34345e',fog:[120,800],cloud:.8,night:1,aurora:0,rib:['#e3b448','#c9cfd8'],bulb:['#ffd36a','#e6f2ff'],metal:'#e3b448'},
   /* earlier test looks, kept for previews */
   aurora:{tname:'Northern Lights Night',top:'#081a33',sky:'#1d3657',sunC:'#9fc4ff',g1:'#e6edf6',g2:'#d2dcea',g3:'#f0f4fa',rock:'#2c3646',peak:'#9fb4cf',sunDir:[-.4,.5,-.6],sunI:.3,hemiI:.9,hemiS:'#8499c8',hemiG:'#34466a',fog:[120,800],cloud:.3,night:1,aurora:1,rib:['#c4182c','#e8b54a'],bulb:['#ffd28a'],metal:'#e8b54a'}
@@ -958,7 +962,9 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 /* LOOK2 sky: the horizon is exactly the haze colour (fog colour plus the same warm lobe toward the sun), so distant ground melts into it;
    a sun disc with a soft halo; high streaky cirrus and mid cumulus from the shared noise texture (lit edge toward the sun, darker bases,
    colour taken from the day's sky and sun); at night stars, the Milky Way, the moon and aurora curtains drawn in perspective; dithered. */
-const SKY2_FS=`uniform vec3 top,hor,sunC,sunDir,uGlow,uFogSun,uMoonDir,uMid;
+const SKY2_FS=`uniform vec2 uGrade;
+${DMGRADE}
+uniform vec3 top,hor,sunC,sunDir,uGlow,uFogSun,uMoonDir,uMid;
   uniform float uT,uCov,uNight,uAur,uDisc,uDet,uPx,uCir,uStar,uMoon,uMoonPh;uniform sampler2D tN;varying vec3 vP;
   float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
   vec3 h33(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -1020,11 +1026,11 @@ const SKY2_FS=`uniform vec3 top,hor,sunC,sunDir,uGlow,uFogSun,uMoonDir,uMid;
       c=mix(c,mix(c+vec3(.015,.02,.03),mc,ml),md*uMoon*(1.-cov*.92));}
     c=mix(c,cc,cov*.96);
     /* 5. dither: gradients don't band on 8-bit phone panels */
-    c+=(ign(gl_FragCoord.xy)+ign(gl_FragCoord.yx+vec2(17.,41.))-1.)/255.;
+    c=dmGrade(c);c+=(ign(gl_FragCoord.xy)+ign(gl_FragCoord.yx+vec2(17.,41.))-1.)/255.;
     gl_FragColor=vec4(c,1.);}`;
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
   uniforms:{top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunC:{value:new THREE.Color()},sunDir:{value:SUNDIR},uT:{value:0},uCov:{value:.44},uNight:{value:0},uAur:{value:0},uDisc:{value:1},uGlow:{value:new THREE.Vector3(-.55,.62,-.45).normalize()},
-    uFogSun:{value:FOGU.uFogSun.value},uMid:{value:new THREE.Color()},uMoonDir:{value:new THREE.Vector3(0,.3,1).normalize()},uDet:{value:2},uPx:{value:.0015},uCir:{value:0},uStar:{value:0},uMoon:{value:0},uMoonPh:{value:0},tN:{value:LOOK2?noiseTex():null}},
+    uFogSun:{value:FOGU.uFogSun.value},uMid:{value:new THREE.Color()},uMoonDir:{value:new THREE.Vector3(0,.3,1).normalize()},uDet:{value:2},uPx:{value:.0015},uCir:{value:0},uStar:{value:0},uMoon:{value:0},uMoonPh:{value:0},uGrade:FOGU.uGrade,tN:{value:LOOK2?noiseTex():null}},
   vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:LOOK2?SKY2_FS
   :'uniform vec3 top,hor,sunC,sunDir;varying vec3 vP;void main(){float h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,.5));float s=max(dot(vP,sunDir),0.);c+=sunC*(pow(s,700.)*3.+pow(s,10.)*.25);gl_FragColor=vec4(c,1.);}'});
@@ -1070,7 +1076,7 @@ function updateEnv2(){if(!world)return;const det=DET(),src=BC&&BC.g&&BC.g[0]&&BC
   if(!ENV2.full&&++ENV2.k<(state==='menu'||BC?2:1)*(det>=2?2:det===1?3:6))return;ENV2.k=0;
   if(ENV2.full)envFaces([0,1,2,3,4,5],src);else{envFaces([ENV2.order[ENV2.f]],src);ENV2.f=(ENV2.f+1)%ENV2.order.length}ENV2.full=false;
   const t=cubeRT.texture;if(marbleMat.envMap!==t){marbleMat.envMap=t;marbleMat.needsUpdate=true}for(const m of bcMats.values())if(m.envMap!==t){m.envMap=t;m.needsUpdate=true}}
-function updateEnv(dt){if(LOOK2){updateEnv2();return}envAge+=dt;if(envAge<(quality==='high'?.6:2.5)||!world||(BC&&envTex))return;envAge=0;
+function updateEnv(dt){if(LOOK2)return;/* LOOK2: a still, made-once reflection (see buildWorld) - shiny, never redrawn while racing */envAge+=dt;if(envAge<(quality==='high'?.6:2.5)||!world||(BC&&envTex))return;envAge=0;
   const vis=[marble.visible,ghost.visible,trail.visible];marble.visible=ghost.visible=trail.visible=false;cubeCam.position.set(pos.x,pos.y+.2,pos.z);cubeCam.update(renderer,scene);
   marble.visible=vis[0];ghost.visible=vis[1];trail.visible=vis[2];const t=pmrem.fromCubemap(cubeRT.texture).texture;
   const old=envTex;envTex=t;marbleMat.envMap=t;for(const m of bcMats.values())m.envMap=t;if(old)old.dispose()}
@@ -1102,7 +1108,7 @@ function sway(mat,amp){const a=amp.toFixed(3),b=(amp*.7).toFixed(3);
    underside. Needle colour runs from deep inside (#16302a) to lighter tips (#2c5644). Snow sits as uneven pads: decided per lobe
    on the inner ring and apex, only occasionally reaching a tip, so there is no zig-zag band. Four shapes: broad fir, slim spruce,
    young tree, tall narrow spruce. */
-function firGeo(seed,shape,lo=quality!=='high',load=(biome&&biome.snowLoad!=null)?biome.snowLoad:1){const r=rng(seed),P=[],C=[],I=[],cIn=new THREE.Color('#16302a'),cTip=new THREE.Color('#2c5644'),cUnd=new THREE.Color('#0f241c'),cS=new THREE.Color('#e9eef3'),cSs=new THREE.Color('#b7c5d5'),cT=new THREE.Color();
+function firGeo(seed,shape,lo=quality!=='high',load=(biome&&biome.snowLoad!=null)?biome.snowLoad:1){const r=rng(seed),P=[],C=[],I=[],cIn=new THREE.Color('#153a28'),cTip=new THREE.Color('#2f6a46'),cUnd=new THREE.Color('#0e2a1d'),cS=new THREE.Color('#e9eef3'),cSs=new THREE.Color('#b7c5d5'),cT=new THREE.Color();
   const H0=[8.4,9.6,6.2,12.5][shape],W0=[2.95,2.3,2.3,1.75][shape],base=[1.4,1.4,.9,1.8][shape],T0=[10,12,8,14][shape],tiers=lo?Math.round(T0*.6):DET()===1?Math.round(T0*.75):T0,lean=(r()-.5)*.2;
   const add=(x,y,z,c)=>{P.push(x,y,z);C.push(c.r,c.g,c.b);return P.length/3-1};
   const snowy=(f,k)=>load>.05&&r()<(.35+.45*load)*(1-f*.3);
@@ -2394,7 +2400,7 @@ function buildWorld(key){
     if(tid==='noon'||tid==='falls'||tid==='nye'||tid==='morning'){let last=-99,n=0;for(let i=40;i<NS-40&&n<4;i+=2){const t=angDiff(Math.atan2(TX[i+12],TZ[i+12]),Math.atan2(TX[i-12],TZ[i-12]));if(Math.abs(t)<.7||i-last<120)continue;last=i;n++;const sd=t>0?1:-1;
       const bx=PX[i]+TZ[i]*sd*(HW+21),bz=PZ[i]-TX[i]*sd*(HW+21);if(blockedAt(bx,bz,6))continue;
       [[1,0,0],[.7,4.2,1.6],[.5,-3.2,2.8]].forEach(([s0,ox,oz],q)=>{const x=bx+TX[i]*ox+TZ[i]*sd*oz,z=bz+TZ[i]*ox-TX[i]*sd*oz,y=H(x,z),r0=1.9*s0,col=[rib[0],metal,rib[1]][q];if(fdAt(x,z)<HW+17.5)return;
-        const o=new THREE.Mesh(new THREE.SphereGeometry(r0,28,20),new THREE.MeshPhongMaterial({color:col,shininess:95,specular:0xffffff,envMap:marbleMat.envMap,reflectivity:.35}));o.position.set(x,y+r0*.75,z);o.castShadow=shadows;world.add(o);
+        const o=new THREE.Mesh(new THREE.SphereGeometry(r0,28,20),new THREE.MeshPhongMaterial({color:col,shininess:95,specular:0xffffff,envMap:marbleMat.envMap,reflectivity:.35}));o.material.userData.menv=1;o.position.set(x,y+r0*.75,z);o.castShadow=shadows;world.add(o);
         const cap=new THREE.Mesh(merge([part(new THREE.CylinderGeometry(r0*.22,r0*.22,r0*.25,14),{p:[0,r0*.98,0],col:'#d9b45a'}),part(new THREE.TorusGeometry(r0*.12,r0*.03,6,14),{p:[0,r0*1.18,0],col:'#d9b45a'})]),VCS);cap.position.copy(o.position);world.add(cap);
         solid(x,z,r0*.9,r0*2,'boulder');clear(x,z,r0+2)})}}
     /* light strings swagged between posts along the road (night looks) */
@@ -2798,7 +2804,7 @@ function buildWorld(key){
   if(LOOK2&&biome.sunI){sun.intensity=biome.sunI;hemi.intensity=biome.hemiI;if(biome.hemiS)hemi.color.set(biome.hemiS);if(biome.hemiG)hemi.groundColor.set(biome.hemiG);const U=skyMat.uniforms;U.uCov.value=biome.cloud;U.uNight.value=biome.night||0;U.uAur.value=biome.aurora||0;U.uDisc.value=biome.disc===0?0:1;U.uGlow.value.set(...(biome.glow||biome.sunDir)).normalize();
     /* the haze's warm lobe points where the sky glows (the set sun at blue hour), so ground haze and sky agree; a day can name its own glow colour */
     FOGU.uSun.value.copy(U.uGlow.value);if(biome.fogSun)FOGU.uFogSun.value.set(biome.fogSun);
-    FOGU.uWrap.value=biome.wrap!=null?biome.wrap:.3;FOGU.uWrapL.value=FOGU.uWrap.value*.65;FOGU.uKnee.value=.8;
+    FOGU.uWrap.value=biome.wrap!=null?biome.wrap:.3;FOGU.uWrapL.value=FOGU.uWrap.value*.65;FOGU.uKnee.value=.8;FOGU.uGrade.value.set(...(biome.grade||(biome.night?[.45,.08]:[.75,.16])));
     U.uMid.value.set(biome.mid||biome.sky);if(!biome.mid)U.uMid.value.lerp(new THREE.Color(biome.top),.55);
     U.uDet.value=DET();U.uCir.value=biome.cir!=null?biome.cir:.4;U.uStar.value=biome.stars!=null?biome.stars:(biome.night?1:0);U.uMoon.value=biome.moon?1:0;
     /* the moon sits in the moonlight's direction but lower in the sky (moon:[elevation in degrees, phase]), so it shows above the hills in race view */
@@ -2817,7 +2823,16 @@ function buildWorld(key){
       for(const [dx,dz] of [[-.55,7.4],[.55,7.4],[-.55,9.4],[.55,9.4],[0,11.6]]){const d=deerMesh(rs);d.scale.setScalar(.7);d.position.set(dx,0,dz);SLEIGH.add(d)}
       if(nose){nose.position.set(0,1.38,12.45);nose.scale.setScalar(1.3);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)})),color:0xff3020,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.setScalar(2.2);nose.add(gl)}
       const rein=new THREE.MeshBasicMaterial({color:0xe8c46a});for(const dx of [-.5,.5]){const r0=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,10.6),rein);r0.position.set(dx,1.05,6.4);SLEIGH.add(r0)}}}
-  if(LOOK2){if(marbleMat.envMap!==cubeRT.texture){marbleMat.envMap=cubeRT.texture;marbleMat.needsUpdate=true}envLayers()}else{if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;envAge=99;}
+  if(LOOK2){/* the marble reflects a soft painted sky made once per track (today's sky, a bright horizon, a dark tree line, snow),
+      blurred for rough finishes: it reads as polished and shiny, costs nothing while racing, and never flickers as the view changes */
+    const nt=biome.night?.32:1,C=k=>'#'+new THREE.Color(biome[k]).multiplyScalar(nt).getHexString(),hz='#'+new THREE.Color(biome.sky).lerp(new THREE.Color('#ffffff'),.55).multiplyScalar(nt).getHexString();
+    const cv=canvasTex(512,256,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,C('top'));gr.addColorStop(.3,C('sky'));gr.addColorStop(.47,hz);gr.addColorStop(.51,'#'+new THREE.Color(biome.sky).lerp(new THREE.Color('#7f8fa3'),.6).multiplyScalar(nt).getHexString());
+        gr.addColorStop(.56,C('g1'));gr.addColorStop(.68,C('g2'));gr.addColorStop(.8,'#'+new THREE.Color('#6d737b').multiplyScalar(nt).getHexString());gr.addColorStop(1,'#'+new THREE.Color('#2b2e33').multiplyScalar(nt).getHexString());x.fillStyle=gr;x.fillRect(0,0,w,h);
+      if(!biome.night){x.fillStyle='rgba(255,255,255,.55)';for(const [cx,cy,rw] of [[70,70,46],[210,52,30],[330,84,54],[450,60,36]]){x.beginPath();x.ellipse(cx,cy,rw,rw*.28,0,0,6.283);x.fill()}}});
+    const em=new THREE.Mesh(new THREE.SphereGeometry(10,48,24),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.BackSide})),es=new THREE.Scene();es.add(em);
+    const old=envTex;envTex=pmrem.fromScene(es,0).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;for(const m of bcMats.values()){m.envMap=envTex;m.needsUpdate=true}
+    world.traverse(o=>{for(const m of [].concat(o.material||[]))if(m&&m.userData.menv){m.envMap=envTex;m.needsUpdate=true}});if(old)old.dispose();
+    em.geometry.dispose();em.material.map.dispose();em.material.dispose();envLayers()}else{if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;envAge=99;}
   envMesh.geometry.dispose();envMesh.material.map.dispose();envMesh.material.dispose();
 
   /* minimap base */
