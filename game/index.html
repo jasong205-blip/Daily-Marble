@@ -1591,6 +1591,16 @@ function buildWorld(key){
   renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;marble.castShadow=shadows;if(LOOK2)marble.receiveShadow=shadows;
   const g=new THREE.PlaneGeometry(HALF*2,HALF*2,SEG,SEG);g.rotateX(-Math.PI/2);
   const pos=g.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,H(pos.getX(i),pos.getZ(i)));
+  if(LOOK2){/* the ground is a grid of flat triangles, so where a cut slope rises right beside the road a triangle that spans the edge
+      can cut up through the asphalt as a saw-tooth of snow (worst on phones' coarser grid). Sample across the road and pull down any
+      corner that lifts the ground above the true surface there. Drawing only: the marble still rolls on the exact surface. */
+    const stp=HALF*2/SEG,N1=SEG+1,vi=(ix,iz)=>iz*N1+ix,A=[0,0,0],w=[0,0,0];
+    for(let pass=0;pass<3;pass++){let ch=0;
+      for(let i=0;i<NS;i++)for(let o=-HW-1.5;o<=HW+1.5;o+=.5){const x=PX[i]+TZ[i]*o,z=PZ[i]-TX[i]*o,fx=(x+HALF)/stp,fz=(z+HALF)/stp,ix=Math.floor(fx),iz=Math.floor(fz);if(ix<0||iz<0||ix>=SEG||iz>=SEG)continue;
+        const u=fx-ix,v=fz-iz;if(u+v<=1){A[0]=vi(ix,iz);A[1]=vi(ix+1,iz);A[2]=vi(ix,iz+1);w[0]=1-u-v;w[1]=u;w[2]=v}else{A[0]=vi(ix+1,iz+1);A[1]=vi(ix,iz+1);A[2]=vi(ix+1,iz);w[0]=u+v-1;w[1]=1-u;w[2]=1-v}
+        const hm=w[0]*pos.getY(A[0])+w[1]*pos.getY(A[1])+w[2]*pos.getY(A[2]);if(hm<RH[i]+.03)continue;const hs=H(x,z);if(hm<=hs+.03)continue;
+        for(let k=0;k<3;k++)if(pos.getY(A[k])>hs-.05){pos.setY(A[k],hs-.05);ch++}}
+      if(!ch)break}}
   g.computeVertexNormals();
   const nor=g.attributes.normal,col=new Float32Array(pos.count*3),c=new THREE.Color();
   const rkc=new THREE.Color(),COOL=new THREE.Color('#b3c6db'),C=k=>new THREE.Color(biome[k]);const g1=C('g1'),g2=C('g2'),g3=C('g3'),cr=C('rock'),cp=C('peak'),cs=C('shore'),cd=C('dirt');
@@ -1751,6 +1761,8 @@ function buildWorld(key){
     for(const sd of [-1,1]){const P=[],C=[],I=[];let prev=-1;
       for(let i=0;i<NS;i+=1){const skip=(RO.length&&RO[i]&&Math.sign(RO[i])===sd)||(SAFE.length&&SAFE[i]===-sd)||i<6||i>NS-6;if(skip){prev=-1;continue}
         const nx=TZ[i]*sd,nz=-TX[i]*sd,base=P.length/3;
+        /* where another stretch of road runs close by (hairpins, crossings), the bank would lie across it: leave a gap */
+        if(prof.some(([o])=>o>=1.8&&fdAt(PX[i]+nx*(HW+o),PZ[i]+nz*(HW+o))<HW+o-1.8)){prev=-1;continue}
         for(let k=0;k<prof.length;k++){const [o,h]=prof[k],x=PX[i]+nx*(HW+o),z=PZ[i]+nz*(HW+o),n0=nb(x*.35,z*.35),lump=1+.45*n0+.25*nb(x*1.3+5,z*1.3),y=Math.max(H(x,z),RH[i]-.5)+.04+h*Math.max(.3,lump);P.push(x,y,z);const c=shadeC.clone().lerp(bankC,clamp(.55+h*2+n0*.25,0,1));if(k===0)c.lerp(new THREE.Color('#8e959c'),.35);C.push(c.r,c.g,c.b)}
         if(prev>=0)for(let k=0;k<prof.length-1;k++){const a=prev+k,b=base+k;if(sd>0)I.push(a,b,a+1,a+1,b,b+1);else I.push(a,a+1,b,a+1,b+1,b)}prev=base}
       const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));bg.setIndex(I);bg.computeVertexNormals();
@@ -1804,12 +1816,15 @@ function buildWorld(key){
         for(const f of [-1.8,-.6,.6,1.8]){const cx=bx+TZ[j]*f,cz=bz-TX[j]*f,key=Math.floor(cx/10)+','+Math.floor(cz/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x:cx,z:cz,y:by,h:3.9,r:.65,kind:'sign'})}}}}
 
   /* checkpoint and finish arches */
-  const BEAMT=()=>{if(!window.__beamT){const t=new THREE.CanvasTexture(canvasTex(8,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.55,'rgba(255,255,255,.25)');g.addColorStop(.97,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,1)');x.fillStyle=g;x.fillRect(0,0,w,h)}));window.__beamT=t}return window.__beamT};
+  /* LOOK2 checkpoint light: a soft column, bright in its core and fading out at the sides, rising out of the arch and thinning into the sky */
+  const BEAMM=fin=>new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(fin?0xffd23f:0x38e1ff)},uOp:{value:.34}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+    vertexShader:'varying vec3 vN,vV;varying float vY;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=-mv.xyz;vY=uv.y;gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 uC;uniform float uOp;varying vec3 vN,vV;varying float vY;void main(){float f=abs(dot(normalize(vN),normalize(vV)));float a=pow(f,3.)*smoothstep(0.,.1,vY)*(1.-smoothstep(.25,1.,vY))*smoothstep(1400.,300.,length(vV));gl_FragColor=vec4(uC*a*uOp,1.);}'});
   const archG=new THREE.TorusGeometry(HW+2,.6,10,48,Math.PI);
   CPS.forEach((i,k)=>{const fin=k===CPS.length-1;
     const m=new THREE.Mesh(archG,LOOK2?new THREE.MeshPhongMaterial({color:fin?0xffd23f:0x38e1ff,emissive:fin?0x806a10:0x116c80,shininess:70,specular:0x777777,transparent:true}):new THREE.MeshBasicMaterial({color:fin?0xffd23f:0x38e1ff,transparent:true}));m.position.set(PX[i],RH[i],PZ[i]);m.rotation.y=Math.atan2(TX[i],TZ[i]);world.add(m);
-    const beam=new THREE.Mesh(LOOK2?new THREE.CylinderGeometry(2.6,2.6,160,20,1,true):new THREE.CylinderGeometry(HW+1,HW+1,220,24,1,true),new THREE.MeshBasicMaterial({color:fin?0xffd23f:0x38e1ff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false,...(LOOK2?{map:BEAMT(),blending:THREE.AdditiveBlending}:{})}));
-    beam.position.set(PX[i],RH[i]+110,PZ[i]);world.add(beam);cpMeshes.push({arch:m,beam,fin})});
+    const beam=LOOK2?new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,170,24,1,true),BEAMM(fin)):new THREE.Mesh(new THREE.CylinderGeometry(HW+1,HW+1,220,24,1,true),new THREE.MeshBasicMaterial({color:fin?0xffd23f:0x38e1ff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));
+    beam.position.set(PX[i],RH[i]+(LOOK2?88:110),PZ[i]);world.add(beam);cpMeshes.push({arch:m,beam,fin})});
   if(LOOK2){/* start gantry: two steel pillars, a deep crossbeam with the name and a chequered band, and a row of start lights */
     const G=new THREE.Group(),steel=new THREE.MeshPhongMaterial({color:0x2b3138,shininess:60,specular:0x555555}),
       ban=canvasTex(1024,128,(x,w,h)=>{x.fillStyle='#14181d';x.fillRect(0,0,w,h);for(let i=0;i<64;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#f2f2f2':'#14181d';x.fillRect(i*16,j*16,16,16);x.fillRect(i*16,h-32+j*16,16,16)}
@@ -3140,7 +3155,7 @@ function loadDay(){const d=dayDate();dayKey=keyOf(d);buildWorld(dayKey);
   ghostData=myGhost[dayKey]||store.get('dm-ghost-'+dayKey,null);ghostRate=30;ghostWho=null;setGhostTag(bestOf(dayKey)!=null?'Your best '+fmt(bestOf(dayKey)):'Your best');loadMyGhost();bestSplits=store.get('dm-splits-'+dayKey,null);placeAt(0);refreshMenu()}
 function placeAt(i){pos.set(PX[i],RH[i]+R+.2,PZ[i]);yaw=camYaw=Math.atan2(TX[i],TZ[i]);vel.set(TX[i],0,TZ[i]).multiplyScalar(i?10:0);marble.position.copy(pos);resetTrail()}
 function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNext;
-  m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
+  m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;if(!m.beam.material.uniforms)m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};(statsOK()?NET.call('submit_attempt',{...base,p_ev:evPack()}):Promise.reject()).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
 function startRun(){demoStop();asI=0;document.body.classList.toggle('newp',(stats.fin||0)<5);if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';awayPause=false;countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
