@@ -1086,7 +1086,7 @@ function updateEnv(dt){if(LOOK2){updateEnv2();return}envAge+=dt;if(envAge<(quali
   marble.visible=vis[0];ghost.visible=vis[1];trail.visible=vis[2];const t=pmrem.fromCubemap(cubeRT.texture).texture;
   const old=envTex;envTex=t;marbleMat.envMap=t;for(const m of bcMats.values())m.envMap=t;if(old)old.dispose()}
 /* upright phones: widen the view so the road ahead stays visible */
-const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(74,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
+const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(LOOK2?80:74,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -3262,12 +3262,14 @@ function updateCam(dt){
     cam.lookAt(pos.x+fx*14+lx*(tall?0:6),pos.y+(tall?-5:.8),pos.z+fz*14+lz*(tall?0:6));return}
   /* calm camera: slower swing into turns, height and aim smoothed so bumps don't rock the view, little zoom with speed */
   camYaw+=angDiff(yaw,camYaw)*Math.min(1,3*dt);
-  const sp=vel.length(),back=11+sp*.02;
-  camTarget.set(pos.x-Math.sin(camYaw)*back,pos.y+4.4+sp*.01,pos.z-Math.cos(camYaw)*back);
+  /* LOOK2 on tall phone screens: camera 1.5 m higher and aimed further down the road, so the horizon sits about 30% from the top,
+     the marble about 65% down, and the next corner is on screen instead of half the frame being the asphalt behind you */
+  const tall=LOOK2&&cam.aspect<.8,sp=vel.length(),back=(tall?10.5:11)+sp*.02;
+  camTarget.set(pos.x-Math.sin(camYaw)*back,pos.y+(tall?7.2:4.4)+sp*.01,pos.z-Math.cos(camYaw)*back);
   const kh=Math.min(1,6*dt),kv=Math.min(1,3.2*dt);
   cam.position.x+=(camTarget.x-cam.position.x)*kh;cam.position.z+=(camTarget.z-cam.position.z)*kh;cam.position.y+=(camTarget.y-cam.position.y)*kv;
   const gh=H(cam.position.x,cam.position.z)+1.6;if(cam.position.y<gh)cam.position.y=gh;
-  camLook.x+=(pos.x+Math.sin(camYaw)*5-camLook.x)*Math.min(1,8*dt);camLook.z+=(pos.z+Math.cos(camYaw)*5-camLook.z)*Math.min(1,8*dt);camLook.y+=(pos.y+1.2-camLook.y)*Math.min(1,4*dt);
+  const ahead=tall?12:5;camLook.x+=(pos.x+Math.sin(camYaw)*ahead-camLook.x)*Math.min(1,8*dt);camLook.z+=(pos.z+Math.cos(camYaw)*ahead-camLook.z)*Math.min(1,8*dt);camLook.y+=(pos.y+(tall?0:1.2)-camLook.y)*Math.min(1,4*dt);
   cam.lookAt(camLook);
   boostFx=Math.max(0,boostFx-dt*.8);const fxk=boostT>0?Math.max(boostFx,.35):boostFx;
   const f=baseFov()+Math.min(6,sp*.1)+fxk*(boostBig?14:9);if(Math.abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*Math.min(1,(boostFx>.5?6:1.5)*dt);cam.updateProjectionMatrix()}
