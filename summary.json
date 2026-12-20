@@ -1,39 +1,39 @@
 {
- "updated": "2026-12-20T03:30Z",
+ "updated": "2026-12-20T07:31Z",
  "kinds": {
   "recap": {
    "n": 2,
    "median_24h": 850,
    "median_72h": null,
-   "median_now": 477.0,
-   "score": 5.7
+   "median_now": 485.0,
+   "score": 5.771
   },
   "chase": {
    "n": 2,
    "median_24h": 3,
    "median_72h": null,
-   "median_now": 2.5,
-   "score": 1.242
+   "median_now": 3.0,
+   "score": 1.386
   },
   "color": {
    "n": 5,
    "median_24h": 1033,
    "median_72h": null,
-   "median_now": 1033,
-   "score": 6.78
+   "median_now": 1034,
+   "score": 6.845
   },
   "devlog": {
    "n": 2,
    "median_24h": 4,
    "median_72h": null,
-   "median_now": 2.5,
-   "score": 1.151
+   "median_now": 3.0,
+   "score": 1.354
   },
   "finish": {
    "n": 2,
    "median_24h": 6.0,
    "median_72h": null,
-   "median_now": 6.0,
+   "median_now": 6.5,
    "score": 1.946
   }
  },
@@ -53,13 +53,13 @@
   },
   {
    "title": "Day 352 New Track Marble Race \ud83d\udd35\ud83d\udfe0\ud83d\udfe3\ud83d\udd34\ud83d\udfe1\ud83d\udfe2 Photo Finish!",
-   "views": 1033,
+   "views": 1034,
    "day": "2026-12-18",
    "id": "uQjEt4SGdLo"
   },
   {
    "title": "YELLOW leads the Color Cup with 2 wins \ud83d\udfe1\ud83d\udd35\ud83d\udfe3\ud83d\udfe0\ud83d\udfe2\ud83d\udd34 Marble Race",
-   "views": 921,
+   "views": 922,
    "day": "2026-12-18",
    "id": "Klfp-xjUips"
   },
@@ -71,19 +71,19 @@
   },
   {
    "title": "Can anyone stop RED? 3 wins in a row \ud83d\udd35\ud83d\udfe2\ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34 Marble Race",
-   "views": 432,
+   "views": 601,
    "day": "2026-12-19",
    "id": "VbHnc4Nxliw"
   },
   {
    "title": "Every attempt at once, then the best (with voice)",
-   "views": 104,
+   "views": 120,
    "day": "2026-12-19",
    "id": "xMgww_h8a6I"
   },
   {
    "title": "0.11 seconds for first place",
-   "views": 6,
+   "views": 7,
    "day": "2026-12-18",
    "id": "qL5Ygaei4Hg"
   },
@@ -101,7 +101,7 @@
   }
  ],
  "weights": {
-  "recap": 0.707,
+  "recap": 0.711,
   "chase": 0.15,
   "color": 1.0,
   "devlog": 0.15,
