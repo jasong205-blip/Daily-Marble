@@ -1,7 +1,8 @@
 name: Creative video
 # Four extra TikToks during the day (tools/daily-video/viral.js: fast cuts, animated captions, loops):
 #   6 AM  new track, or "the map hides more shortcuts" on alternate days (ready to post at 7 AM)
-#   12 PM POV / photo finish / every run at once (rotates)      3 PM  "Day X of building a game until it goes viral" (post at 4 PM)
+#   12 PM and 3 PM: picked by tools/daily-video/plan.py from YouTube results (colour race, POV, every run at once, photo finish,
+#   devlog), favouring what gets watched while still trying the others
 #   8 PM  pick a marble from today's top 6
 # Run it by hand with slot "reply" plus a username and comment to get a reply-to-comment video.
 # Each one is added to that day's list on /videos.html for review. Nothing is posted automatically.
@@ -51,6 +52,12 @@ jobs:
           if [ -z "$S" ]; then case "$(date -u +%H)" in 11|12|13|14|15) S=am;; 16|17|18|19) S=noon;; 20|21|22|23) S=pm;; *) S=eve;; esac; fi
           D=$(TZ=America/New_York date +%F); L=1; J=$((10#$(TZ=America/New_York date +%j)))
           case "$S" in am) if [ $((J % 2)) -eq 0 ]; then F=drop; else F=secret; fi;; noon) case $((J % 3)) in 0) F=pov;; 1) F=finish;; *) F=swarm;; esac;; pm) F=devlog;; reply) F=reply;; *) F=pick;; esac
+          # noon and pm are flexible: the planner picks from what's getting watched on YouTube (analytics branch), still trying new things
+          if [ "$S" = noon ] || [ "$S" = pm ]; then
+            git fetch -q --depth 1 origin analytics 2>/dev/null && git show FETCH_HEAD:summary.json > /tmp/summary.json 2>/dev/null || echo '{}' > /tmp/summary.json
+            P=$(python3 tools/daily-video/plan.py "$S" "$D" /tmp/summary.json) && [ -n "$P" ] && F=$P
+            echo "planner: $S -> $F"
+          fi
           if [ -n "${{ github.event.inputs.format }}" ]; then F="${{ github.event.inputs.format }}"; fi
           echo "SLOT=$S" >> $GITHUB_ENV; echo "FORMAT=$F" >> $GITHUB_ENV; echo "LIVE=$L" >> $GITHUB_ENV; echo "DAY=$D" >> $GITHUB_ENV
       - name: Tools

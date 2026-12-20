@@ -17,6 +17,7 @@ jobs:
       - name: Read the numbers
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
         run: python3 tools/daily-video/ytstats.py /tmp/an
       - name: Save
         run: |

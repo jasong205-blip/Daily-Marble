@@ -3,7 +3,7 @@
    the history in an analytics folder (pushed to the "analytics" branch). It also writes summary.json, which the video maker
    reads to give more of the day's slots to formats that get watched, while always trying something new.
      python3 ytstats.py <analytics dir>"""
-import json, os, re, sys, math, time, datetime, urllib.request
+import json, os, re, sys, math, time, datetime, urllib.request, urllib.error
 from zoneinfo import ZoneInfo
 NY = ZoneInfo('America/New_York')
 URL = os.environ['SUPABASE_URL'].rstrip('/')
@@ -16,6 +16,22 @@ def get(path, default):
         with urllib.request.urlopen(f'{URL}/storage/v1/object/public/daily/{path}?t={time.time()}', timeout=30) as r: return json.loads(r.read())
     except Exception: return default
 
+KEY = os.environ.get('YT_API_KEY', '').strip()
+def api(ids):
+    """Exact numbers from the YouTube Data API (needs only a free API key, secret YT_API_KEY): 1 quota unit per 50 videos."""
+    out = {}
+    for i in range(0, len(ids), 50):
+        u = 'https://www.googleapis.com/youtube/v3/videos?part=statistics,contentDetails,snippet&id=' + ','.join(ids[i:i + 50]) + '&key=' + KEY
+        with urllib.request.urlopen(u, timeout=30) as r: js = json.loads(r.read())
+        for it in js.get('items', []):
+            st, cd = it.get('statistics', {}), it.get('contentDetails', {})
+            m = re.match(r'PT(?:(\d+)M)?(?:(\d+)S)?', cd.get('duration', '') or '')
+            out[it['id']] = {'views': int(st.get('viewCount', 0)), 'likes': int(st['likeCount']) if 'likeCount' in st else None,
+                             'comments': int(st['commentCount']) if 'commentCount' in st else None, 'published': it.get('snippet', {}).get('publishedAt'),
+                             'secs': (int(m[1] or 0) * 60 + int(m[2] or 0)) if m else 0}
+    return out
+
+STRIKES = [0]
 def page(vid):
     for u in (f'https://www.youtube.com/watch?v={vid}&hl=en&gl=US', f'https://www.youtube.com/shorts/{vid}?hl=en&gl=US'):
         try:
@@ -28,6 +44,9 @@ def page(vid):
             likes = pick(r'"likeCount":"?(\d+)') or pick(r'along with ([\d,]+) other people')
             return {'views': int(v), 'likes': int(str(likes).replace(',', '')) if likes else None,
                     'published': pick(r'"publishDate":"([^"]+)"'), 'secs': int(pick(r'"lengthSeconds":"(\d+)"') or 0)}
+        except urllib.error.HTTPError as e:
+            print('page failed', vid, e.code)
+            if e.code == 429: STRIKES[0] += 1; time.sleep(20); break   # YouTube is rate-limiting this machine: back off
         except Exception as e:
             print('page failed', vid, repr(e)[:120])
     return None
@@ -62,16 +81,22 @@ for day in days:
         e.update({'day': day, 'mode': mode, 'kind': kind(mode, m), 'title': m.get('title') or e.get('title') or '',
                   **({'story': m['story']} if m.get('story') else {}), **({'format': m['format']} if m.get('format') else {})})
 
+got = {}
+if KEY:
+    try: got = api(list(V))
+    except Exception as e: print('API failed, reading pages instead', repr(e)[:200])
 for vid, e in V.items():
     age_days = (NOW - datetime.datetime.fromisoformat(e['published'])).days if e.get('published') else 0
-    if age_days > 30 and e['snaps'] and len(e['snaps']) % 4: continue   # old videos: about once a day is enough
-    p = page(vid)
+    if not got and age_days > 30 and e['snaps'] and len(e['snaps']) % 4: continue   # old videos: about once a day is enough
+    if not got and STRIKES[0] >= 3: break   # politely stop for this run
+    p = got.get(vid) if got else page(vid)
     if not p: continue
+    if p.get('comments') is not None: e['comments'] = p['comments']
     if p.get('published'): e['published'] = p['published']
     if p.get('secs'): e['secs'] = p['secs']
     e['snaps'].append([NOW.strftime('%Y-%m-%dT%H:%MZ'), p['views'], p['likes']])
     e['snaps'] = e['snaps'][-400:]
-    time.sleep(1.5)
+    if not got: time.sleep(4)
 
 def at(e, hours):
     """Views about `hours` after the video went public (from the nearest snapshot at or after that age)."""
