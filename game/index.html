@@ -1026,7 +1026,7 @@ const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:
   :'uniform vec3 top,hor,sunC,sunDir;varying vec3 vP;void main(){float h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,.5));float s=max(dot(vP,sunDir),0.);c+=sunC*(pow(s,700.)*3.+pow(s,10.)*.25);gl_FragColor=vec4(c,1.);}'});
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(2000,32,16),skyMat);skyDome.renderOrder=-1;scene.add(skyDome);
 const pmrem=new THREE.PMREMGenerator(renderer);
-let envTex=null,envAge=99;const cubeRT=new THREE.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cubeCam=new THREE.CubeCamera(.5,900,cubeRT);
+let envTex=null,envAge=99;const cubeRT=new THREE.WebGLCubeRenderTarget(LOOK2&&DET()<1?64:128,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter}),cubeCam=new THREE.CubeCamera(LOOK2?.3:.5,LOOK2?2600:900,cubeRT);
 /* every so often, photograph the surroundings from the marble so it reflects the real grass, trees and sky */
 /* frame-rate watch: if a device can't keep up on High (under ~40 fps for a few seconds while racing), drop to Smooth mode once */
 let pfT=0,pfN=0,pfDone=false;
@@ -1038,7 +1038,35 @@ function resWatch(dt){if(auto.turbo||state!=='run'||document.hidden)return;rsT+=
   if(Math.abs(next-prNow)>.01){prNow=next;store.set('dm-pr',+prNow.toFixed(2));renderer.setPixelRatio(prNow);resize()}}
 function perfWatch(dt){resWatch(dt);if(pfDone||quality!=='high'||auto.turbo||state!=='run'||document.hidden)return;pfT+=dt;pfN++;if(pfT<4)return;const fps=pfN/pfT;pfT=0;pfN=0;
   if(fps<40){pfDone=true;quality='low';store.set('dm-q','low');setPR();resize();renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});toast('Smooth mode on for this device','#ffffff')}}
-function updateEnv(dt){envAge+=dt;if(envAge<(quality==='high'?.6:2.5)||!world||(BC&&envTex))return;envAge=0;
+/* LOOK2 reflections: the marble reflects a live cube photo of the real scene (sky dome and clouds included, out to 2.6 km),
+   used directly as a mip-mapped cube map. Instead of re-shooting all six faces at once (a hitch every 0.6 s, each face
+   also redrawing the sun's shadow map), one face is re-shot every 2nd frame on a computer, every 3rd on a phone and every
+   6th on Smooth (half that in the menu), from the marble's centre, reusing this frame's shadow map. So the reflection is a
+   fraction of a second old at most and never black: a new map is shot whole, all six faces, before it is ever shown. */
+const ENV2={f:0,k:0,full:true,order:[0,4,1,5,3,0,4,1,5,2]};   /* sideways faces twice as often as sky and road */if(LOOK2)for(const c of cubeCam.children)c.layers.set(1);
+/* what the reflection shows (layer 1): sky, ground, road, snow banks, forests, mountains and the larger builds, plus the lights.
+   Small scatter, props, animals and particles stay out: on a ball this size they'd only be noise, and with them each face cost
+   as much as the main view (200-460 draw calls and 1.6-1.9M triangles a face before). Run at the end of every buildWorld. */
+function envLayers(){if(!LOOK2)return;const det=DET(),rMin=det>=2?3:det===1?6:10,sc=new THREE.Vector3();scene.updateMatrixWorld(true);
+  scene.traverse(o=>{if(o.isLight){o.layers.enable(1);return}if(!o.isMesh||!o.geometry||o===marble||o===ghost||o===trail)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();
+    /* the forest tiles carry their own bounds, but r128 makes every InstancedMesh frustumCulled=false, so all of them were drawn
+       in every view, shadow pass and reflection face. Turn culling on for them (bounds padded 10 m for the widest crowns). */
+    if(o.isInstancedMesh&&!o.frustumCulled&&g.boundingSphere.radius>=40){o.frustumCulled=true;g.boundingSphere.radius+=10}
+    o.getWorldScale(sc);const r=g.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z),mt=Array.isArray(o.material)?o.material[0]:o.material;
+    /* forests: crowns only (the sway material); trunks are hidden under them at reflection size. None on Smooth. */
+    if(o.isInstancedMesh?det>0&&r>=40&&String(mt.customProgramCacheKey()).includes('sway'):r>=rMin)o.layers.enable(1)});ENV2.full=true}
+function envFaces(faces,src){cubeCam.position.copy(src);cubeCam.updateMatrixWorld(true);
+  const hid=[marble,ghost,trail,window.boostGlow,skinAura].filter(o=>o&&o.visible);for(const o of hid)o.visible=false;
+  const ao=CSH?CSH.u.uAO.value:0;if(CSH)CSH.u.uAO.value=ao*.5;   /* seen from the ball's centre the contact shadow fills the whole bottom: halve it there */
+  const sm=renderer.shadowMap,au=sm.autoUpdate,su=scene.autoUpdate,cur=renderer.getRenderTarget(),gm=cubeRT.texture.generateMipmaps;
+  if(sun.shadow.map&&!ENV2.full)sm.autoUpdate=false;if(!ENV2.full)scene.autoUpdate=false;
+  for(let n=0;n<faces.length;n++){cubeRT.texture.generateMipmaps=n===faces.length-1&&gm;renderer.setRenderTarget(cubeRT,faces[n]);renderer.render(scene,cubeCam.children[faces[n]])}
+  cubeRT.texture.generateMipmaps=gm;sm.autoUpdate=au;scene.autoUpdate=su;renderer.setRenderTarget(cur);for(const o of hid)o.visible=true;if(CSH)CSH.u.uAO.value=ao}
+function updateEnv2(){if(!world)return;const det=DET(),src=BC&&BC.g&&BC.g[0]&&BC.g[0].m?BC.g[0].m.position:marble.position;
+  if(!ENV2.full&&++ENV2.k<(state==='menu'||BC?2:1)*(det>=2?2:det===1?3:6))return;ENV2.k=0;
+  if(ENV2.full)envFaces([0,1,2,3,4,5],src);else{envFaces([ENV2.order[ENV2.f]],src);ENV2.f=(ENV2.f+1)%ENV2.order.length}ENV2.full=false;
+  const t=cubeRT.texture;if(marbleMat.envMap!==t){marbleMat.envMap=t;marbleMat.needsUpdate=true}for(const m of bcMats.values())if(m.envMap!==t){m.envMap=t;m.needsUpdate=true}}
+function updateEnv(dt){if(LOOK2){updateEnv2();return}envAge+=dt;if(envAge<(quality==='high'?.6:2.5)||!world||(BC&&envTex))return;envAge=0;
   const vis=[marble.visible,ghost.visible,trail.visible];marble.visible=ghost.visible=trail.visible=false;cubeCam.position.set(pos.x,pos.y+.2,pos.z);cubeCam.update(renderer,scene);
   marble.visible=vis[0];ghost.visible=vis[1];trail.visible=vis[2];const t=pmrem.fromCubemap(cubeRT.texture).texture;
   const old=envTex;envTex=t;marbleMat.envMap=t;for(const m of bcMats.values())m.envMap=t;if(old)old.dispose()}
@@ -1560,7 +1588,7 @@ function buildWorld(key){
   rockAt=(x,z)=>H(x,z)-Hb(x,z);
 
   const SEG=quality==='high'?(LOOK2&&DET()===1?200:240):170,shadows=shadowsOn();
-  renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;marble.castShadow=shadows;
+  renderer.shadowMap.enabled=shadows;sun.castShadow=shadows;marble.castShadow=shadows;if(LOOK2)marble.receiveShadow=shadows;
   const g=new THREE.PlaneGeometry(HALF*2,HALF*2,SEG,SEG);g.rotateX(-Math.PI/2);
   const pos=g.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,H(pos.getX(i),pos.getZ(i)));
   g.computeVertexNormals();
@@ -1615,15 +1643,22 @@ function buildWorld(key){
       sh.fragmentShader='uniform sampler2D tGL,tCT,tN;uniform vec3 uRock;uniform float uSnowRock,uSpark;varying vec3 vW;varying vec3 vWN;\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+sh.fragmentShader
         .replace('#include <color_fragment>',`#include <color_fragment>
           float mac=texture2D(tN,vW.xz/220.).r,mic=texture2D(tN,vW.xz/7.).g*texture2D(tN,mat2(.8,-.6,.6,.8)*vW.xz/23.).g*1.8;
-          float slope=1.-normalize(vWN).y,thr=.44+(mac-.5)*.18;
+          float slope=1.-normalize(vWN).y,thr=.44+(mac-.5)*.18+smoothstep(80.,230.,vW.y)*.1;
           float rock=uSnowRock*smoothstep(thr-.035,thr+.035,slope+(mic-.5)*.12);
           vec3 strata=uRock*mix(.86,1.12,texture2D(tN,vec2((vW.x+vW.z)*.004,vW.y*.035)).b)*(.94+.12*mic);
-          float ledge=smoothstep(.56,.68,texture2D(tN,vec2((vW.x+vW.z)*.011,vW.y*.16)).b+(normalize(vWN).y-.45)*.9+(mic-.5)*.2);
-          rock*=1.-ledge*.9;
+          vec3 nW=normalize(vWN);float dcam=length(vW-cameraPosition);
+          float ledge=smoothstep(.56,.68,texture2D(tN,vec2((vW.x+vW.z)*.011,vW.y*.16)).b+(nW.y-.45)*.9+(mic-.5)*.2);
+          ledge=mix(.32,ledge,smoothstep(340.,140.,dcam));
+          float wx=smoothstep(.3,.7,abs(nW.x)/(abs(nW.x)+abs(nW.z)+1e-3));
+          float cou=mix(texture2D(tN,vec2(vW.x*.019,vW.y*.0032)).r,texture2D(tN,vec2(vW.z*.019+.43,vW.y*.0032)).r,wx);
+          float gul=smoothstep(.6,.8,cou+(mic-.5)*.12)*(1.-.45*smoothstep(.8,1.,slope));
+          rock*=(1.-ledge*.9)*(1.-gul*.85);
+          strata*=mix(.74,1.28,mix(texture2D(tN,vec2(vW.x*.07,vW.y*.011)).g,texture2D(tN,vec2(vW.z*.07+.2,vW.y*.011)).g,wx));
+          strata*=mix(.78,1.24,texture2D(tN,vW.xz/96.+vec2(.17,.61)).b)*mix(1.,1.12,smoothstep(40.,140.,vW.y));
           diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*mac),strata*1.08,rock);`)
         .replace('#include <aomap_fragment>',`vec2 guv=vW.xz/${HALF*2}.+.5;vec4 g4=texture2D(tGL,guv);float ct=texture2D(tCT,guv).r;
           reflectedLight.directDiffuse*=g4.g*mix(1.,ct,.75);reflectedLight.directSpecular*=g4.g*ct;
-          reflectedLight.indirectDiffuse*=mix(.5,1.08,g4.r)*mix(1.,ct,.55);
+          reflectedLight.indirectDiffuse*=mix(.5,1.08,g4.r)*mix(1.,ct,.55)*(1.+.4*rock);
           if(uSpark>.5){float dc=length(vW-cameraPosition);float sp=step(.992,fract(hs3(floor(vW*9.))+dot(normalize(vW-cameraPosition),vec3(3.1,1.7,2.3))));reflectedLight.directSpecular+=vec3(sp*.9*g4.g*(1.-rock)*smoothstep(38.,8.,dc));}
           #include <aomap_fragment>`)};
     groundMat.customProgramCacheKey=()=>'dmground2'}
@@ -2258,7 +2293,7 @@ function buildWorld(key){
   const envCv=canvasTex(256,128,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,biome.sky);gr.addColorStop(.55,'#ffffff');gr.addColorStop(.58,'#9aa39a');gr.addColorStop(1,'#6f766f');x.fillStyle=gr;x.fillRect(0,0,w,h);
     x.fillStyle='rgba(255,255,255,.9)';x.fillRect(40,18,40,10);x.fillRect(170,26,30,8)});
   const envMesh=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(envCv),side:THREE.BackSide}));envScene.add(envMesh);
-  if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;envAge=99;
+  if(LOOK2){if(marbleMat.envMap!==cubeRT.texture){marbleMat.envMap=cubeRT.texture;marbleMat.needsUpdate=true}envLayers()}else{if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;envAge=99;}
   envMesh.geometry.dispose();envMesh.material.map.dispose();envMesh.material.dispose();
 
   /* minimap base */
@@ -2949,16 +2984,54 @@ function thumb(s,c0){if(s.pixel)return`background-image:radial-gradient(circle a
 const microCv=canvasTex(256,256,(x,w,h)=>{const im=x.createImageData(w,h),nn=noise(rng(77));for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const v=200+30*nn(xx/9,yy/9)+16*nn(xx/2.5+40,yy/2.5),k=(yy*w+xx)*4;im.data[k]=im.data[k+1]=im.data[k+2]=Math.max(0,Math.min(255,v));im.data[k+3]=255}x.putImageData(im,0,0);
   const rr=rng(78);x.globalAlpha=.35;for(let i=0;i<140;i++){const a=rr()*6.28,l=6+rr()*30,x0=rr()*w,y0=rr()*h;x.strokeStyle=rr()<.5?'#fff':'#9a9a9a';x.lineWidth=.6;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+Math.cos(a)*l,y0+Math.sin(a)*l);x.stroke()}});
 const microTex=new THREE.CanvasTexture(microCv);microTex.wrapS=microTex.wrapT=THREE.RepeatWrapping;microTex.repeat.set(2,1);
-function finishFor(s){const metal=s.metal??0,mirror=s.id==='chrome';
+/* LOOK2 finishes, by kind of marble (looks only; every marble rolls the same):
+   polished metal: a true mirror of the scene (roughness 0.03-0.2; the fine scratch map makes it vary a little across the ball,
+   so the reflection has faint smudges instead of CG perfection), full-strength reflections, no lacquer on top;
+   coloured metallics: car paint, a metal-flake base under a deep, sharp clear coat;
+   patterned and plain marbles: the pattern under a glassy clear coat; skins with their own finish (rubber, felt, cookie) keep it;
+   glass marbles (GLASS2): the same coat, plus light seen through the ball (see marbleFx). */
+const GLASS2={ice:.72,frost:.6,skyline:.72,azure:.55,bubble:.5,toxic:.5,fishbowl:.5,storm:.42};
+function finish2(s){const metal=s.metal??0;
+  if(metal>=.9)return{metal:1,rough:s.id==='chrome'?.03:clamp((s.rough??.2)*.6,.045,.22),coat:0,coatR:.05,env:1};
+  if(metal>0)return{metal:.2+metal*.4,rough:.34,coat:1,coatR:.035,env:1};
+  return{metal:0,rough:.42,coat:1,coatR:.045,env:1}}
+function finishFor(s){if(LOOK2)return finish2(s);const metal=s.metal??0,mirror=s.id==='chrome';
   return{metal:metal>=.9?metal:metal*.2,rough:mirror?.1:metal>=.9?Math.max(s.rough??.2,.33):Math.max(s.rough??.2,.4),coat:metal>=.9?(mirror?.35:.15):.45,coatR:metal>=.9?.35:.24,env:metal>=.9?(mirror?.95:.7):.4}}
-function skinMat(m,s,col){m.userData.fxs=1;if(s.pixel){s.cv=pxCanvas(pxData);s.url=null}else prep(s);for(const k of ['map','emissiveMap','bumpMap'])if(m[k]&&m[k]!==microTex){m[k].dispose();m[k]=null}
+/* LOOK2 glass: light seen through the ball. A ray from the eye refracts into the sphere (n=1.5), crosses it and refracts out,
+   so the ball shows an upside-down, tinted view of the world behind it, deeper in colour through the thick middle (the
+   marble's own pattern is the inner colour), with the sun focused into a soft glow on the far side, as in a real glass marble.
+   Always compiled in and switched by a uniform, so changing skins never recompiles; it chains onto fogify's patch either way round. */
+function marbleFx(m){if(!LOOK2||m.userData.mfx)return m;const U=m.userData.mfx={uGlass:{value:0}},p=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
+  m.onBeforeCompile=(sh,r)=>{p.call(m,sh,r);sh.uniforms.uGlass=U.uGlass;
+    sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uGlass;\nvoid main() {').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+#if defined( USE_ENVMAP )
+  if(uGlass>0.){vec3 gN=normalize(geometry.normal),gV=geometry.viewDir,d1=refract(-gV,gN,.6667);float gt=-2.*dot(gN,d1);
+    vec3 n2=normalize(gN+gt*d1),d2=refract(d1,-n2,1.5);if(dot(d2,d2)<.01)d2=d1;vec3 gW=inverseTransformDirection(d2,viewMatrix);
+  #if defined( ENVMAP_TYPE_CUBE ) && defined( TEXTURE_LOD_EXT )
+    vec3 gE=envMapTexelToLinear(textureCubeLodEXT(envMap,vec3(flipEnvMap*gW.x,gW.yz),1.5)).rgb;
+  #elif defined( ENVMAP_TYPE_CUBE )
+    vec3 gE=envMapTexelToLinear(textureCube(envMap,vec3(flipEnvMap*gW.x,gW.yz),1.5)).rgb;
+  #elif defined( ENVMAP_TYPE_CUBE_UV )
+    vec3 gE=textureCubeUV(envMap,gW,.12).rgb;
+  #else
+    vec3 gE=vec3(.6);
+  #endif
+    vec3 gT=clamp(diffuseColor.rgb,.02,1.),gA=pow(gT,vec3(.45+.55*gt));float gF=pow(1.-saturate(dot(gN,gV)),5.),gK=uGlass*(1.-gF);
+    reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,gE*gA*envMapIntensity,gK);reflectedLight.directDiffuse*=1.-gK*.65;
+  #if NUM_DIR_LIGHTS > 0
+    reflectedLight.directDiffuse+=directionalLights[0].color*gT*pow(saturate(dot(gN,-directionalLights[0].direction)),4.)*uGlass*.5;
+  #endif
+  }
+#endif`)};
+  m.customProgramCacheKey=()=>key+'|mfx';m.needsUpdate=true;return m}
+function skinMat(m,s,col){m.userData.fxs=1;if(LOOK2){marbleFx(m);m.userData.mfx.uGlass.value=GLASS2[s.id]||0}if(s.pixel){s.cv=pxCanvas(pxData);s.url=null}else prep(s);for(const k of ['map','emissiveMap','bumpMap'])if(m[k]&&m[k]!==microTex){m[k].dispose();m[k]=null}
   if(s.cv){m.map=new THREE.CanvasTexture(s.cv);if(s.pixel){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestFilter;m.map.generateMipmaps=false}}if(s.ecv){m.emissiveMap=new THREE.CanvasTexture(s.ecv);m.emissive.set('#ffffff');m.emissiveIntensity=s.ei||1}else m.emissive.set('#000000');
   const f=Object.assign(finishFor(s),s.fin||{});m.color.set(col||s.color||'#ffffff');m.metalness=f.metal;m.roughness=f.rough;m.clearcoat=f.coat;m.clearcoatRoughness=f.coatR??.16;m.envMapIntensity=f.env;
   if(s.fx&&s.fx.scroll)for(const k of ['map','emissiveMap'])if(m[k]){m[k].wrapS=THREE.RepeatWrapping;m[k].needsUpdate=true}
   if(m.metalnessMap){m.metalnessMap.dispose();m.metalnessMap=null}
   m.roughnessMap=microTex;if(s.bcv){m.bumpMap=new THREE.CanvasTexture(s.bcv);m.bumpScale=s.bs||.02}else{m.bumpMap=microTex;m.bumpScale=.0025}m.needsUpdate=true;return m}
 const marbleMat=new THREE.MeshPhysicalMaterial({roughness:.35,metalness:0,clearcoat:.7,clearcoatRoughness:.16});
-const marble=new THREE.Mesh(new THREE.SphereGeometry(R,40,28),marbleMat);{const gt=new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
+const marble=new THREE.Mesh(LOOK2&&DET()>0?new THREE.SphereGeometry(R,64,44):new THREE.SphereGeometry(R,40,28),marbleMat);{const gt=new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
   window.boostGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:'#38e1ff',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));boostGlow.visible=false;scene.add(boostGlow)}scene.add(marble);
 const ghost=new THREE.Mesh(new THREE.SphereGeometry(R,24,16),new THREE.MeshBasicMaterial({color:0xbff6ff,transparent:true,opacity:.55,depthWrite:false}));scene.add(ghost);ghost.visible=false;
 const ghostBaseMat=ghost.material,ghostRim=new THREE.Mesh(new THREE.SphereGeometry(R*1.16,24,16),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.45,side:THREE.BackSide,depthWrite:false}));ghost.add(ghostRim);let ghostSkinId=null;
@@ -2973,6 +3046,37 @@ function setGhostTag(txt){txt=String(txt);try{const gold=!!ghostWho&&ghostWho===
 setGhostTag('Your best');
 const shTex=new THREE.CanvasTexture(canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}));
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+/* LOOK2 contact shadow, always under the marble: the ball's ambient occlusion on whatever it sits on, from the exact form factor
+   of a sphere seen from the ground, (1+h)/(r^2+(1+h)^2)^1.5 for R=1 and h the gap under the ball. So it is darkest at the touch
+   point, falls off like a real one, and widens and fades as the ball jumps. On Smooth phones, which have no shadow map, the ball's
+   sun shadow is added too: a soft ellipse thrown away from the sun, stretched as the sun gets lower. Multiplied onto the ground
+   in a cool shadow colour, so it sits in snow and on asphalt alike, and laid along the ground's slope. Replaces the old blob. */
+const CSH=LOOK2?(()=>{const u={uH:{value:0},uAO:{value:.72},uSunK:{value:0},uS:{value:3},uPen:{value:.3},uSunL:{value:1},uSunO:{value:new THREE.Vector2()},uSunA:{value:new THREE.Vector2(1,0)},uTint:{value:new THREE.Color('#46536b')}};
+  const g=new THREE.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:THREE.MultiplyBlending,fog:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,
+    vertexShader:'uniform float uS;varying vec2 vP;void main(){vP=position.xz*uS;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform float uH,uAO,uSunK,uS,uPen,uSunL;uniform vec2 uSunO,uSunA;uniform vec3 uTint;varying vec2 vP;
+    void main(){float c=1.+uH,a=uAO*c/pow(dot(vP,vP)+c*c,1.5);
+      if(uSunK>0.){vec2 q=vP-uSunO*c;float d=length(vec2(dot(q,uSunA)/uSunL,dot(q,vec2(-uSunA.y,uSunA.x)))),w=uPen*(.6+.4*c);a=1.-(1.-a)*(1.-uSunK*(1.-smoothstep(1.-w,1.+w,d)));}
+      a*=1.-smoothstep(.7,1.,length(vP)/uS);gl_FragColor=vec4(mix(vec3(1.),uTint,clamp(a,0.,1.)),1.);}`}));
+  m.renderOrder=1;m.frustumCulled=false;m.layers.enable(1);scene.add(m);shadow.visible=false;return{m,u}})():null;
+const _cn=new THREE.Vector3(),CSHT=[new THREE.Color('#3a4559'),new THREE.Color('#343b4a')];
+/* LOOK2: the physics rests the ball on the terrain height, but the asphalt, run-off and kerb strips are drawn 14-16 cm above it,
+   so the ball looked sunk into the road. It is drawn that much higher wherever it's on them (looks only), eased over the edge. */
+function roadLift(x,z){const q=roadQ(x,z);if(!q.ok||q.d>HW+12)return 0;const i=q.i,lat=(x-PX[i])*TZ[i]-(z-PZ[i])*TX[i];let ext=HW;
+  if(RO.length&&RO[i]&&Math.sign(RO[i])*lat>0)ext=HW+Math.max(1.3,Math.abs(RO[i])*TRAPF);else if(SAFE.length&&SAFE[i]&&-SAFE[i]*lat>0)ext=HW+1.3;
+  return .14*(1-sstep(ext-.15,ext+.45,q.d))}
+function placeMarble(){marble.position.copy(pos);if(!CSH)return;
+  const h0=H(pos.x,pos.z),wet=!biome.winter&&h0<waterY,gh=biome.winter?Math.max(h0,waterY):h0,lift=roadLift(pos.x,pos.z),gap=pos.y-R-gh;
+  if((state==='menu'||state==='count')&&gap>0&&gap<.3)marble.position.y-=gap;   /* the start holds the ball 20 cm up until GO: draw it sitting on the grid */
+  marble.position.y+=lift;const surf=gh+lift,h=Math.max(0,marble.position.y-R-surf),u=CSH.u;
+  normalAt(pos.x,pos.z,_cn);if(biome.winter&&gh===waterY)_cn.set(0,1,0);CSH.m.quaternion.setFromUnitVectors(Y0,_cn);
+  CSH.m.position.set(pos.x,surf+(lift>.01?.035:.05),pos.z);CSH.m.visible=marble.visible;
+  const el=Math.max(.05,SUNDIR.y),cot=Math.sqrt(1-el*el)/el,ax=-SUNDIR.x,az=-SUNDIR.z,al=Math.hypot(ax,az)||1;
+  u.uH.value=h;u.uAO.value=wet?0:biome.night?.7:.85;u.uTint.value.copy(CSHT[biome.night?1:0]);
+  u.uSunK.value=!renderer.shadowMap.enabled&&el>.1&&!wet?clamp(sun.intensity/(sun.intensity+hemi.intensity*.9),0,.7)*(biome.night?.35:1)*(1-sstep(4,14,h))*sstep(.1,.25,el):0;
+  u.uSunA.value.set(ax/al,az/al);u.uSunO.value.set(ax/al*cot,az/al*cot);u.uSunL.value=1/el;
+  const S=Math.min(16,Math.max(3.2,u.uSunK.value>0?cot*(1+h)+1/el+1:0)+h*.6);u.uS.value=S;CSH.m.scale.set(S,1,S)}
 
 /* contrail: one soft ribbon that always faces the camera, laid along the marble's recent path;
    it widens and drifts upward as it ages, like vapour */
@@ -3131,7 +3235,7 @@ function updateCam(dt){
   boostFx=Math.max(0,boostFx-dt*.8);const fxk=boostT>0?Math.max(boostFx,.35):boostFx;
   const f=baseFov()+Math.min(6,sp*.1)+fxk*(boostBig?14:9);if(Math.abs(cam.fov-f)>.1){cam.fov+=(f-cam.fov)*Math.min(1,(boostFx>.5?6:1.5)*dt);cam.updateProjectionMatrix()}
   {const sl=$('speedFx');if(sl){const o=state==='run'?Math.min(1,fxk*1.2):0;if(Math.abs(o-(+sl.style.opacity||0))>.01)sl.style.opacity=o.toFixed(2);sl.classList.toggle('big',boostBig&&boostT>0)}
-   if(window.boostGlow){boostGlow.visible=fxk>.02;boostGlow.material.opacity=Math.min(.85,fxk);boostGlow.material.color.set(boostBig?'#ff4df0':'#38e1ff');boostGlow.position.copy(marble.position);boostGlow.scale.setScalar(R*(5+fxk*2))}}
+   if(window.boostGlow){boostGlow.visible=fxk>.02&&!LOOK2;boostGlow.material.opacity=Math.min(.85,fxk);boostGlow.material.color.set(boostBig?'#ff4df0':'#38e1ff');boostGlow.position.copy(marble.position);boostGlow.scale.setScalar(R*(5+fxk*2))}}
 }
 
 /* ---------- audio: everything is synthesised, nothing to download ---------- */
@@ -3288,10 +3392,10 @@ function frame(now){
     if(state==='run'&&(wetT>2.2||pos.y<waterY-6)){const back=cpNext?CPS[cpNext-1]:0;placeAt(back);wetT=0;toast('Back to checkpoint','#ffd23f');snapCam()}
   }
   }
-  marble.position.copy(pos);
+  placeMarble();
   const gh=H(pos.x,pos.z);shadow.position.set(pos.x,gh+.2,pos.z);const ah=pos.y-R-gh;shadow.scale.setScalar(clamp(1-ah*.04,.4,1));shadow.material.opacity=clamp(1-ah*.05,.2,1);
   if(ghostOn&&ghostData&&(state==='run'||state==='count')){const f=runT*ghostRate,i=Math.floor(f),n=ghostData.length/3-1,a=Math.min(i,n),b=Math.min(i+1,n),t=f-i;
-    ghost.visible=true;ghost.position.set(ghostData[a*3]+(ghostData[b*3]-ghostData[a*3])*t,ghostData[a*3+1]+(ghostData[b*3+1]-ghostData[a*3+1])*t,ghostData[a*3+2]+(ghostData[b*3+2]-ghostData[a*3+2])*t)}
+    ghost.visible=true;ghost.position.set(ghostData[a*3]+(ghostData[b*3]-ghostData[a*3])*t,ghostData[a*3+1]+(ghostData[b*3+1]-ghostData[a*3+1])*t,ghostData[a*3+2]+(ghostData[b*3+2]-ghostData[a*3+2])*t);if(LOOK2)ghost.position.y+=roadLift(ghost.position.x,ghost.position.z)}
   else ghost.visible=false;
   gapTick();stuckWatch(dt0);
   if(splitTimer>0){splitTimer-=dt0;if(splitTimer<=0)$('split').classList.remove('show')}
