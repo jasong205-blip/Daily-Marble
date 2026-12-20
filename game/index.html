@@ -821,6 +821,30 @@ const BIOMES=[
 /* holiday season: every map from Dec 1 to Jan 6 is a snowy wonderland with reindeer and snowmen */
 /* LOOK2: the visual overhaul, previewed with ?look=2 (or localStorage dm-look=2) until it's approved for a date */
 const LOOK2=(()=>{try{return window.__DM_LOOK===2||/[?&]look=2/.test(location.search)||localStorage.getItem('dm-look')==='2'}catch(e){return false}})();
+/* LOOK2 atmosphere: sky-matched exponential haze plus height fog that pools in valleys, warmed toward the sun (Quilez).
+   Replaces three's linear fog for every material; the uniforms are shared, so each day's look just updates the values. */
+const FOGU={uSun:{value:new THREE.Vector3(-.55,.62,-.45).normalize()},uFogSun:{value:new THREE.Color('#ffe2b8')},uFogP:{value:new THREE.Vector4(1/1400,.02,.05,0)}};
+if(LOOK2){
+  THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float fogDepth;varying vec3 vFogW;\n#endif';
+  THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\nfogDepth=-mvPosition.z;vFogW=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
+  THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor,uFogSun,uSun;uniform vec4 uFogP;uniform float fogNear,fogFar;varying float fogDepth;varying vec3 vFogW;\n#endif';
+  THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
+  float fd_=max(length(vFogW),.001);vec3 rd_=vFogW/fd_;float k_=rd_.y*uFogP.z;
+  float hf_=uFogP.y*exp(-(cameraPosition.y-uFogP.w)*uFogP.z)*(abs(k_)>1e-4?(1.-exp(-fd_*k_))/k_:fd_);
+  float ff_=clamp(1.-exp(-(fd_*uFogP.x+hf_)),0.,1.);
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uFogSun,pow(max(dot(rd_,uSun),0.),8.)*.85),ff_);
+#endif`}
+function fogify(m){if(!LOOK2||!m||!m.fog||m.userData.fogd)return;m.userData.fogd=1;const p=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
+  m.onBeforeCompile=(sh,r)=>{p.call(m,sh,r);Object.assign(sh.uniforms,FOGU)};m.customProgramCacheKey=()=>key+'|f';m.needsUpdate=true}
+function fogifyScene(){if(!LOOK2)return;scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)fogify(m)})}
+/* tileable 256x256 noise: R broad drifts, G fine grain, B strata. Periodic value noise so it repeats without seams. */
+let NOISET=null;function noiseTex(){if(NOISET)return NOISET;const N=256,d=new Uint8Array(N*N*4),R=rng(4242);
+  const layer=(L)=>{const g=new Float32Array(L*L);for(let i=0;i<g.length;i++)g[i]=R();return(u,v)=>{const x=u*L,y=v*L,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),G=(a,b)=>g[((b%L+L)%L)*L+((a%L+L)%L)];
+    return (G(x0,y0)*(1-sx)+G(x0+1,y0)*sx)*(1-sy)+(G(x0,y0+1)*(1-sx)+G(x0+1,y0+1)*sx)*sy}};
+  const oct=ls=>{const fs=ls.map(l=>layer(l));return(u,v)=>{let s=0,a=.5,t=0;for(const f of fs){s+=f(u,v)*a;t+=a;a*=.5}return s/t}};
+  const r=oct([4,8,16,32]),g=oct([16,32,64,128]),b=oct([6,12,24]);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,k=(y*N+x)*4;d[k]=r(u,v)*255;d[k+1]=g(u,v)*255;d[k+2]=b(u,v)*255;d[k+3]=255}
+  NOISET=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);NOISET.wrapS=NOISET.wrapT=THREE.RepeatWrapping;NOISET.magFilter=THREE.LinearFilter;NOISET.minFilter=THREE.LinearMipmapLinearFilter;NOISET.generateMipmaps=true;NOISET.anisotropy=4;NOISET.needsUpdate=true;return NOISET}
 const WINTER0={name:'Winter Wonderland',winter:1,fw:[0,0,0,0,0],grip:.86,top:'#4f8bd0',sky:'#e6f0fa',sunC:'#fff2dc',g1:'#f3f7fb',g2:'#dde8f1',g3:'#ffffff',dirt:'#c4d2de',rock:'#8a94a0',peak:'#ffffff',shore:'#e4ecf3',water:'#78b2dc',pine:'#2b5a44',leaf:['#2f5a46'],trunk:'#4a3a2c',flower:['#ffffff'],pines:1,snowLine:-999};
 /* overhaul palette: snow is never pure white (it reads as overexposed); shade goes cool blue, rock goes dark slate */
 const WINTER=LOOK2?Object.assign({},WINTER0,{top:'#3c74bd',sky:'#cbdbea',sunC:'#ffe9cc',g1:'#f1f5f9',g2:'#dbe5ee',g3:'#fbfcfd',dirt:'#b9c6d2',rock:'#5d6672',peak:'#eef2f6',shore:'#d6e1ea'}):WINTER0;
@@ -1204,7 +1228,7 @@ const CHAIN_FROM='2026-12-17';
 /* from this day on, tight bends get a kerb and extra run-off room on the outside, with no wall (see buildWorld) */
 const TURNSAFE_FROM='2026-12-19';let SAFE=new Int8Array(0),SAFE_ON=false,RO=new Float32Array(0);const TRAPF=1.7;
 let FE=null,BIGJ=null,BOOSTS=[],ROLLERS=[],CANES=null,XMASB=null,CHIMNEYS=[],SLEIGH=null,COINS=[],SECRETS=[],PROPS=[],DEER=[],SNOW=null,JUMPS=[],CLEARG=new Map(),WATERN=null,BEES=[],BIRDS=[],BUTTERFLIES=[],CLOUDS=[],TRAILS=[],TRAILG=new Map(),H=()=>0,rockAt=()=>0,ROCKS=new Map(),RAMPS=[],waterY=-12,biome=BIOMES[0],world=null,trees=new Map(),ELEV='Rolling';
-let LMCH=[],LMS=[],GROUNDG=null,GROUNDSEG=0,PX,PZ,TX,TZ,RH,NS=0,TLEN=0,CPS=[],FD,FI,cpMeshes=[],miniBase=null,miniB=null;
+let GLT=null,GLTC=null,GLTCT=null,LMCH=[],LMS=[],GROUNDG=null,GROUNDSEG=0,PX,PZ,TX,TZ,RH,NS=0,TLEN=0,CPS=[],FD,FI,cpMeshes=[],miniBase=null,miniB=null;
 const Q={d:0,h:0,i:0,t:0,ok:false};
 function roadQ(x,z){
   Q.ok=false;const gx=clamp(Math.round((x+HALF)/4),0,GN-1),gz=clamp(Math.round((z+HALF)/4),0,GN-1),i0=FI[gz*GN+gx];if(i0<0)return Q;
@@ -1312,7 +1336,7 @@ function buildWorld(key){
   ELEV=['Flat','Rolling','Hilly','Highlands'][Math.floor(r()*4)];const amp={Flat:7,Rolling:15,Hilly:26,Highlands:38}[ELEV];
 
   const natural=(x,z,fd)=>{let h=fbm(n1,x*.006,z*.006)*amp+n2(x*.03,z*.03)*1.5;
-    const m=Math.max(0,n3(x*.0045+7,z*.0045-3)+.1);h+=LOOK2?m*m*(95+55*sstep(-.3,.5,n2(x*.011,z*.011)))*sstep(70,190,fd):m*m*150*sstep(45,140,fd);
+    const m=Math.max(0,n3(x*.0045+7,z*.0045-3)+.1);h+=LOOK2?(m*m*(95+55*sstep(-.3,.5,n2(x*.011,z*.011)))+Math.pow(1-Math.abs(n2(x*.0085+4,z*.0085-2)),3)*70*Math.min(1,m*2.2)+Math.pow(1-Math.abs(n2(x*.021,z*.021)),2)*14*Math.min(1,m*2))*sstep(70,190,fd):m*m*150*sstep(45,140,fd);
     if(LOOK2){/* broad foothills that rise over the last 150 m and never touch the road, instead of a 90 m wall in the last 28 m */
       const e=Math.max(Math.abs(x),Math.abs(z))-(HALF-150);if(e>0)h+=e*e*(.0032+.0042*sstep(-.4,.6,n2(x*.004+3,z*.004-5)))*sstep(22,85,fd)}
     else{const e=Math.max(Math.abs(x),Math.abs(z))-(HALF-28);if(e>0)h+=e*e*.12}return h};
@@ -1465,16 +1489,30 @@ function buildWorld(key){
     if(biome.snowLine&&y>biome.snowLine)c.lerp(cp,sstep(biome.snowLine,biome.snowLine+14,y)*(.6+.4*ny));
     if(y>70)c.lerp(cp,sstep(70,100,y));
     const rim=sstep(HALF-50,HALF-30,Math.max(Math.abs(x),Math.abs(z)));
-    if(ny<.82){const k=(LOOK2&&biome.winter?sstep(.55,.38,ny)*sstep(.1,.5,n1(x*.028+11,z*.028-7)+(.6-ny)*2):sstep(.82,.62,ny))*(1-rim*.35),band=LOOK2?.9+.12*(.5+.5*Math.sin(y*.42+n1(x*.02,z*.02)*3.2))+.1*n2(x*.11,z*.11):.82+.3*(.5+.5*Math.sin(y*.42+n1(x*.02,z*.02)*3.2))+.12*n2(x*.11,z*.11);rkc.copy(cr).multiplyScalar(band);if(biome.winter)rkc.lerp(cp,sstep(.15,.55,n1(x*.05+y*.06,z*.05-y*.04))*.75);c.lerp(rkc,k)}if(rim>0)c.lerp(g2,rim*.6*sstep(.45,.85,ny));
-    if(LOOK2&&biome.winter){const ndl=Math.max(0,nor.getX(i)*SUNDIR.x+ny*SUNDIR.y+nor.getZ(i)*SUNDIR.z);c.lerp(COOL,clamp(1-ndl/.66,0,1)*.26);if(fd>HW&&fd<HW+2.6)c.lerp(cd,.35*(1-(fd-HW)/2.6))}
+    if(ny<.82){const k=(LOOK2&&biome.winter?0*sstep(.55,.38,ny)*sstep(.1,.5,n1(x*.028+11,z*.028-7)+(.6-ny)*2):sstep(.82,.62,ny))*(1-rim*.35),band=LOOK2?.9+.12*(.5+.5*Math.sin(y*.42+n1(x*.02,z*.02)*3.2))+.1*n2(x*.11,z*.11):.82+.3*(.5+.5*Math.sin(y*.42+n1(x*.02,z*.02)*3.2))+.12*n2(x*.11,z*.11);rkc.copy(cr).multiplyScalar(band);if(biome.winter)rkc.lerp(cp,sstep(.15,.55,n1(x*.05+y*.06,z*.05-y*.04))*.75);c.lerp(rkc,k)}if(rim>0)c.lerp(g2,rim*.6*sstep(.45,.85,ny));
+    if(LOOK2&&biome.winter){if(fd>HW&&fd<HW+2.6)c.lerp(cd,.35*(1-(fd-HW)/2.6))}
     c.multiplyScalar(.95+.05*n1(x*.07,z*.07));col.set([c.r,c.g,c.b],i*3)}
-  if(LOOK2){/* baked ambient occlusion: valleys, gullies and the foot of every slope get darker, the way light really pools.
+  if(false){/* (replaced by the ground-light bake) baked ambient occlusion: valleys, gullies and the foot of every slope get darker, the way light really pools.
       Each vertex looks out along 8 directions at 3 distances and measures how much of the sky the terrain hides. */
     const N1=SEG+1,stp=HALF*2/SEG,Y=i=>pos.getY(i);
     for(let r0=0;r0<N1;r0++)for(let c0=0;c0<N1;c0++){const i=r0*N1+c0,y=Y(i);let occ=0,n=0;
       for(const [dr,dc] of [[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]]){let mx=0;for(const d of [1,3,6]){const r1=r0+dr*d,c1=c0+dc*d;if(r1<0||c1<0||r1>=N1||c1>=N1)continue;mx=Math.max(mx,(Y(r1*N1+c1)-y)/(d*stp*Math.hypot(dr,dc)))}occ+=Math.min(1,Math.max(0,mx));n++}
       const ao=1-.3*sstep(.04,.6,occ/n);col[i*3]*=ao;col[i*3+1]*=ao;col[i*3+2]*=ao+(1-ao)*.25}}
+  /* LOOK2 ground light (GLT): baked once per map from the terrain grid.
+     R = how much sky each spot sees (valleys and slope feet darker), G = sun shadow from the terrain itself at any distance,
+     plus a contact texture with a soft shadow under every tree, stretched away from the sun. The terrain shader then blends
+     snow and rock per pixel from world-space noise, so nothing follows the triangle grid any more. */
+  if(LOOK2){const N1=SEG+1,stp=HALF*2/SEG,HY=new Float32Array(N1*N1);for(let i=0;i<N1*N1;i++)HY[i]=pos.getY(i);
+    const hAt=(x,z)=>{const fx=clamp((x+HALF)/stp,0,SEG-1.001),fz=clamp((z+HALF)/stp,0,SEG-1.001),c0=fx|0,r0=fz|0,u=fx-c0,v=fz-r0,i=r0*N1+c0;return (HY[i]*(1-u)+HY[i+1]*u)*(1-v)+(HY[i+N1]*(1-u)+HY[i+N1+1]*u)*v};
+    const GN=DET()>1?384:DET()?256:192,data=new Uint8Array(GN*GN*4),sl=Math.max(.08,SUNDIR.y),sx=SUNDIR.x/Math.hypot(SUNDIR.x,SUNDIR.z),sz=SUNDIR.z/Math.hypot(SUNDIR.x,SUNDIR.z),tanE=SUNDIR.y/Math.hypot(SUNDIR.x,SUNDIR.z);
+    const AZ=DET()>1?12:8,dirs=[...Array(AZ)].map((_,q)=>[Math.cos(q/AZ*6.283),Math.sin(q/AZ*6.283)]),steps=[3,6,12,24,48];
+    for(let r=0;r<GN;r++)for(let c=0;c<GN;c++){const x=-HALF+(c+.5)/GN*HALF*2,z=-HALF+(r+.5)/GN*HALF*2,y=hAt(x,z);
+      let sky=0;for(const [dx,dz] of dirs){let t=0;for(const d of steps){t=Math.max(t,(hAt(x+dx*d,z+dz*d)-y)/d)}sky+=1/(1+t*t)}sky/=AZ;
+      let sh=1;for(let d=4;d<260;d*=1.35){const m=(y+d*tanE)-hAt(x+sx*d,z+sz*d);sh=Math.min(sh,sstep(-1.5,2.5,m));if(sh<=0)break}
+      const k=(r*GN+c)*4;data[k]=Math.round(clamp(sky,0,1)*255);data[k+1]=Math.round(sh*255);data[k+2]=255;data[k+3]=255}
+    GLT=new THREE.DataTexture(data,GN,GN,THREE.RGBAFormat);GLT.magFilter=GLT.minFilter=THREE.LinearFilter;GLT.needsUpdate=true}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));GROUNDG=g;GROUNDSEG=SEG;
+  if(LOOK2){GLTC=document.createElement('canvas');GLTC.width=GLTC.height=DET()>1?1024:512;GLTCT=new THREE.CanvasTexture(GLTC);GLTCT.flipY=false;GLTCT.minFilter=THREE.LinearFilter}
   const detail=new THREE.CanvasTexture(canvasTex(256,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);const rr=rng(77);
     for(let i=0;i<9000;i++){const v=222+Math.floor(rr()*33),a=rr()*.8-.4,l=2+rr()*5,x0=rr()*w,y0=rr()*h;x.strokeStyle=`rgb(${v},${v},${v})`;x.lineWidth=1;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+Math.sin(a)*l,y0-Math.cos(a)*l);x.stroke()}}));
   detail.wrapS=detail.wrapT=THREE.RepeatWrapping;detail.repeat.set(HALF/2.5,HALF/2.5);detail.anisotropy=4;
@@ -1484,9 +1522,26 @@ function buildWorld(key){
         hgt=(a,b)=>.55*nn(a/22,b/22)+.3*nb(a/9+3,b/9)+.15*Math.sin((a*.9+b*.35)/6+nn(a/40,b/40)*3);
       for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=hgt(xx+1,yy)-hgt(xx-1,yy),dy=hgt(xx,yy+1)-hgt(xx,yy-1),k=(yy*w+xx)*4;im.data[k]=128+dx*110;im.data[k+1]=128+dy*110;im.data[k+2]=255;im.data[k+3]=255}x.putImageData(im,0,0)}));
     sn.wrapS=sn.wrapT=THREE.RepeatWrapping;sn.repeat.set(HALF/6,HALF/6);sn.anisotropy=4;
-    groundMat=new THREE.MeshPhongMaterial({vertexColors:true,map:detail,normalMap:sn,normalScale:new THREE.Vector2(.55,.55),specular:biome.winter?0x2a3038:0x111111,shininess:biome.winter?14:4})}
+    groundMat=new THREE.MeshPhongMaterial({vertexColors:true,map:detail,normalMap:sn,normalScale:new THREE.Vector2(.55,.55),specular:biome.winter?0x2a3038:0x111111,shininess:biome.winter?14:4});
+    const GU={tGL:{value:null},tCT:{value:null},tN:{value:noiseTex()},uRock:{value:new THREE.Color(biome.rock)},uSnowRock:{value:biome.winter?1:0},uSpark:{value:DET()>1?1:0}};
+    groundMat.userData.GU=GU;
+    groundMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GU);
+      sh.vertexShader='varying vec3 vW;varying vec3 vWN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
+      sh.fragmentShader='uniform sampler2D tGL,tCT,tN;uniform vec3 uRock;uniform float uSnowRock,uSpark;varying vec3 vW;varying vec3 vWN;\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+sh.fragmentShader
+        .replace('#include <color_fragment>',`#include <color_fragment>
+          float mac=texture2D(tN,vW.xz/220.).r,mic=texture2D(tN,vW.xz/7.).g*texture2D(tN,mat2(.8,-.6,.6,.8)*vW.xz/23.).g*1.8;
+          float slope=1.-normalize(vWN).y,thr=.44+(mac-.5)*.18;
+          float rock=uSnowRock*smoothstep(thr-.035,thr+.035,slope+(mic-.5)*.12);
+          vec3 strata=uRock*mix(.86,1.12,texture2D(tN,vec2((vW.x+vW.z)*.004,vW.y*.035)).b)*(.94+.12*mic);
+          diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*mac),strata,rock);`)
+        .replace('#include <aomap_fragment>',`vec2 guv=vW.xz/${HALF*2}.+.5;vec4 g4=texture2D(tGL,guv);float ct=texture2D(tCT,guv).r;
+          reflectedLight.directDiffuse*=g4.g*mix(1.,ct,.75);reflectedLight.directSpecular*=g4.g*ct;
+          reflectedLight.indirectDiffuse*=mix(.5,1.08,g4.r)*mix(1.,ct,.55);
+          if(uSpark>.5){float dc=length(vW-cameraPosition);float sp=step(.992,fract(hs3(floor(vW*9.))+dot(normalize(vW-cameraPosition),vec3(3.1,1.7,2.3))));reflectedLight.directSpecular+=vec3(sp*.9*g4.g*(1.-rock)*smoothstep(38.,8.,dc));}
+          #include <aomap_fragment>`)};
+    groundMat.customProgramCacheKey=()=>'dmground2'}
   else groundMat=new THREE.MeshLambertMaterial({vertexColors:true,map:detail});
-  const ground=new THREE.Mesh(g,groundMat);ground.receiveShadow=shadows;world.add(ground);if(LOOK2)world.add(farRange(seed));
+  const ground=new THREE.Mesh(g,groundMat);ground.receiveShadow=shadows;world.add(ground);if(LOOK2&&groundMat.userData.GU){groundMat.userData.GU.tGL.value=GLT;groundMat.userData.GU.tCT.value=GLTCT}if(LOOK2)world.add(farRange(seed));
 
   const wn=new THREE.CanvasTexture(canvasTex(128,128,(x,w,h)=>{const im=x.createImageData(w,h),nn=noise(rng(91)),hgt=(a,b)=>nn(a/16,b/16)+.5*nn(a/8+7,b/8);
     for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=hgt(xx+1,yy)-hgt(xx-1,yy),dy=hgt(xx,yy+1)-hgt(xx,yy-1),k=(yy*w+xx)*4;im.data[k]=128+dx*90;im.data[k+1]=128+dy*90;im.data[k+2]=255;im.data[k+3]=255}x.putImageData(im,0,0)}));
@@ -1838,7 +1893,14 @@ function buildWorld(key){
     if(biome.winter){if(LOOK2){const v=.86+rd()*.16;tc.setRGB(v*.97,v,v*1.02)}else tc.setRGB(1,1,1)}else if(conifer)tc.set(biome.pine).lerp(new THREE.Color(biome.g2),rd()*.25);else if(type==='birch')tc.set(biome.leaf[Math.floor(rd()*biome.leaf.length)]).lerp(new THREE.Color('#d8f08a'),.3);else tc.set(biome.leaf[Math.floor(rd()*biome.leaf.length)]);
     m.cn.setColorAt(m.n,tc.multiplyScalar(shade));tc.setRGB(1,1,1).multiplyScalar(.85+rd()*.2);m.tr.setColorAt(m.n++,tc);
     const key=Math.floor(x/10)+','+Math.floor(z/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x,z,y,h:9*s,r:(type==='oak'?1.2:1.05)*s,kind:'tree'});tn++}
-  if(LOOK2&&GROUNDG){/* soft dark pool under every tree, so trees sit in the snow instead of floating on it (shadows only reach 75 m) */
+  if(LOOK2&&GLTC){/* contact shadows: a soft blob under every tree, nudged and stretched away from the sun */
+    const cx=GLTC.getContext('2d'),CN=GLTC.width,s2p=CN/(HALF*2),hz=Math.hypot(SUNDIR.x,SUNDIR.z)||1,ox=-SUNDIR.x/hz,oz=-SUNDIR.z/hz,len=clamp(1/Math.max(.25,SUNDIR.y/hz),1,3.2);
+    cx.fillStyle='#ffffff';cx.fillRect(0,0,CN,CN);cx.globalCompositeOperation='multiply';
+    for(const L of trees.values())for(const t of L){if(t.kind!=='tree'&&t.kind!=='cabin'&&t.kind!=='boulder')continue;const px=(t.x+HALF)*s2p,pz=(t.z+HALF)*s2p,rr=Math.max(1.5,t.r*(t.kind==='tree'?2.1:1.4))*s2p;
+      cx.save();cx.translate(px+ox*rr*.6*len,pz+oz*rr*.6*len);cx.rotate(Math.atan2(oz,ox));cx.scale(len,1);const g=cx.createRadialGradient(0,0,0,0,0,rr);g.addColorStop(0,'rgba(70,82,104,1)');g.addColorStop(.55,'rgba(150,160,178,1)');g.addColorStop(1,'rgba(255,255,255,1)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,rr,0,6.283);cx.fill();cx.restore();
+      const g2=cx.createRadialGradient(px,pz,0,px,pz,rr*.45);g2.addColorStop(0,'rgba(60,70,90,1)');g2.addColorStop(1,'rgba(255,255,255,1)');cx.fillStyle=g2;cx.beginPath();cx.arc(px,pz,rr*.45,0,6.283);cx.fill()}
+    cx.globalCompositeOperation='source-over';GLTCT.needsUpdate=true}
+  if(false&&GROUNDG){/* (replaced by the contact texture) soft dark pool under every tree, so trees sit in the snow instead of floating on it (shadows only reach 75 m) */
     const cA=GROUNDG.attributes.color,pA=GROUNDG.attributes.position,N1=GROUNDSEG+1,stp=HALF*2/GROUNDSEG;
     for(const L of trees.values())for(const t of L){if(t.kind!=='tree')continue;const c0=Math.round((t.x+HALF)/stp),r0=Math.round((t.z+HALF)/stp),rad=Math.max(1,Math.round(t.r*2.4/stp));
       for(let dr=-rad;dr<=rad;dr++)for(let dc=-rad;dc<=rad;dc++){const r1=r0+dr,c1=c0+dc;if(r1<0||c1<0||r1>=N1||c1>=N1)continue;const i=r1*N1+c1,dd=Math.hypot(pA.getX(i)-t.x,pA.getZ(i)-t.z)/(t.r*2.4);if(dd>=1)continue;
@@ -2089,6 +2151,8 @@ function buildWorld(key){
   /* the page behind the 3D view takes the sky's colour: if a phone ever shows a gap around the canvas (a resize, the address bar sliding, a keyboard), it's sky, not a black box */
   try{const sc='#'+scene.background.getHexString();document.documentElement.style.background=sc;document.body.style.background=sc}catch(e){}
   hemi.color.set(biome.top).lerp(new THREE.Color('#ffffff'),.6);hemi.groundColor=new THREE.Color(biome.g2);if(biome.winter){hemi.color.lerp(new THREE.Color('#bcd4ff'),.35);hemi.groundColor.lerp(new THREE.Color('#8ea6c8'),.55)}sun.color.set(biome.sunC);
+  if(LOOK2){FOGU.uSun.value.copy(SUNDIR);FOGU.uFogSun.value.set(biome.sunC).lerp(new THREE.Color(biome.sky),.45);const ff=(biome.fog||[160,1100])[1]*(quality==='high'?1:.8);
+    FOGU.uFogP.value.set(1.9/ff,biome.tid==='whiteout'?.03:biome.night?.006:biome.tid==='dawn'||biome.tid==='falls'?.009:.0035,.05,waterY);scene.fog.near=1;scene.fog.far=ff;fogifyScene()}
   if(LOOK2&&biome.sunI){sun.intensity=biome.sunI;hemi.intensity=biome.hemiI;if(biome.hemiS)hemi.color.set(biome.hemiS);if(biome.hemiG)hemi.groundColor.set(biome.hemiG);skyMat.uniforms.uCov.value=biome.cloud;skyMat.uniforms.uNight.value=biome.night||0;skyMat.uniforms.uAur.value=biome.aurora||0;skyMat.uniforms.uDisc.value=biome.disc===0?0:1;skyMat.uniforms.uGlow.value.set(...(biome.glow||biome.sunDir)).normalize()}
 
   /* reflection map for metal marbles, tinted by today's sky */
