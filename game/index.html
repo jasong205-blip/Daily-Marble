@@ -948,7 +948,7 @@ const sun=LOOK2?new THREE.DirectionalLight(0xfff4e6,1.05):new THREE.DirectionalL
 const SUNDIR=new THREE.Vector3(-.55,.62,-.45).normalize();
 const coarse=matchMedia('(pointer:coarse)').matches;
 sun.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);
-Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:10,far:420});sun.shadow.bias=-.0008;
+Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:10,far:420});sun.shadow.bias=-.0008;if(LOOK2)sun.shadow.normalBias=.07;/* low winter and moon light skims the slopes: push the lookup along the normal so they don't stripe */
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 /* sky dome: gradient from horizon haze to deep blue, with a soft sun */
 /* LOOK2 sky: the horizon is exactly the haze colour (fog colour plus the same warm lobe toward the sun), so distant ground melts into it;
@@ -1317,6 +1317,7 @@ function stepProps(dt){const t=propClock();
   for(const p of PROPS)if(p.hit)for(const q of p.parts){if(!q.o.visible)continue;q.v.y-=20*dt;q.o.position.addScaledVector(q.v,dt);q.o.rotation.x+=q.w.x*dt;q.o.rotation.z+=q.w.z*dt;const gy=H(p.x+q.o.position.x,p.z+q.o.position.z)-p.grp.position.y;if(q.o.position.y<gy+.2){q.o.position.y=gy+.2;q.v.multiplyScalar(.4);q.v.y=Math.abs(q.v.y)*.3;q.w.multiplyScalar(.6)}}
   for(const d of DEER){const m=d.m;if(d.hit){if(d.hit===1){d.v.y-=20*dt;m.position.addScaledVector(d.v,dt);m.rotation.x+=d.w.x*dt;m.rotation.z+=d.w.z*dt;const gy=H(m.position.x,m.position.z);if(m.position.y<gy&&d.v.y<0){m.position.y=gy;d.hit=2;m.rotation.set(0,m.rotation.y,Math.PI/2)}}continue}
     const dp=deerAt(d,t,_dp);m.position.set(dp.x,H(dp.x,dp.z),dp.z);m.rotation.y=dp.yaw;const sw=dp.dir?Math.sin(t*9+d.lag*3)*.55:0;const L=m.userData.legs;L[0].rotation.x=sw;L[3].rotation.x=sw;L[1].rotation.x=-sw;L[2].rotation.x=-sw}
+  if(FWX)fwStep(dt);
   if(SLEIGH){const T=performance.now()/1000*.16,R0=230;SLEIGH.position.set(Math.cos(T)*R0,95+Math.sin(T*3)*6,Math.sin(T)*R0);SLEIGH.rotation.y=-T;SLEIGH.rotation.z=Math.sin(T*3)*.08;if(Math.random()<.5)emit(SLEIGH.position.x,SLEIGH.position.y,SLEIGH.position.z,0,-1,0,['#ffd23f','#ffffff'][Math.random()*2|0],1.2)}
   if(CHIMNEYS.length&&Math.random()<.25){const c=CHIMNEYS[Math.random()*CHIMNEYS.length|0];emit(c[0],c[1],c[2],(Math.random()-.5)*.6,1.6+Math.random(),(Math.random()-.5)*.6,'#cfd6de',2.5)}
   if(XMASB&&Math.random()<.08){const c=new THREE.Color(),k=Math.random()*XMASB.count|0,bc=['#ff3b3b','#ffd23f','#38e1ff','#5dff8a','#ff7ac8'];XMASB.setColorAt(k,c.set(Math.random()<.3?'#3a3a3a':bc[Math.random()*5|0]));XMASB.instanceColor.needsUpdate=true}
@@ -1666,6 +1667,24 @@ function farRange(seed){const g=new THREE.Group(),nt=biome.night?.8:1,rock=new T
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setAttribute('hz',new THREE.Float32BufferAttribute(hz,1));geo.setIndex(idx);geo.computeVertexNormals();
     const m=new THREE.Mesh(geo,mat);m.renderOrder=-.5;g.add(m)});
   return g}
+/* New Year's Eve (LOOK2): gold, white and coloured fireworks bursting over the hills ahead of the camera, every second or so */
+let FWX=null;
+function fwMake(seed){const det=DET(),N=det>1?960:det?600:360,g=new THREE.BufferGeometry(),P=new Float32Array(N*3).fill(-1e4),C=new Float32Array(N*3);
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));
+  const tx=new THREE.CanvasTexture(canvasTex(32,32,(x,w,h)=>{const gr=x.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,w,h)}));
+  const m=new THREE.Points(g,new THREE.PointsMaterial({size:det>1?15:19,map:tx,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));m.frustumCulled=false;m.renderOrder=2;world.add(m);
+  return {m,P,C,B:new Float32Array(N*3),V:new Float32Array(N*3),L:new Float32Array(N),L0:new Float32Array(N),N,next:.4,k:0,r:rng(seed^0xf12e),pal:['#ffd36a','#fff1cf','#ff5c6c','#7fe3ff','#c7a4ff','#ffd36a'].map(c=>new THREE.Color(c))}}
+function fwStep(dt){const F=FWX;if(!F||dt<=0)return;dt=Math.min(dt,.1);F.next-=dt;
+  if(F.next<=0){F.next=.45+F.r()*1.2;const a=Math.atan2(cam.getWorldDirection(_fwv).x,_fwv.z)+(F.r()-.5)*1.9,d=250+F.r()*150,cx=cam.position.x+Math.sin(a)*d,cz=cam.position.z+Math.cos(a)*d,cy=Math.max(cam.position.y,H(cx,cz))+55+F.r()*70,
+      n=Math.min(F.N/7|0,110),c1=F.pal[F.r()*F.pal.length|0],c2=F.pal[F.r()*F.pal.length|0],sp=52+F.r()*22;
+    for(let q=0;q<n;q++){const i=F.k++%F.N,v=i*3,u=F.r()*2-1,th=F.r()*6.283,rr=Math.sqrt(1-u*u),s=sp*(.85+F.r()*.3),c=q%3?c1:c2;
+      F.P[v]=cx;F.P[v+1]=cy;F.P[v+2]=cz;F.V[v]=rr*Math.cos(th)*s;F.V[v+1]=u*s;F.V[v+2]=rr*Math.sin(th)*s;F.B[v]=c.r;F.B[v+1]=c.g;F.B[v+2]=c.b;F.L[i]=F.L0[i]=1.5+F.r()*1.1}F.last=[cx,cy,cz]}
+  const dg=Math.exp(-1.1*dt);
+  for(let i=0;i<F.N;i++){if(F.L[i]<=0)continue;const v=i*3;F.L[i]-=dt;if(F.L[i]<=0){F.P[v+1]=-1e4;F.C[v]=F.C[v+1]=F.C[v+2]=0;continue}
+    F.V[v]*=dg;F.V[v+1]=F.V[v+1]*dg-7*dt;F.V[v+2]*=dg;F.P[v]+=F.V[v]*dt;F.P[v+1]+=F.V[v+1]*dt;F.P[v+2]+=F.V[v+2]*dt;
+    const a=F.L[i]/F.L0[i],f=a*a*(a>.9?(1-a)*10:1)*(.75+.25*Math.sin(F.L[i]*40+i));f*=1.4;F.C[v]=F.B[v]*f;F.C[v+1]=F.B[v+1]*f;F.C[v+2]=F.B[v+2]*f}
+  F.m.geometry.attributes.position.needsUpdate=true;F.m.geometry.attributes.color.needsUpdate=true}
+const _fwv=new THREE.Vector3();
 function buildWorld(key){
   /* materials may be arrays (multi-material landmarks): an array's .map is Array.prototype.map, so dispose each material on its own */
   if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of [].concat(o.material||[])){if(m.map&&m.map.dispose)m.map.dispose();m.dispose()}});scene.remove(world)}
@@ -1882,11 +1901,11 @@ function buildWorld(key){
       for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=hgt(xx+1,yy)-hgt(xx-1,yy),dy=hgt(xx,yy+1)-hgt(xx,yy-1),k=(yy*w+xx)*4;im.data[k]=128+dx*110;im.data[k+1]=128+dy*110;im.data[k+2]=255;im.data[k+3]=255}x.putImageData(im,0,0)}));
     sn.wrapS=sn.wrapT=THREE.RepeatWrapping;sn.repeat.set(HALF/6,HALF/6);sn.anisotropy=4;
     groundMat=new THREE.MeshPhongMaterial({vertexColors:true,map:detail,normalMap:sn,normalScale:new THREE.Vector2(.55,.55),specular:biome.winter?0x2a3038:0x111111,shininess:biome.winter?14:4});
-    const GU={tGL:{value:null},tCT:{value:null},tN:{value:noiseTex()},uRock:{value:new THREE.Color(biome.rock)},uSnowRock:{value:biome.winter?1:0},uSpark:{value:DET()>1?1:0}};
+    const GU={tGL:{value:null},tCT:{value:null},tN:{value:noiseTex()},uRock:{value:new THREE.Color(biome.rock)},uSnowRock:{value:biome.winter?1:0},uSpark:{value:DET()>1?1:0},uSunD:{value:SUNDIR}};
     groundMat.userData.GU=GU;
     groundMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GU);
       sh.vertexShader='varying vec3 vW;varying vec3 vWN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
-      sh.fragmentShader='uniform sampler2D tGL,tCT,tN;uniform vec3 uRock;uniform float uSnowRock,uSpark;varying vec3 vW;varying vec3 vWN;\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+sh.fragmentShader
+      sh.fragmentShader='uniform sampler2D tGL,tCT,tN;uniform vec3 uRock,uSunD;uniform float uSnowRock,uSpark;varying vec3 vW;varying vec3 vWN;\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+sh.fragmentShader
         .replace('#include <color_fragment>',`#include <color_fragment>
           float mac=texture2D(tN,vW.xz/220.).r,mic=texture2D(tN,vW.xz/7.).g*texture2D(tN,mat2(.8,-.6,.6,.8)*vW.xz/23.).g*1.8;
           float slope=1.-normalize(vWN).y,thr=.44+(mac-.5)*.18+smoothstep(80.,230.,vW.y)*.1;
@@ -1896,9 +1915,11 @@ function buildWorld(key){
           float ledge=smoothstep(.5,.74,texture2D(tN,vec2((vW.x+vW.z)*.009,vW.y*.11)).b+(nW.y-.45)*.9+(mac-.5)*.12+(mic-.5)*.05);
           ledge=mix(.32,ledge,smoothstep(340.,140.,dcam));
           float wx=smoothstep(.3,.7,abs(nW.x)/(abs(nW.x)+abs(nW.z)+1e-3));
-          float cou=mix(texture2D(tN,vec2(vW.x*.019,vW.y*.0032)).r,texture2D(tN,vec2(vW.z*.019+.43,vW.y*.0032)).r,wx);
-          float gul=smoothstep(.6,.8,cou+(mic-.5)*.12)*(1.-.45*smoothstep(.8,1.,slope));
-          rock*=(1.-ledge*.9)*(1.-gul*.85);
+          float cou=mix(texture2D(tN,vec2(vW.x*.027,vW.y*.0036)).r,texture2D(tN,vec2(vW.z*.027+.43,vW.y*.0036)).r,wx)+.25*(mac-.5);
+          float gul=smoothstep(.5,.66,cou+(mic-.5)*.1)*smoothstep(.12,.3,vW.y/220.);
+          /* faces turned from the sun hold far more snow (as real north faces do): streaked white over the rock, high up only */
+          float away=smoothstep(.15,-.55,dot(normalize(nW.xz+vec2(1e-4,0.)),normalize(uSunD.xz+vec2(1e-4,0.))))*smoothstep(25.,75.,vW.y);
+          rock*=(1.-ledge*.9)*(1.-gul*.85)*(1.-away*(.3+.55*smoothstep(.38,.62,cou)));
           strata*=mix(.74,1.28,mix(texture2D(tN,vec2(vW.x*.07,vW.y*.011)).g,texture2D(tN,vec2(vW.z*.07+.2,vW.y*.011)).g,wx));
           strata*=mix(.78,1.24,texture2D(tN,vW.xz/96.+vec2(.17,.61)).b)*mix(1.,1.12,smoothstep(40.,140.,vW.y));
           diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*mac),strata*1.08,rock);`)
@@ -2417,10 +2438,10 @@ function buildWorld(key){
         if(fdAt(x,z)<dmin-1||H(x,z)<waterY+.4||Math.abs(x)>HALF-30||Math.abs(z)>HALF-30||blockedAt(x,z,2))continue;const ro=RO.length&&RO[i]&&Math.sign(RO[i])===sd?Math.abs(RO[i])*TRAPF+3:0;if(o<HW+ro+3)continue;return[x,H(x,z),z,i,sd]}return null};
       /* juniper / dwarf pine shrubs: dark lumpy domes with snow lying on top, in small groups */
       const sh=new THREE.SphereGeometry(1,DET()>1?18:9,DET()>1?12:6,0,6.29,0,1.75),sp2=sh.attributes.position,c2=new Float32Array(sp2.count*3),tc=new THREE.Color(),gA=new THREE.Color('#203f30'),gB=new THREE.Color('#2f5a40'),sw=new THREE.Color(biome.g3);
-      for(let q=0;q<sp2.count;q++){const x=sp2.getX(q),y=sp2.getY(q),z=sp2.getZ(q),k=1+.18*Math.sin(x*7+z*5)*Math.cos(y*6)+.1*Math.sin(x*15+y*11);sp2.setXYZ(q,x*k,y*k*.7,z*k);tc.copy(gA).lerp(gB,.5+.5*Math.sin(x*9+z*7));tc.lerp(sw,sstep(.42,.75,y+.1*Math.sin(x*11+z*13))*(.4+.6*(biome.snowLoad??1)));c2.set([tc.r,tc.g,tc.b],q*3)}
+      for(let q=0;q<sp2.count;q++){const x=sp2.getX(q),y=sp2.getY(q),z=sp2.getZ(q),k=1+.18*Math.sin(x*7+z*5)*Math.cos(y*6)+.1*Math.sin(x*15+y*11);sp2.setXYZ(q,x*k,y*k*.82,z*k);tc.copy(gA).lerp(gB,.5+.5*Math.sin(x*9+z*7));tc.lerp(sw,sstep(.42,.75,y+.1*Math.sin(x*11+z*13))*(.4+.6*(biome.snowLoad??1)));c2.set([tc.r,tc.g,tc.b],q*3)}
       sh.setAttribute('color',new THREE.BufferAttribute(c2,3));sh.computeVertexNormals();
       const nS=DET()>1?240:DET()?150:90,IS=new THREE.InstancedMesh(sh,new THREE.MeshLambertMaterial({vertexColors:true}),nS);let ks=0;
-      while(ks<nS){const s0=spot(HW+4,55);if(!s0)break;const n=2+Math.floor(rs()*4);for(let q=0;q<n&&ks<nS;q++){const x=s0[0]+(rs()-.5)*6,z=s0[2]+(rs()-.5)*6;if(fdAt(x,z)<HW+3.5)continue;const sc=.5+rs()*.9;Mz.compose(Vz.set(x,H(x,z)-.12,z),Qz.setFromEuler(Ez.set(0,rs()*6.28,0)),Sz.set(sc*(1+rs()*.5),sc,sc));IS.setMatrixAt(ks++,Mz)}}
+      while(ks<nS){const s0=spot(HW+4,55);if(!s0)break;const n=2+Math.floor(rs()*4);for(let q=0;q<n&&ks<nS;q++){const x=s0[0]+(rs()-.5)*6,z=s0[2]+(rs()-.5)*6;if(fdAt(x,z)<HW+3.5)continue;const sc=.5+rs()*.9,gr=Math.hypot(H(x+1,z)-H(x-1,z),H(x,z+1)-H(x,z-1))*.5,sx=sc*(1+rs()*.5);/* sunk by the slope so the downhill side never floats */Mz.compose(Vz.set(x,H(x,z)-.12-gr*sx*1.15,z),Qz.setFromEuler(Ez.set(0,rs()*6.28,0)),Sz.set(sx,sc*(1+gr*.8),sc));IS.setMatrixAt(ks++,Mz)}}
       IS.count=ks;IS.castShadow=shadows;world.add(IS);
       /* rock outcrops: two to four big stones half-buried together, snow on their tops */
       const og=new THREE.SphereGeometry(1,hi?22:12,hi?14:8),op=og.attributes.position,oc=new Float32Array(op.count*3),rkA=new THREE.Color(biome.rock).lerp(new THREE.Color('#7c8692'),.25);
@@ -2429,7 +2450,7 @@ function buildWorld(key){
       og.setAttribute('color',new THREE.BufferAttribute(oc,3));og.computeVertexNormals();
       const nO=hi?70:35,IO=new THREE.InstancedMesh(og,new THREE.MeshLambertMaterial({vertexColors:true}),nO);let ko=0;
       while(ko<nO){const s0=spot(HW+9,75);if(!s0)break;const n=2+Math.floor(rs()*3);for(let q=0;q<n&&ko<nO;q++){const x=s0[0]+(rs()-.5)*7,z=s0[2]+(rs()-.5)*7;if(fdAt(x,z)<HW+7)continue;const sc=1.2+Math.pow(rs(),1.5)*2.6;
-        Mz.compose(Vz.set(x,H(x,z)-sc*.35,z),Qz.setFromEuler(Ez.set((rs()-.5)*.3,rs()*6.28,(rs()-.5)*.3)),Sz.set(sc,sc*(.7+rs()*.5),sc*(.8+rs()*.4)));IO.setMatrixAt(ko++,Mz);solid(x,z,sc*.9,sc*1.2,'boulder')}}
+        Mz.compose(Vz.set(x,H(x,z)-sc*(.35+.5*Math.min(.8,Math.hypot(H(x+1,z)-H(x-1,z),H(x,z+1)-H(x,z-1))*.5)),z),Qz.setFromEuler(Ez.set((rs()-.5)*.3,rs()*6.28,(rs()-.5)*.3)),Sz.set(sc,sc*(.7+rs()*.5),sc*(.8+rs()*.4)));IO.setMatrixAt(ko++,Mz);solid(x,z,sc*.9,sc*1.2,'boulder')}}
       IO.count=ko;IO.castShadow=shadows;IO.receiveShadow=shadows;world.add(IO);
       /* alpine road delineators every 25 m: white post, black band, amber reflector */
       const dl=[];for(let i=6;i<NS-6;i+=12)for(const sd of [-1,1]){if(RO.length&&RO[i]&&Math.sign(RO[i])===sd)continue;if(SAFE.length&&SAFE[i]===-sd)continue;if(CPS.some(c=>Math.abs(c-i)<5))continue;const o=HW+2.1,x=PX[i]+TZ[i]*sd*o,z=PZ[i]-TX[i]*sd*o;if(fdAt(x,z)<HW+1.5)continue;dl.push([x,H(x,z),z,Math.atan2(TX[i],TZ[i])+(sd>0?0:Math.PI)])}
@@ -2772,6 +2793,7 @@ function buildWorld(key){
   const envCv=canvasTex(256,128,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,biome.sky);gr.addColorStop(.55,'#ffffff');gr.addColorStop(.58,'#9aa39a');gr.addColorStop(1,'#6f766f');x.fillStyle=gr;x.fillRect(0,0,w,h);
     x.fillStyle='rgba(255,255,255,.9)';x.fillRect(40,18,40,10);x.fillRect(170,26,30,8)});
   const envMesh=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(envCv),side:THREE.BackSide}));envScene.add(envMesh);
+  FWX=LOOK2&&biome.tid==='nye'?fwMake(seed):null;
   if(LOOK2&&SLEIGH){/* Santa flies only on the night looks (Christmas Eve, New Year's Eve), big enough to read: nine reindeer in harness, Rudolph's nose lit.
       By day the tiny sleigh only read as a stray streak in the sky. */
     if(!biome.night){world.remove(SLEIGH);SLEIGH=null}
@@ -3836,7 +3858,7 @@ let lastBeep=4;
 /* ---------- particles: dust, grass bits, splashes, sparkles and confetti ---------- */
 const PN=400,pP=new Float32Array(PN*3),pC=new Float32Array(PN*3),pV=new Float32Array(PN*3),pL=new Float32Array(PN);let pI=0;
 const pGeo=new THREE.BufferGeometry();pGeo.setAttribute('position',new THREE.BufferAttribute(pP,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pC,3));
-const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:.45,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);
+const pts=new THREE.Points(pGeo,new THREE.PointsMaterial({size:LOOK2?.6:.45,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,...(LOOK2?{map:new THREE.CanvasTexture(canvasTex(32,32,(x,w,h)=>{const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}))}:{})}));/* LOOK2: round soft puffs, not squares */pts.frustumCulled=false;scene.add(pts);
 const pc=new THREE.Color();
 function emit(x,y,z,vx,vy,vz,color,life){const i=pI++%PN;pP.set([x,y,z],i*3);pV.set([vx,vy,vz],i*3);pc.set(color);pC.set([pc.r,pc.g,pc.b],i*3);pL[i]=life}
 function puff(n,color){for(let i=0;i<n;i++)emit(pos.x,pos.y-.6,pos.z,(Math.random()-.5)*6,2+Math.random()*4,(Math.random()-.5)*6,color||(onRoad?'#d9d9d9':onDirt?biome.dirt:biome.g1),.6+Math.random()*.5)}
