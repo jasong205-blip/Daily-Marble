@@ -323,7 +323,8 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .suplist .empty{justify-content:center;color:var(--soft);font-weight:600}
 .pubnote{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--soft)}
 #consent{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:70;width:min(560px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#consent[hidden]{display:none}#consent p{margin:0;flex:1 1 260px;font-size:13px;line-height:1.4;color:var(--ink)}#consent a{color:#d61f62;font-weight:700}#consent .cbtns{display:flex;gap:8px;margin-left:auto}#consent .btn{width:auto;min-height:40px}
+#consent[hidden]{display:none}#consent p{margin:0;flex:1 1 260px;font-size:13px;line-height:1.4;color:var(--ink)}#consent a{color:#d61f62;font-weight:700}#consent .cbtns{display:flex;gap:8px;margin-left:auto}#consent .btn{width:auto;min-height:44px}
+@media(min-width:900px){#consent{left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none;width:min(440px,calc(100vw - 32px))}}   /* beside the panel, not on top of it */
 #saveHint{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#fff7d6;border:1px solid #f2d36b;display:grid;gap:6px;justify-items:start;text-align:left}#saveHint[hidden]{display:none}#saveHint span{font-size:13px;color:var(--soft)}
 
 /* ---- design pass: one paper, one ink, one accent ----
