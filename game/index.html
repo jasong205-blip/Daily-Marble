@@ -391,7 +391,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .lbmore{background:var(--ink);border-radius:12px}
 .medal{background:var(--paper2);border-radius:10px}
 .pr{border-radius:12px}.pr:hover{background:var(--paper3)}
-.setrow .btn{min-height:36px;font-size:13px}
+.setrow .btn{min-height:36px;font-size:13px}.setrow>.btn{flex:none;white-space:nowrap}
 .supT{background:var(--paper2);border:0;color:var(--ink)}
 .supT .lab{letter-spacing:0;text-transform:none;font-size:12px;color:#c2321b}
 #supTrack{color:var(--ink2)}
@@ -571,6 +571,7 @@ body.focus #scrim{opacity:1}
 .demotag{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 54px);z-index:5;pointer-events:none}
 .demotag[hidden]{display:none}
 @media(min-width:601px){.demotag{left:auto;right:max(20px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 62px)}}
+.lbr.ld{opacity:.55;cursor:progress;background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);background-size:200% 100%;animation:lbld 1s linear infinite}@keyframes lbld{from{background-position:200% 0}to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.lbr.ld{animation:none}}
 </style>
 
 <canvas id="c"></canvas>
@@ -610,7 +611,7 @@ body.focus #scrim{opacity:1}
   <div class="steer" id="pSteer" data-g="s"><div class="sz"><div class="tp" id="pL" aria-label="Steer left"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div></div><div class="sz"><div class="tp" id="pR" aria-label="Steer right"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></div></div></div>
   <div class="pedals" id="pPedal" data-g="p"><div class="pz"><div class="tp brk" id="pBrake">BRAKE</div></div><div class="pz"><div class="tp gas hint" id="pGas">GAS</div></div></div>
   <div class="tp jmp" id="pJump">JUMP</div>
-  <div class="swipehint" id="swipeHint">&#8593; SWIPE UP ON GAS TO JUMP</div>
+  <div class="swipehint" id="swipeHint">&#8593; FLICK UP ON GAS TO JUMP</div>
 </div>
 
 <div id="scrim" aria-hidden="true"></div>
@@ -632,7 +633,7 @@ body.focus #scrim{opacity:1}
 <div id="ctlEdit" hidden>
   <h3>Customize controls</h3><p>Drag a button to move it. Tap one to pick it, then make it bigger or smaller.</p>
   <div class="r"><span class="sel" id="ceSel">Jump button</span><button class="btn sm" id="ceMinus">Smaller</button><button class="btn sm" id="cePlus">Bigger</button></div>
-  <div class="r"><button class="btn sm" id="ceJump">Jump button: On</button><button class="btn sm" id="ceSwipe">Swipe up on GAS: On</button></div>
+  <div class="r"><button class="btn sm" id="ceJump">Jump button: On</button><button class="btn sm" id="ceSwipe">Flick up on GAS: On</button></div><p class="gerr" id="ceWarn" aria-live="polite" style="color:#ffc2b8"></p>
   <div class="r"><button class="btn sm" id="ceReset">Reset</button><button class="btn sm go" id="ceDone">Done</button></div>
 </div>
 <section class="panel" id="nameGate" hidden>
@@ -656,7 +657,7 @@ body.focus #scrim{opacity:1}
   <div class="live" id="live" hidden><i></i><b id="liveN">0</b><span id="liveL">runs today</span></div>
   <div class="today">
   <div class="champ" id="mChamp" hidden><div id="mChampT"></div><button class="btn sm" id="bLeader" hidden>Race the leader</button></div>
-  <div class="tiles"><div><b id="sBest">--</b><span>Your best</span></div><div><b id="sRacers">--</b><span>Racers today</span></div><div><b id="sRank">--</b><span>Your rank</span></div></div>
+  <div class="tiles"><div><b id="sBest">--</b><span>Your best</span></div><div><b id="sRacers">--</b><span id="sRacersL">Racers today</span></div><div><b id="sRank">--</b><span id="sRankL">Your rank</span></div></div>
   </div>
   <button class="supT" id="supT" hidden aria-label="See the supporters board"><span class="lab"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Supporters</span><span class="trk"><span id="supTrack"></span></span></button>
   <div class="namebox"><label class="lab" for="nameIn" style="color:var(--ink)">Racer name</label><div class="nr"><input id="nameIn" maxlength="16" placeholder="Pick a name" autocomplete="off"><button class="btn sm dark" id="bName" style="width:auto">Save</button></div><p class="gerr nh" id="nameHint" aria-live="polite"></p><p class="pubnote">Your racer name is shown on leaderboards and in Daily Marble videos. Don't use your full real name.</p></div>
@@ -681,7 +682,7 @@ body.focus #scrim{opacity:1}
   <div class="stats">
     <div><b id="fBest">--</b><span>Best</span></div>
     <div><b id="fTries">0</b><span>Attempts</span></div>
-    <div><b id="fRank">--</b><span>Place today</span></div>
+    <div><b id="fRank">--</b><span id="fRankL">Place today</span></div>
   </div>
   <button class="btn go" id="bAgain">Race again<span class="kh" style="font-size:11px;opacity:.8">&nbsp; Space</span></button>
   <button class="btn chal" id="bCopy"><span class="cfx" aria-hidden="true"><svg class="i1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><svg class="i2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="bCopyL">Challenge a friend</span></button>
@@ -735,7 +736,7 @@ body.focus #scrim{opacity:1}
     <div class="k"><span><kbd>G</kbd></span><em>Ghost</em></div>
   </div>
   <h3>Phone</h3>
-  <ul class="help" style="margin-top:0"><li><b>Right thumb:</b> hold <b>GAS</b> to roll, slide onto <b>BRAKE</b> to slow down. <b>Left thumb:</b> hold the left or right side of the screen to steer. Tap <b>JUMP</b> to hop.</li></ul>
+  <ul class="help" style="margin-top:0"><li id="howPhone"><b>Right thumb:</b> hold <b>GAS</b> to roll, slide onto <b>BRAKE</b> to slow down. <b>Left thumb:</b> hold the left or right arrow to steer. Tap <b>JUMP</b> or flick up on <b>GAS</b> to jump.</li></ul>
   <ul class="help">
     <li><b>Coins:</b> finish today's race for <b>10 coins</b> (once a day) and collect the <b>10 coins</b> on each track: 5 on the road and 5 hidden off it. About 5 days of play buys a marble. Spend them on marbles and trails in the Shop.</li>
     <li>Roll through every <b>cyan checkpoint</b> in order to the <b>yellow finish</b>. A new track arrives every midnight.</li>
@@ -746,7 +747,6 @@ body.focus #scrim{opacity:1}
     <li><b>Smooth pale rocks</b> launch you if you hit them fast. <b>Dark jagged boulders</b> and trees stop you. Water sends you back to your last checkpoint.</li>
     <li><b>Medals:</b> finish within 6% of today's fastest time for <b>gold</b>, 20% for <b>silver</b>, 50% for <b>bronze</b>. Tap a name on the leaderboard to race their ghost.</li>
     <li><b>Streaks:</b> finish the track on days in a row. Every 7 days in a row earns a <b>streak freeze</b> (hold up to 2): if you miss a day, one is used automatically so your streak survives.</li>
-    <li><b>Phone:</b> you roll forward on your own. Steer with the arrows, hold Brake to slow or reverse, tap Jump.</li>
   </ul>
   <button class="btn dark" id="bHowBack" style="margin-top:14px">Back</button>
 </section>
@@ -755,7 +755,7 @@ body.focus #scrim{opacity:1}
   <h2 class="hd">Settings</h2>
   <div class="setrow"><div>Ghost<small>Race your best run (or someone else's)</small></div><button class="btn sm" id="bGhost" style="width:auto">On</button></div>
   <div class="setrow"><div>Graphics<small>Low turns off shadows for older phones</small></div><button class="btn sm" id="bQual" style="width:auto">High</button></div>
-  <div class="setrow"><div>Phone controls<small>Move and resize the buttons, turn the jump button or swipe-to-jump on or off</small></div><button class="btn sm" id="bCtl" style="width:auto">Customize</button></div>
+  <div class="setrow"><div>Phone controls<small>Move and resize the buttons, turn the JUMP button or flick-to-jump on or off</small></div><button class="btn sm" id="bCtl" style="width:auto">Customize</button></div>
   <div class="setrow"><div>Steering help<small>Slows you before sharp bends and keeps you lined up with the road. Good for your first races.</small></div><button class="btn sm" id="bAssist" style="width:auto">Off</button></div>
   <div class="setrow" id="tiltRow" hidden><div>Tilt to steer<small id="tiltNote">Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.</small></div><button class="btn sm" id="bTilt" style="width:auto">Off</button></div>
   <div class="setrow" id="tiltSRow" hidden><div style="flex:1">Tilt sensitivity<small>How far you tilt the phone for a full turn. Lower is calmer.</small><div class="tsr"><span>Calm</span><input type="range" id="tiltS" min="1" max="5" step="1" value="2" aria-label="Tilt sensitivity"><span>Quick</span></div></div><b id="tiltSV" class="tsv">Low</b></div>
@@ -1046,7 +1046,8 @@ function evAdd(k,n=1){if(state==='run')runEv[k]=(runEv[k]||0)+n}
 function bump(o,kind){if(state!=='run')return;const h=runHits.get(o)||{n:0,t:-9,kind};if(runT-h.t<.7){h.t=runT;return}h.t=runT;h.n++;runHits.set(o,h);evAdd(kind)}
 function evPack(){const e={...runEv};let best=null;for(const h of runHits.values())if(!best||h.n>best.n)best=h;if(best&&best.n>1){e.same=best.n;e.sk=best.kind}
   e.top=Math.round(runTop);e.air=Math.round(airT*10)/10;e.grass=Math.round(grassT*10)/10;return e}
-function propClock(){return state==='run'?runT:state==='count'?0:performance.now()/1000}
+let awayPause=false;
+function propClock(){return state==='run'||awayPause?runT:state==='count'?0:performance.now()/1000}
 function resetProps(){if(CANES){CANES.mats.forEach(([a,b],k)=>{CANES.IP.setMatrixAt(k,a);CANES.IH.setMatrixAt(k,b)});CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;for(const L of trees.values())for(const t of L)if(t.cane!==undefined)t.broken=0}
   for(const p of PROPS){p.hit=0;for(const q of p.parts){q.o.position.copy(q.p);q.o.quaternion.copy(q.q);q.o.visible=true}}for(const d of DEER){d.hit=0;d.m.rotation.set(0,0,0)}if(BIGJ)BIGJ.fly=0;for(const b of BOOSTS)b.cd=0;for(const o of ROLLERS)o.cd=0}
 function hitProps(){for(const p of PROPS){if(p.hit)continue;const dx=pos.x-p.x,dz=pos.z-p.z;if(dx*dx+dz*dz>(p.r+R)**2||pos.y>p.grp.position.y+3)continue;p.hit=1;
@@ -1634,6 +1635,8 @@ function buildWorld(key){
 
   skyMat.uniforms.top.value.set(biome.top);skyMat.uniforms.hor.value.set(biome.sky);skyMat.uniforms.sunC.value.set(biome.sunC);
   scene.background=new THREE.Color(biome.sky);scene.fog=new THREE.Fog(biome.sky,160,quality==='high'?1100:800);
+  /* the page behind the 3D view takes the sky's colour: if a phone ever shows a gap around the canvas (a resize, the address bar sliding, a keyboard), it's sky, not a black box */
+  try{const sc='#'+scene.background.getHexString();document.documentElement.style.background=sc;document.body.style.background=sc}catch(e){}
   hemi.color.set(biome.top).lerp(new THREE.Color('#ffffff'),.6);hemi.groundColor=new THREE.Color(biome.g2);if(biome.winter){hemi.color.lerp(new THREE.Color('#bcd4ff'),.35);hemi.groundColor.lerp(new THREE.Color('#8ea6c8'),.55)}sun.color.set(biome.sunC);
 
   /* reflection map for metal marbles, tinted by today's sky */
@@ -2421,11 +2424,15 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};(statsOK()?NET.call('submit_attempt',{...base,p_ev:evPack()}):Promise.reject()).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){demoStop();asI=0;document.body.classList.toggle('newp',(stats.fin||0)<5);if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){demoStop();asI=0;document.body.classList.toggle('newp',(stats.fin||0)<5);if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn)cn.hidden=true}if(state!=='run'&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+EXTRA_INFO[FE.extra][0],'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';awayPause=false;countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
-  if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=(stats.fin||0)===0?(isTouch?'Hold <b>GAS</b> to go &middot; '+(tiltOn?'<b>tilt</b> to steer':'tap the <b>arrows</b> to steer'):'Hold <b>W</b> or <b>&uarr;</b> to go &middot; <b>A</b> <b>D</b> to steer'):ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
-const ctlText=()=>isTouch?'Hold <b>GAS</b> to roll &middot; '+(tiltOn?'<b>tilt your phone</b> to steer':'steer with the <b>left side</b>')+' &middot; tap <b>JUMP</b> or swipe up on <b>GAS</b> to hop':'<b>W</b> or <b>&uarr;</b> to roll &middot; <b>A</b> <b>D</b> to steer &middot; <b>Space</b> to jump';
+  if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=(stats.fin||0)===0?(isTouch?'Hold <b>GAS</b> to go &middot; '+(tiltOn?'<b>tilt</b> to steer':'hold the <b>arrows</b> to steer'):'Hold <b>W</b> or <b>&uarr;</b> to go &middot; <b>A</b> <b>D</b> to steer'):ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
+/* the one description of the phone controls; every tutorial uses it, so they can't disagree.
+   It follows your settings: tilt steering, the JUMP button and flick-to-jump can each be off. */
+function jumpWords(){return !isTouch?'press <b>Space</b> to jump':CTL.jump&&CTL.swipe?'tap <b>JUMP</b> or flick up on <b>GAS</b> to jump':CTL.jump?'tap <b>JUMP</b> to jump':CTL.swipe?'flick up on <b>GAS</b> to jump':'jumping is off (turn it on in Settings)'}
+function steerWords(){return tiltOn?'<b>tilt your phone</b> to steer':'hold the <b>left</b> or <b>right arrow</b> to steer'}
+const ctlText=()=>isTouch?'Hold <b>GAS</b> to roll &middot; '+steerWords()+' &middot; '+jumpWords():'<b>W</b> or <b>&uarr;</b> to roll &middot; <b>A</b> <b>D</b> to steer &middot; <b>Space</b> to jump';
 
 /* ---------- physics: forward, back, left, right and jump ----------
    Grip is limited: turning harder than the tyres-equivalent can hold makes the marble slide
@@ -2634,17 +2641,31 @@ for(let i=0;i<PN;i++)pP[i*3+1]=-9999;
 
 /* ---------- loop ---------- */
 let last=performance.now();
+/* Fixed timestep, from FIXED_FROM's map on. The race runs in steps of exactly 1/240 s whatever the frame rate, so
+   the same inputs give the same run at 15, 60 or 144 FPS, and the clock keeps real time down to 10 FPS.
+   A longer stall (a hitch, a hidden tab) only advances 0.1 s: the race pauses with the clock instead of skipping ahead.
+   Older maps keep the old loop, so their times never shift. */
+const FIXED_FROM='2026-12-20',SIM_DT=1/240,MAX_GAP=.1;let simAcc=0;
+/* leaving the tab mid-race (a call, a text, switching apps) freezes the run where it is; coming back gives a 3-2-1
+   before the marble moves again, with the clock stopped the whole time, so nobody crashes on return or loses time */
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='run'&&fixedStep()&&!auto.on){state='count';awayPause=true;countT=3;lastBeep=4;$('count').textContent=''}}
+  else if(awayPause&&state==='count')toast('Paused while you were away. Get ready\u2026','#ffffff')});
+const fixedStep=()=>dayKey>=FIXED_FROM;
 function frame(now){
-  const dt0=Math.min(.033,(now-last)/1000);last=now;
+  const raw=Math.max(0,(now-last)/1000),dt0=Math.min(.033,raw);last=now;
   /* test robots can fast-forward: several fixed 1/60 s steps per drawn frame */
-  const steps=auto.turbo&&state!=='menu'?auto.turbo:1,dt=auto.turbo?1/60:dt0;
+  const fx=fixedStep()&&!auto.turbo&&(state==='run'||state==='count');
+  let steps,dt;
+  if(fx){simAcc+=Math.min(raw,MAX_GAP);steps=Math.floor(simAcc/SIM_DT+1e-7);simAcc=Math.max(0,simAcc-steps*SIM_DT);dt=SIM_DT}
+  else{simAcc=0;steps=auto.turbo&&state!=='menu'?auto.turbo:1;dt=auto.turbo?1/60:dt0}
+  const sub=fx?1:4;inDt=fx?SIM_DT:0;
   for(let st=0;st<steps;st++){
   readKeys();
   if(state==='count'){countT-=dt;const c=Math.ceil(countT);if(c!==lastBeep&&c>0){lastBeep=c;SFX.count()}
-    $('count').textContent=c>0?c:'';if(countT<=0){state='run';$('count').textContent='GO';SFX.go();setTimeout(()=>{if(state==='run')$('count').textContent=''},500)}}
+    $('count').textContent=c>0?c:'';if(countT<=0){state='run';awayPause=false;$('count').textContent='GO';SFX.go();setTimeout(()=>{if(state==='run')$('count').textContent=''},500)}}
   if(state==='run'){
     runT+=dt;jumpBuf=Math.max(0,jumpBuf-dt);
-    for(let i=0;i<4;i++)physics(dt/4);
+    for(let i=0;i<sub;i++)physics(dt/sub);
     while(rec.length/3<=runT*30)rec.push(+pos.x.toFixed(2),+pos.y.toFixed(2),+pos.z.toFixed(2));
     const ci=CPS[cpNext];
     if(Math.hypot(pos.x-PX[ci],pos.z-PZ[ci])<HW+5&&pos.y<RH[ci]+14)passCp();
@@ -2657,7 +2678,7 @@ function frame(now){
     ghost.visible=true;ghost.position.set(ghostData[a*3]+(ghostData[b*3]-ghostData[a*3])*t,ghostData[a*3+1]+(ghostData[b*3+1]-ghostData[a*3+1])*t,ghostData[a*3+2]+(ghostData[b*3+2]-ghostData[a*3+2])*t)}
   else ghost.visible=false;
   gapTick();
-  if(splitTimer>0){splitTimer-=dt;if(splitTimer<=0)$('split').classList.remove('show')}
+  if(splitTimer>0){splitTimer-=dt0;if(splitTimer<=0)$('split').classList.remove('show')}
   if(BC)stepBroadcast(dt0);
   perfWatch(dt0);
   updateCam(dt0);
@@ -3002,13 +3023,16 @@ function cleanGhost(a){if(!Array.isArray(a))return null;const n=Math.floor(a.len
   for(let i=0;i<n*3;i++){let v=a[i];if(typeof v==='string')v=parseFloat(v);if(typeof v!=='number'||!isFinite(v)){bad++;v=i>=3?o[i-3]:NaN}o[i]=v}
   for(let ax=0;ax<3;ax++){let f=null;for(let j=0;j<n;j++)if(isFinite(o[j*3+ax])){f=o[j*3+ax];break}if(f==null)return null;for(let j=0;j<n&&!isFinite(o[j*3+ax]);j++)o[j*3+ax]=f}
   return bad>n?null:o}
-async function raceGhost(id){
+async function raceGhost(id,el){
+  if(el&&el.classList.contains('ld'))return;
   if(isMe(id)){ghostData=myGhost[dayKey]||store.get('dm-ghost-'+dayKey,null);ghostRate=30;ghostWho=null;setGhostTag('Your best');if(!ghostData){await loadMyGhost();if(!ghostData){toast('Finish a run first','#ffb0b0');return}}ghostOn=true;startRun();return}
-  if(!db)return;
+  if(!db){toast('Ghosts need a connection. Check your internet and try again.','#ffb0b0');return}
+  /* the row shows it's working: fetching a ghost can take a second on a slow phone */
+  const busy=v=>{if(!el)return;el.classList.toggle('ld',v);v?el.setAttribute('aria-busy','true'):el.removeAttribute('aria-busy')};busy(true);
   try{const s=await db.doc('gh/'+id).get(),d=s.exists?s.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null,nm=await names([id]);
-    if(!gd){toast(nm[id]+'\u2019s replay didn\u2019t save. Try another racer.','#ffb0b0');return}
+    if(!gd){toast(dayKey!==todayKey()&&d&&d.day!==dayKey?(nm[id]||'This racer')+' has raced since, and only each racer\u2019s latest ghost is kept. Try today\u2019s board, or race the track solo.':(nm[id]||'This racer')+'\u2019s replay didn\u2019t save. Try another racer.','#ffb0b0');return}
     ghostData=gd;ghostRate=10;ghostWho=id;ghostOn=true;setGhostTag(nm[id]);startRun();toast('Racing '+nm[id]+'\u2019s ghost','#ffffff')}
-  catch(e){toast('Could not load that ghost','#ffb0b0')}}
+  catch(e){toast('Could not load that ghost. Check your connection and tap again.','#ffb0b0')}finally{busy(false)}}
 /* how far ahead or behind the ghost you are: find the moment the ghost was where you are now.
    A slower ghost falls behind the camera, so this is how you know it's still there. */
 let gapI=0,gapAt=0;
@@ -3040,14 +3064,16 @@ function medalNote(){const bb=bestOf(dayKey);if(!live()||dayKey!==todayKey()||bb
 function refreshBoards(){
   const b=board(dayKey),runs=b.reduce((a,e)=>a+e.n,0),mi=b.findIndex(e=>isMe(e.id)),today=dayKey===todayKey();
   $('live').hidden=!(live()&&today);$('liveN').textContent=runs.toLocaleString();$('liveL').textContent=runs===1?'run today':'runs today';
-  $('sRacers').textContent=live()?String(b.length):'--';$('sRank').textContent=live()&&mi>=0?'#'+(mi+1):'--';
+  $('sRacers').textContent=live()?String(b.length):'--';$('sRank').textContent=live()&&mi>=0?'#'+(mi+1):'--';{const pd=dayKey!==todayKey();$('sRacersL').textContent=pd?'Racers that day':'Racers today';$('sRankL').textContent=pd?'Rank that day':'Your rank'}
   if(!$('board').hidden){$('bdMedals').innerHTML=medalHtml();$('bdSum').textContent=summaryText(dayKey);fillBoard($('lbList'),dayKey,lbAll?1e9:10)}
-  if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();{const mn=$('fMedalNote');if(mn)mn.textContent=medalNote()}$('fRank').textContent=placeText();renderClose();loadRef()}
+  if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();{const mn=$('fMedalNote');if(mn)mn.textContent=medalNote()}$('fRank').textContent=dayKey===todayKey()?placeText():wouldPlace(bestOf(dayKey));renderClose();loadRef()}
   if(state==='menu'||state==='done')chaseAbove();
   applyFreezes();loadChallenge();renderStreak();renderChamp();if(!$('intro').hidden)introDemo();
   const lead=medalTimes()[0],bb=bestOf(dayKey);
   $('tBest').textContent='Best '+fmt(bb)+(lead!=null?' · Leader '+fmt(lead):'')}
 function placeText(){if(!live())return'--';const b=board(dayKey),i=b.findIndex(e=>isMe(e.id));return i<0?'--':'#'+(i+1)+' of '+b.length}
+/* an older day is practice: where this run WOULD have placed that day, never a rank */
+function wouldPlace(t){const b=board(dayKey).filter(e=>!isMe(e.id));if(!b.length||t==null)return'--';return'#'+(b.filter(e=>e.t<t).length+1)+' of '+(b.length+1)}
 
 /* ---------- daily streak: days in a row you finished that day's track ---------- */
 function playedSet(){const st=new Set(stats.played||[]),me=myId&&lbDocs.get(myId);if(me&&me.days)for(const k in me.days)st.add(k);return st}
@@ -3101,20 +3127,38 @@ function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';ret
    leader, green = within a quarter second, yellow = within 0.75 s, red = slower), place and streak, then the link.
    No track or route is given away. */
 function shareText(){const st=streakNow().n,pl=placeText(),bb=bestOf(dayKey),last=$('fTime').textContent,t=bb!=null?fmt(bb):last,today=dayKey===todayKey(),c=t===last?secCodes():null;   /* always your best time; the squares only when they belong to it */
-  const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey+(today&&myId&&/^[0-9a-f-]{36}$/i.test(myId)&&bb!=null?'&g='+myId:'');   /* friends race your ghost */
+  const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey+(myId&&/^[0-9a-f-]{36}$/i.test(myId)&&bb!=null&&(today||myGhost[dayKey])?'&g='+myId:'');   /* friends race your ghost */
   const grid=c&&c.some(x=>x!=='n')?c.map(x=>SQ[x]).join(''):'';
   const place=pl!=='--'&&today?pl+' today':'';
   const md=today&&live()?medalOf(bestOf(dayKey)):-1;
   return ['Daily Marble #'+mapNo(dayDate())+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
 /* a friend's challenge link (?beat=0:31.418&d=2026-12-16): show it on the menu if it's for today's track */
 let challengeId=null,challengeDone=false,challengeName='';
-async function loadChallenge(){if(!challengeId||challengeDone||!db||!live()||dayKey!==todayKey()||isMe(challengeId)||state==='run'||state==='count')return;challengeDone=true;
-  try{const sn=await db.doc('gh/'+challengeId).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;if(!gd){challengeId=null;return}
+async function loadChallenge(){if(!challengeId||challengeDone||!db||!live()||dayKey!==(challengeDay||todayKey())||isMe(challengeId)||state==='run'||state==='count')return;challengeDone=true;
+  try{const sn=await db.doc('gh/'+challengeId).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;
+    if(!gd){const b=$('beatBan'),nm0=(await names([challengeId]))[challengeId];if(nm0){challengeName=nm0;if(b)b.textContent=b.textContent.replace('Your friend',nm0);introChal(nm0,challengeT)}challengeId=null;return}
     const nm=(await names([challengeId]))[challengeId]||'Your friend';challengeName=nm;{const ce=board(dayKey).find(x=>x.id===challengeId);introChal(nm,ce?fmt(ce.t):null)}if(state==='run'||state==='count')return;ghostData=gd;ghostRate=10;ghostWho=challengeId;ghostOn=true;setGhostTag(nm);
-    const b=$('beatBan'),e=board(dayKey).find(x=>x.id===challengeId);if(b)b.textContent=nm+' ran '+(e?fmt(e.t):'today\u2019s track')+'. Their ghost is on the track. Beat it.';track('challenge_ghost')}catch(e){challengeId=null}}
-function beatBanner(){try{const q=new URLSearchParams(location.search),t=q.get('beat'),d=q.get('d'),g=q.get('g');if(g&&/^[0-9a-f-]{36}$/i.test(g)&&d===todayKey())challengeId=g;
-  if(!t||!/^\d{1,2}:\d{2}\.\d{1,3}$/.test(t)||d!==todayKey())return;const b=document.createElement('div');b.id='beatBan';
-  b.textContent='Your friend ran '+t+' on today\u2019s track. Can you beat it?';b.onclick=()=>b.remove();document.body.append(b)}catch(e){}}
+    const b=$('beatBan'),e=board(dayKey).find(x=>x.id===challengeId);if(b)b.textContent=nm+' ran '+(dayKey===todayKey()?(e?fmt(e.t):challengeT||'today\u2019s track')+'. Their ghost is on the track. Beat it.':(challengeT||(e?fmt(e.t):'this track'))+' on Map #'+mapNo(dayDate())+'. Their ghost is on the track. Practice race.');track('challenge_ghost')}catch(e){challengeId=null}}
+/* a friend's challenge link: ?beat=<their time>&d=<the day they raced>&g=<their id>. It opens THAT day's course
+   (an older one is a practice race, since only today's times rank), shows their time, and loads their ghost if it's still stored.
+   A course older than the 14-day archive can't be raced any more: say so and show today's. */
+let challengeDay='';
+function beatBanner(){try{const q=new URLSearchParams(location.search),t0=q.get('beat'),d=q.get('d'),g=q.get('g'),today=todayKey(),
+    t=t0&&/^\d{1,2}:\d{2}\.\d{1,3}$/.test(t0)?t0:null;
+  if(!t&&!g)return;
+  let day=d&&/^\d{4}-\d{2}-\d{2}$/.test(d)?d:today,off=0,expired=false;
+  if(day!==today){const a=new Date(day+'T12:00:00'),now=nyNow();now.setHours(12,0,0,0);off=Math.round((a-now)/864e5);
+    if(!(off<0))off=0,day=today;                       /* a date from the future (a clock that's off): today's course */
+    else if(off<-13||mapNo(a)<1)expired=true;          /* gone from the archive */
+    else dayOff=off}
+  if(!expired){challengeDay=day;if(g&&/^[0-9a-f-]{36}$/i.test(g))challengeId=g}
+  const nd=new Date(day+'T12:00:00'),when=nd.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}),no='Map #'+mapNo(nd);
+  const b=document.createElement('div');b.id='beatBan';b.onclick=()=>b.remove();
+  b.textContent=expired?'That challenge was for '+no+' ('+when+'), which has left the archive. Here\u2019s today\u2019s track instead.'
+    :day===today?(t?'Your friend ran '+t+' on today\u2019s track. Can you beat it?':'Your friend challenged you on today\u2019s track.')
+    :(t?'Your friend ran '+t+' on '+no+', '+when.replace(/^\w+, /,'')+'.':'Your friend challenged you on '+no+', '+when.replace(/^\w+, /,'')+'.')+' Practice race.';
+  if(t&&!expired)challengeT=t;document.body.append(b);track(expired?'challenge_expired':day===today?'challenge_open':'challenge_past')}catch(e){}}
+let challengeT=null;
 /* "so close": how far your best is from the next place up */
 async function renderClose(){const el=$('fClose'),tok=++closeTok,mine=bestOf(dayKey);
   if(!live()||dayKey!==todayKey()||mine==null){el.hidden=true;return}
@@ -3155,8 +3199,9 @@ function finish(){
   const fresh=unlockedIds().filter(id=>!before.includes(id)).map(id=>byId(id).name);
   if(prev==null)SFX.first();else if(best){SFX.best();burst(pos.x,pos.y+2,pos.z,['#ffd23f','#ff4f8b','#38e1ff','#6dffa8','#ffffff'],120,14)}else SFX.worse();
   if(fresh.length)setTimeout(()=>SFX.unlock(),900);
-  $('fDay').textContent='Map #'+mapNo(dayDate())+' · '+biome.name;
-  $('fTime').textContent=fmt(t);$('fTitle').textContent=prev==null?'First finish':best?'New best':'Finished';
+  const practice=dayKey!==todayKey();
+  $('fDay').textContent='Map #'+mapNo(dayDate())+' · '+biome.name+(practice?' · Practice, not ranked':'');
+  $('fTime').textContent=fmt(t);$('fTitle').textContent=practice?(best?'Practice best':'Practice run'):prev==null?'First finish':best?'New best':'Finished';$('fRankL').textContent=practice?'Would have placed':'Place today';
   const m=$('fMsg');
   if(prev==null){m.textContent='First finish on this track';m.className='good'}
   else if(best){m.textContent='New best, '+(prev-t).toFixed(3)+'s faster';m.className='good'}
@@ -3255,7 +3300,7 @@ function renderShop(){
   h+=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['m','Marbles'],['t','Trails'],['x','Mystery'],['c','Coins']].map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-act="tab" data-id="${k}" role="tab" aria-selected="${tab===k}">${n}</button>`).join('')}</div>`;
   if(!NET)h+=`<p class="test">Test mode: payments aren't connected yet. Coin packs are free and everything stays on this device.</p>`;
   if(sheet)h+=sheetHtml();
-  if(tab==='c'){h+=`<h3>Coin packs</h3><div class="packs">${PACKS.map(p=>`<button class="pack" data-act="buy" data-id="${p.id}"><span class="stack3"><i class="cn"></i></span><b>${p.n}</b>${p.tag?`<small>${p.tag}</small>`:'<small>&nbsp;</small>'}<span class="price">${money(p.usd)}</span></button>`).join('')}</div><p class="note">Free coins: every daily map hides 5 to 10 coins somewhere off the road. Explore to find them; each can be picked up once.</p>`}
+  if(tab==='c'){h+=`<h3>Coin packs</h3><div class="packs">${PACKS.map(p=>`<button class="pack" data-act="buy" data-id="${p.id}"><span class="stack3"><i class="cn"></i></span><b>${p.n}</b>${p.tag?`<small>${p.tag}</small>`:'<small>&nbsp;</small>'}<span class="price">${money(p.usd)}</span></button>`).join('')}</div><p class="note">Free coins: finish the day\u2019s race for 10 (once a day), and every track has 10 more to collect: 5 on the road and 5 hidden off it. Explore to find them; each can be picked up once.</p>`}
   else if(tab==='x'){
     h+=`<div class="tabs two">${[['m','Marble box'],['t','Contrail box']].map(([k,n])=>`<button class="tab${box===k?' on':''}" data-act="box" data-id="${k}">${n}</button>`).join('')}</div>`;
     h+=boxHtml(box)}
@@ -3402,7 +3447,7 @@ $('bShop').onclick=$('bShop2').onclick=()=>{ensureAudio();track('shop_open');she
 $('lbQ').addEventListener('input',()=>{lbQ=$('lbQ').value;refreshBoards()});
 $('bBoard').onclick=()=>{lbAll=false;lbQ='';$('lbQ').value='';show('board');renderLeagues();$('bdDay').textContent=(dayOff===0?'Today · ':'')+$('mDate').textContent+' · Map '+$('mNo').textContent;refreshBoards()};
 $('bBoard2').onclick=$('bBoard').onclick;$('bBoardBack').onclick=()=>{show(state==='done'?'done':'menu')};
-for(const id of ['lbList'])$(id).addEventListener('click',e=>{if(e.target.closest('[data-more]')){lbAll=!lbAll;refreshBoards();return}const b=e.target.closest('[data-gid]');if(b&&k0()===dayKey)raceGhost(b.dataset.gid)});
+for(const id of ['lbList'])$(id).addEventListener('click',e=>{if(e.target.closest('[data-more]')){lbAll=!lbAll;refreshBoards();return}const b=e.target.closest('[data-gid]');if(b)raceGhost(b.dataset.gid,b)});
 const k0=()=>todayKey();
 $('bSnd').onclick=()=>{ensureAudio();setSound(!sndOn);refreshMenu()};
 $('bMus').onclick=()=>{ensureAudio();setMusic(!musOn);refreshMenu()};
@@ -3488,7 +3533,9 @@ function onTilt(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/
   const sx=ang===90?-gy:ang===270?gy:ang===180?-gx:gx;tiltRoll=Math.asin(Math.max(-1,Math.min(1,sx)));if(!tiltOK){tiltOK=true;document.body.classList.toggle('tilt',tiltOn)}}
 function tiltPermit(){try{if(typeof DeviceOrientationEvent.requestPermission==='function')return DeviceOrientationEvent.requestPermission().then(r=>r==='granted').catch(()=>false);return Promise.resolve(true)}catch(e){return Promise.resolve(false)}}
 function tiltListen(on){removeEventListener('deviceorientation',onTilt);if(on)addEventListener('deviceorientation',onTilt);document.body.classList.toggle('tilt',on&&tiltOK)}
-function tiltSteer(){if(!tiltOn||!tiltOK)return 0;const[dz,mx,cv]=TILT_S[tiltS-1],r=tiltRoll,m=Math.max(0,Math.abs(r)-dz)/(mx-dz),t=-Math.sign(r)*Math.min(1,Math.pow(m,cv));tiltSm+=(t-tiltSm)*.3;return tiltSm}
+function tiltSteer(){if(!tiltOn||!tiltOK)return 0;const[dz,mx,cv]=TILT_S[tiltS-1],r=tiltRoll,m=Math.max(0,Math.abs(r)-dz)/(mx-dz),t=-Math.sign(r)*Math.min(1,Math.pow(m,cv));tiltSm+=(t-tiltSm)*(inDt?1-Math.pow(.7,inDt*60):.3);return tiltSm}
+/* the fixed-step loop reads input 240 times a second; this keeps tilt smoothing at the same speed it has at 60 FPS */
+let inDt=0;
 if(tiltOn&&hasTilt())tiltListen(true);
 const auto={on:false,skill:1,noise:0,turbo:0};
 function readKeys(){
@@ -3552,7 +3599,7 @@ let CTL=Object.assign({},CTL_DEF,store.get('dm-ctl',{}));
 function applyCtl(){const t=$('touch'),v=(k,x)=>x==null?t.style.removeProperty(k):t.style.setProperty(k,x);
   t.classList.toggle('nojump',!CTL.jump);v('--jl',CTL.jl==null?null:CTL.jl+'px');v('--jb',CTL.jb==null?null:CTL.jb+'px');v('--js',CTL.js);
   v('--sy',CTL.sy+'px');v('--ss',CTL.ss);v('--py',CTL.py+'px');v('--ps',CTL.ps);
-  $('ceJump').textContent='Jump button: '+(CTL.jump?'On':'Off');$('ceSwipe').textContent='Swipe up on GAS: '+(CTL.swipe?'On':'Off')}
+  $('ceJump').textContent='Jump button: '+(CTL.jump?'On':'Off');$('ceSwipe').textContent='Flick up on GAS: '+(CTL.swipe?'On':'Off');{const h=$('howPhone');if(h)h.innerHTML='<b>Right thumb:</b> hold <b>GAS</b> to roll, slide onto <b>BRAKE</b> to slow down. <b>Left thumb:</b> '+steerWords()+'. Then '+jumpWords()+'.'}}
 function saveCtl(){store.set('dm-ctl',CTL);applyCtl()}
 applyCtl();
 /* a short hint the first few races, so people find the swipe */
@@ -3563,8 +3610,11 @@ function swipeHint(){const h=$('swipeHint');if(!CTL.swipe||!touch.used&&!matchMe
   const close=()=>{$('ctlEdit').hidden=true;t.classList.remove('editing');if(state!=='run')t.classList.remove('show');applyCtl();show('settings')};
   $('bCtl').onclick=open;$('ceDone').onclick=close;
   $('ceReset').onclick=()=>{CTL=Object.assign({},CTL_DEF);saveCtl();t.classList.remove('nojump')};
-  $('ceJump').onclick=()=>{CTL.jump=!CTL.jump;saveCtl();t.classList.remove('nojump')};
-  $('ceSwipe').onclick=()=>{CTL.swipe=!CTL.swipe;saveCtl()};
+  /* turning off the last way to jump needs a second tap, with a warning in between */
+  let lastOff=null;const jt=k=>{const other=k==='jump'?'swipe':'jump',w=$('ceWarn');
+    if(CTL[k]&&!CTL[other]&&lastOff!==k){lastOff=k;w.textContent='That\u2019s your last way to jump. With both off you can\u2019t jump on a phone. Tap again to turn it off anyway.';return}
+    lastOff=null;w.textContent='';CTL[k]=!CTL[k];saveCtl();t.classList.remove('nojump');if(!CTL.jump&&!CTL.swipe)w.textContent='Jumping is off on your phone. Turn either one back on to jump again.'};
+  $('ceJump').onclick=()=>jt('jump');$('ceSwipe').onclick=()=>jt('swipe');
   const size=d=>{const k={j:'js',s:'ss',p:'ps'}[pick];CTL[k]=Math.round(Math.min(1.6,Math.max(.7,CTL[k]+d))*100)/100;saveCtl();t.classList.remove('nojump')};
   $('cePlus').onclick=()=>size(.1);$('ceMinus').onclick=()=>size(-.1);
   t.addEventListener('pointerdown',e=>{if(!t.classList.contains('editing'))return;e.stopPropagation();e.preventDefault();
@@ -3577,7 +3627,7 @@ function swipeHint(){const h=$('swipeHint');if(!CTL.swipe||!touch.used&&!matchMe
   for(const ev of ['pointerup','pointercancel'])t.addEventListener(ev,e=>{if(!drag)return;e.stopPropagation();drag=null;saveCtl();t.classList.remove('nojump')},true)}
 /* the intro's three tiles: how you drive, in pictures, and how long a race takes */
 function introHow(){const L='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',Rr='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
-  $('introHow').innerHTML=isTouch?`<div><span class="kc gas">GAS</span>Hold to roll</div><div><span class="kc">${tiltOn?'Tilt':L+Rr}</span>${tiltOn?'Tilt to steer':'Tap to steer'}</div><div><span class="kc">1:00</span>About a minute</div>`
+  $('introHow').innerHTML=isTouch?`<div><span class="kc gas">GAS</span>Hold to roll</div><div><span class="kc">${tiltOn?'Tilt':L+Rr}</span>${tiltOn?'Tilt to steer':'Hold to steer'}</div><div><span class="kc">1:00</span>About a minute</div>`
     :`<div><span class="kr"><span class="kc">W</span><span class="kc">\u2191</span></span>Hold to roll</div><div><span class="kr"><span class="kc">A</span><span class="kc">D</span></span>Steer</div><div><span class="kc">Space</span>Jump</div>`}
 introHow();addEventListener('touchstart',()=>{if(!$('intro').hidden)introHow()},{passive:true,once:true});
 {const mb=document.querySelector('#menu .mbrand');if(mb)$('introBrand').innerHTML=mb.innerHTML.replace(/lgO/g,'lgO2').replace(/lgC/g,'lgC2')}
@@ -3591,7 +3641,7 @@ addEventListener('pagehide',()=>{if(state==='run'){sendAttempt(false);state='men
 function start(data){
   if(data&&data.skin&&byId(data.skin)&&has(byId(data.skin)))skinId=data.skin;
   if(data&&data.trail&&byId(data.trail)&&has(byId(data.trail)))trailId=data.trail;
-  loadDay();applySkin();$('load').remove();beatBanner();introChal();setupTip();setupConsent();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
+  beatBanner();loadDay();applySkin();$('load').remove();introChal();setupTip();setupConsent();show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
 /* Broadcast replay (used to film the daily video): many ghosts race together, the camera rides
    high behind the leader, and the top five carry name tags. */
 let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);
@@ -3634,8 +3684,8 @@ function demoCam(dt){const L=BC.g[0];
   _dv.copy(p).project(cam);const sx=(_dv.x+1)/2*W,sy=(1-_dv.y)/2*Hh,k=snap?1:.25;
   cam.setViewOffset(W,Hh,clamp(v.offsetX+(sx-wantX)*k,-W*.45,W*.45),clamp(v.offsetY+(sy-wantY)*k,-Hh*.2,Hh*.6),W,Hh)}
 /* a friend's challenge link: the first screen says so */
-function introChal(nm,t){if(!challengeId)return;$('introKick').textContent='You\u2019ve been challenged';$('introH').textContent=nm?'Beat '+nm+'\u2019s time':'Beat your friend\u2019s time';
-  $('introLead').textContent=(nm&&t?nm+' finished today\u2019s track in '+t+'. ':'')+'Same track, same rules. Their marble rolls next to yours. Can you go faster?'}
+function introChal(nm,t){if(!challengeId&&!challengeT)return;t=t||challengeT;const past=challengeDay&&challengeDay!==todayKey();$('introKick').textContent='You\u2019ve been challenged';$('introH').textContent=nm?'Beat '+nm+'\u2019s time':'Beat your friend\u2019s time';
+  $('introLead').textContent=past?(nm||'Your friend')+(t?' finished Map #'+mapNo(dayDate())+' in '+t:' raced Map #'+mapNo(dayDate()))+'. That course is in the archive, so this race is practice. Can you go faster?':(nm&&t?nm+' finished today\u2019s track in '+t+'. ':'')+'Same track, same rules. Their marble rolls next to yours. Can you go faster?'}
 function stopBroadcast(){if(!BC)return;if(BC.fogSave&&scene.fog){scene.fog.near=BC.fogSave[0];scene.fog.far=BC.fogSave[1]}cam.up.set(0,1,0);for(const o of BC.g){scene.remove(o.m);if(o.tag)scene.remove(o.tag)}for(const im of BC.insts||[]){scene.remove(im);im.dispose()}BC=null;marble.visible=true;applySkin()}
 const _bv=new THREE.Vector3(),_ax=new THREE.Vector3(),_bq=new THREE.Quaternion();
 function stepBroadcast(dt){BC.t+=dt;const T=Math.max(0,BC.t);
