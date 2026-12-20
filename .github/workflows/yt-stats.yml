@@ -1,0 +1,26 @@
+# Every 6 hours: record each posted Short's public views and likes, keep the history and a plain summary on the
+# "analytics" branch. The creative video planner reads summary.json from there.
+name: YouTube stats
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the history so far
+        run: |
+          git clone -q --depth 1 -b analytics "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/an 2>/dev/null || (mkdir -p /tmp/an && cd /tmp/an && git init -q -b analytics)
+      - name: Read the numbers
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: python3 tools/daily-video/ytstats.py /tmp/an
+      - name: Save
+        run: |
+          cd /tmp/an && git add -A && git -c user.name=bot -c user.email=actions@users.noreply.github.com commit -qm "stats $(date -u +%FT%H:%M)" || exit 0
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:analytics
+    permissions:
+      contents: write
