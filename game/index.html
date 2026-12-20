@@ -1657,7 +1657,7 @@ function buildWorld(key){
           float rock=uSnowRock*smoothstep(thr-.035,thr+.035,slope+(mic-.5)*.12);
           vec3 strata=uRock*mix(.86,1.12,texture2D(tN,vec2((vW.x+vW.z)*.004,vW.y*.035)).b)*(.94+.12*mic);
           vec3 nW=normalize(vWN);float dcam=length(vW-cameraPosition);
-          float ledge=smoothstep(.56,.68,texture2D(tN,vec2((vW.x+vW.z)*.011,vW.y*.16)).b+(nW.y-.45)*.9+(mic-.5)*.2);
+          float ledge=smoothstep(.5,.74,texture2D(tN,vec2((vW.x+vW.z)*.009,vW.y*.11)).b+(nW.y-.45)*.9+(mac-.5)*.12+(mic-.5)*.05);
           ledge=mix(.32,ledge,smoothstep(340.,140.,dcam));
           float wx=smoothstep(.3,.7,abs(nW.x)/(abs(nW.x)+abs(nW.z)+1e-3));
           float cou=mix(texture2D(tN,vec2(vW.x*.019,vW.y*.0032)).r,texture2D(tN,vec2(vW.z*.019+.43,vW.y*.0032)).r,wx);
@@ -2308,6 +2308,13 @@ function buildWorld(key){
   const envCv=canvasTex(256,128,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,biome.sky);gr.addColorStop(.55,'#ffffff');gr.addColorStop(.58,'#9aa39a');gr.addColorStop(1,'#6f766f');x.fillStyle=gr;x.fillRect(0,0,w,h);
     x.fillStyle='rgba(255,255,255,.9)';x.fillRect(40,18,40,10);x.fillRect(170,26,30,8)});
   const envMesh=new THREE.Mesh(new THREE.SphereGeometry(10,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(envCv),side:THREE.BackSide}));envScene.add(envMesh);
+  if(LOOK2&&SLEIGH){/* Santa flies only on the night looks (Christmas Eve, New Year's Eve), big enough to read: nine reindeer in harness, Rudolph's nose lit.
+      By day the tiny sleigh only read as a stray streak in the sky. */
+    if(!biome.night){world.remove(SLEIGH);SLEIGH=null}
+    else{const rs=rng(seed^0x5a17);SLEIGH.scale.setScalar(2.4);let nose=null;SLEIGH.traverse(o=>{if(o.isMesh&&o.material.isMeshBasicMaterial&&o.material.color.getHex()===0xff2020)nose=o});
+      for(const [dx,dz] of [[-.55,7.4],[.55,7.4],[-.55,9.4],[.55,9.4],[0,11.6]]){const d=deerMesh(rs);d.scale.setScalar(.7);d.position.set(dx,0,dz);SLEIGH.add(d)}
+      if(nose){nose.position.set(0,1.38,12.45);nose.scale.setScalar(1.3);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)})),color:0xff3020,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.setScalar(2.2);nose.add(gl)}
+      const rein=new THREE.MeshBasicMaterial({color:0xe8c46a});for(const dx of [-.5,.5]){const r0=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,10.6),rein);r0.position.set(dx,1.05,6.4);SLEIGH.add(r0)}}}
   if(LOOK2){if(marbleMat.envMap!==cubeRT.texture){marbleMat.envMap=cubeRT.texture;marbleMat.needsUpdate=true}envLayers()}else{if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;envAge=99;}
   envMesh.geometry.dispose();envMesh.material.map.dispose();envMesh.material.dispose();
 
