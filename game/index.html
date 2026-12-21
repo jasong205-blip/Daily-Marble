@@ -4018,7 +4018,11 @@ const NBS=[
   {id:'nb-royal',name:'Royal Crown',art:'royal',shine:1,legend:1,earn:{type:'wins',n:10,label:'Win 10 days'}}];
 const WIN_MIN=5;   /* a win counts only on a day with at least this many finishers (same number as _win_min() on the server) */
 const nfById=id=>NFS.find(s=>s.id===id)||null,nbById=id=>id?NBS.find(s=>s.id===id)||null:null;
-let FL=(()=>{const v=store.get('dm-flair',null);return v&&typeof v==='object'?{s:nfById(v.s)?v.s:null,b:nbById(v.b)?v.b:null}:null})();   /* null: never picked on this device */
+/* a pick is {s, b, n}: s is one style id for the whole name, or one id per letter ('' = plain, at most 16);
+   b is the winner mark; n is the name the letters were styled on (this device only, used to re-align after a rename) */
+const F_MAX=16,fChars=t=>Array.from(String(t||'')).slice(0,F_MAX);
+const fNormS=s=>typeof s==='string'?(nfById(s)?s:null):Array.isArray(s)?s.slice(0,F_MAX).map(x=>typeof x==='string'&&nfById(x)?x:''):null;
+let FL=(()=>{const v=store.get('dm-flair',null);return v&&typeof v==='object'?{s:fNormS(v.s),b:nbById(v.b)?v.b:null,n:typeof v.n==='string'?v.n:null}:null})();   /* null: never picked on this device */
 const FLS={srv:false,wins:null,winrow:null,busy:false};   /* srv: the server has the flair migration (get_profile sent flair) */
 let GT=null;   /* the ghost tag's styled name, redrawn while a holographic style shimmers */
 /* total days won (only days with WIN_MIN+ finishers count): the server counts them from every run (get_profile.wins, after
@@ -4034,13 +4038,36 @@ const fEarned=e=>e.type==='wins'?winsN()>=e.n:e.type==='winrow'?winRow()>=e.n:ea
 const fProg=e=>e.type==='wins'?Math.min(winsN(),e.n)+'/'+e.n+(e.n===1?' win':' wins'):e.type==='winrow'?Math.min(winRow(),e.n)+'/'+e.n+' in a row':progText(e);
 const nfHas=s=>!!s&&(owned.includes(s.id)||!!s.earn&&fEarned(s.earn));
 const nbHas=m=>!!m&&(m.coin?owned.includes(m.id):fEarned(m.earn));
+/* ---- per-letter styles ---- */
+const fIds=(s,n)=>Array.from({length:n},(_,i)=>typeof s==='string'?s:Array.isArray(s)&&typeof s[i]==='string'?s[i]:'');
+/* packed for storage: null (all plain), one id (every letter the same: survives renames) or the list (trailing plain dropped) */
+function fPack(ids){const a=ids.slice(0,F_MAX).map(x=>x||'');if(!a.some(Boolean))return null;if(a.every(x=>x===a[0]))return a[0];let e=a.length;while(e&&!a[e-1])e--;return a.slice(0,e)}
+/* after a rename, letters that are still there keep their style (longest common subsequence, case ignored); new letters are plain */
+function fAlign(ids,from,to){const A=fChars(from).map(c=>c.toLowerCase()),B=fChars(to).map(c=>c.toLowerCase()),m=A.length,n=B.length,D=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)D[i][j]=A[i]===B[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+  const out=new Array(n).fill('');let i=0,j=0;while(i<m&&j<n){if(A[i]===B[j]){out[j]=ids[i]||'';i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}return out}
+function flairRename(from,to){if(!FL||!Array.isArray(FL.s)||!from||from===to)return;FL.s=fPack(fAlign(fIds(FL.s,fChars(from).length),from,to));FL.n=to;store.set('dm-flair',FL);flairPushSoon()}
+/* my letters' style ids, lined up with my name now (a rename on another device is re-aligned here, once) */
+function myIds(){const L=fChars(myName);if(FL&&Array.isArray(FL.s)&&FL.n&&myName&&FL.n!==myName)flairRename(FL.n,myName);return fIds((FL||{}).s,L.length)}
 /* the style and mark to show for a player (ids the game doesn't know are ignored) */
-function flairOf(id){if(isMe(id)){const f=FL||{};const s=nfById(f.s),m=nbById(f.b);return{s:nfHas(s)?s:null,b:nbHas(m)?m:null}}
-  const d=lbDocs.get(id),f=d&&d.flair;if(!f||typeof f!=='object')return{s:null,b:null};return{s:nfById(f.s),b:nbById(f.b)}}
+function flairOf(id){if(isMe(id)){const f=FL||{},m=nbById(f.b);return{s:f.s||null,b:nbHas(m)?m:null,own:1}}
+  const d=lbDocs.get(id),f=d&&d.flair;if(!f||typeof f!=='object')return{s:null,b:null};return{s:fNormS(f.s),b:nbById(f.b)}}
+/* a style per letter of a shown name (your own: only styles you own or have earned) */
+function nfDefs(fo,n){const ids=fo&&fo.own?myIds():fIds(fo&&fo.s,Math.min(n,F_MAX));
+  return Array.from({length:n},(_,i)=>{const d=nfById(ids[i]);return d&&!(fo&&fo.own&&!nfHas(d))?d:null})}
 const nfCls=(s,dark)=>s?' nf '+s.id+(s.t!=='s'?' nfg':'')+(s.t==='h'?' nfh':'')+(dark?' dk':''):'';
-/* a name in its style: the "(you)" or "(bot)" after it stays plain */
-function nfNode(text,s,dark){const w=document.createDocumentFragment(),m=/^(.*?)( \((?:you|bot)\))$/.exec(text),t=document.createElement('span');
-  t.className='nmt'+nfCls(s,dark);t.textContent=m?m[1]:text;w.append(t);if(m){const y=document.createElement('span');y.className='nmy';y.textContent=m[2];w.append(y)}return w}
+const escH=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+/* a styled name: the letters in one line, solid colours set on the letter, and ONE layer per gradient or holographic
+   style holding the whole name with only its own letters visible. So letters that share a style shimmer as one sweep,
+   and each style animates once however many letters use it. Every letter is its own span in every layer, so they line up. */
+function nfHTML(ch,defs,o={}){const groups=[...new Set(defs.filter(d=>d&&d.t!=='s').map(d=>d.id))],di=o.letters?i=>` data-i="${i}"`:()=>'';
+  let h=ch.map((c,i)=>{const d=defs[i];return`<span class="nc${d?(d.t==='s'?' '+d.id:' nfo'):''}${o.sel&&o.sel.has(i)?' sel':''}"${di(i)}>${escH(c)}</span>`}).join('');
+  for(const id of groups)h+=`<span class="nfl${nfCls(nfById(id))}" aria-hidden="true">${ch.map((c,i)=>`<span class="nc${defs[i]&&defs[i].id===id?'':' nfx'}">${escH(c)}</span>`).join('')}</span>`;
+  return`<span class="nmt nmr${o.dark?' dk':''}${o.letters?' fdl':''}"${o.letters?' id="fLetters"':''}>${h}</span>`}
+/* a name for the page: the "(you)" or "(bot)" after it stays plain */
+function nfNode(text,fo,dark){const w=document.createDocumentFragment(),m=/^(.*?)( \((?:you|bot)\))$/.exec(text),base=m?m[1]:text,ch=Array.from(base),defs=nfDefs(fo,ch.length),t=document.createElement('span');
+  if(defs.some(Boolean)){t.innerHTML=nfHTML(ch,defs,{dark});w.append(t.firstChild)}else{t.className='nmt';t.textContent=base;w.append(t)}
+  if(m){const y=document.createElement('span');y.className='nmy';y.textContent=m[2];w.append(y)}return w}
 let wmSeq=0;
 function markSvg(m,px){const u='wm'+(++wmSeq),L=NB_ART[m.art],fill=f=>f==='G:gold'?`url(#${u}g)`:f==='G:goldD'?`url(#${u}d)`:f;
   let defs='',top='';
@@ -4052,21 +4079,26 @@ function markSvg(m,px){const u='wm'+(++wmSeq),L=NB_ART[m.art],fill=f=>f==='G:gol
 /* the gold crown spot next to a winner's name: their mark if they picked one, the classic crown otherwise */
 function winMark(id,ws){const m=flairOf(id).b;if(!m)return null;const sp=document.createElement('span');sp.className='crown wm';sp.innerHTML=markSvg(m,m.legend?17:15);
   if(ws>1)sp.append(streakBadge(ws));sp.title=(ws>1?ws+' days in a row as the winner':'Yesterday\u2019s winner')+' \u00b7 '+m.name;return sp}
-/* ---- equip and sync ---- */
-const sameFl=(a,b)=>(a&&a.s||null)===(b&&b.s||null)&&(a&&a.b||null)===(b&&b.b||null);
-function flairPush(loud){if(!NET||!FLS.srv)return;const f=FL||{},s=nfById(f.s),m=nbById(f.b),ps=nfHas(s)?s.id:null,pb=nbHas(m)?m.id:null;
-  NET.call('set_flair',{p_style:ps,p_badge:pb}).catch(e=>{if(loud)toastShop((e&&e.message)||'That didn\u2019t save. Try again.')})}
-function flairSet(k,id){FL=Object.assign({s:null,b:null},FL||{});FL[k]=id||null;store.set('dm-flair',FL);flairPush(true);refreshBoards()}
+/* ---- save and sync ---- */
+function flairOut(){if(myName)myIds();const f=FL||{},m=nbById(f.b);let s=f.s;
+  s=typeof s==='string'?(nfHas(nfById(s))?s:null):Array.isArray(s)?fPack(s.map(x=>x&&nfHas(nfById(x))?x:'')):null;return{s,b:nbHas(m)?m.id:null}}
+const sameFl=(a,b)=>JSON.stringify([fNormS(a&&a.s)||null,a&&a.b||null])===JSON.stringify([fNormS(b&&b.s)||null,b&&b.b||null]);
+function flairPush(loud){if(!NET||!FLS.srv)return;const o=flairOut();
+  NET.call('set_flair',{p_style:o.s,p_badge:o.b}).catch(e=>{if(loud)toastShop((e&&e.message)||'That didn\u2019t save. Try again.')})}
+let fPushT=0;function flairPushSoon(){clearTimeout(fPushT);fPushT=setTimeout(()=>{flairPush(true);refreshBoards()},700)}   /* painting letters: one save after you stop */
+function flairSetS(s){FL=Object.assign({s:null,b:null,n:null},FL||{});FL.s=s;FL.n=myName||null;store.set('dm-flair',FL);flairPushSoon()}
+function flairSetB(id){FL=Object.assign({s:null,b:null,n:null},FL||{});FL.b=id||null;store.set('dm-flair',FL);flairPush(true);refreshBoards()}
 /* after get_profile: a server with the migration sends flair and wins. A new device takes the server's pick;
    otherwise this device's pick is sent up (like the marble you race with), so a restore or a second device catches up. */
 function flairProfile(p){if(!p||!('flair' in p))return;FLS.srv=true;if(typeof p.wins==='number')FLS.wins=p.wins;if(typeof p.winrow==='number')FLS.winrow=p.winrow;
-  const sf=p.flair&&typeof p.flair==='object'?{s:nfById(p.flair.s)?p.flair.s:null,b:nbById(p.flair.b)?p.flair.b:null}:{s:null,b:null};
-  if(FL==null){FL=sf;store.set('dm-flair',FL)}else if(!sameFl(FL,sf))flairPush(false);
+  const sf=p.flair&&typeof p.flair==='object'?{s:fNormS(p.flair.s),b:nbById(p.flair.b)?p.flair.b:null}:{s:null,b:null};
+  if(FL==null){FL={s:sf.s,b:sf.b,n:null};store.set('dm-flair',FL)}else if(!sameFl(flairOut(),sf))flairPush(false);
   refreshBoards()}
-/* ---- the tag over a ghost: its name in style, with a winner mark if that racer is the reigning winner ---- */
-function ghostTagFx(txt){if(!ghostWho||!COS)return false;const f=flairOf(ghostWho),mk=ghostWho===champId()?f.b:null;if(!f.s&&!mk)return false;
-  const d=lbDocs.get(ghostWho),nm=d&&typeof d.name==='string'?d.name.trim().slice(0,16):'',i=nm&&f.s?txt.indexOf(nm):-1;
-  GT=i>=0?{pre:txt.slice(0,i),mid:nm,post:txt.slice(i+nm.length),s:f.s,m:mk}:{pre:txt,mid:'',post:'',s:null,m:mk};GT.anim=!!(GT.s&&GT.s.t==='h'&&GT.mid)||!!(mk&&mk.legend);GT.at=0;ghostTagDraw(0);return true}
+/* ---- the tag over a ghost: its name in style, letter by letter, with a winner mark if that racer is the reigning winner ---- */
+function ghostTagFx(txt){if(!ghostWho||!COS)return false;const fo=flairOf(ghostWho),mk=ghostWho===champId()?fo.b:null;
+  const d=lbDocs.get(ghostWho),nm=d&&typeof d.name==='string'?d.name.trim().slice(0,16):'',ch=Array.from(nm),defs=nm?nfDefs(fo,ch.length):[],i=nm&&defs.some(Boolean)?txt.indexOf(nm):-1;
+  if(i<0&&!mk)return false;
+  GT=i>=0?{pre:txt.slice(0,i),ch,defs,post:txt.slice(i+nm.length),m:mk}:{pre:txt,ch:[],defs:[],post:'',m:mk};GT.anim=GT.defs.some(x=>x&&x.t==='h')||!!(mk&&mk.legend);GT.at=0;ghostTagDraw(0);return true}
 let P2D=null;const path2d=d=>{P2D=P2D||new Map();let p=P2D.get(d);if(!p){p=new Path2D(d);P2D.set(d,p)}return p};
 function markDraw(g,m,x,y,sz,t){const L=NB_ART[m.art];g.save();g.translate(x,y);g.scale(sz/24,sz/24);
   for(const [f,d] of L){if(f==='G:gold'){const gr=g.createLinearGradient(2,4,17,22);[[0,'#fff4b8'],[.35,'#ffcf3a'],[.7,'#eaa100'],[1,'#b36c00']].forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr}
@@ -4074,44 +4106,56 @@ function markDraw(g,m,x,y,sz,t){const L=NB_ART[m.art];g.save();g.translate(x,y);
   if(m.legend){const ph=(t*.45)%1.6-.3;if(ph>-.2&&ph<1.2){try{const all=new Path2D();for(const [,d] of L)all.addPath(path2d(d));g.save();g.clip(all);const gx=ph*34-8,gr=g.createLinearGradient(gx-5,0,gx+5,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(-2,-2,28,28);g.restore()}catch(e){}}
     [[3.2,3.4,1.9],[21.4,2.6,1.5],[22.6,14.4,1.25]].forEach(([sx,sy,r],i)=>{g.globalAlpha=.35+.65*Math.abs(Math.sin(t*2.2+i*1.9));g.fillStyle='#ffd23f';g.fill(path2d(star4(sx,sy,r,r*.22)))});g.globalAlpha=1}
   g.restore()}
-function ghostTagDraw(t){const T=GT,g=ghostTagCv.getContext('2d');g.clearRect(0,0,256,64);let fs=30;const MS=30;
-  const meas=()=>{g.font=`800 ${fs}px Nunito,system-ui,sans-serif`;const a=g.measureText(T.pre).width,b=g.measureText(T.mid).width,c=g.measureText(T.post).width,ms=T.m?fs*1.05+6:0;return[a,b,c,ms,a+b+c+ms]};
+/* each style's paint across the WHOLE name, so letters sharing a style flow as one gradient and one sweep */
+function tagPaint(g,s,x,b,fs,t){const st=s.d,n=st.length;if(s.t==='s')return st[0];
+  if(s.t==='g'){const gr=s.ang===180?g.createLinearGradient(0,32-fs*.42,0,32+fs*.42):g.createLinearGradient(x,0,x+b,0);st.forEach((c0,k)=>{const[c,o]=c0.split(' ');gr.addColorStop(o?parseFloat(o)/100:k/(n-1),c)});return gr}
+  const x0=x-((t*.25)%1)*b,gr=g.createLinearGradient(x0,0,x0+4*b,0);for(let k=0;k<=4*n;k++)gr.addColorStop(k/(4*n),st[k%n]);return gr}   /* 4 periods of the colours, shifted by up to one: seamless */
+function ghostTagDraw(t){const T=GT,g=ghostTagCv.getContext('2d'),mid=T.ch.join('');g.clearRect(0,0,256,64);let fs=30;
+  const meas=()=>{g.font=`800 ${fs}px Nunito,system-ui,sans-serif`;const a=g.measureText(T.pre).width,b=g.measureText(mid).width,c=g.measureText(T.post).width,ms=T.m?fs*1.05+6:0;return[a,b,c,ms,a+b+c+ms]};
   let [a,b,c,ms,tot]=meas();if(tot>214){fs=Math.max(17,Math.floor(fs*214/tot));[a,b,c,ms,tot]=meas()}
   const w=Math.min(244,tot+28);g.fillStyle='rgba(10,16,26,.75)';g.beginPath();g.roundRect?g.roundRect(128-w/2,8,w,46,23):g.rect(128-w/2,8,w,46);g.fill();
   let x=128-Math.min(tot,216)/2;g.textAlign='left';g.textBaseline='middle';const sq=tot>216?216/tot:1;g.save();g.translate(x,0);g.scale(sq,1);x=0;
   g.fillStyle='#bff6ff';g.fillText(T.pre,x,32);x+=a;
-  if(T.mid){const s=T.s,st=s.d,n=st.length;if(s.t==='s')g.fillStyle=st[0];
-    else if(s.t==='g'){const gr=s.ang===180?g.createLinearGradient(0,32-fs*.42,0,32+fs*.42):g.createLinearGradient(x,0,x+b,0);st.forEach((c0,k)=>{const[c,o]=c0.split(' ');gr.addColorStop(o?parseFloat(o)/100:k/(n-1),c)});g.fillStyle=gr;if(s.gw){g.shadowColor=s.gw;g.shadowBlur=8}}
-    else{const x0=x-((t*.25)%1)*b,gr=g.createLinearGradient(x0,0,x0+4*b,0);for(let k=0;k<=4*n;k++)gr.addColorStop(k/(4*n),st[k%n]);g.fillStyle=gr}   /* 4 periods of the colours, shifted by up to one: seamless */
-    if(s.t==='h'){g.shadowColor=s.gw;g.shadowBlur=10}g.fillText(T.mid,x,32);g.shadowBlur=0;
-    if(s.t==='h'){const p=((t*.36)%1.7)-.35,gx=x+p*b,gl=g.createLinearGradient(gx-14,0,gx+14,0);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,'rgba(255,255,255,.95)');gl.addColorStop(1,'rgba(255,255,255,0)');g.globalAlpha=.85;g.fillStyle=gl;g.fillText(T.mid,x,32);g.globalAlpha=1}
+  if(mid){const paints=new Map();for(let i=0;i<T.ch.length;){const d=T.defs[i];let j=i+1;while(j<T.ch.length&&T.defs[j]===d)j++;const run=T.ch.slice(i,j).join(''),rx=x+g.measureText(T.ch.slice(0,i).join('')).width;
+      if(!d)g.fillStyle='#bff6ff';else{if(!paints.has(d.id))paints.set(d.id,tagPaint(g,d,x,b,fs,t));g.fillStyle=paints.get(d.id)}
+      if(d&&d.gw&&d.t!=='s'){g.shadowColor=d.gw;g.shadowBlur=d.t==='h'?10:8}g.fillText(run,rx,32);g.shadowBlur=0;
+      if(d&&d.t==='h'){const p=((t*.36)%1.7)-.35,gx=x+p*b,gl=g.createLinearGradient(gx-14,0,gx+14,0);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,'rgba(255,255,255,.95)');gl.addColorStop(1,'rgba(255,255,255,0)');g.globalAlpha=.85;g.fillStyle=gl;g.fillText(run,rx,32);g.globalAlpha=1}
+      i=j}
     x+=b}
   g.fillStyle='#bff6ff';g.fillText(T.post,x,32);x+=c;g.restore();
   if(T.m){const sz=fs*1.05,mx=128-Math.min(tot,216)/2+(x+6)*sq;markDraw(g,T.m,mx,31-sz/2,sz,t)}
   ghostTag.material.map.needsUpdate=true}
 function ghostTagTick(){if(!GT||!GT.anim||!ghost.visible)return;const n=performance.now();if(n-GT.at<80)return;GT.at=n;ghostTagDraw(n/1000)}
-/* ---- shop: Name tab (Style | Winner mark) with a live preview of your name ---- */
-let fSub='s',fPv=null,fArm=null;
+/* ---- shop: Name tab. Style = a name designer (pick letters, paint them with any style you own); Winner mark = the crown's stand-in ---- */
+let fSub='s',fPv=null,fArm=null,fSel=new Set(),fUndo=[],fAct=null,fDrag=null;
 const myNm=()=>myName||'Your name';
-function nfSample(s,dark){return`<span class="nmt${nfCls(s,dark)}">${escH(myNm())}</span>`}
-const escH=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function flairStage(){const f=FL||{},pvS=fSub==='s'&&fPv?nfById(fPv):null,pvM=fSub==='b'&&fPv!=null?NBS.find(m=>m.id===fPv):null;
-  const s=pvS||(nfHas(nfById(f.s))?nfById(f.s):null),m=pvM||(nbHas(nbById(f.b))?nbById(f.b):NBS[0]),bt=bestOf(dayKey),pv=!!(pvS||pvM);
-  const mk=m.id?markSvg(m,m.legend?19:17):`<span class="crown"></span>`;
-  return`<div class="fstage${pv?' pvw':''}" id="shopNow"><span class="pvk">${pv?'Previewing':'Your name'}</span>
-    <div class="fbig">${nfSample(s)}</div>
-    <span class="fcl">On the leaderboard, the day after you win</span>
-    <div class="frow"><b>#1</b><span class="ball xs" style="${thumb(byId(skinId)||byId('silver'),paintColor)}"></span><span class="nm nmf">${nfSample(s)}<span class="crown wm">${mk}</span></span><span class="tm">${fmt(bt!=null?bt:31.204)}</span></div>
-    <div class="fcap"><span>Over your ghost</span><span class="ftag">${nfSample(s,1)}${m.id?markSvg(m,15):''}</span></div></div>`}
-function fCard(it,kind){const isS=kind==='s',cur=FL||{},on=isS?(cur.s||null)===(it?it.id:null)||(!it&&!nfHas(nfById(cur.s))):(it.id?(cur.b===it.id&&nbHas(it)):!nbHas(nbById(cur.b)));
-  const mine=isS?(!it||nfHas(it)):nbHas(it),id=isS?(it?it.id:''):it.id,pv=fPv!=null&&fPv===id&&!mine;
-  let tag;if(mine)tag=`<small>${on?'Equipped':'Tap to use'}</small>`;else if(it.coin)tag=`<span class="price co">${coinTag(it.coin)}</span>`;else tag=`<small>${it.earn.label}<br>${fProg(it.earn)}</small>`;
-  const leg=!isS&&it.legend,pic=isS?`<span class="fnm">${nfSample(it)}</span>`:`<span class="fmk">${it.id?markSvg(it,leg?48:32):'<span class="crown big"></span>'}</span>`;
+/* the letters as they'd look: your pick, plus the style you're previewing on the picked letters (all of them if none are picked) */
+function fDesign(){const ids=myIds();if(fSub==='s'&&fPv){const all=!fSel.size;return ids.map((x,i)=>all||fSel.has(i)?fPv:x)}return ids}
+const fDefsOf=ids=>ids.map(id=>{const d=nfById(id);return d&&(nfHas(d)||id===fPv)?d:null});
+function fNameHTML(o){const ch=fChars(myName);if(!ch.length){const s=FL&&typeof FL.s==='string'?nfById(FL.s):null,pv=fSub==='s'&&fPv?nfById(fPv):null,d=pv||(nfHas(s)?s:null),L=Array.from(myNm());return nfHTML(L,L.map(()=>d),o)}
+  return nfHTML(ch,fDefsOf(fDesign()),o)}
+function flairStage(){const f=FL||{},pvM=fSub==='b'&&fPv!=null?NBS.find(m=>m.id===fPv):null,m=pvM||(nbHas(nbById(f.b))?nbById(f.b):NBS[0]),bt=bestOf(dayKey),pv=fSub==='s'?!!fPv:!!pvM;
+  const mk=m.id?markSvg(m,m.legend?19:17):`<span class="crown"></span>`,n=fChars(myName).length,fs=n?Math.max(18,Math.min(34,Math.floor(300/(n*.7+.6)))):30;
+  const prev=`<div class="fcap"><span>The day after you win</span><span class="ftag">${fNameHTML({dark:1})}${m.id?markSvg(m,15):''}</span></div>
+    <div class="frow"><b>#1</b><span class="ball xs" style="${thumb(byId(skinId)||byId('silver'),paintColor)}"></span><span class="nm nmf">${fNameHTML({})}<span class="crown wm">${mk}</span></span><span class="tm">${fmt(bt!=null?bt:31.204)}</span></div>`;
+  requestAnimationFrame(flairAfter);   /* whoever draws the shop, fit the letters and the sticky offset once they're on the page */
+  if(fSub==='s'){const can=n>0;
+    return`<div class="fstage stk${pv?' pvw':''}" id="shopNow"><div class="fdh"><span class="pvk">${pv?'Previewing':'Design your name'}</span>
+      <span class="fdb"><button class="fbt" data-act="fundo"${fUndo.length?'':' disabled'}>Undo</button><button class="fbt" data-act="freset"${can?'':' disabled'}>Reset</button><button class="fbt dk" data-act="fall"${fAct!=null&&can?'':' disabled'}>Apply to all</button></span></div>
+      <div class="fbig fdz" style="font-size:${fs}px">${can?fNameHTML({letters:1,sel:fSel}):`<span class="nmt fph">${escH(myNm())}</span>`}</div>
+      <p class="fhint">${!can?'Pick a racer name on the menu to style it letter by letter. A style you pick now paints your whole name.':fSel.size?`${fSel.size===1?'1 letter':fSel.size+' letters'} picked. Tap a style below to paint ${fSel.size===1?'it':'them'}.`:'Tap or drag across letters, then tap a style. None picked paints them all.'}</p>${prev}</div>`}
+  return`<div class="fstage stk${pv?' pvw':''}" id="shopNow"><span class="pvk">${pv?'Previewing':'Your name'}</span><div class="fbig">${fNameHTML({})}</div>${prev}</div>`}
+function fCard(it,kind){const isS=kind==='s',cur=FL||{},id=isS?(it?it.id:''):it.id,mine=isS?(!it||nfHas(it)):nbHas(it),pv=fPv!=null&&fPv===id&&!mine;
+  let on,tag;
+  if(isS){const ids=fChars(myName).length?myIds():fIds(cur.s,1),used=ids.filter(x=>x===id&&id).length;on=fAct!=null?fAct===id:false;
+    tag=mine?`<small>${!it?'Tap to clear':used&&used===ids.length?'Whole name':used?(used===1?'On 1 letter':'On '+used+' letters'):'Tap to paint'}</small>`:it.coin?`<span class="price co">${coinTag(it.coin)}</span>`:`<small>${it.earn.label}<br>${fProg(it.earn)}</small>`}
+  else{on=it.id?(cur.b===it.id&&nbHas(it)):!nbHas(nbById(cur.b));tag=mine?`<small>${on?'Equipped':'Tap to use'}</small>`:`<small>${it.earn.label}<br>${fProg(it.earn)}</small>`}
+  const leg=!isS&&it.legend,pic=isS?`<span class="fnm">${nfHTML(['A','a'],[it,it])}</span>`:`<span class="fmk">${it.id?markSvg(it,leg?48:32):'<span class="crown big"></span>'}</span>`;
   return`<button class="skin fc${isS?' fs':' fm'}${leg?' leg':''}${on?' on':''}${pv?' pv':''}${mine?'':' locked'}${!mine&&!it.coin?' earn':''}" data-act="fpv" data-id="${id}">${pic}${leg?'<span class="lgk">Legendary</span>':''}<b>${isS?(it?it.name:'Plain'):it.name}</b>${tag}</button>`}
 function fSection(title,list,kind,note){return list.length?`<h3>${title}</h3>${note?`<p class="fnote">${note}</p>`:''}<div class="skins ${kind==='s'?'fss':'fms'}">${list.map(i=>fCard(i,kind)).join('')}</div>`:''}
 function flairShop(){let h=`<div class="tabs two">${[['s','Style'],['b','Winner mark']].map(([k,n])=>`<button class="tab${fSub===k?' on':''}" data-act="fsub" data-id="${k}">${n}</button>`).join('')}</div>`;
   if(fSub==='s'){const yours=NFS.filter(nfHas),lock=NFS.filter(s=>!nfHas(s));
-    h+=fSection('Yours',[null,...yours],'s');
+    h+=fSection('Your styles',[null,...yours],'s','Buy or unlock a style once, then use it on as many letters as you like.');
     h+=fSection('Holographic',lock.filter(s=>s.t==='h'),'s','Animated shimmer. The top of the range.');
     h+=fSection('Gradients',lock.filter(s=>s.t==='g'&&s.coin),'s');
     h+=fSection('Winners only',lock.filter(s=>s.earn&&s.earn.type==='wins'),'s','Gold always means a winner, so it can\u2019t be bought.');
@@ -4128,29 +4172,56 @@ function flairBar(){if(fPv==null)return'';const it=fSub==='s'?nfById(fPv):NBS.fi
     return`<div class="sbar">${x}<div class="sbt"><b>${it.name}</b><small>${soon?'Opens soon':ok?`${coinTag(c)} · you'll have ${coins-c} left`:`${coinTag(c)} · you need ${c-coins} more`}</small></div>${soon?'':ok?`<button class="btn sm go${arm?' arm':''}" data-act="fbuy" data-id="${it.id}">${arm?'Confirm':'Buy'}</button>`:`<button class="btn sm go" data-act="tab" data-id="c">Get coins</button>`}</div>`}
   const e=it.earn,n=e.type==='wins'?Math.min(1,winsN()/e.n):e.type==='winrow'?Math.min(1,winRow()/e.n):progFrac(e);
   return`<div class="sbar">${x}<div class="sbt"><b>${it.name}</b><small>${e.label} · ${fProg(e)}</small>${n!=null?`<div class="prog"><i style="width:${Math.round(n*100)}%"></i></div>`:''}</div></div>`}
+/* paint the picked letters (all of them if none are picked) with a style you own; '' is plain */
+function fPaint(id){const L=fChars(myName);fAct=id||'';if(!L.length){flairSetS(id||null);return}
+  const ids=myIds(),all=!fSel.size,nx=ids.map((x,i)=>all||fSel.has(i)?(id||''):x);if(nx.join()===ids.join())return;fUndo.push(ids);if(fUndo.length>40)fUndo.shift();flairSetS(fPack(nx))}
 function flairAct(act,id){
   if(act==='fsub'){fSub=id;fPv=null;fArm=null}
   else if(act==='fx'){fPv=null;fArm=null}
+  else if(act==='fundo'){const p=fUndo.pop();if(p)flairSetS(fPack(p))}
+  else if(act==='freset'){const ids=myIds();if(ids.some(Boolean)){fUndo.push(ids);flairSetS(null)}fSel.clear();fPv=null}
+  else if(act==='fall'){if(fAct!=null){fSel.clear();fPaint(fAct)}}
   else if(act==='fpv'){const isS=fSub==='s',it=isS?nfById(id):NBS.find(m=>m.id===id),mine=isS?(!id||nfHas(it)):nbHas(it);
-    if(mine){flairSet(isS?'s':'b',id||null);fPv=null;fArm=null;shopPulse=true}else{fPv=fPv===id?null:id;fArm=null}}
+    if(isS&&mine){fPaint(id);fPv=null;fArm=null}else if(mine){flairSetB(id||null);fPv=null;fArm=null;shopPulse=true}else{fPv=fPv===id?null:id;fArm=null}}
   else if(act==='fbuy'){const it=nfById(id);if(!it||!it.coin||nfHas(it))return;
     if(fArm!==id){fArm=id;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}fArm=null;
     if(coins<it.coin){tab='c';renderShop();return}
+    const got=()=>{fPv=null;fPaint(id);SFX.buy();shopPulse=true};
     if(NET){if(!FLS.srv||FLS.busy)return;FLS.busy=true;NET.buy(id).then(r=>{FLS.busy=false;if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins();
-        track('buy_flair');fPv=null;flairSet('s',id);SFX.buy();shopPulse=true;renderShop()}).catch(e=>{FLS.busy=false;renderShop();toastShop((e&&e.message)||'That didn\u2019t go through. Try again.')});return}
-    addCoins(-it.coin);owned.push(id);store.set('dm-owned',owned);fPv=null;flairSet('s',id);SFX.buy();shopPulse=true}
+        track('buy_flair');got();renderShop()}).catch(e=>{FLS.busy=false;renderShop();toastShop((e&&e.message)||'That didn\u2019t go through. Try again.')});return}
+    addCoins(-it.coin);owned.push(id);store.set('dm-owned',owned);got()}
   renderShop()}
+/* after the shop draws: shrink the designer's letters until the whole name fits */
+function flairAfter(){const st=$('shopBody').querySelector('.stop'),sg=$('shopNow');if(st&&sg&&sg.classList.contains('stk'))sg.style.top=st.offsetHeight+'px';   /* under the new shop's sticky header */
+  const L=$('fLetters');if(!L)return;const box=L.parentNode;let fs=parseFloat(box.style.fontSize)||34;
+  for(let k=0;k<4&&L.scrollWidth>box.clientWidth+1&&fs>14;k++){fs=Math.max(14,Math.floor(fs*box.clientWidth/L.scrollWidth));box.style.fontSize=fs+'px'}}
+/* picking letters: tap one to pick or unpick it, or drag across several */
+function fSelPaint(){const L=$('fLetters');if(!L)return;for(const e of L.querySelectorAll(':scope>.nc[data-i]'))e.classList.toggle('sel',fSel.has(+e.dataset.i));
+  const h=$('shopBody').querySelector('.fhint');if(h)h.textContent=fSel.size?`${fSel.size===1?'1 letter':fSel.size+' letters'} picked. Tap a style below to paint ${fSel.size===1?'it':'them'}.`:'Tap or drag across letters, then tap a style. None picked paints them all.'}
+if(COS){const at=(x,y)=>{const e=document.elementFromPoint(x,y),c=e&&e.closest&&e.closest('#fLetters>.nc[data-i]');return c?+c.dataset.i:null};
+  $('shopBody').addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#fLetters>.nc[data-i]');if(!c)return;e.preventDefault();fDrag={a:+c.dataset.i,b:+c.dataset.i,moved:false,base:new Set(fSel)}});
+  addEventListener('pointermove',e=>{if(!fDrag)return;const i=at(e.clientX,e.clientY);if(i==null||i===fDrag.b)return;fDrag.b=i;fDrag.moved=true;fSel=new Set();for(let k=Math.min(fDrag.a,i);k<=Math.max(fDrag.a,i);k++)fSel.add(k);fSelPaint()});
+  const end=()=>{if(!fDrag)return;if(!fDrag.moved){fSel.has(fDrag.a)?fSel.delete(fDrag.a):fSel.add(fDrag.a)}fDrag=null;if(fPv)renderShop();else fSelPaint()};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 /* the flair look: built from NFS so colours live in one place; only added to the page when COS is on */
 function flairCss(){const g=(st,ang=90)=>`linear-gradient(${ang}deg,${st.join(',')})`,dbl=st=>st.concat(st,[st[0]]);let s='';   /* a stop may carry a position, e.g. '#2b3542 47%' */
-  for(const f of NFS){const c0=f.c[f.c.length>>1].split(' ')[0],d0=f.d[0].split(' ')[0];s+=`.${f.id}{color:${c0}}.${f.id}.dk{color:${d0}}`;if(f.t==='s')continue;
-    if(f.t==='g')s+=`@supports (-webkit-background-clip:text) or (background-clip:text){.${f.id}{background-image:${g(f.c,f.ang)}${f.gw?`;filter:drop-shadow(0 0 2px ${f.gw})`:''}}.${f.id}.dk{background-image:${g(f.d,f.ang)}${f.gw?`;filter:drop-shadow(0 0 4px ${f.gw})`:''}}}`;
+  for(const f of NFS){const c0=f.c[f.c.length>>1].split(' ')[0],d0=f.d[0].split(' ')[0],D=`.dk .${f.id},.${f.id}.dk`;s+=`.${f.id}{color:${c0}}${D}{color:${d0}}`;if(f.t==='s')continue;
+    if(f.t==='g')s+=`@supports (-webkit-background-clip:text) or (background-clip:text){.${f.id}{background-image:${g(f.c,f.ang)}${f.gw?`;filter:drop-shadow(0 0 2px ${f.gw})`:''}}${D}{background-image:${g(f.d,f.ang)}${f.gw?`;filter:drop-shadow(0 0 4px ${f.gw})`:''}}}`;
     else{const band=c=>`linear-gradient(100deg,transparent 0,transparent 41%,${c} 50%,transparent 59%,transparent 100%)`;
-      s+=`@supports (-webkit-background-clip:text) or (background-clip:text){.${f.id}{--gw:${f.gw};background-image:${band(f.gl||'#fff')},${g(dbl(f.c))}}.${f.id}.dk{background-image:${band('rgba(255,255,255,.95)')},${g(dbl(f.d))}}}`}}
+      s+=`@supports (-webkit-background-clip:text) or (background-clip:text){.${f.id}{--gw:${f.gw};background-image:${band(f.gl||'#fff')},${g(dbl(f.c))}}${D}{background-image:${band('rgba(255,255,255,.95)')},${g(dbl(f.d))}}}`}}
   return s+`
 .nmf{display:flex;align-items:center;min-width:0;padding:3px 0}.nmf .nmt{min-width:0}.nmf .crown{flex:none}
 .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nmy{flex:none;white-space:pre;color:var(--soft);font-weight:700}
-@supports (-webkit-background-clip:text) or (background-clip:text){.nfg{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;padding-right:.06em}
-.nfh{background-size:300% 100%,200% 100%;background-repeat:no-repeat,repeat;animation:nfh 4.2s linear infinite;filter:drop-shadow(0 0 2px var(--gw))}.nfh.dk{filter:drop-shadow(0 0 4px var(--gw))}}
+.nmr{position:relative}.nmr .nfo{color:transparent}.nfl{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}.nfl .nfx{visibility:hidden}
+.fstage.stk{position:sticky;top:-18px;z-index:3;box-shadow:0 12px 22px -16px rgba(8,16,36,.45)}@media(min-width:601px){.fstage.stk{top:-24px}}   /* the panel's top padding: stick to its very top edge */
+.fdh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}.fdb{display:flex;gap:4px;flex:none}
+.fbt{min-height:32px;padding:0 10px;border-radius:9px;background:#fff;border:1px solid var(--line);font:800 12.5px Archivo,sans-serif;color:var(--ink)}.fbt.dk{background:var(--ink);border-color:var(--ink);color:#fff}.fbt:disabled{opacity:.4}
+.fdz{justify-content:center;padding:2px 0}.fdl{overflow:visible;text-overflow:clip;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.fdl .nc{display:inline-block;padding:2px .07em;margin:0 1px;border-radius:7px}.fdl>.nc{background:rgba(255,255,255,.7);box-shadow:inset 0 -2px 0 rgba(22,33,58,.1)}
+.fdl>.nc.sel{background:#ffd9cc;box-shadow:inset 0 0 0 2px var(--orange)}.fph{color:var(--soft)}
+.fhint{margin:-2px 0 0;font-size:12.5px;font-weight:700;color:var(--soft);line-height:1.35}
+@supports (-webkit-background-clip:text) or (background-clip:text){.nfg{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important}
+.nfh{background-size:300% 100%,200% 100%;background-repeat:no-repeat,repeat;animation:nfh 4.2s linear infinite;filter:drop-shadow(0 0 2px var(--gw))}.nfh.dk,.dk .nfh{filter:drop-shadow(0 0 4px var(--gw))}}
 @keyframes nfh{0%{background-position:100% 0,0 0}38%{background-position:0 0,38% 0}100%{background-position:0 0,100% 0}}
 .crown.wm::before{display:none}.crown.wm{gap:1px}.wmk{display:block;flex:none;overflow:visible}.wmk.leg{filter:drop-shadow(0 0 2.5px rgba(255,186,30,.8))}
 .wmg{animation:wmg 3.4s cubic-bezier(.4,0,.2,1) infinite}@keyframes wmg{0%{transform:translateX(0)}40%,100%{transform:translateX(36px)}}
@@ -4164,13 +4235,14 @@ function flairCss(){const g=(st,ang=90)=>`linear-gradient(${ang}deg,${st.join(',
 .fcl{font-size:12.5px;font-weight:700;color:var(--soft);margin:2px 0 -3px}
 .fcap{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:var(--soft)}
 .ftag{flex:none;max-width:62%;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:rgba(10,16,26,.82);font:800 13px Archivo,sans-serif;color:#bff6ff}.ftag .nmt{min-width:0}
-.fss{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}.fms{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
-.fc.fs{justify-items:stretch;text-align:left;padding:12px 12px 11px;align-content:start}.fc.fs b{font-size:13px}.fc.fs small,.fc.fs .price{justify-self:start}
-.fnm{display:flex;min-width:0;font:800 19px/1.2 Archivo,sans-serif;color:var(--ink);padding:2px 0 4px;border-bottom:1px solid var(--line);margin-bottom:2px}.fnm .nmt{min-width:0}
+.fss{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.fms{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+.skin.fc.fs,.skin.fc.fm{padding:10px 10px 9px;gap:4px;overflow:visible}.skin.fc.fm{padding:12px 6px 10px;justify-items:center}.skin.fc.fs b,.skin.fc.fm b{margin:0;font-size:13px}
+.skin.fc.fs{justify-items:stretch;text-align:left;align-content:start}.fc.fs small,.fc.fs .price{justify-self:start}
+.fnm{display:flex;min-width:0;font:800 26px/1.15 Archivo,sans-serif;color:var(--ink);padding:0 0 4px;border-bottom:1px solid var(--line);margin-bottom:2px}.fnm .nmt{min-width:0}
 .fmk{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper2)}.fc.locked.earn .fmk svg,.fc.locked.earn .fmk .crown{opacity:.72}.fmk .crown{margin:0}
-.fc.leg{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;column-gap:14px;padding:14px;background:radial-gradient(120% 140% at 0 0,#2c3a66 0,#16213a 60%);border-color:#16213a;color:#fff}
+.skin.fc.leg{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;column-gap:14px;padding:14px;background:radial-gradient(120% 140% at 0 0,#2c3a66 0,#16213a 60%);border-color:#16213a;color:#fff}
 .fc.leg .fmk{grid-row:span 3;width:64px;height:64px;background:radial-gradient(circle,rgba(255,206,60,.28),rgba(255,206,60,0) 70%)}.fc.leg .fmk svg{opacity:1!important}
-.fc.leg b{font-size:15px;color:#fff}.fc.leg small{color:#ffd86b}.fc.leg .lgk{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffc21a}
+.skin.fc.leg b{font-size:15px;color:#fff}.fc.leg small{color:#ffd86b}.fc.leg .lgk{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffc21a}
 .fc.locked.earn .fnm{opacity:.62}
 .fnote{margin:-4px 0 8px;font-size:12.5px;font-weight:600;color:var(--soft)}
 .fwin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff6dc}
@@ -4180,12 +4252,12 @@ function flairCss(){const g=(st,ang=90)=>`linear-gradient(${ang}deg,${st.join(',
 @media(prefers-reduced-motion:reduce){.nfh{animation:none;background-position:100% 0,0 0}.wmg,.wmt path{animation:none}.wmg{transform:translateX(-40px)}}`}
 if(COS){const st=document.createElement('style');st.textContent=flairCss();document.head.append(st)}
 /* the menu's name box links to the Name shop */
-if(COS){const nb=document.querySelector('.namebox');if(nb){const a=document.createElement('button');a.className='lnk fstyle';a.id='bStyle';a.textContent='Style your name \u203a';a.onclick=()=>{tab='n';fSub='s';fPv=null;fArm=null;$('bShop').onclick();track('style_open')};nb.append(a)}}
+if(COS){const nb=document.querySelector('.namebox');if(nb){const a=document.createElement('button');a.className='lnk fstyle';a.id='bStyle';a.textContent='Style your name \u203a';a.onclick=()=>{tab='n';fSub='s';fPv=null;fArm=null;fSel.clear();$('bShop').onclick();track('style_open')};nb.append(a)}}
 /* test hook (COS only): fake leaderboard entries with styles, set your own pick, set your win count, label the ghost */
-if(COS)window.__dmFlair={styles:()=>NFS.map(s=>s.id),marks:()=>NBS.map(m=>m.id),svg:(id,px)=>markSvg(nbById(id)||NBS[0],px),cls:(id,dk)=>'nmt'+nfCls(nfById(id),dk),
-  set:(s,b)=>{FL={s:s||null,b:b||null};store.set('dm-flair',FL);refreshBoards()},wins:n=>{FLS.wins=n;winMemo=null},
+if(COS)window.__dmFlair={tagCanvas:()=>ghostTagCv,rename:v=>saveName(v),styles:()=>NFS.map(s=>s.id),marks:()=>NBS.map(m=>m.id),svg:(id,px)=>markSvg(nbById(id)||NBS[0],px),cls:(id,dk)=>'nmt'+nfCls(nfById(id),dk),
+  set:(s,b)=>{FL={s:fNormS(s),b:b||null,n:myName||null};store.set('dm-flair',FL);refreshBoards()},sel:a=>{fSel=new Set(a);renderShop()},wins:n=>{FLS.wins=n;winMemo=null},
   fake:list=>{const y=yKey();list.forEach(([name,fl,t,ty],i)=>{const id='fake-'+i,days={[dayKey]:{t,n:3,skin:'silver'}};if(ty!=null)days[y]={t:ty,n:2,skin:'silver'};lbDocs.set(id,{name,days,flair:fl||undefined})});lbState='live';refreshBoards()},
-  ghost:(id,txt)=>{ghostWho=id;setGhostTag(txt);return GT&&{pre:GT.pre,mid:GT.mid,post:GT.post,s:GT.s&&GT.s.id,m:GT.m&&GT.m.id}}};
+  ghost:(id,txt)=>{ghostWho=id;setGhostTag(txt);return GT&&{pre:GT.pre,mid:GT.ch.join(''),post:GT.post,s:GT.defs.map(d=>d?d.id:''),m:GT.m&&GT.m.id}}};
 const ghostTagCv=document.createElement('canvas');ghostTagCv.width=256;ghostTagCv.height=64;
 const ghostTag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(ghostTagCv),transparent:true,depthWrite:false,depthTest:false}));ghostTag.scale.set(4,1,1);ghostTag.position.y=2.2;ghost.add(ghostTag);
 function setGhostTag(txt){txt=String(txt);try{const gold=!!ghostWho&&ghostWho===leaderId();ghostRim.material.color.set(gold?0xffc21a:0x7fe8ff);ghostSkin();if(ghost.material===ghostBaseMat){ghost.material.color.set(gold?0xffc21a:0xbff6ff);ghost.material.opacity=gold?.7:.55}if(gold&&!/^\u265b/.test(txt))txt='\u265b '+txt}catch(e){}if(COS){GT=null;try{if(ghostTagFx(txt))return}catch(e){}}const g=ghostTagCv.getContext('2d');g.clearRect(0,0,256,64);g.font='800 30px Nunito,system-ui,sans-serif';const w=Math.min(240,g.measureText(txt).width+28);
@@ -4798,8 +4870,8 @@ async function renderChamp(){const el=$('mChamp'),tok=++champTok;if(!live()||day
   const yb=board(yKey()),tb=board(dayKey),c=yb[0],l=tb[0];if(!c&&!l){el.hidden=true;return}
   const nm=await names([c&&c.id,l&&l.id].filter(Boolean));if(tok!==champTok)return;
   const t=$('mChampT');t.textContent='';
-  if(l){const a=document.createElement('div');if(COS&&!isMe(l.id))a.append('Today’s leader: ',nfNode(nm[l.id],flairOf(l.id).s),' · '+fmt(l.t));else a.textContent=(isMe(l.id)?'You lead today':'Today’s leader: '+nm[l.id])+' · '+fmt(l.t);t.append(a)}
-  if(c){const ws=winStreak(c.id),b=document.createElement('small'),wm=COS?winMark(c.id,ws):null;if(COS)b.append('Yesterday’s winner: ',nfNode(nm[c.id],flairOf(c.id).s),wm||' '+streakBadge(ws),' · '+fmt(c.t)+(ws>1?' · '+ws+' wins in a row':''));else b.textContent='Yesterday’s winner: '+nm[c.id]+' '+streakBadge(ws)+' · '+fmt(c.t)+(ws>1?' · '+ws+' wins in a row':'');t.append(b)}
+  if(l){const a=document.createElement('div');if(COS&&!isMe(l.id))a.append('Today’s leader: ',nfNode(nm[l.id],flairOf(l.id)),' · '+fmt(l.t));else a.textContent=(isMe(l.id)?'You lead today':'Today’s leader: '+nm[l.id])+' · '+fmt(l.t);t.append(a)}
+  if(c){const ws=winStreak(c.id),b=document.createElement('small'),wm=COS?winMark(c.id,ws):null;if(COS)b.append('Yesterday’s winner: ',nfNode(nm[c.id],flairOf(c.id)),wm||' '+streakBadge(ws),' · '+fmt(c.t)+(ws>1?' · '+ws+' wins in a row':''));else b.textContent='Yesterday’s winner: '+nm[c.id]+' '+streakBadge(ws)+' · '+fmt(c.t)+(ws>1?' · '+ws+' wins in a row':'');t.append(b)}
   const btn=$('bLeader');btn.hidden=!(l&&!isMe(l.id)&&db);btn.onclick=()=>{track('race_leader');raceGhost(l.id)};el.hidden=false}
 const bestOf=k=>myBest[k]??store.get('dm-best-'+k,null);
 const MIN_T=0.5,todayKey=()=>keyOf(nyNow());
@@ -4866,7 +4938,7 @@ function nameScore(q,name){const n=fzN(name);if(!q||!n)return -1;if(n===q)return
 function lbRow(e,i,nm,cid){const row=document.createElement('button');row.className='lbr'+(isMe(e.id)?' me':'');row.dataset.gid=e.id;row.title='Race this ghost';
     const rk=document.createElement('b');rk.textContent='#'+(i+1);
     const ball=document.createElement('span');ball.className='ball xs';const it=byId(e.skin)||byId('silver');ball.setAttribute('style',thumb(it,isMe(e.id)?paintColor:'#1e88e5'));
-    const nmEl=document.createElement('span');nmEl.className='nm';if(COS){nmEl.className='nm nmf';nmEl.append(nfNode(nm[e.id],flairOf(e.id).s))}else nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const ws=winStreak(e.id),wm=COS?winMark(e.id,ws):null,cr=wm||document.createElement('span');if(!wm){cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner'}nmEl.append(cr)}
+    const nmEl=document.createElement('span');nmEl.className='nm';if(COS){nmEl.className='nm nmf';nmEl.append(nfNode(nm[e.id],flairOf(e.id)))}else nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const ws=winStreak(e.id),wm=COS?winMark(e.id,ws):null,cr=wm||document.createElement('span');if(!wm){cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner'}nmEl.append(cr)}
     const tm=document.createElement('span');tm.className='tm';tm.textContent=fmt(e.t);
     const gh=document.createElement('span');gh.className='gh';gh.textContent='Race';row.append(rk,ball,nmEl,tm,gh);return row}
 async function fillBoard(el,k,limit){
@@ -5039,8 +5111,8 @@ async function renderClose(){const el=$('fClose'),tok=++closeTok,mine=bestOf(day
   const tgt=ahead.length?ahead[ahead.length-1]:others[0],nm=(await names([tgt.id]))[tgt.id];if(tok!==closeTok)return;
   el.hidden=false;el.className='close'+(ahead.length?'':' lead');el.textContent='';
   const head=document.createElement('div'),sub=document.createElement('small'),gap=document.createElement('b');
-  if(ahead.length){gap.textContent=(mine-tgt.t).toFixed(3)+' s';if(COS)head.append(gap,' behind #'+ahead.length+' ',nfNode(nm,flairOf(tgt.id).s,1));else head.append(gap,' behind #'+ahead.length+' '+nm);sub.textContent=((mine-tgt.t)<.5?'So close. ':'')+(ghostOn?'Their ghost is loaded for your next run.':'Race again to catch them.')}
-  else{gap.textContent=(tgt.t-mine).toFixed(3)+' s';head.append('You lead by ',gap);if(COS)sub.append(nfNode(nm,flairOf(tgt.id).s),' is in 2nd. Defend it.');else sub.textContent=nm+' is in 2nd. Defend it.'}
+  if(ahead.length){gap.textContent=(mine-tgt.t).toFixed(3)+' s';if(COS)head.append(gap,' behind #'+ahead.length+' ',nfNode(nm,flairOf(tgt.id),1));else head.append(gap,' behind #'+ahead.length+' '+nm);sub.textContent=((mine-tgt.t)<.5?'So close. ':'')+(ghostOn?'Their ghost is loaded for your next run.':'Race again to catch them.')}
+  else{gap.textContent=(tgt.t-mine).toFixed(3)+' s';head.append('You lead by ',gap);if(COS)sub.append(nfNode(nm,flairOf(tgt.id)),' is in 2nd. Defend it.');else sub.textContent=nm+' is in 2nd. Defend it.'}
   el.append(head,sub)}
 /* chase: after a run, load the ghost of the player one place above your best, so there's always someone close to beat */
 let chaseKey='';
@@ -5124,7 +5196,7 @@ function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='
 function saveName(given){
   const v=typeof given==='string'?given:cleanName($('nameIn').value),bad=nameProblem(v);
   if(bad){$('nameIn').value=myName;toast(bad,'#ff8a65');return false}
-  myName=v;store.set('dm-name',v);$('nameIn').value=v;
+  if(COS)try{flairRename(myName,v)}catch(e){}myName=v;store.set('dm-name',v);$('nameIn').value=v;
   $('bName').textContent='Saved \u2713';pulse($('bName'),true);$('nameHint').textContent='';setTimeout(()=>$('bName').textContent='Save',1400);
   if(db&&myId)wq=wq.then(async()=>{const ref=db.doc('lb/'+myId),sn=await ref.get(),dd=sn.exists?JSON.parse(JSON.stringify(sn.data())):{};if(!dd.days||typeof dd.days!=='object')dd.days={};if(v)dd.name=v;else delete dd.name;await ref.set(dd)}).catch(()=>{});
   refreshBoards();return true}
@@ -5428,7 +5500,7 @@ function rollMystery(kind){
   const l=ITEMS.filter(s=>s.myst===tier&&s.k===kind);return l[Math.floor(Math.random()*l.length)]}
 function equip(id){const s=byId(id);if(s.k==='t'){trailId=id;store.set('dm-trail',id)}else{skinId=id;store.set('dm-skin',id)}applySkin()}
 $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;let act=b.dataset.act;const id=b.dataset.id;
-  if(COS){if(act==='tab'){fPv=null;fArm=null}if(/^f(sub|pv|x|buy)$/.test(act)){flairAct(act,id);return}}
+  if(COS){if(act==='tab'){fPv=null;fArm=null}if(/^f(sub|pv|x|buy|undo|reset|all)$/.test(act)){flairAct(act,id);return}}
   if(act==='pv'){pvId=pvId===id?null:id;pvArm=null;sheet=null;applySkin(pvId);renderShop();return}
   if(act==='pvx'){pvId=null;pvArm=null;applySkin();renderShop();return}
   if(act==='pvbox'){pvId=null;pvArm=null;applySkin();tab='x';box=id;sheet=null;renderShop();$('shop').scrollTop=0;return}
