@@ -192,9 +192,9 @@ create or replace function public._deal_today() returns jsonb language plpgsql s
 declare cfg jsonb := _econ('deal'); off numeric := coalesce((cfg->>'off')::numeric, 0.3); n int; it record;
 begin
   if not coalesce((cfg->>'on')::boolean, false) or off <= 0 or off >= 1 then return null; end if;
-  select count(*) into n from items where kind in ('m', 't') and cost is not null and cost > 0 and cost < 800 and myst is null and season is null and id not in ('paint', 'pixel') and id <> all(_econ_restored());
+  select count(*) into n from items where (kind in ('m', 't') or (kind = 'f' and id like 'nf-%')) and cost is not null and cost > 0 and cost < 800 and myst is null and season is null and id not in ('paint', 'pixel') and id <> all(_econ_restored());
   if n = 0 then return null; end if;
-  select id, cost into it from items where kind in ('m', 't') and cost is not null and cost > 0 and cost < 800 and myst is null and season is null and id not in ('paint', 'pixel') and id <> all(_econ_restored())
+  select id, cost into it from items where (kind in ('m', 't') or (kind = 'f' and id like 'nf-%')) and cost is not null and cost > 0 and cost < 800 and myst is null and season is null and id not in ('paint', 'pixel') and id <> all(_econ_restored())
     order by _fnv('deal|' || id), id offset (((_shop_dn() % n) + n) % n) limit 1;
   return jsonb_build_object('item', it.id, 'cost', it.cost, 'price', greatest(10, (round(it.cost * (1 - off) / 10.0) * 10)::int));
 end $$;

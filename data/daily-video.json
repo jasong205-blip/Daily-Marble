@@ -1,36 +1,36 @@
 {
-  "date": "2026-12-20",
-  "race_day": "2026-12-19",
+  "date": "2026-12-21",
+  "race_day": "2026-12-20",
   "posted": false,
   "videos": [
     {
       "mode": "recap",
       "title": "Every attempt at once, then the best (with voice)",
-      "caption": "Every attempt on yesterday's Daily Marble track at once, then only the best runs: 10 players, 26 races, one track. ball won with 0:29.973. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.",
+      "caption": "Every attempt on yesterday's Daily Marble track at once, then only the best runs: 6 players, 43 races, one track. haley won with 0:30.337. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.",
       "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
       "format": "recap",
       "race": false,
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-20/recap.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-21/recap.mp4"
     },
     {
       "mode": "chase",
-      "title": "BLUE has never won a Color Cup race. Today? \ud83d\udfe1\ud83d\udfe0\ud83d\udfe3\ud83d\udd35\ud83d\udfe2\ud83d\udd34 Marble Race",
+      "title": "Can anyone stop YELLOW? 2 wins in a row \ud83d\udfe0\ud83d\udfe1\ud83d\udfe2\ud83d\udfe3\ud83d\udd35\ud83d\udd34 Marble Race",
       "caption": "Pick a color before the gate drops \ud83c\udfc1 6 real players' runs from yesterday's Daily Marble track. Comment your color \ud83d\udc47 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
       "pin": "Which color did you pick? \ud83d\udc47 Race today's track free in your browser: dailymarble.net",
       "format": "pick",
       "race": true,
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-20/chase.mp4",
-      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-20/chase-nomusic.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-21/chase.mp4",
+      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-21/chase-nomusic.mp4"
     },
     {
       "mode": "original",
-      "title": "0.21 seconds for first place",
-      "caption": "ball vs hype: 0.21 seconds apart for first place on yesterday's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
+      "title": "0.54 seconds for first place",
+      "caption": "haley vs ball: 0.54 seconds apart for first place on yesterday's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
       "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
       "format": "finish",
       "race": false,
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-20/original.mp4",
-      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-20/original-nomusic.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-21/original.mp4",
+      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-21/original-nomusic.mp4"
     }
   ]
 }

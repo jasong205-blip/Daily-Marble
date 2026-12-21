@@ -12,7 +12,10 @@ Supabase → SQL Editor → New query. Paste all of `migrations-2026-12-21-econo
   - mystery boxes stop giving duplicates until you own a whole rarity, and a Legendary is guaranteed by the 40th open
 - Safe to run twice.
 - You don't need `migrations-2026-12-21-deals.sql` (storefront). Part 1 already contains its two functions. If you ran it already, that's fine: part 1 replaces them. Never run it *after* part 1.
-- `migrations-2026-12-21-flair.sql` (name styles) can go before or after part 1.
+- Then, in the same session, run these three as well (each adds the new items so the server can sell and record them; all safe to run twice):
+  - `migrations-2026-12-21-flair.sql` (name styles and winner marks)
+  - `migrations-2026-12-21-storybook.sql` (12 Storybook marbles)
+  - `migrations-2026-12-21-pinks.sql` (16 pink, purple and dark marbles)
 
 **Check:** `select public.get_shop_today();` shows today's deal, the spotlight and the coin packs.
 
