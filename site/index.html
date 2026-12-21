@@ -892,6 +892,124 @@ html.cos .sheet{border-radius:18px;padding:16px;box-shadow:0 14px 30px -16px rgb
 html.cos .sheet .note{line-height:1.4}
 html.cos #shopBody>.unl{position:sticky;top:120px;z-index:7;margin:8px 0 0;box-shadow:0 8px 20px -10px rgba(8,16,36,.3)}
 @media(prefers-reduced-motion:reduce){html.cos .tbody.enter{animation:none}html.cos .skin[data-r="Legendary"] .sart::after{animation:none;display:none}html.cos .ctab,html.cos .cwal,html.cos .deal,html.cos .mtile,html.cos .pk,html.cos .stg .pvc{transition:none}}
+/* ---- COS start screen (html.cos, ?cos=1): snow-white card, today's sky as its header, holiday colours with restraint ----
+   VOICE the race-day ticket for today's track: the header is painted with the same sky as the 3D scene behind it (it changes
+   with the day's theme), snowy hills and firs along its edge. COLOUR snow white card, ink #16213a, candy red for the one button
+   to press, evergreen / periwinkle / tinsel gold as tints for today's numbers. Phones: the card starts low and the top of the
+   screen stays a window onto the start line (the camera frames the marble there). Only #menu, #intro, #nameGate and #done. */
+html.cos{--c-red:#e3263b;--c-redH:#f43c50;--c-redD:#a5142a;--c-pineL:#e3f4eb;--c-pineT:#0b6a46;--c-periL:#eceeff;--c-periT:#3a48b8;--c-goldL:#fff3d3;--c-goldT:#7a5200;
+  --c-line:#e4e9f2;--c-ice:#f4f7fc;--cb1:#3c5fa8;--cb2:#5f58a8;--cbg:rgba(255,236,210,.3);--cbink:#16213a}
+html.cos #menu,html.cos #intro,html.cos #nameGate,html.cos #done{background:#fff;color:var(--ink)}
+/* the sky header */
+html.cos .cosBand{position:relative;isolation:isolate;overflow:hidden;margin:-24px -26px 14px;padding:20px 26px 44px;border-radius:20px 20px 0 0;color:#fff;
+  background:radial-gradient(110% 120% at 92% -18%,var(--cbg),rgba(255,255,255,0) 58%),linear-gradient(162deg,var(--cb1) 8%,var(--cb2) 96%)}
+html.cos .cbSnow{position:absolute;left:0;right:0;top:-360px;height:calc(100% + 360px);z-index:-1;pointer-events:none;opacity:.6;
+  background-image:radial-gradient(circle at 22% 31%,#fff 0 1.3px,rgba(255,255,255,0) 1.9px),radial-gradient(circle at 71% 64%,#fff 0 1px,rgba(255,255,255,0) 1.6px),radial-gradient(circle at 46% 12%,rgba(255,255,255,.8) 0 1.7px,rgba(255,255,255,0) 2.3px);
+  background-size:90px 90px,120px 120px,180px 180px;animation:cosSnow 26s linear infinite}
+@keyframes cosSnow{to{transform:translateY(360px)}}
+html.cos:not(.cos-snow) .cbSnow,html.cos:not(.cos-snow) .cbCaps{display:none}
+html.cos .cbHills{position:absolute;left:0;bottom:-1px;width:100%;height:46px;display:block;z-index:-1;pointer-events:none}
+html.cos .cbTop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+html.cos .cosBand .mbrand{margin:0;color:#fff;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+html.cos .cosBand .mbrand .mlogo{filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
+html.cos .cbMap{flex:none;padding:5px 11px;border-radius:99px;background:#fff;color:var(--cbink);font-weight:800;font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums;box-shadow:0 3px 10px -2px rgba(0,0,0,.25)}
+html.cos .cbKick{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 6px;font-size:14px;line-height:1.3;font-weight:600;color:#fff}
+html.cos .cbKick .mkick{margin:0;color:#fff;font-weight:800;font-size:14px}
+html.cos .cosBand .hd{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.1),0 8px 22px rgba(0,0,0,.16)}
+html.cos #menu .cosBand .hd{font-size:clamp(46px,7.6vw,60px);line-height:.92;letter-spacing:.01em}
+html.cos .cbTag{color:#fff;margin:12px 0 0;font-size:14px;font-weight:600;line-height:1.45;max-width:36ch}
+/* today's numbers */
+html.cos #menu .cchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:0;border:0}
+html.cos #menu .cchips .c-date,html.cos #menu .cchips .c-map{display:none}
+html.cos #menu .cchips>div{display:flex;flex-direction:column;gap:4px;padding:10px 11px 11px;border-radius:14px;background:var(--tint);min-width:0}
+html.cos #menu .cchips .lab{font-size:12px;line-height:1.2;font-weight:700;color:var(--tc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.cos #menu .cchips b{display:flex;align-items:center;gap:5px;margin:0;font:800 17px/1.15 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-transform:none}
+html.cos .c-time{--tint:var(--c-pineL);--tc:var(--c-pineT)}
+html.cos .c-racers{--tint:var(--c-periL);--tc:var(--c-periT)}
+html.cos #mStreakW{--tint:var(--c-goldL);--tc:var(--c-goldT)}
+html.cos #mStreakW.due .lab{color:#b4261a}
+html.cos .c-time b::before,html.cos .c-racers b::before{content:'';width:15px;height:15px;flex:none;background:var(--tc)}
+html.cos .c-time b::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8.5'/%3E%3Cpath d='M12 8.5V13l3 2M9.5 2.5h5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8.5'/%3E%3Cpath d='M12 8.5V13l3 2M9.5 2.5h5'/%3E%3C/svg%3E") center/contain no-repeat}
+html.cos .c-racers b::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M1.5 20.5c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5z'/%3E%3Ccircle cx='17.5' cy='9' r='3.2'/%3E%3Cpath d='M17.4 13.6c3 .2 4.8 2.4 5.2 5.9h-4.3c-.3-2.3-1.1-4.3-2.6-5.6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M1.5 20.5c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5z'/%3E%3Ccircle cx='17.5' cy='9' r='3.2'/%3E%3Cpath d='M17.4 13.6c3 .2 4.8 2.4 5.2 5.9h-4.3c-.3-2.3-1.1-4.3-2.6-5.6z'/%3E%3C/svg%3E") center/contain no-repeat}
+html.cos #mStreakW b svg{width:16px;height:16px;margin:0}
+html.cos #mStreakW .frz{font-size:.78em}
+/* the one button to press: candy red, a key that goes down when pressed */
+html.cos #menu .btn.go,html.cos #intro .btn.go,html.cos #nameGate .btn.go,html.cos #done .btn.go{min-height:60px;margin-bottom:5px;border:0;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,var(--c-redH),var(--c-red) 58%,#d81f35);color:#fff;font-size:20px;font-weight:900;letter-spacing:.01em;text-shadow:0 1px 0 rgba(110,0,18,.35);
+  box-shadow:0 5px 0 var(--c-redD),0 16px 26px -12px rgba(190,16,40,.7);transition:transform .09s var(--ease-out),box-shadow .09s var(--ease-out),filter .15s ease}
+html.cos #menu .btn.go:hover,html.cos #intro .btn.go:hover,html.cos #nameGate .btn.go:hover,html.cos #done .btn.go:hover{background:linear-gradient(180deg,var(--c-redH),var(--c-red) 58%,#d81f35);filter:brightness(1.06);box-shadow:0 5px 0 var(--c-redD),0 18px 30px -12px rgba(190,16,40,.75)}
+html.cos #menu .btn.go:active,html.cos #intro .btn.go:active,html.cos #nameGate .btn.go:active,html.cos #done .btn.go:active{transform:translateY(4px);filter:brightness(.96);box-shadow:0 1px 0 var(--c-redD),0 6px 12px -8px rgba(190,16,40,.7)}
+html.cos #menu .btn.go:focus-visible,html.cos #intro .btn.go:focus-visible,html.cos #nameGate .btn.go:focus-visible,html.cos #done .btn.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+html.cos #bPlay::after,html.cos #bIntroGo::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:34%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.38),rgba(255,255,255,0));transform:skewX(-18deg) translateX(-120%);animation:cosShine 1.15s .55s var(--ease-out) both;pointer-events:none}
+@keyframes cosShine{to{transform:skewX(-18deg) translateX(520%)}}
+html.cos #menu .stickbar .sbin{background:linear-gradient(rgba(255,255,255,0),#fff 32%)}
+/* shop and leaderboard */
+html.cos #menu .two{gap:10px;margin:10px 0 16px}
+html.cos #menu .two .btn{min-height:52px;border-radius:14px;background:#fff;border:1.5px solid var(--c-line);font-size:15px;font-weight:800;gap:8px;box-shadow:0 2px 0 var(--c-line)}
+html.cos #menu .two .btn:hover{border-color:#cfd7e6;box-shadow:0 2px 0 #cfd7e6,0 6px 14px -8px rgba(16,24,40,.25)}
+html.cos #menu .two .btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--c-line)}
+html.cos #bShop svg{color:var(--c-red)}html.cos #bBoard svg{color:#a87400}
+html.cos #menu .badge{background:#d1246b;color:#fff;box-shadow:0 0 0 2px #fff;font-weight:900}
+/* today's track */
+html.cos .cosCard>.trk{position:relative;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;margin:0 0 12px;padding:12px;border-radius:18px;background:#fff;border:1.5px solid var(--c-line);box-shadow:0 2px 0 var(--c-line);cursor:pointer}
+html.cos .cosCard>.trk:hover{border-color:#cfd7e6}
+html.cos .cosCard>.trk canvas{width:96px;height:96px;border-radius:12px;box-shadow:0 4px 12px -4px rgba(8,16,36,.35)}
+html.cos .cosCard>.trk #trkName{display:none}
+html.cos .cosCard>.trk small{font-size:13px;line-height:1.45}
+html.cos .cosCard>.trk #trkSub{color:var(--ink);font-weight:800;font-size:14px;margin-bottom:2px}
+html.cos .cosCard>.trk .trkx{left:80px;top:18px;background:rgba(255,255,255,.22)}
+html.cos .cosCard>.trk:focus-visible{outline:3px solid var(--c-red);outline-offset:2px}
+html.cos #menu .theme{background:#efe8ff;color:#5626b0;border-radius:99px;padding:3px 10px;margin-top:6px}
+html.cos #menu .themetip{color:var(--soft)}
+html.cos #menu .live{margin:4px 2px 12px}
+html.cos #menu .live i{background:#12a066;box-shadow:0 0 0 4px rgba(18,160,102,.18)}
+html.cos #menu .c-today{background:var(--c-ice);border:1.5px solid var(--c-line);border-radius:18px}
+html.cos #menu .c-today .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.cos #menu .c-today .tiles div+div{border-left:1.5px solid var(--c-line)}
+html.cos #menu .c-today .champ{background:var(--c-goldL);border-bottom:1.5px solid #f3e2b3}
+html.cos #menu .c-today .champ .btn{border-color:#ecd8a3}
+html.cos #menu .namebox{background:var(--c-ice);border:1.5px solid var(--c-line);border-radius:18px}
+html.cos #menu .supT{background:#fff0f5}
+html.cos #menu .foot{border-top-color:var(--c-line)}
+/* first visit and the name gate */
+html.cos #intro .cosBand .mbrand{margin:0 0 16px}
+html.cos #intro .cosBand .ikick{color:#fff;font-weight:700;margin:0 0 8px}
+html.cos #intro .cosBand h1.ih{color:#fff;font-size:clamp(38px,7vw,52px);line-height:.95}
+html.cos #intro .ilead{margin:4px 0 14px}
+html.cos #intro .ihow>div{background:var(--c-ice);border:1.5px solid var(--c-line)}
+html.cos #intro .kc.gas{background:var(--c-red);border-color:var(--c-red)}
+html.cos #intro .gname,html.cos #nameGate .gname{border:1.5px solid #d5dce8;border-radius:14px;min-height:52px}
+html.cos #intro .gname:focus,html.cos #nameGate .gname:focus{outline:3px solid var(--cb1);outline-offset:1px;border-color:transparent}
+/* results */
+html.cos #done .cosBand{padding-bottom:48px}
+html.cos #done .cosBand .lab{color:#fff;font-weight:700;font-size:13px}
+html.cos #done .cosBand .hd{color:#fff;font-size:clamp(40px,7vw,52px)}
+html.cos #done .cosBand .big{color:#fff;margin:4px 0 0;text-shadow:0 2px 0 rgba(0,0,0,.1),0 8px 22px rgba(0,0,0,.18)}
+html.cos #done .stats div{background:var(--c-ice);border:1.5px solid var(--c-line)}
+html.cos #done .medal{background:var(--c-ice)}
+html.cos #done .btn.chal{border:1.5px solid var(--c-line);box-shadow:0 2px 0 var(--c-line)}
+/* top chips: coins in gold */
+html.cos #pCoins{background:linear-gradient(180deg,#ffe48a,#f5b72a);border-color:rgba(255,255,255,.7);color:#3b2600;box-shadow:0 3px 10px -3px rgba(0,0,0,.3)}
+html.cos #pCoins .cn{box-shadow:inset 0 0 0 2px rgba(140,90,0,.6),0 0 0 1.5px rgba(255,255,255,.7)}
+/* phones: the card starts low, the top of the screen is the start line */
+@media(max-width:600px){
+  html.cos .cosBand{margin:-18px -16px 12px;padding:18px 16px 44px;border-radius:24px 24px 0 0}
+  html.cos #menu{top:0;bottom:0;height:100%;max-height:none;padding:0;background:transparent;box-shadow:none;border-radius:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  html.cos #menu::-webkit-scrollbar{display:none}
+  html.cos #menu .cosHero{height:clamp(170px,34vh,320px);pointer-events:none}
+  html.cos #menu .cosCard{position:relative;min-height:calc(100% - clamp(170px,34vh,320px));padding:18px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(16px,env(safe-area-inset-left,0px));
+    background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -14px 36px -14px rgba(8,16,36,.45)}
+  html.cos #menu .cosBand .hd{font-size:clamp(40px,11.6vw,50px)}
+  html.cos #menu .cosCard::before{content:'';position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(255,255,255,.55);z-index:2;pointer-events:none}
+  html.cos.cos-menu .tops{z-index:7}
+  html.cos #done .cosBand .hd{font-size:40px}
+}
+@media(max-width:600px) and (max-height:700px){html.cos #menu .cbTag{display:none}}
+@media(min-width:601px) and (max-height:540px){html.cos .cosBand{padding:14px 24px 34px;margin-bottom:10px}html.cos .cbTop{margin-bottom:8px}html.cos .cbTag{display:none}html.cos #menu .cosBand .hd,html.cos #done .cosBand .hd{font-size:36px}html.cos #intro .cosBand h1.ih{font-size:32px}html.cos .cbHills{height:30px}html.cos #done .cosBand .big{font-size:40px}}
+@media(max-width:400px){html.cos #menu .cchips{gap:6px}html.cos #menu .cchips>div{padding:9px 9px 10px}html.cos #menu .cchips b{font-size:16px;gap:4px}html.cos .c-time b::before,html.cos .c-racers b::before{width:13px;height:13px}html.cos #menu .cchips .lab{font-size:11.5px}}
+@media(min-width:601px){html.cos #menu .cosHero{display:none}html.cos #menu{width:min(452px,calc(100% - 32px))}}
+@media(prefers-reduced-motion:reduce){html.cos .cbSnow,html.cos #bPlay::after,html.cos #bIntroGo::after{animation:none}html.cos #bPlay::after,html.cos #bIntroGo::after{display:none}
+  html.cos #menu .btn.go,html.cos #intro .btn.go,html.cos #nameGate .btn.go,html.cos #done .btn.go{transition:none}}
 </style>
 
 </head>
@@ -1150,9 +1268,10 @@ const LOOK2=(()=>{try{if(window.__DM_LOOK===0)return false;return window.__DM_LO
 const LOOK_PREVIEW=LOOK2&&LOOK_DAY<LOOK_FROM&&window.__DM_LOOK===undefined;
 /* polish pass 11 (clearer air, clean ground, detailed rock): its own start date so a track that is already live never changes look */
 const P11_FROM='2026-12-21',P11=LOOK2&&(window.__DM_LOOK>=3||(window.__DM_LOOK===undefined&&(LOOK_DAY>=P11_FROM||/[?&]look=3/.test(location.search))));
-/* COS: the cosmetics update (new storefront, name styles, new marbles). Off for everyone until the owner approves it; preview with ?cos=1 */
+/* COS: the cosmetics update (new storefront, name styles, new marbles, new start screen). Off for everyone until the owner approves it; preview with ?cos=1 */
 const COS=(()=>{try{return window.__DM_COS===1||/[?&]cos=1/.test(location.search)}catch(e){return false}})();
 if(COS)document.documentElement.classList.add('cos');   /* the new storefront's styles are all scoped under html.cos */
+let cosSky=null;   /* today's sky colours for the COS start screen (cosPaint) */
 /* LOOK2 atmosphere: sky-matched exponential haze plus height fog that pools in valleys, warmed toward the sun (Quilez).
    Replaces three's linear fog for every material; the uniforms are shared, so each day's look just updates the values. */
 const FOGU={uSun:{value:new THREE.Vector3(-.55,.62,-.45).normalize()},uFogSun:{value:new THREE.Color('#ffe2b8')},uFogP:{value:new THREE.Vector4(1/1400,.02,.05,0)},
@@ -4449,11 +4568,25 @@ function flyCam(){const u=clamp(FLY,0,1),i=Math.min(NS-2,Math.floor(u*(NS-1))),j
   const hx=PX[j]-PX[k],hz=PZ[j]-PZ[k],L=Math.hypot(hx,hz)||1;
   cam.position.set(PX[i]-hx/L*34,Math.max(RH[i],H(PX[i]-hx/L*34,PZ[i]-hz/L*34))+44,PZ[i]-hz/L*34);
   camLook.set(PX[j],RH[j],PZ[j]);cam.lookAt(camLook);if(Math.abs(cam.fov-60)>.1){cam.fov=60;cam.updateProjectionMatrix()}}
+/* COS start screen on phones: the menu card sits low and the top of the screen is a window onto the start line, so the camera
+   frames the marble from 24 m back under the start gantry and a view offset centres it in that window; the near plane moves out
+   to just behind the marble so a roadside fir between camera and marble can't block the view. Menu only: offset and near plane
+   are reset on every frame before anything else, so the race camera never sees them. */
+let cosVO=false,cosTopC=0,cosHeroH=0;const _cv=new THREE.Vector3(),cosNear0=cam.near;addEventListener('resize',()=>{cosTopC=0;cosHeroH=0});function cosTop(){const b=$('tops').getBoundingClientRect().bottom;if(b>0)cosTopC=b+6;return b>0?b+6:60}
+function cosMenuCam(dt){const mn=$('menu');if(!COS||state!=='menu'||!mn||innerWidth>600||cam.aspect>=.8)return false;
+  if(!cosHeroH){const hero=mn.querySelector('.cosHero');if(hero)cosHeroH=hero.offsetHeight}if(!cosHeroH)return false;orbit+=dt*.25;   /* the same framing under the other menu panels (no jump), from the last known window */
+  const P=[24,4.2,30,3.6,.8],fx=Math.sin(yaw),fz=Math.cos(yaw),lx=Math.cos(yaw),lz=-Math.sin(yaw),sd=Math.sin(orbit)*.5,back=P[0],cx=pos.x-fx*back+lx*sd,cz=pos.z-fz*back+lz*sd;
+  cam.position.set(cx,Math.max(pos.y+P[1],H(cx,cz)+1.7),cz);cam.lookAt(pos.x+fx*P[2],pos.y+P[3],pos.z+fz*P[2]);
+  const W=innerWidth,Hh=innerHeight,top=cosTopC||cosTop(),bot=cosHeroH,wantY=top+(bot-top)*P[4];
+  cam.updateMatrixWorld();_cv.copy(pos).project(cam);const sx=(_cv.x+1)/2*W,sy=(1-_cv.y)/2*Hh;
+  cam.near=back-7;cam.setViewOffset(W,Hh,clamp(sx-W/2,-W*.3,W*.3),clamp(sy-wantY,-Hh*.1,Hh*.5),W,Hh);cosVO=true;return true}
 function updateCam(dt){
+  if(cosVO){cam.near=cosNear0;cam.clearViewOffset();cosVO=false}
   if(FLY!=null){flyCam();return}
   if(CAMOV){cam.position.set(...CAMOV[0]);cam.lookAt(...CAMOV[1]);return}
   if(BC&&BC.demo){demoCam(dt);return}
   if(BC){bcCam(dt);return}
+  if(cosMenuCam(dt))return;
   if(state==='menu'){orbit+=dt*.25;const tall=cam.aspect<.8,fx=Math.sin(yaw),fz=Math.cos(yaw),lx=Math.cos(yaw),lz=-Math.sin(yaw),sw=Math.sin(orbit)*1.5;
     const back=tall?8:9,side=tall?0:-2.5+sw,cx=pos.x-fx*back+lx*side,cz=pos.z-fz*back+lz*side;
     cam.position.set(cx,Math.max(pos.y+(tall?5:3.2),H(cx,cz)+2),cz);
@@ -5179,21 +5312,69 @@ function finish(){
 
 /* ---------- UI ---------- */
 const PANELS=['intro','nameGate','menu','done','shop','board','past','how','settings','pixel','sup'];
-function show(id){if(id!=='intro')demoStop();PANELS.forEach(k=>$(k).hidden=k!==id);$('tops').hidden=!id;document.body.classList.toggle('focus',id==='nameGate');
+function show(id){if(id!=='intro')demoStop();PANELS.forEach(k=>$(k).hidden=k!==id);if(COS){document.documentElement.classList.toggle('cos-menu',id==='menu');if(!cosSky&&biome)cosPaint()}$('tops').hidden=!id;document.body.classList.toggle('focus',id==='nameGate');
   if(id!=='shop'&&pvId){pvId=null;pvArm=null;applySkin()}if(id!=='menu')$('mStick').classList.remove('on')}
 /* pulse to confirm: restart a short animation on an element */
 function pulse(el,green){if(!el)return;el.classList.remove('pulse','g');void el.offsetWidth;el.classList.add('pulse');if(green)el.classList.add('g');clearTimeout(el._pz);el._pz=setTimeout(()=>el.classList.remove('pulse','g'),700)}
 /* sticky Race now: shows once the big button has scrolled away, hides again at the very bottom */
 {const vis={play:true},upd=()=>{const on=!$('menu').hidden&&!vis.play;$('mStick').classList.toggle('on',on);if(on)$('bPlay2').textContent=$('bPlay').textContent};
-  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)vis.play=e.isIntersecting;upd()},{root:$('menu'),threshold:0});io.observe($('bPlay'))}
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)vis.play=e.isIntersecting;upd()},{root:$('menu'),threshold:0,rootMargin:COS&&innerWidth<=600?'-72px 0px 0px 0px':'0px'});io.observe($('bPlay'))}
   $('bPlay2').onclick=()=>$('bPlay').click()}
 function tickCountdown(){
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){loadDay();return}
   if(dayOff!==0){$('mCount').textContent='Practice';{const f=$('fNext');if(f)f.textContent=''}return}
   const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000),left=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m';$('mCount').textContent=left;{const f=$('fNext');if(f)f.textContent=dayKey===todayKey()?'New track in '+left+'. Same track for everyone.':''}}
 setInterval(tickCountdown,30000);
-function drawThumb(){const c=$('thumb').getContext('2d'),W=c.canvas.width;c.fillStyle='#16213a';c.fillRect(0,0,W,W);if(miniBase)c.drawImage(miniBase,0,0,W,W)}
-function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
+function drawThumb(){const c=$('thumb').getContext('2d'),W=c.canvas.width;c.fillStyle='#16213a';c.fillRect(0,0,W,W);
+  if(COS&&cosSky){const g=c.createLinearGradient(0,0,W*.4,W);g.addColorStop(0,cosSky.t1);g.addColorStop(1,cosSky.t2);c.fillStyle=g;c.fillRect(0,0,W,W)}
+  if(miniBase)c.drawImage(miniBase,0,0,W,W)}
+/* ---------- COS start screen: today's sky on the card ----------
+   The card's header is painted with today's real sky (the same colours as the 3D scene behind it), toned so white text on it
+   always passes AA, with snowy hills and firs along its lower edge. Phones: the card starts low, the top of the screen is a
+   window onto the start line. Built once by moving the existing elements (ids and handlers unchanged) into new wrappers. */
+const cosRGB=h=>{h=String(h||'#3c74bd').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
+const cosLum=c=>{const f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const cosOnWhite=c=>1.05/(cosLum(c)+.05),cosMix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),cosCss=(c,a)=>(a==null?'rgb(':'rgba(')+c.map(v=>Math.round(clamp(v,0,255))).join(',')+(a==null?')':','+a+')');
+function cosHsl(c){const r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=(mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4)/6}return[h,s,l]}
+function cosFromHsl(h,s,l){const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]}
+/* the colour's hue, at least sMin saturated, only as light as still gives white text the contrast t */
+function cosTone(c,sMin,t){let[h,s,l]=cosHsl(c);s=Math.max(s,sMin);l=Math.min(l,.62);let o=cosFromHsl(h,s,l);for(let i=0;i<80&&cosOnWhite(o)<t;i++){l-=.01;o=cosFromHsl(h,s,l)}return o}
+function cosSkyOf(b){const top=cosRGB(b.top),sky=cosRGB(b.sky),sun=cosRGB(b.sunC||'#ffffff'),a=cosTone(top,.42,5.6),z=cosTone(cosMix(top,sky,.6),.46,4.8);
+  return{b1:cosCss(a),b2:cosCss(z),glow:cosCss(sun,.34),t1:cosCss(cosTone(top,.4,8)),t2:cosCss(cosTone(cosMix(top,sky,.5),.42,6.5)),ink:cosCss(cosTone(top,.5,9))}}
+const COS_HILLS='<svg class="cbHills" viewBox="0 0 480 46" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 46V30c38-10 70-13 104-6 30 6 52 3 80-6 36-12 70-13 104-2 26 8 48 9 76 1 40-12 78-12 116 1v28z" fill="#fff" opacity=".42"/>'
+  +'<g fill="#1f6a4c"><path d="M58 30l-9 0 3-4h-2l4-5h-2l6-8 6 8h-2l4 5h-2l3 4z"/><path d="M74 32l-7 0 2-3h-1.5l3-4h-1.5l5-6 5 6h-1.5l3 4h-1.5l2 3z"/><path d="M402 30l-9 0 3-4h-2l4-5h-2l6-8 6 8h-2l4 5h-2l3 4z"/><path d="M420 33l-7 0 2-3h-1.5l3-4h-1.5l5-6 5 6h-1.5l3 4h-1.5l2 3z"/><path d="M386 34l-6 0 2-3h-1l2.5-3.5h-1l4-5 4 5h-1l2.5 3.5h-1l2 3z"/></g>'
+  +'<g class="cbCaps" fill="#fff"><path d="M53 17l5-4.6 5 4.6-2.2-.8-2.8 1.4-2.8-1.4z"/><path d="M397 17l5-4.6 5 4.6-2.2-.8-2.8 1.4-2.8-1.4z"/><path d="M415 23l4-3.8 4 3.8-1.8-.7-2.2 1.1-2.2-1.1z"/></g>'
+  +'<path d="M0 46V38c48-9 96-11 150-4 44 6 86 6 130-1 50-8 104-8 150 0 18 3 34 5 50 5v8z" fill="#fff"/></svg>';
+const COS_SNOW='<span class="cbSnow" aria-hidden="true"></span>';
+const COS_IC={gift:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9c-1.2-3.4-5.6-4.6-6-2.2-.3 1.9 3.2 2.2 6 2.2zM12 9c1.2-3.4 5.6-4.6 6-2.2.3 1.9-3.2 2.2-6 2.2z"/></svg>',
+  cup:'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.6M17 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 14v3.5M8.5 20.5h7l-.8-3h-5.4z"/></svg>'};
+const COS_LOGO='<svg class="mlogo" viewBox="0 0 32 32" aria-hidden="true"><defs><radialGradient id="lgO2" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffb08f"/><stop offset=".45" stop-color="#ff5a36"/><stop offset="1" stop-color="#a8260d"/></radialGradient></defs><circle cx="16" cy="16" r="14" fill="url(#lgO2)"/><path d="M3.6 20.6 28.6 9.4l1.2 4.2-25 11.2z" fill="#fbf9f5"/><path d="M5.6 19.7l2.2-1 .8 2.2-2.2 1zm4.4-2l2.2-1 .8 2.2-2.2 1zm4.4-2l2.2-1 .8 2.2-2.2 1zm4.4-2l2.2-1 .8 2.2-2.2 1zm4.4-2l2.2-1 .8 2.2-2.2 1zM7.8 22.1l2.2-1 .8 2.2-2.2 1zm4.4-2l2.2-1 .8 2.2-2.2 1zm4.4-2l2.2-1 .8 2.2-2.2 1zm4.4-2l2.2-1 .8 2.2-2.2 1zm4.4-2l2.2-1 .8 2.2-2.2 1z" fill="#16213a"/><ellipse cx="11" cy="9.5" rx="4.2" ry="2.4" fill="#fff" opacity=".55" transform="rotate(-30 11 9.5)"/></svg>';
+function cosBand(id,kids){const b=document.createElement('div');b.className='cosBand';if(id)b.id=id;b.innerHTML=COS_SNOW;for(const k of kids)if(k)b.append(k);b.insertAdjacentHTML('beforeend',COS_HILLS);return b}
+function cosMenuInit(){const m=$('menu');if(!COS||!m||m.querySelector('.cosCard'))return;
+  const card=document.createElement('div'),hero=document.createElement('div');card.className='cosCard';hero.className='cosHero';hero.setAttribute('aria-hidden','true');
+  while(m.firstChild)card.append(m.firstChild);m.append(hero,card);
+  const top=document.createElement('div');top.className='cbTop';const mp=document.createElement('span');mp.className='cbMap';mp.id='cMap';top.append(card.querySelector('.mbrand'),mp);
+  const kick=document.createElement('div');kick.className='cbKick';const dt=document.createElement('span');dt.id='cDate';kick.append($('mKick'),dt);
+  const tag=$('mTag');tag.classList.add('cbTag');
+  card.prepend(cosBand('cosBand',[top,kick,$('hTitle'),tag]));
+  /* today's numbers as coloured chips, straight under the header: new-map countdown, racers today, streak */
+  const meta=card.querySelector('.meta');meta.classList.add('cchips');card.insertBefore(meta,$('bPlay'));
+  $('mDate').parentElement.classList.add('c-date');$('mNo').parentElement.classList.add('c-map');
+  $('mCount').parentElement.classList.add('cc','c-time');$('mStreakW').classList.add('cc','c-streak');
+  const rac=$('sRacers').parentElement;rac.classList.add('cc','c-racers');rac.prepend($('sRacersL'));$('sRacersL').classList.add('lab');meta.insertBefore(rac,$('mStreakW'));
+  card.querySelector('.today').classList.add('c-today');
+  $('bShop').insertAdjacentHTML('afterbegin',COS_IC.gift);$('bBoard').insertAdjacentHTML('afterbegin',COS_IC.cup);
+  /* first visit: the same sky header on the intro card */
+  const it=$('intro');if(it&&!it.querySelector('.cosBand')){const br=$('introBrand');br.insertAdjacentHTML('afterbegin',COS_LOGO);br.classList.add('cbBrand');
+    it.prepend(cosBand('cosIBand',[br,$('introKick'),$('introH')]))}
+  /* results: map line, title and time on the sky */
+  const dn=$('done');if(dn&&!dn.querySelector('.cosBand'))dn.prepend(cosBand('cosDBand',[$('fDay'),$('fTitle'),$('fTime')]))}
+function cosPaint(){if(!COS)return;cosSky=cosSkyOf(biome||{});document.documentElement.classList.toggle('cos-snow',!!(biome&&biome.winter));for(const el of [document.documentElement]){el.style.setProperty('--cb1',cosSky.b1);el.style.setProperty('--cb2',cosSky.b2);el.style.setProperty('--cbg',cosSky.glow);el.style.setProperty('--cbink',cosSky.ink)}}
+function cosMenuFill(){if(!COS)return;cosMenuInit();cosPaint();const d=dayDate();
+  $('cMap').textContent='Map '+String($('mNo').textContent).replace('#','');$('cDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}
+if(COS)cosMenuInit();
+function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;if(COS)cosPaint();
   $('hTitle').textContent=biome.name;$('mKick').textContent=today?'Today\u2019s track':'Past race';
   $('mDate').textContent=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
   $('mNo').textContent='#'+mapNo(d);$('mCountL').textContent=today?'New map in':'Mode';tickCountdown();
@@ -5206,7 +5387,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;
   if(document.activeElement!==$('nameIn'))$('nameIn').value=myName;
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
   $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('tiltSRow').hidden=$('tiltRow').hidden||!tiltOn;$('tiltS').value=tiltS;$('tiltSV').textContent=TILT_N[tiltS-1];$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
-  refreshBoards()}
+  refreshBoards();if(COS)cosMenuFill()}
 function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(given){
   const v=typeof given==='string'?given:cleanName($('nameIn').value),bad=nameProblem(v);
