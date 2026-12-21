@@ -142,7 +142,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     CROWN = spells.slice(-5);
     await ATT.fetchPaths(CROWN.map(a => a.id));
     CROWN = CROWN.filter(a => Array.isArray(a.d) && a.d.length >= 30);
-    if (CROWN.length < 2) { console.log('crown: first place never changed hands; making the photo finish instead'); CROWN = null; FORMAT = 'finish' }
+    if (CROWN.length < 2) { console.log('crown: first place never changed hands; making the photo finish instead'); CROWN = null; FORMAT = 'finish'; if (G.length < 2) skip('not enough runs') }
   }
 
   /* ---------- the game, headless, on a virtual clock ---------- */
@@ -432,7 +432,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       if (o.finishSide && slow && !o._fs) { o._fs = true; await setView(r[0], o.finCam || FINV) }
       if (o.steady === false && T >= slowA - 1.2 && !called) { called = true; await setView(o.follow != null ? o.follow : lead, o.finishView || FINV); if (o.onFinal) await o.onFinal() }
       if (cap && sec - capAt / FPS > (o.capHold || 2.2) && !o.keepCap) hush();
-      if (o.onTick) await o.onTick({ T, sec, r, slow, slowA });
+      if (o.onTick) await o.onTick({ T, sec, r, slow, slowA, lead: lastLead });
       const st2 = await frame(slow ? speed / FPS / 3 * (o.slowMul || 1) : speed / FPS, { st: o.rows === 0 ? null : st, clk: clockAt(T), cue, line: false });
       if (st2 === false) return false;
       T = st2.t;
@@ -478,7 +478,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     snd.cueNext = 'go';
     if (CALL) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`, `And we're racing!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
     const [A, B] = PW, close = B && B.t - A.t < 0.6;
-    let stretch = false, chatter = 0;
+    let stretch = false, chatter = 0; const saidAlready = new Set();
     const ro = { cam: PACKCAM, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
       say(`*${A.cname} wins`, { big: true, col: A.paint, sub: storyEnd(STORY, A.cname, CUP && CUP.wins) + ` · by ${list.gap}s` }); flash = 0.3; snd.cueNext = 'win';
       if (CALL) { const w = cap1(A.cname), by = margin(+list.gap), n = ((CUP && CUP.wins && CUP.wins[A.cname]) || 0) + 1;
@@ -490,10 +490,12 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
         ro.after = Math.max(1.6, left() + 0.2) } }, after: 1.6 };
     if (CALL) Object.assign(ro, {
       onLead: async (lead) => { const c = cap1(racers[lead].cname); if (speak(pickOne([`${c} takes the lead!`, `${c} goes to the front!`, `Here comes ${c}!`, `And it's ${c} now!`, `${c} hits the front!`]))) snd.x = 'crowd' },
-      onTick: async ({ T, sec, r, slowA }) => {
+      onTick: async ({ T, sec, r, slowA, lead }) => {
         if (!stretch && T > slowA - 2.4) { stretch = true; speak(close ? pickOne([`It's going to be close!`, `Nothing in it as they come to the line!`]) : pickOne([`${cap1(racers[r[0]].cname)} can see the line!`, `Into the final stretch!`]), ); return }
-        if (!stretch && T > 3 && sec > voUntil + 2.2 && chatter < 3 && r.length > 1) { chatter++; const a = cap1(racers[r[0]].cname), b2 = cap1(racers[r[1]].cname);
-          speak(pickOne([`${a} out in front, ${b2} chasing.`, `${b2} right on ${a}'s tail.`, `${a} still leads.`, `${b2} is closing in!`])) } } });
+        /* chatter about the leader the race has settled on (not a split-second flicker), never the same line twice */
+        if (!stretch && T > 3 && sec > voUntil + 2.2 && chatter < 3 && r.length > 1 && lead >= 0) { const L1 = lead, L2 = r.find(k => k !== L1), a = cap1(racers[L1].cname), b2 = cap1(racers[L2].cname);
+          const opts = [`${a} out in front, ${b2} chasing.`, `${b2} right on ${a}'s tail.`, `${a} still leads.`, `${b2} is closing in!`].filter(x => !saidAlready.has(x));
+          if (opts.length) { const t = pickOne(opts); if (speak(t)) { saidAlready.add(t); chatter++ } } } } });
     const ok = await race(ro);
     result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(g => g.name), story: STORY.kind };
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
@@ -634,9 +636,9 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       const ins = vo.flatMap(e => ['-i', e[0].file]), vp = vo.map((e, i) => { const ms = Math.round(e[1] * 1000), tr = e[2] != null ? `atrim=0:${e[2].toFixed(2)},afade=t=out:st=${Math.max(0, e[2] - 0.08).toFixed(2)}:d=0.08,` : '';
         return `[${i + 3}:a]aresample=44100,${tr}volume=1.55,adelay=${ms}|${ms}[v${i}]` }).join(';'), vl = vo.map((e, i) => `[v${i}]`).join('');
       const mg = { call: 0.32, glowup: 0.42, crown: 0.3 }[FORMAT] || 0.35;
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, ...ins, '-filter_complex', `[1:a]volume=0.85[s];[2:a]volume=${(real ? mg * 1.4 : mg).toFixed(2)}[m];${vp};[s][m]${vl}amix=inputs=${vo.length + 2}:normalize=0:duration=first,alimiter=limit=0.93,${fade}[a]`,
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, ...ins, '-filter_complex', `[1:a]volume=0.85[s];[2:a]volume=${(real ? mg * 1.4 : mg).toFixed(2)}[m];${vp};[s][m]${vl}amix=inputs=${vo.length + 2}:normalize=0:duration=first,alimiter=limit=0.89,${fade}[a]`,
         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '.mp4')]);
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, ...ins, '-filter_complex', `[1:a]volume=0.85[s];${vp};[s]${vl}amix=inputs=${vo.length + 1}:normalize=0:duration=first,alimiter=limit=0.93,${fade}[a]`,
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, ...ins, '-filter_complex', `[1:a]volume=0.85[s];${vp};[s]${vl}amix=inputs=${vo.length + 1}:normalize=0:duration=first,alimiter=limit=0.89,${fade}[a]`,
         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '-nomusic.mp4')]);
     }
     fs.unlinkSync(tmp);
