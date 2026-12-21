@@ -827,6 +827,8 @@ const LOOK2=(()=>{try{if(window.__DM_LOOK===0)return false;return window.__DM_LO
 const LOOK_PREVIEW=LOOK2&&LOOK_DAY<LOOK_FROM&&window.__DM_LOOK===undefined;
 /* polish pass 11 (clearer air, clean ground, detailed rock): its own start date so a track that is already live never changes look */
 const P11_FROM='2026-12-21',P11=LOOK2&&(window.__DM_LOOK>=3||(window.__DM_LOOK===undefined&&(LOOK_DAY>=P11_FROM||/[?&]look=3/.test(location.search))));
+/* COS: the cosmetics update (name styles, winner marks), off until approved. Preview with ?cos=1 (or window.__DM_COS=1). */
+const COS=(()=>{try{return window.__DM_COS===1||/[?&]cos=1/.test(location.search)}catch(e){return false}})();
 /* LOOK2 atmosphere: sky-matched exponential haze plus height fog that pools in valleys, warmed toward the sun (Quilez).
    Replaces three's linear fog for every material; the uniforms are shared, so each day's look just updates the values. */
 const FOGU={uSun:{value:new THREE.Vector3(-.55,.62,-.45).normalize()},uFogSun:{value:new THREE.Color('#ffe2b8')},uFogP:{value:new THREE.Vector4(1/1400,.02,.05,0)},
@@ -3626,9 +3628,258 @@ const ghostBaseMat=ghost.material,ghostRim=new THREE.Mesh(new THREE.SphereGeomet
 function ghostSkin(){let sk=null;try{if(ghostWho){const e=board(dayKey).find(x=>x.id===ghostWho);sk=e&&e.skin||'silver'}}catch(e){}
   if(sk===ghostSkinId)return;ghostSkinId=sk;if(!sk){ghost.material=ghostBaseMat;return}
   try{const m=matFor(sk).clone();m.transparent=true;m.opacity=.62;m.depthWrite=false;ghost.material=m}catch(e){ghost.material=ghostBaseMat;ghostSkinId=null}}
+/* ---------- COS: name styles and winner marks (off until approved; preview with ?cos=1) ----------
+   Name styles colour your racer name wherever it shows: leaderboard, menu, finish screen and the tag over your ghost.
+   Solid colours are earned with hard challenges and Winner's Gold by winning a day (gold always means a winner);
+   gradients and Chrome cost coins, and the animated holographic ones are the top coin tier.
+   Winner marks take the gold crown's place next to the reigning winner's name (the crown shows for yesterday's 1st
+   place, all of today): any winner picks from 3 basic ones, rarer ones unlock at 3 and 5 total wins, and a jewelled,
+   animated Royal Crown at 10. Marks are earned by winning, never sold. A win counts on days with at least 5 finishers.
+   Bought styles join the same owned list as marbles. The picked style and mark are stored on the server
+   (profiles.flair, supabase/migrations-2026-12-21-flair.sql) so everyone sees them; before that migration they
+   show on this device only, and nothing calls the server for them. */
+const NFS=[   /* t: s solid · g gradient (static) · h holographic (animated). c: colours on light paper (each 4.5:1 or better), d: on dark glass */
+  {id:'nf-rose',name:'Rose',t:'s',c:['#c2185b'],d:['#ff8ab8'],earn:{type:'streak',n:25,label:'Keep a 25-day streak'}},
+  {id:'nf-lilac',name:'Lilac',t:'s',c:['#6f42c1'],d:['#c4a8ff'],earn:{type:'days',n:50,label:'Race on 50 different days'}},
+  {id:'nf-sky',name:'Sky',t:'s',c:['#1565c0'],d:['#8cc4ff'],earn:{type:'clean',n:125,label:'Finish 125 races without touching grass'}},
+  {id:'nf-sunshine',name:'Sunshine',t:'s',c:['#8d5200'],d:['#ffd166'],earn:{type:'pbs',n:150,label:'Beat your own best 150 times'}},
+  {id:'nf-coral',name:'Coral',t:'s',c:['#bf360c'],d:['#ff9e7a'],earn:{type:'ghosts',n:40,label:'Beat a ghost you were chasing 40 times'}},
+  {id:'nf-violet',name:'Violet',t:'s',c:['#6a1b9a'],d:['#d59cff'],earn:{type:'secrets',n:30,label:'Use secret launch pads 30 times'}},
+  {id:'nf-gold',name:'Winner\u2019s Gold',t:'g',ang:180,c:['#a07400','#7a5200 47%','#573a00 53%','#8a6200'],d:['#fff4c4','#ffd23f 47%','#e0a000 53%','#ffe27a'],gw:'rgba(240,175,20,.55)',earn:{type:'wins',n:1,label:'Win a day'}},   /* gold means a winner: never sold */
+  {id:'nf-sunset',name:'Sunset',t:'g',coin:300,c:['#c2460a','#cf2d57','#a52a86'],d:['#ffa25e','#ff7a9a','#e98cff']},
+  {id:'nf-candy',name:'Cotton Candy',t:'g',coin:300,c:['#cf2a7a','#8f45d0','#2a6fd0'],d:['#ff9ccb','#d4b4ff','#8fd0ff']},
+  {id:'nf-ocean',name:'Ocean',t:'g',coin:300,c:['#08756b','#0f6aa8','#1f4fc8'],d:['#5fe6d2','#6fd0ff','#8db6ff']},
+  {id:'nf-ember',name:'Ember',t:'g',coin:300,c:['#bd1c1c','#b8410a','#935700'],d:['#ff6b5b','#ff9a4d','#ffd04d']},
+  {id:'nf-chrome',name:'Chrome',t:'g',ang:180,coin:300,c:['#6b788b','#2b3542 47%','#0e131a 53%','#4f5d70'],d:['#ffffff','#c9d3df 47%','#7f8da0 53%','#eef3f8']},
+  {id:'nf-holo',name:'Pink Holo',t:'h',coin:800,gl:'#ffb0e0',c:['#d81b7a','#a535cc','#6e35d6','#c42f93'],d:['#ff8cc8','#e0a3ff','#b49bff','#ff9bd6'],gw:'rgba(235,70,175,.5)'},
+  {id:'nf-rainbow',name:'Rainbow Fade',t:'h',coin:800,gl:'#ffc4e4',c:['#d42a33','#b05200','#786400','#1a7a3a','#1f6ccc','#6f35d6'],d:['#ff6b6b','#ffa94d','#ffe066','#69db7c','#74c0fc','#b197fc'],gw:'rgba(255,110,170,.4)'},
+  {id:'nf-aurora',name:'Aurora',t:'h',coin:800,gl:'#7ff2d2',c:['#08805f','#097a8c','#3f5fd6','#7b38c8'],d:['#5ef2c0','#5fe0f0','#8ea8ff','#c79bff'],gw:'rgba(40,200,170,.45)'},
+  {id:'nf-starlight',name:'Starlight',t:'h',coin:800,gl:'#c8d4ff',c:['#1a2766','#3546b8','#22308a','#4b3cb0'],d:['#c9d6ff','#ffffff','#b9c4ff','#eef2ff'],gw:'rgba(90,110,255,.45)'}];
+/* winner mark art: 24x24 layers of [fill, path]. Fills starting with G: are gradients drawn by markSvg/markDraw */
+const fr2=v=>Math.round(v*100)/100,ptsMap=(d,f)=>d.replace(/([MLCQ])([^MLCQZ]*)/g,(m,c,a)=>{const v=a.trim().split(/[\s,]+/).filter(Boolean).map(Number),o=[];for(let i=0;i+1<v.length;i+=2)o.push(f(v[i],v[i+1]).map(fr2).join(' '));return c+o.join(' ')+' '});
+const mirX=d=>ptsMap(d,(x,y)=>[24-x,y]);
+function ellD(cx,cy,rx,ry,a=0){const k=.5523,c=Math.cos(a),s=Math.sin(a),T=([x,y])=>fr2(cx+x*c-y*s)+' '+fr2(cy+x*s+y*c),p=[[rx,0],[rx,k*ry],[k*rx,ry],[0,ry],[-k*rx,ry],[-rx,k*ry],[-rx,0],[-rx,-k*ry],[-k*rx,-ry],[0,-ry],[k*rx,-ry],[rx,-k*ry]].map(T);
+  return`M${p[0]} C${p[1]} ${p[2]} ${p[3]} C${p[4]} ${p[5]} ${p[6]} C${p[7]} ${p[8]} ${p[9]} C${p[10]} ${p[11]} ${p[0]}Z`}
+const star4=(cx,cy,R,k)=>`M${cx} ${cy-R} Q${cx+k} ${cy-k} ${cx+R} ${cy} Q${cx+k} ${cy+k} ${cx} ${cy+R} Q${cx-k} ${cy+k} ${cx-R} ${cy} Q${cx-k} ${cy-k} ${cx} ${cy-R}Z`;
+const fRing=(n,f)=>Array.from({length:n},(_,i)=>f(i*Math.PI*2/n-Math.PI/2)).join('');
+const NB_ART={
+  crown:[['#e0a800','M3 8 L7.5 12 L12 5 L16.5 12 L21 8 L19 19 L5 19 Z']],
+  flower:[['#ff5fa2',fRing(5,a=>ellD(12+5.3*Math.cos(a),12+5.3*Math.sin(a),4.3,3.3,a))],['#ff9ccb',fRing(5,a=>ellD(12+6.5*Math.cos(a),12+6.5*Math.sin(a),2.2,1.6,a))],['#ffc531',ellD(12,12,3.3,3.3)],['#fff1b0',ellD(11,11,1.1,1.1)]],
+  bolt:[['#ffaa00','M14 1.5 L4.5 13.8 L11 13.8 L9.6 22.5 L19.5 9.8 L13 9.8 Z'],['#ffe08a','M14 1.5 L4.5 13.8 L7.3 13.8 L13.3 5.8 Z']],
+  sparkle:[['#ffb300',star4(10.5,13.5,9.5,1.6)],['#ffe27a',star4(10.5,13.5,4.4,.8)],['#ffc61a',star4(19.2,5.2,4,.7)]],
+  heart:[['#ff3b6b','M12 21.2 C5.2 16.4 2 12.9 2 8.9 C2 5.9 4.3 3.6 7.2 3.6 C9.2 3.6 10.9 4.6 12 6.4 C13.1 4.6 14.8 3.6 16.8 3.6 C19.7 3.6 22 5.9 22 8.9 C22 12.9 18.8 16.4 12 21.2 Z'],['#c81e50','M12 21.2 C18.8 16.4 22 12.9 22 8.9 C22 7.6 21.6 6.4 20.8 5.5 C21.1 9.8 17.6 14.6 12 18.6 Z'],['rgba(255,255,255,.62)',ellD(7.4,8.1,2.2,1.4,-.7)]],
+  butterfly:(()=>{const up='M11.3 11.4 C9.6 6.6 6.6 3.2 3.6 3.4 C1.4 3.6 1.2 7.2 2.8 9.6 C4.4 12 8 12.6 11.3 12.2 Z',lo='M11.4 12.8 C8.6 12.6 5.2 13.8 4.4 16.4 C3.8 18.6 5.8 20.4 7.8 19.4 C9.8 18.4 11 15.6 11.6 13.6 Z',an='M11.7 6.6 C11.2 4.6 10.2 3.2 8.9 2.6 L9.3 2 C10.8 2.7 11.9 4.3 12.4 6.4 Z';
+    return[['#8458f5',up],['#8458f5',mirX(up)],['#33b3ff',lo],['#33b3ff',mirX(lo)],['rgba(255,255,255,.85)',ellD(5.6,7.2,1.3,1)+ellD(18.4,7.2,1.3,1)+ellD(7.2,16.6,.9,.75)+ellD(16.8,16.6,.9,.75)],['#2b2346','M12 6.2 C12.9 6.2 13.1 7 13.1 7.8 L13.1 18.2 C13.1 19.2 12.6 19.9 12 19.9 C11.4 19.9 10.9 19.2 10.9 18.2 L10.9 7.8 C10.9 7 11.1 6.2 12 6.2 Z'],['#2b2346',an],['#2b2346',mirX(an)]]})(),
+  snow:(()=>{const R=(x0,y0,x1,y1,w)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L*w/2,ny=dx/L*w/2;return`M${fr2(x0+nx)} ${fr2(y0+ny)} L${fr2(x1+nx)} ${fr2(y1+ny)} L${fr2(x1-nx)} ${fr2(y1-ny)} L${fr2(x0-nx)} ${fr2(y0-ny)} Z`};
+    let d='';for(let k=0;k<6;k++){const a=k*Math.PI/3,ux=Math.sin(a),uy=-Math.cos(a),P=t=>[12+ux*t,12+uy*t];d+=R(12,12,...P(10.4),2.1);for(const s of [-1,1]){const b=a+s*.85,[bx,by]=P(5.6);d+=R(bx,by,bx+Math.sin(b)*3.6,by-Math.cos(b)*3.6,1.7)}}
+    return[['#2f8fe0',d],['#9fd6ff','M12 9.4 L14.25 10.7 L14.25 13.3 L12 14.6 L9.75 13.3 L9.75 10.7 Z']]})(),
+  rainbow:(()=>{const band=(r0,r1)=>`M${12-r0} 17.2 A${r0} ${r0} 0 0 1 ${12+r0} 17.2 L${12+r1} 17.2 A${r1} ${r1} 0 0 0 ${12-r1} 17.2 Z`,cl=x=>ellD(x,17.6,2.6,1.9)+ellD(x+(x<12?2.3:-2.3),18.2,2,1.5)+ellD(x+(x<12?-1.7:1.7),18.4,1.7,1.3);
+    return[['#ef3b3b',band(10.6,8.5)],['#ffae1a',band(8.5,6.5)],['#22b06a',band(6.5,4.6)],['#2f7fe0',band(4.6,2.8)],['#c7d5e6',cl(3)+cl(21)],['#eef3f9',ellD(3,17.2,2.2,1.5)+ellD(21,17.2,2.2,1.5)]]})(),
+  moon:(()=>{const A=[10.6,12.4],RA=9.2,B=[15.6,9.2],RB=7.6,dx=B[0]-A[0],dy=B[1]-A[1],D=Math.hypot(dx,dy),ux=dx/D,uy=dy/D,a=(RA*RA-RB*RB+D*D)/(2*D),h=Math.sqrt(RA*RA-a*a),mx=A[0]+ux*a,my=A[1]+uy*a,P=[mx-uy*h,my+ux*h],Q=[mx+uy*h,my-ux*h];
+    const arc=(C,R,p0,p1,via,n=28)=>{let a0=Math.atan2(p0[1]-C[1],p0[0]-C[0]),a1=Math.atan2(p1[1]-C[1],p1[0]-C[0]),v=Math.atan2(via[1],via[0]),T=Math.PI*2,pos=((a1-a0)%T+T)%T,inPos=((v-a0)%T+T)%T<pos,span=inPos?pos:pos-T,o=[];
+      for(let i=0;i<=n;i++){const t=a0+span*i/n;o.push(fr2(C[0]+R*Math.cos(t))+' '+fr2(C[1]+R*Math.sin(t)))}return o};
+    const outer=arc(A,RA,P,Q,[-ux,-uy]),inner=arc(B,RB,Q,P,[-ux,-uy]),d='M'+outer.join(' L')+' L'+inner.join(' L')+' Z';
+    return[['#ffc531',d],['#ffe27a',ellD(6.6,14.6,1.5,1.1,.6)+ellD(9.4,18.6,1,.75,.3)],['#ffc531',star4(19.6,17.4,2.7,.5)]]})(),
+  blossom:(()=>{const pet='M0 0 C-3.4 -1.6 -4.9 -6 -3.2 -8.9 C-2.1 -10.6 -.8 -10.2 0 -8.8 C.8 -10.2 2.1 -10.6 3.2 -8.9 C4.9 -6 3.4 -1.6 0 0 Z',P=(sc,a)=>ptsMap(pet,(x,y)=>{const c=Math.cos(a),s=Math.sin(a);return[12.2+(x*c-y*s)*sc,12.6+(x*s+y*c)*sc]});
+    let o='',i='';for(let k=0;k<5;k++){o+=P(1,k*Math.PI*2/5);i+=P(.5,k*Math.PI*2/5)}return[['#ffa3c8',o],['#ff5f9d',i],['#ffe066',ellD(12.2,12.6,1.45,1.45)]]})(),
+  gem:[['#7fdcff','M7 4 L9.6 9.5 L2.5 9.5 Z'],['#43c4f5','M7 4 L17 4 L14.4 9.5 L9.6 9.5 Z'],['#1e9ae0','M17 4 L21.5 9.5 L14.4 9.5 Z'],['#2aa8ea','M2.5 9.5 L9.6 9.5 L12 21.5 Z'],['#a8ecff','M9.6 9.5 L14.4 9.5 L12 21.5 Z'],['#1477c8','M14.4 9.5 L21.5 9.5 L12 21.5 Z'],['rgba(255,255,255,.75)','M8.6 5 L10.2 5 L9.2 7.4 Z']],
+  flag:(()=>{const x0=4.7,x1=21,W=x1-x0,w=x=>-.95*Math.sin((x-x0)/W*Math.PI*2),top=x=>3.3+w(x),H=10.4,pt=(x,v)=>fr2(x)+' '+fr2(top(x)+v*H);
+    let out='M'+pt(x0,0);for(let i=1;i<=16;i++)out+=' L'+pt(x0+W*i/16,0);for(let i=16;i>=0;i--)out+=' L'+pt(x0+W*i/16,1);out+=' Z';
+    let ch='';const C=5,R=3;for(let c=0;c<C;c++)for(let r=0;r<R;r++){if((c+r)%2)continue;const a=x0+W*c/C,b=x0+W*(c+1)/C,m=(a+b)/2;ch+=`M${pt(a,r/R)} L${pt(m,r/R)} L${pt(b,r/R)} L${pt(b,(r+1)/R)} L${pt(m,(r+1)/R)} L${pt(a,(r+1)/R)} Z`}
+    return[['#5d6676','M3 2.6 L4.7 2.6 L4.7 22.2 L3 22.2 Z'],['#16213a',out],['#ffffff',ch],['#ffc21a',ellD(3.85,2.5,1.5,1.5)]]})(),
+  royal:[['G:gold','M2.6 8.8 L7.2 12.4 L12 4.8 L16.8 12.4 L21.4 8.8 L19.4 18.4 L4.6 18.4 Z'],['G:goldD','M4.4 18 L19.6 18 L19.6 21.2 C19.6 21.7 19.2 22 18.7 22 L5.3 22 C4.8 22 4.4 21.7 4.4 21.2 Z'],
+    ['G:gold',ellD(2.6,8.4,1.75,1.75)+ellD(12,4.2,1.95,1.95)+ellD(21.4,8.4,1.75,1.75)],['#ffffff',ellD(2.2,7.9,.55,.55)+ellD(11.5,3.6,.6,.6)+ellD(21,7.9,.55,.55)],
+    ['#d6083a','M12 11.4 L14.1 14.5 L12 17.3 L9.9 14.5 Z'],['#ff7d93','M12 11.4 L13.05 12.95 L12 13.7 L10.95 12.95 Z'],['#1f5fff',ellD(7.4,15.3,1.2,1.2)+ellD(16.6,15.3,1.2,1.2)],['#9cc2ff',ellD(7.1,14.95,.4,.4)+ellD(16.3,14.95,.4,.4)],
+    ['#0fbf6a',ellD(8,20,.85,.85)+ellD(16,20,.85,.85)],['#fff4c8',ellD(12,20,.95,.95)]]};
+/* winner marks: the classic crown is the default (id ''); the rest unlock by total wins (earn.type 'wins').
+   A mark could also get a coin price (coin:n) or a wins-in-a-row goal (earn.type 'winrow', from my_podium) later. */
+const NBS=[
+  {id:'',name:'Crown',art:'crown',earn:{type:'wins',n:1,label:'Win a day'}},
+  {id:'nb-flower',name:'Flower',art:'flower',earn:{type:'wins',n:1,label:'Win a day'}},
+  {id:'nb-heart',name:'Heart',art:'heart',earn:{type:'wins',n:1,label:'Win a day'}},
+  {id:'nb-star',name:'Star',art:'sparkle',earn:{type:'wins',n:1,label:'Win a day'}},
+  {id:'nb-butterfly',name:'Butterfly',art:'butterfly',earn:{type:'wins',n:3,label:'Win 3 days'}},
+  {id:'nb-rainbow',name:'Rainbow',art:'rainbow',earn:{type:'wins',n:3,label:'Win 3 days'}},
+  {id:'nb-bolt',name:'Lightning',art:'bolt',earn:{type:'wins',n:3,label:'Win 3 days'}},
+  {id:'nb-snow',name:'Snowflake',art:'snow',earn:{type:'wins',n:3,label:'Win 3 days'}},
+  {id:'nb-blossom',name:'Cherry Blossom',art:'blossom',shine:1,earn:{type:'wins',n:5,label:'Win 5 days'}},
+  {id:'nb-gem',name:'Diamond',art:'gem',shine:1,earn:{type:'wins',n:5,label:'Win 5 days'}},
+  {id:'nb-moon',name:'Crescent Moon',art:'moon',shine:1,earn:{type:'wins',n:5,label:'Win 5 days'}},
+  {id:'nb-flag',name:'Checkered Flag',art:'flag',shine:1,earn:{type:'wins',n:5,label:'Win 5 days'}},
+  {id:'nb-royal',name:'Royal Crown',art:'royal',shine:1,legend:1,earn:{type:'wins',n:10,label:'Win 10 days'}}];
+const WIN_MIN=5;   /* a win counts only on a day with at least this many finishers (same number as _win_min() on the server) */
+const nfById=id=>NFS.find(s=>s.id===id)||null,nbById=id=>id?NBS.find(s=>s.id===id)||null:null;
+let FL=(()=>{const v=store.get('dm-flair',null);return v&&typeof v==='object'?{s:nfById(v.s)?v.s:null,b:nbById(v.b)?v.b:null}:null})();   /* null: never picked on this device */
+const FLS={srv:false,wins:null,winrow:null,busy:false};   /* srv: the server has the flair migration (get_profile sent flair) */
+let GT=null;   /* the ghost tag's styled name, redrawn while a holographic style shimmers */
+/* total days won (only days with WIN_MIN+ finishers count): the server counts them from every run (get_profile.wins, after
+   the migration); this device also remembers the days it saw you win on the 14-day board, so it works before that too */
+let winMemo=null;
+function winsN(){let loc=store.get('dm-wins',[]);if(!Array.isArray(loc))loc=[];
+  if(myId&&live()&&winMemo!==lbDocs){winMemo=lbDocs;const me=lbDocs.get(myId),tk=todayKey();let add=false;
+    if(me&&me.days)for(const k in me.days){if(k>=tk||loc.includes(k))continue;const b=board(k);if(b.length>=WIN_MIN&&b[0]&&!b[0].local&&isMe(b[0].id)){loc.push(k);add=true}}
+    if(add)store.set('dm-wins',loc)}
+  return Math.max(FLS.wins||0,typeof stats.wins==='number'?stats.wins:0,loc.length)}
+const winRow=()=>Math.max(FLS.winrow||0,typeof stats.winrow==='number'?stats.winrow:0);
+const fEarned=e=>e.type==='wins'?winsN()>=e.n:e.type==='winrow'?winRow()>=e.n:earned(e);
+const fProg=e=>e.type==='wins'?Math.min(winsN(),e.n)+'/'+e.n+(e.n===1?' win':' wins'):e.type==='winrow'?Math.min(winRow(),e.n)+'/'+e.n+' in a row':progText(e);
+const nfHas=s=>!!s&&(owned.includes(s.id)||!!s.earn&&fEarned(s.earn));
+const nbHas=m=>!!m&&(m.coin?owned.includes(m.id):fEarned(m.earn));
+/* the style and mark to show for a player (ids the game doesn't know are ignored) */
+function flairOf(id){if(isMe(id)){const f=FL||{};const s=nfById(f.s),m=nbById(f.b);return{s:nfHas(s)?s:null,b:nbHas(m)?m:null}}
+  const d=lbDocs.get(id),f=d&&d.flair;if(!f||typeof f!=='object')return{s:null,b:null};return{s:nfById(f.s),b:nbById(f.b)}}
+const nfCls=(s,dark)=>s?' nf '+s.id+(s.t!=='s'?' nfg':'')+(s.t==='h'?' nfh':'')+(dark?' dk':''):'';
+/* a name in its style: the "(you)" or "(bot)" after it stays plain */
+function nfNode(text,s,dark){const w=document.createDocumentFragment(),m=/^(.*?)( \((?:you|bot)\))$/.exec(text),t=document.createElement('span');
+  t.className='nmt'+nfCls(s,dark);t.textContent=m?m[1]:text;w.append(t);if(m){const y=document.createElement('span');y.className='nmy';y.textContent=m[2];w.append(y)}return w}
+let wmSeq=0;
+function markSvg(m,px){const u='wm'+(++wmSeq),L=NB_ART[m.art],fill=f=>f==='G:gold'?`url(#${u}g)`:f==='G:goldD'?`url(#${u}d)`:f;
+  let defs='',top='';
+  if(m.legend)defs+=`<linearGradient id="${u}g" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".35" stop-color="#ffcf3a"/><stop offset=".7" stop-color="#eaa100"/><stop offset="1" stop-color="#b36c00"/></linearGradient><linearGradient id="${u}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b31a"/><stop offset="1" stop-color="#9a5a00"/></linearGradient>`;
+  if(m.shine){defs+=`<clipPath id="${u}c">${L.map(([f,d])=>`<path d="${d}"/>`).join('')}</clipPath><linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+    top=`<g clip-path="url(#${u}c)"><g class="wmg"><path d="M-10 -2 L-2 -2 L-9 26 L-17 26 Z" fill="url(#${u}s)"/></g></g>`}
+  if(m.legend)top+=`<g class="wmt">${[[3.2,3.4,1.9],[21.4,2.6,1.5],[22.6,14.4,1.25]].map(([x,y,r],i)=>`<path style="animation-delay:${i*-.7}s" fill="#ffc21a" d="${star4(x,y,r,r*.22)}"/>`).join('')}</g>`;
+  return`<svg class="wmk${m.legend?' leg':''}" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true">${defs?`<defs>${defs}</defs>`:''}${L.map(([f,d])=>`<path fill="${fill(f)}" d="${d}"/>`).join('')}${top}</svg>`}
+/* the gold crown spot next to a winner's name: their mark if they picked one, the classic crown otherwise */
+function winMark(id,ws){const m=flairOf(id).b;if(!m)return null;const sp=document.createElement('span');sp.className='crown wm';sp.innerHTML=markSvg(m,m.legend?17:15);
+  if(ws>1)sp.append(streakBadge(ws));sp.title=(ws>1?ws+' days in a row as the winner':'Yesterday\u2019s winner')+' \u00b7 '+m.name;return sp}
+/* ---- equip and sync ---- */
+const sameFl=(a,b)=>(a&&a.s||null)===(b&&b.s||null)&&(a&&a.b||null)===(b&&b.b||null);
+function flairPush(loud){if(!NET||!FLS.srv)return;const f=FL||{},s=nfById(f.s),m=nbById(f.b),ps=nfHas(s)?s.id:null,pb=nbHas(m)?m.id:null;
+  NET.call('set_flair',{p_style:ps,p_badge:pb}).catch(e=>{if(loud)toastShop((e&&e.message)||'That didn\u2019t save. Try again.')})}
+function flairSet(k,id){FL=Object.assign({s:null,b:null},FL||{});FL[k]=id||null;store.set('dm-flair',FL);flairPush(true);refreshBoards()}
+/* after get_profile: a server with the migration sends flair and wins. A new device takes the server's pick;
+   otherwise this device's pick is sent up (like the marble you race with), so a restore or a second device catches up. */
+function flairProfile(p){if(!p||!('flair' in p))return;FLS.srv=true;if(typeof p.wins==='number')FLS.wins=p.wins;if(typeof p.winrow==='number')FLS.winrow=p.winrow;
+  const sf=p.flair&&typeof p.flair==='object'?{s:nfById(p.flair.s)?p.flair.s:null,b:nbById(p.flair.b)?p.flair.b:null}:{s:null,b:null};
+  if(FL==null){FL=sf;store.set('dm-flair',FL)}else if(!sameFl(FL,sf))flairPush(false);
+  refreshBoards()}
+/* ---- the tag over a ghost: its name in style, with a winner mark if that racer is the reigning winner ---- */
+function ghostTagFx(txt){if(!ghostWho||!COS)return false;const f=flairOf(ghostWho),mk=ghostWho===champId()?f.b:null;if(!f.s&&!mk)return false;
+  const d=lbDocs.get(ghostWho),nm=d&&typeof d.name==='string'?d.name.trim().slice(0,16):'',i=nm&&f.s?txt.indexOf(nm):-1;
+  GT=i>=0?{pre:txt.slice(0,i),mid:nm,post:txt.slice(i+nm.length),s:f.s,m:mk}:{pre:txt,mid:'',post:'',s:null,m:mk};GT.anim=!!(GT.s&&GT.s.t==='h'&&GT.mid)||!!(mk&&mk.legend);GT.at=0;ghostTagDraw(0);return true}
+let P2D=null;const path2d=d=>{P2D=P2D||new Map();let p=P2D.get(d);if(!p){p=new Path2D(d);P2D.set(d,p)}return p};
+function markDraw(g,m,x,y,sz,t){const L=NB_ART[m.art];g.save();g.translate(x,y);g.scale(sz/24,sz/24);
+  for(const [f,d] of L){if(f==='G:gold'){const gr=g.createLinearGradient(2,4,17,22);[[0,'#fff4b8'],[.35,'#ffcf3a'],[.7,'#eaa100'],[1,'#b36c00']].forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr}
+    else if(f==='G:goldD'){const gr=g.createLinearGradient(0,18,0,22);gr.addColorStop(0,'#f2b31a');gr.addColorStop(1,'#9a5a00');g.fillStyle=gr}else g.fillStyle=f;g.fill(path2d(d))}
+  if(m.legend){const ph=(t*.45)%1.6-.3;if(ph>-.2&&ph<1.2){try{const all=new Path2D();for(const [,d] of L)all.addPath(path2d(d));g.save();g.clip(all);const gx=ph*34-8,gr=g.createLinearGradient(gx-5,0,gx+5,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(-2,-2,28,28);g.restore()}catch(e){}}
+    [[3.2,3.4,1.9],[21.4,2.6,1.5],[22.6,14.4,1.25]].forEach(([sx,sy,r],i)=>{g.globalAlpha=.35+.65*Math.abs(Math.sin(t*2.2+i*1.9));g.fillStyle='#ffd23f';g.fill(path2d(star4(sx,sy,r,r*.22)))});g.globalAlpha=1}
+  g.restore()}
+function ghostTagDraw(t){const T=GT,g=ghostTagCv.getContext('2d');g.clearRect(0,0,256,64);let fs=30;const MS=30;
+  const meas=()=>{g.font=`800 ${fs}px Nunito,system-ui,sans-serif`;const a=g.measureText(T.pre).width,b=g.measureText(T.mid).width,c=g.measureText(T.post).width,ms=T.m?fs*1.05+6:0;return[a,b,c,ms,a+b+c+ms]};
+  let [a,b,c,ms,tot]=meas();if(tot>214){fs=Math.max(17,Math.floor(fs*214/tot));[a,b,c,ms,tot]=meas()}
+  const w=Math.min(244,tot+28);g.fillStyle='rgba(10,16,26,.75)';g.beginPath();g.roundRect?g.roundRect(128-w/2,8,w,46,23):g.rect(128-w/2,8,w,46);g.fill();
+  let x=128-Math.min(tot,216)/2;g.textAlign='left';g.textBaseline='middle';const sq=tot>216?216/tot:1;g.save();g.translate(x,0);g.scale(sq,1);x=0;
+  g.fillStyle='#bff6ff';g.fillText(T.pre,x,32);x+=a;
+  if(T.mid){const s=T.s,st=s.d,n=st.length;if(s.t==='s')g.fillStyle=st[0];
+    else if(s.t==='g'){const gr=s.ang===180?g.createLinearGradient(0,32-fs*.42,0,32+fs*.42):g.createLinearGradient(x,0,x+b,0);st.forEach((c0,k)=>{const[c,o]=c0.split(' ');gr.addColorStop(o?parseFloat(o)/100:k/(n-1),c)});g.fillStyle=gr;if(s.gw){g.shadowColor=s.gw;g.shadowBlur=8}}
+    else{const x0=x-((t*.25)%1)*b,gr=g.createLinearGradient(x0,0,x0+4*b,0);for(let k=0;k<=4*n;k++)gr.addColorStop(k/(4*n),st[k%n]);g.fillStyle=gr}   /* 4 periods of the colours, shifted by up to one: seamless */
+    if(s.t==='h'){g.shadowColor=s.gw;g.shadowBlur=10}g.fillText(T.mid,x,32);g.shadowBlur=0;
+    if(s.t==='h'){const p=((t*.36)%1.7)-.35,gx=x+p*b,gl=g.createLinearGradient(gx-14,0,gx+14,0);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,'rgba(255,255,255,.95)');gl.addColorStop(1,'rgba(255,255,255,0)');g.globalAlpha=.85;g.fillStyle=gl;g.fillText(T.mid,x,32);g.globalAlpha=1}
+    x+=b}
+  g.fillStyle='#bff6ff';g.fillText(T.post,x,32);x+=c;g.restore();
+  if(T.m){const sz=fs*1.05,mx=128-Math.min(tot,216)/2+(x+6)*sq;markDraw(g,T.m,mx,31-sz/2,sz,t)}
+  ghostTag.material.map.needsUpdate=true}
+function ghostTagTick(){if(!GT||!GT.anim||!ghost.visible)return;const n=performance.now();if(n-GT.at<80)return;GT.at=n;ghostTagDraw(n/1000)}
+/* ---- shop: Name tab (Style | Winner mark) with a live preview of your name ---- */
+let fSub='s',fPv=null,fArm=null;
+const myNm=()=>myName||'Your name';
+function nfSample(s,dark){return`<span class="nmt${nfCls(s,dark)}">${escH(myNm())}</span>`}
+const escH=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function flairStage(){const f=FL||{},pvS=fSub==='s'&&fPv?nfById(fPv):null,pvM=fSub==='b'&&fPv!=null?NBS.find(m=>m.id===fPv):null;
+  const s=pvS||(nfHas(nfById(f.s))?nfById(f.s):null),m=pvM||(nbHas(nbById(f.b))?nbById(f.b):NBS[0]),bt=bestOf(dayKey),pv=!!(pvS||pvM);
+  const mk=m.id?markSvg(m,m.legend?19:17):`<span class="crown"></span>`;
+  return`<div class="fstage${pv?' pvw':''}" id="shopNow"><span class="pvk">${pv?'Previewing':'Your name'}</span>
+    <div class="fbig">${nfSample(s)}</div>
+    <span class="fcl">On the leaderboard, the day after you win</span>
+    <div class="frow"><b>#1</b><span class="ball xs" style="${thumb(byId(skinId)||byId('silver'),paintColor)}"></span><span class="nm nmf">${nfSample(s)}<span class="crown wm">${mk}</span></span><span class="tm">${fmt(bt!=null?bt:31.204)}</span></div>
+    <div class="fcap"><span>Over your ghost</span><span class="ftag">${nfSample(s,1)}${m.id?markSvg(m,15):''}</span></div></div>`}
+function fCard(it,kind){const isS=kind==='s',cur=FL||{},on=isS?(cur.s||null)===(it?it.id:null)||(!it&&!nfHas(nfById(cur.s))):(it.id?(cur.b===it.id&&nbHas(it)):!nbHas(nbById(cur.b)));
+  const mine=isS?(!it||nfHas(it)):nbHas(it),id=isS?(it?it.id:''):it.id,pv=fPv!=null&&fPv===id&&!mine;
+  let tag;if(mine)tag=`<small>${on?'Equipped':'Tap to use'}</small>`;else if(it.coin)tag=`<span class="price co">${coinTag(it.coin)}</span>`;else tag=`<small>${it.earn.label}<br>${fProg(it.earn)}</small>`;
+  const leg=!isS&&it.legend,pic=isS?`<span class="fnm">${nfSample(it)}</span>`:`<span class="fmk">${it.id?markSvg(it,leg?48:32):'<span class="crown big"></span>'}</span>`;
+  return`<button class="skin fc${isS?' fs':' fm'}${leg?' leg':''}${on?' on':''}${pv?' pv':''}${mine?'':' locked'}${!mine&&!it.coin?' earn':''}" data-act="fpv" data-id="${id}">${pic}${leg?'<span class="lgk">Legendary</span>':''}<b>${isS?(it?it.name:'Plain'):it.name}</b>${tag}</button>`}
+function fSection(title,list,kind,note){return list.length?`<h3>${title}</h3>${note?`<p class="fnote">${note}</p>`:''}<div class="skins ${kind==='s'?'fss':'fms'}">${list.map(i=>fCard(i,kind)).join('')}</div>`:''}
+function flairShop(){let h=`<div class="tabs two">${[['s','Style'],['b','Winner mark']].map(([k,n])=>`<button class="tab${fSub===k?' on':''}" data-act="fsub" data-id="${k}">${n}</button>`).join('')}</div>`;
+  if(fSub==='s'){const yours=NFS.filter(nfHas),lock=NFS.filter(s=>!nfHas(s));
+    h+=fSection('Yours',[null,...yours],'s');
+    h+=fSection('Holographic',lock.filter(s=>s.t==='h'),'s','Animated shimmer. The top of the range.');
+    h+=fSection('Gradients',lock.filter(s=>s.t==='g'&&s.coin),'s');
+    h+=fSection('Winners only',lock.filter(s=>s.earn&&s.earn.type==='wins'),'s','Gold always means a winner, so it can\u2019t be bought.');
+    h+=fSection('Challenge colours',lock.filter(s=>s.t==='s'),'s','Earned by playing. These can\u2019t be bought.');
+    if(NET&&!FLS.srv)h+=`<p class="note">Styles you pick show on this device for now. Everyone else sees them soon.</p>`}
+  else{const w=winsN(),yours=NBS.filter(nbHas),lock=NBS.filter(m=>!nbHas(m));
+    h+=`<div class="fwin"><span class="crown"></span><div><b>${w===1?'1 win':w+' wins'}</b><small>Win a day and your mark shows next to your name all the next day, where the crown goes. More wins unlock rarer marks.</small></div></div>`;
+    h+=fSection('Yours',yours,'b');
+    for(const n of [1,3,5,10]){const l=lock.filter(m=>m.earn.n===n);h+=fSection(n===10?'Win 10 days':n===1?'Win a day':'Win '+n+' days',l,'b')}}
+  return h+flairBar()}
+function flairBar(){if(fPv==null)return'';const it=fSub==='s'?nfById(fPv):NBS.find(m=>m.id===fPv);if(!it||(fSub==='s'?nfHas(it):nbHas(it)))return'';
+  const x=`<button class="sbx" data-act="fx" aria-label="Stop previewing">${XI}</button>`;
+  if(it.coin){const c=it.coin,ok=coins>=c,arm=fArm===it.id,soon=NET&&!FLS.srv;
+    return`<div class="sbar">${x}<div class="sbt"><b>${it.name}</b><small>${soon?'Opens soon':ok?`${coinTag(c)} · you'll have ${coins-c} left`:`${coinTag(c)} · you need ${c-coins} more`}</small></div>${soon?'':ok?`<button class="btn sm go${arm?' arm':''}" data-act="fbuy" data-id="${it.id}">${arm?'Confirm':'Buy'}</button>`:`<button class="btn sm go" data-act="tab" data-id="c">Get coins</button>`}</div>`}
+  const e=it.earn,n=e.type==='wins'?Math.min(1,winsN()/e.n):e.type==='winrow'?Math.min(1,winRow()/e.n):progFrac(e);
+  return`<div class="sbar">${x}<div class="sbt"><b>${it.name}</b><small>${e.label} · ${fProg(e)}</small>${n!=null?`<div class="prog"><i style="width:${Math.round(n*100)}%"></i></div>`:''}</div></div>`}
+function flairAct(act,id){
+  if(act==='fsub'){fSub=id;fPv=null;fArm=null}
+  else if(act==='fx'){fPv=null;fArm=null}
+  else if(act==='fpv'){const isS=fSub==='s',it=isS?nfById(id):NBS.find(m=>m.id===id),mine=isS?(!id||nfHas(it)):nbHas(it);
+    if(mine){flairSet(isS?'s':'b',id||null);fPv=null;fArm=null;shopPulse=true}else{fPv=fPv===id?null:id;fArm=null}}
+  else if(act==='fbuy'){const it=nfById(id);if(!it||!it.coin||nfHas(it))return;
+    if(fArm!==id){fArm=id;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}fArm=null;
+    if(coins<it.coin){tab='c';renderShop();return}
+    if(NET){if(!FLS.srv||FLS.busy)return;FLS.busy=true;NET.buy(id).then(r=>{FLS.busy=false;if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins();
+        track('buy_flair');fPv=null;flairSet('s',id);SFX.buy();shopPulse=true;renderShop()}).catch(e=>{FLS.busy=false;renderShop();toastShop((e&&e.message)||'That didn\u2019t go through. Try again.')});return}
+    addCoins(-it.coin);owned.push(id);store.set('dm-owned',owned);fPv=null;flairSet('s',id);SFX.buy();shopPulse=true}
+  renderShop()}
+/* the flair look: built from NFS so colours live in one place; only added to the page when COS is on */
+function flairCss(){const g=(st,ang=90)=>`linear-gradient(${ang}deg,${st.join(',')})`,dbl=st=>st.concat(st,[st[0]]);let s='';   /* a stop may carry a position, e.g. '#2b3542 47%' */
+  for(const f of NFS){const c0=f.c[f.c.length>>1].split(' ')[0],d0=f.d[0].split(' ')[0];s+=`.${f.id}{color:${c0}}.${f.id}.dk{color:${d0}}`;if(f.t==='s')continue;
+    if(f.t==='g')s+=`@supports (-webkit-background-clip:text) or (background-clip:text){.${f.id}{background-image:${g(f.c,f.ang)}${f.gw?`;filter:drop-shadow(0 0 2px ${f.gw})`:''}}.${f.id}.dk{background-image:${g(f.d,f.ang)}${f.gw?`;filter:drop-shadow(0 0 4px ${f.gw})`:''}}}`;
+    else{const band=c=>`linear-gradient(100deg,transparent 0,transparent 41%,${c} 50%,transparent 59%,transparent 100%)`;
+      s+=`@supports (-webkit-background-clip:text) or (background-clip:text){.${f.id}{--gw:${f.gw};background-image:${band(f.gl||'#fff')},${g(dbl(f.c))}}.${f.id}.dk{background-image:${band('rgba(255,255,255,.95)')},${g(dbl(f.d))}}}`}}
+  return s+`
+.nmf{display:flex;align-items:center;min-width:0;padding:3px 0}.nmf .nmt{min-width:0}.nmf .crown{flex:none}
+.nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nmy{flex:none;white-space:pre;color:var(--soft);font-weight:700}
+@supports (-webkit-background-clip:text) or (background-clip:text){.nfg{-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;padding-right:.06em}
+.nfh{background-size:300% 100%,200% 100%;background-repeat:no-repeat,repeat;animation:nfh 4.2s linear infinite;filter:drop-shadow(0 0 2px var(--gw))}.nfh.dk{filter:drop-shadow(0 0 4px var(--gw))}}
+@keyframes nfh{0%{background-position:100% 0,0 0}38%{background-position:0 0,38% 0}100%{background-position:0 0,100% 0}}
+.crown.wm::before{display:none}.crown.wm{gap:1px}.wmk{display:block;flex:none;overflow:visible}.wmk.leg{filter:drop-shadow(0 0 2.5px rgba(255,186,30,.8))}
+.wmg{animation:wmg 3.4s cubic-bezier(.4,0,.2,1) infinite}@keyframes wmg{0%{transform:translateX(0)}40%,100%{transform:translateX(36px)}}
+.wmk.leg .wmg{animation-duration:2.6s}.wmt path{animation:wmt 1.8s ease-in-out infinite}@keyframes wmt{0%,100%{opacity:.25}50%{opacity:1}}
+.crown.big::before{width:32px;height:32px}
+.fstage{margin-top:12px;padding:14px 14px 12px;border-radius:18px;background:var(--paper2);display:grid;gap:8px}
+.fstage.pvw .pvk{color:var(--orangeD)}.fstage .pvk{margin:0}
+.fbig{font:800 30px/1.15 Archivo,sans-serif;letter-spacing:-.01em;min-width:0;display:flex}.fbig .nmt{min-width:0;padding-bottom:2px}
+.frow{display:grid;grid-template-columns:34px 22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+.frow>b{font:800 14px Archivo,sans-serif;font-variant-numeric:tabular-nums}.frow .tm{font-size:14px}.frow .nm{font-size:15px}
+.fcl{font-size:12.5px;font-weight:700;color:var(--soft);margin:2px 0 -3px}
+.fcap{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:var(--soft)}
+.ftag{flex:none;max-width:62%;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:rgba(10,16,26,.82);font:800 13px Archivo,sans-serif;color:#bff6ff}.ftag .nmt{min-width:0}
+.fss{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}.fms{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+.fc.fs{justify-items:stretch;text-align:left;padding:12px 12px 11px;align-content:start}.fc.fs b{font-size:13px}.fc.fs small,.fc.fs .price{justify-self:start}
+.fnm{display:flex;min-width:0;font:800 19px/1.2 Archivo,sans-serif;color:var(--ink);padding:2px 0 4px;border-bottom:1px solid var(--line);margin-bottom:2px}.fnm .nmt{min-width:0}
+.fmk{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper2)}.fc.locked.earn .fmk svg,.fc.locked.earn .fmk .crown{opacity:.72}.fmk .crown{margin:0}
+.fc.leg{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;column-gap:14px;padding:14px;background:radial-gradient(120% 140% at 0 0,#2c3a66 0,#16213a 60%);border-color:#16213a;color:#fff}
+.fc.leg .fmk{grid-row:span 3;width:64px;height:64px;background:radial-gradient(circle,rgba(255,206,60,.28),rgba(255,206,60,0) 70%)}.fc.leg .fmk svg{opacity:1!important}
+.fc.leg b{font-size:15px;color:#fff}.fc.leg small{color:#ffd86b}.fc.leg .lgk{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffc21a}
+.fc.locked.earn .fnm{opacity:.62}
+.fnote{margin:-4px 0 8px;font-size:12.5px;font-weight:600;color:var(--soft)}
+.fwin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff6dc}
+.fwin .crown{margin:0}.fwin .crown::before{width:26px;height:26px}.fwin b{display:block;font-size:16px}.fwin small{display:block;font-size:12.5px;font-weight:600;color:#6a5a2a;line-height:1.35}
+.fstyle{display:block;margin-top:6px;font-size:13px;font-weight:800;color:var(--orangeD);padding:0}
+.champ .nmt,.close .nmt{display:inline-block;vertical-align:bottom;max-width:60%}.champ .crown.wm,.close .crown.wm{display:inline-flex;vertical-align:-3px}
+@media(prefers-reduced-motion:reduce){.nfh{animation:none;background-position:100% 0,0 0}.wmg,.wmt path{animation:none}.wmg{transform:translateX(-40px)}}`}
+if(COS){const st=document.createElement('style');st.textContent=flairCss();document.head.append(st)}
+/* the menu's name box links to the Name shop */
+if(COS){const nb=document.querySelector('.namebox');if(nb){const a=document.createElement('button');a.className='lnk fstyle';a.id='bStyle';a.textContent='Style your name \u203a';a.onclick=()=>{tab='n';fSub='s';fPv=null;fArm=null;$('bShop').onclick();track('style_open')};nb.append(a)}}
+/* test hook (COS only): fake leaderboard entries with styles, set your own pick, set your win count, label the ghost */
+if(COS)window.__dmFlair={styles:()=>NFS.map(s=>s.id),marks:()=>NBS.map(m=>m.id),svg:(id,px)=>markSvg(nbById(id)||NBS[0],px),cls:(id,dk)=>'nmt'+nfCls(nfById(id),dk),
+  set:(s,b)=>{FL={s:s||null,b:b||null};store.set('dm-flair',FL);refreshBoards()},wins:n=>{FLS.wins=n;winMemo=null},
+  fake:list=>{const y=yKey();list.forEach(([name,fl,t,ty],i)=>{const id='fake-'+i,days={[dayKey]:{t,n:3,skin:'silver'}};if(ty!=null)days[y]={t:ty,n:2,skin:'silver'};lbDocs.set(id,{name,days,flair:fl||undefined})});lbState='live';refreshBoards()},
+  ghost:(id,txt)=>{ghostWho=id;setGhostTag(txt);return GT&&{pre:GT.pre,mid:GT.mid,post:GT.post,s:GT.s&&GT.s.id,m:GT.m&&GT.m.id}}};
 const ghostTagCv=document.createElement('canvas');ghostTagCv.width=256;ghostTagCv.height=64;
 const ghostTag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(ghostTagCv),transparent:true,depthWrite:false,depthTest:false}));ghostTag.scale.set(4,1,1);ghostTag.position.y=2.2;ghost.add(ghostTag);
-function setGhostTag(txt){txt=String(txt);try{const gold=!!ghostWho&&ghostWho===leaderId();ghostRim.material.color.set(gold?0xffc21a:0x7fe8ff);ghostSkin();if(ghost.material===ghostBaseMat){ghost.material.color.set(gold?0xffc21a:0xbff6ff);ghost.material.opacity=gold?.7:.55}if(gold&&!/^\u265b/.test(txt))txt='\u265b '+txt}catch(e){}const g=ghostTagCv.getContext('2d');g.clearRect(0,0,256,64);g.font='800 30px Nunito,system-ui,sans-serif';const w=Math.min(240,g.measureText(txt).width+28);
+function setGhostTag(txt){txt=String(txt);try{const gold=!!ghostWho&&ghostWho===leaderId();ghostRim.material.color.set(gold?0xffc21a:0x7fe8ff);ghostSkin();if(ghost.material===ghostBaseMat){ghost.material.color.set(gold?0xffc21a:0xbff6ff);ghost.material.opacity=gold?.7:.55}if(gold&&!/^\u265b/.test(txt))txt='\u265b '+txt}catch(e){}if(COS){GT=null;try{if(ghostTagFx(txt))return}catch(e){}}const g=ghostTagCv.getContext('2d');g.clearRect(0,0,256,64);g.font='800 30px Nunito,system-ui,sans-serif';const w=Math.min(240,g.measureText(txt).width+28);
   g.fillStyle='rgba(10,16,26,.75)';g.beginPath();g.roundRect?g.roundRect(128-w/2,8,w,46,23):g.rect(128-w/2,8,w,46);g.fill();g.fillStyle='#bff6ff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,32,220);ghostTag.material.map.needsUpdate=true}
 setGhostTag('Your best');
 const shTex=new THREE.CanvasTexture(canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}));
@@ -4009,6 +4260,7 @@ function frame(now){
   trMat.opacity=state!=='run'?0:clamp(vel.length()/22,0,1)*.95;
   skinFxTick();hud();
   if(PV&&!$('shop').hidden)pvTick(dt0);
+  if(COS&&GT)ghostTagTick();
   renderer.render(scene,cam);
   requestAnimationFrame(frame);
 }
@@ -4072,7 +4324,7 @@ async function supaBackend(){
   const claimDaily=async()=>{try{const got=await call('claim_daily');if(got>0){addCoins(got);coinToast('+'+got+' coins for finishing today\'s race')}}catch(_){}};
   const dbx={
     collection:(name)=>({onSnapshot:(cb,err)=>{let stop=false;const tick=async()=>{if(stop)return;try{const rows=await call('get_lb',{p_days:14});const m=new Map();
-        for(const r of rows||[]){const o=m.get(r.user_id)||{days:{}};if(r.name)o.name=r.name;o.days[r.day]={t:r.best_t,n:r.attempts,skin:r.skin,trail:r.trail};m.set(r.user_id,o)}
+        for(const r of rows||[]){const o=m.get(r.user_id)||{days:{}};if(r.name)o.name=r.name;if(COS&&r.flair)o.flair=r.flair;o.days[r.day]={t:r.best_t,n:r.attempts,skin:r.skin,trail:r.trail};m.set(r.user_id,o)}
         cb({docs:[...m].map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}})}catch(e){err&&err(e)}setTimeout(tick,document.hidden?60000:20000)};tick();return()=>{stop=true}}}),
     doc:(path)=>{const[col,id]=path.split('/');return{
       get:async()=>{if(col==='gh'){const d=await call('get_ghost',{p_user:id,p_day:today()});return{exists:!!d,data:()=>d}}const v=lbDocs.get(id);return{exists:!!v,data:()=>v||{}}},
@@ -4099,6 +4351,7 @@ function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(windo
   if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if((k==='frozen'||k==='played')&&Array.isArray(v)){stats[k]=[...new Set([...(stats[k]||[]),...v.filter(x=>typeof x==='string')])];continue}if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
   if(typeof p.pixels==='string'&&p.pixels.length===PXW*PXH*7)pxData=p.pixels.match(/.{7}/g);
   profSeen=true;try{applyFreezes()}catch(e){}
+  if(COS)try{flairProfile(p)}catch(e){}
   renderCoins();if(!$('shop').hidden)renderShop();
   {const base=store.get('dm-paybase',null);if(location.search.includes('paid=1'))history.replaceState(null,'',location.pathname);if(base!=null&&(p.coins|0)>base){store.set('dm-paybase',null);toast('Coins added. Thank you!','#ffd23f')}}}
 /* ---------- visitor stats: simple counts of what players do, stored in our own database ---------- */
@@ -4236,8 +4489,8 @@ async function renderChamp(){const el=$('mChamp'),tok=++champTok;if(!live()||day
   const yb=board(yKey()),tb=board(dayKey),c=yb[0],l=tb[0];if(!c&&!l){el.hidden=true;return}
   const nm=await names([c&&c.id,l&&l.id].filter(Boolean));if(tok!==champTok)return;
   const t=$('mChampT');t.textContent='';
-  if(l){const a=document.createElement('div');a.textContent=(isMe(l.id)?'You lead today':'Today’s leader: '+nm[l.id])+' · '+fmt(l.t);t.append(a)}
-  if(c){const ws=winStreak(c.id),b=document.createElement('small');b.textContent='Yesterday’s winner: '+nm[c.id]+' '+streakBadge(ws)+' · '+fmt(c.t)+(ws>1?' · '+ws+' wins in a row':'');t.append(b)}
+  if(l){const a=document.createElement('div');if(COS&&!isMe(l.id))a.append('Today’s leader: ',nfNode(nm[l.id],flairOf(l.id).s),' · '+fmt(l.t));else a.textContent=(isMe(l.id)?'You lead today':'Today’s leader: '+nm[l.id])+' · '+fmt(l.t);t.append(a)}
+  if(c){const ws=winStreak(c.id),b=document.createElement('small'),wm=COS?winMark(c.id,ws):null;if(COS)b.append('Yesterday’s winner: ',nfNode(nm[c.id],flairOf(c.id).s),wm||' '+streakBadge(ws),' · '+fmt(c.t)+(ws>1?' · '+ws+' wins in a row':''));else b.textContent='Yesterday’s winner: '+nm[c.id]+' '+streakBadge(ws)+' · '+fmt(c.t)+(ws>1?' · '+ws+' wins in a row':'');t.append(b)}
   const btn=$('bLeader');btn.hidden=!(l&&!isMe(l.id)&&db);btn.onclick=()=>{track('race_leader');raceGhost(l.id)};el.hidden=false}
 const bestOf=k=>myBest[k]??store.get('dm-best-'+k,null);
 const MIN_T=0.5,todayKey=()=>keyOf(nyNow());
@@ -4304,7 +4557,7 @@ function nameScore(q,name){const n=fzN(name);if(!q||!n)return -1;if(n===q)return
 function lbRow(e,i,nm,cid){const row=document.createElement('button');row.className='lbr'+(isMe(e.id)?' me':'');row.dataset.gid=e.id;row.title='Race this ghost';
     const rk=document.createElement('b');rk.textContent='#'+(i+1);
     const ball=document.createElement('span');ball.className='ball xs';const it=byId(e.skin)||byId('silver');ball.setAttribute('style',thumb(it,isMe(e.id)?paintColor:'#1e88e5'));
-    const nmEl=document.createElement('span');nmEl.className='nm';nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const ws=winStreak(e.id),cr=document.createElement('span');cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner';nmEl.append(cr)}
+    const nmEl=document.createElement('span');nmEl.className='nm';if(COS){nmEl.className='nm nmf';nmEl.append(nfNode(nm[e.id],flairOf(e.id).s))}else nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const ws=winStreak(e.id),wm=COS?winMark(e.id,ws):null,cr=wm||document.createElement('span');if(!wm){cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner'}nmEl.append(cr)}
     const tm=document.createElement('span');tm.className='tm';tm.textContent=fmt(e.t);
     const gh=document.createElement('span');gh.className='gh';gh.textContent='Race';row.append(rk,ball,nmEl,tm,gh);return row}
 async function fillBoard(el,k,limit){
@@ -4477,8 +4730,8 @@ async function renderClose(){const el=$('fClose'),tok=++closeTok,mine=bestOf(day
   const tgt=ahead.length?ahead[ahead.length-1]:others[0],nm=(await names([tgt.id]))[tgt.id];if(tok!==closeTok)return;
   el.hidden=false;el.className='close'+(ahead.length?'':' lead');el.textContent='';
   const head=document.createElement('div'),sub=document.createElement('small'),gap=document.createElement('b');
-  if(ahead.length){gap.textContent=(mine-tgt.t).toFixed(3)+' s';head.append(gap,' behind #'+ahead.length+' '+nm);sub.textContent=((mine-tgt.t)<.5?'So close. ':'')+(ghostOn?'Their ghost is loaded for your next run.':'Race again to catch them.')}
-  else{gap.textContent=(tgt.t-mine).toFixed(3)+' s';head.append('You lead by ',gap);sub.textContent=nm+' is in 2nd. Defend it.'}
+  if(ahead.length){gap.textContent=(mine-tgt.t).toFixed(3)+' s';if(COS)head.append(gap,' behind #'+ahead.length+' ',nfNode(nm,flairOf(tgt.id).s,1));else head.append(gap,' behind #'+ahead.length+' '+nm);sub.textContent=((mine-tgt.t)<.5?'So close. ':'')+(ghostOn?'Their ghost is loaded for your next run.':'Race again to catch them.')}
+  else{gap.textContent=(tgt.t-mine).toFixed(3)+' s';head.append('You lead by ',gap);if(COS)sub.append(nfNode(nm,flairOf(tgt.id).s),' is in 2nd. Defend it.');else sub.textContent=nm+' is in 2nd. Defend it.'}
   el.append(head,sub)}
 /* chase: after a run, load the ghost of the player one place above your best, so there's always someone close to beat */
 let chaseKey='';
@@ -4605,12 +4858,13 @@ function boxHtml(kind){
 function renderShop(){
   if(pvId&&has(byId(pvId))){pvId=null;pvArm=null;shopPulse=true}
   const sk=byId(skinId),tr=byId(trailId),sh=pvId?byId(pvId):null,mb=sh&&sh.k!=='t'?sh:sk;
-  let h=`<div class="now${sh?' pvw':''}" id="shopNow"><div class="pvbox">${sh&&sh.k==='t'?pic(sh):`<span class="ball" style="${thumb(mb)}"></span><canvas class="pvc" width="256" height="256" aria-hidden="true"></canvas>`}</div><div><span class="pvk">${sh?'Previewing':'Equipped'}</span><b>${(sh||sk).name}</b><div class="sub">${sh?pvHow(sh):tr.name+' · every marble rolls the same'}</div></div></div>`;
+  let h=COS&&tab==='n'?flairStage():`<div class="now${sh?' pvw':''}" id="shopNow"><div class="pvbox">${sh&&sh.k==='t'?pic(sh):`<span class="ball" style="${thumb(mb)}"></span><canvas class="pvc" width="256" height="256" aria-hidden="true"></canvas>`}</div><div><span class="pvk">${sh?'Previewing':'Equipped'}</span><b>${(sh||sk).name}</b><div class="sub">${sh?pvHow(sh):tr.name+' · every marble rolls the same'}</div></div></div>`;
   h+=`<div class="wallet"><span>Your coins <b>${coinTag(coins)}</b></span><button class="btn sm go" data-act="tab" data-id="c" style="width:auto">Get coins</button></div>`;
-  h+=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['m','Marbles'],['t','Trails'],['x','Mystery'],['c','Coins']].map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-act="tab" data-id="${k}" role="tab" aria-selected="${tab===k}">${n}</button>`).join('')}</div>`;
+  h+=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(${COS?5:4},minmax(0,1fr))">${(COS?[['m','Marbles'],['t','Trails'],['n','Name'],['x','Mystery'],['c','Coins']]:[['m','Marbles'],['t','Trails'],['x','Mystery'],['c','Coins']]).map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-act="tab" data-id="${k}" role="tab" aria-selected="${tab===k}">${n}</button>`).join('')}</div>`;
   if(!NET)h+=`<p class="test">Test mode: payments aren't connected yet. Coin packs are free and everything stays on this device.</p>`;
   if(sheet)h+=sheetHtml();
   if(tab==='c'){h+=`<h3>Coin packs</h3><div class="packs">${PACKS.map(p=>`<button class="pack" data-act="buy" data-id="${p.id}"><span class="stack3"><i class="cn"></i></span><b>${p.n}</b>${p.tag?`<small>${p.tag}</small>`:'<small>&nbsp;</small>'}<span class="price">${money(p.usd)}</span></button>`).join('')}</div><p class="note">Free coins: finish the day\u2019s race for 10 (once a day), and every track has 10 more to collect: 5 on the road and 5 hidden off it. Explore to find them; each can be picked up once.</p>`}
+  else if(COS&&tab==='n')h+=flairShop();
   else if(tab==='x'){
     h+=`<div class="tabs two">${[['m','Marble box'],['t','Contrail box']].map(([k,n])=>`<button class="tab${box===k?' on':''}" data-act="box" data-id="${k}">${n}</button>`).join('')}</div>`;
     h+=boxHtml(box)}
@@ -4681,6 +4935,7 @@ function rollMystery(kind){
   const l=ITEMS.filter(s=>s.myst===tier&&s.k===kind);return l[Math.floor(Math.random()*l.length)]}
 function equip(id){const s=byId(id);if(s.k==='t'){trailId=id;store.set('dm-trail',id)}else{skinId=id;store.set('dm-skin',id)}applySkin()}
 $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;let act=b.dataset.act;const id=b.dataset.id;
+  if(COS){if(act==='tab'){fPv=null;fArm=null}if(/^f(sub|pv|x|buy)$/.test(act)){flairAct(act,id);return}}
   if(act==='pv'){pvId=pvId===id?null:id;pvArm=null;sheet=null;applySkin(pvId);renderShop();return}
   if(act==='pvx'){pvId=null;pvArm=null;applySkin();renderShop();return}
   if(act==='pvbox'){pvId=null;pvArm=null;applySkin();tab='x';box=id;sheet=null;renderShop();$('shop').scrollTop=0;return}
