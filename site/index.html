@@ -838,8 +838,10 @@ const BIOMES=[
 /* the new look goes live for everyone from LOOK_FROM (New York date at page load), so a day's track never changes look or
    surroundings part way through. Before that, ?look=2 shows it as a preview whose runs are never ranked. */
 const LOOK_FROM='2026-12-21',LOOK_DAY=(()=>{try{return keyOf(nyNow())}catch(e){return ''}})();
-const LOOK2=(()=>{try{if(window.__DM_LOOK===0)return false;return window.__DM_LOOK===2||LOOK_DAY>=LOOK_FROM||/[?&]look=2/.test(location.search)||localStorage.getItem('dm-look')==='2'}catch(e){return false}})();
+const LOOK2=(()=>{try{if(window.__DM_LOOK===0)return false;return window.__DM_LOOK>=2||LOOK_DAY>=LOOK_FROM||/[?&]look=2/.test(location.search)||localStorage.getItem('dm-look')==='2'}catch(e){return false}})();
 const LOOK_PREVIEW=LOOK2&&LOOK_DAY<LOOK_FROM&&window.__DM_LOOK===undefined;
+/* polish pass 11 (clearer air, clean ground, detailed rock): its own start date so a track that is already live never changes look */
+const P11_FROM='2099-01-01',P11=LOOK2&&(window.__DM_LOOK>=3||(window.__DM_LOOK===undefined&&(LOOK_DAY>=P11_FROM||/[?&]look=3/.test(location.search))));
 /* LOOK2 atmosphere: sky-matched exponential haze plus height fog that pools in valleys, warmed toward the sun (Quilez).
    Replaces three's linear fog for every material; the uniforms are shared, so each day's look just updates the values. */
 const FOGU={uSun:{value:new THREE.Vector3(-.55,.62,-.45).normalize()},uFogSun:{value:new THREE.Color('#ffe2b8')},uFogP:{value:new THREE.Vector4(1/1400,.02,.05,0)},
@@ -878,6 +880,19 @@ if(LOOK2){const C=THREE.ShaderChunk;
   C.lights_lambert_vertex='#ifdef DM_WRAP\n#define DMW(x) saturate(((x)+uWrapL)/(1.+uWrapL))\n#else\n#define DMW(x) saturate(x)\n#endif\n'+C.lights_lambert_vertex.split('saturate( dotNL )').join('DMW( dotNL )').split('saturate( -dotNL )').join('DMW( -dotNL )');
   C.tonemapping_pars_fragment=C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
     'uniform float uKnee;\nvec3 CustomToneMapping( vec3 c ) { if ( uKnee <= 0. ) return c; float l = dot( c, vec3( .2126, .7152, .0722 ) );\n  if ( l > uKnee ) { float x = l - uKnee; c *= ( uKnee + ( 1. - uKnee ) * x / ( x + 1. - uKnee ) ) / l; }\n  vec3 y = max( c - .9, 0. ); return min( c, .9 ) + .1 * y / ( y + .1 ); }')}
+/* P11 rock detail: world-space grain, lichen-dark crevices and lighter weathered faces on boulders and outcrops, plus snow
+   settling on their upward faces, so a rock reads as stone up close instead of a smooth grey blob */
+function rockFx(m){if(!P11||m.userData.rfx)return m;m.userData.rfx=1;const p=m.onBeforeCompile,key=m.customProgramCacheKey.call(m),U={tN:{value:noiseTex()},uSnowC:{value:new THREE.Color(biome.g3||'#f4f7fa')},uSnow:{value:biome.winter?1:0}};
+  m.onBeforeCompile=(sh,r)=>{p.call(m,sh,r);Object.assign(sh.uniforms,U);
+    sh.vertexShader='varying vec3 vRW,vRN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 rw_=vec4(transformed,1.);vec3 rn_=objectNormal;\n#ifdef USE_INSTANCING\nrw_=instanceMatrix*rw_;rn_=mat3(instanceMatrix)*rn_;\n#endif\nrw_=modelMatrix*rw_;vRW=rw_.xyz;vRN=normalize(mat3(modelMatrix)*rn_);');
+    sh.fragmentShader='uniform sampler2D tN;uniform vec3 uSnowC;uniform float uSnow;varying vec3 vRW,vRN;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 an_=abs(normalize(vRN));vec3 w_=an_/(an_.x+an_.y+an_.z);
+      float g1_=texture2D(tN,vRW.yz*.31).g*w_.x+texture2D(tN,vRW.xz*.31).g*w_.y+texture2D(tN,vRW.xy*.31).g*w_.z;
+      float g2_=texture2D(tN,vRW.yz*1.3+.4).r*w_.x+texture2D(tN,vRW.xz*1.3+.4).r*w_.y+texture2D(tN,vRW.xy*1.3+.4).r*w_.z;
+      float cr_=smoothstep(.1,.0,abs(g1_-.5));
+      diffuseColor.rgb*=mix(.74,1.18,g1_)*mix(.86,1.1,g2_)*(1.-.32*cr_);
+      float sn_=uSnow*smoothstep(.5,.8,normalize(vRN).y+(g2_-.5)*.35);diffuseColor.rgb=mix(diffuseColor.rgb,uSnowC,sn_*.9);`)};
+  m.customProgramCacheKey=()=>key+'|rfx';m.needsUpdate=true;return m}
 function fogify(m){if(!LOOK2||!m||!m.fog||m.userData.fogd)return;m.userData.fogd=1;const p=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
   m.onBeforeCompile=(sh,r)=>{p.call(m,sh,r);Object.assign(sh.uniforms,FOGU);if(!m.isShaderMaterial){sh.vertexShader='#define DM_WRAP\nuniform float uWrapL;\n'+sh.vertexShader;sh.fragmentShader='#define DM_WRAP\nuniform float uWrap;\n'+sh.fragmentShader}};m.customProgramCacheKey=()=>key+'|f';m.needsUpdate=true}
 /* unlit materials skip the highlight shoulder (they can't over-expose, and lights should stay vivid); lit ones are dithered so haze and snow gradients don't band on phones */
@@ -1907,13 +1922,13 @@ function buildWorld(key){
   for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ny=nor.getY(i);
     c.copy(g1).lerp(g2,sstep(-.6,.6,n3(x*.009,z*.009))*.75).lerp(g3,sstep(-.2,.7,n1(x*.022+40,z*.022))*.45);
     const fd=fdAt(x,z);if(fd<HW+5)c.lerp(g2,.18);
-    if(fd>HW+3)c.lerp(cd,sstep(.45,.85,n2(x*.03+9,z*.03-4))*.35);
+    if(fd>HW+3)c.lerp(cd,sstep(.45,.85,n2(x*.03+9,z*.03-4))*(P11&&biome.winter?.07:.35));
     if(y<waterY+1.8)c.lerp(cs,sstep(waterY+1.8,waterY+.4,y));
     if(biome.snowLine&&y>biome.snowLine)c.lerp(cp,sstep(biome.snowLine,biome.snowLine+14,y)*(.6+.4*ny));
     if(y>70)c.lerp(cp,sstep(70,100,y));
     const rim=sstep(HALF-50,HALF-30,Math.max(Math.abs(x),Math.abs(z)));
     if(ny<.82){const k=(LOOK2&&biome.winter?0*sstep(.55,.38,ny)*sstep(.1,.5,n1(x*.028+11,z*.028-7)+(.6-ny)*2):sstep(.82,.62,ny))*(1-rim*.35),band=LOOK2?.9+.12*(.5+.5*Math.sin(y*.42+n1(x*.02,z*.02)*3.2))+.1*n2(x*.11,z*.11):.82+.3*(.5+.5*Math.sin(y*.42+n1(x*.02,z*.02)*3.2))+.12*n2(x*.11,z*.11);rkc.copy(cr).multiplyScalar(band);if(biome.winter)rkc.lerp(cp,sstep(.15,.55,n1(x*.05+y*.06,z*.05-y*.04))*.75);c.lerp(rkc,k)}if(rim>0)c.lerp(g2,rim*.6*sstep(.45,.85,ny));
-    if(LOOK2&&biome.winter){if(fd>HW&&fd<HW+2.6)c.lerp(cd,.35*(1-(fd-HW)/2.6))}
+    if(LOOK2&&biome.winter){if(fd>HW&&fd<HW+2.6)c.lerp(cd,(P11?.16:.35)*(1-(fd-HW)/2.6))}
     c.multiplyScalar(.95+.05*n1(x*.07,z*.07));col.set([c.r,c.g,c.b],i*3)}
   if(false){/* (replaced by the ground-light bake) baked ambient occlusion: valleys, gullies and the foot of every slope get darker, the way light really pools.
       Each vertex looks out along 8 directions at 3 distances and measures how much of the sky the terrain hides. */
@@ -1948,7 +1963,7 @@ function buildWorld(key){
         hgt=(a,b)=>.55*nn(a/22,b/22)+.3*nb(a/9+3,b/9)+.15*Math.sin((a*.9+b*.35)/6+nn(a/40,b/40)*3);
       for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=hgt(xx+1,yy)-hgt(xx-1,yy),dy=hgt(xx,yy+1)-hgt(xx,yy-1),k=(yy*w+xx)*4;im.data[k]=128+dx*110;im.data[k+1]=128+dy*110;im.data[k+2]=255;im.data[k+3]=255}x.putImageData(im,0,0)}));
     sn.wrapS=sn.wrapT=THREE.RepeatWrapping;sn.repeat.set(HALF/6,HALF/6);sn.anisotropy=4;
-    groundMat=new THREE.MeshPhongMaterial({vertexColors:true,map:detail,normalMap:sn,normalScale:new THREE.Vector2(.55,.55),specular:biome.winter?0x2a3038:0x111111,shininess:biome.winter?14:4});
+    groundMat=new THREE.MeshPhongMaterial({vertexColors:true,map:P11&&biome.winter?null:detail,normalMap:sn,normalScale:new THREE.Vector2(P11?.42:.55,P11?.42:.55),specular:biome.winter?0x2a3038:0x111111,shininess:biome.winter?14:4});
     const GU={tGL:{value:null},tCT:{value:null},tN:{value:noiseTex()},uRock:{value:new THREE.Color(biome.rock)},uSnowRock:{value:biome.winter?1:0},uSpark:{value:DET()>1?1:0},uSunD:{value:SUNDIR}};
     groundMat.userData.GU=GU;
     groundMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GU);
@@ -1968,12 +1983,13 @@ function buildWorld(key){
           /* faces turned from the sun hold far more snow (as real north faces do): streaked white over the rock, high up only */
           float away=smoothstep(.15,-.55,dot(normalize(nW.xz+vec2(1e-4,0.)),normalize(uSunD.xz+vec2(1e-4,0.))))*smoothstep(25.,75.,vW.y);
           rock*=(1.-ledge*.9)*(1.-gul*.85)*(1.-away*(.3+.55*smoothstep(.38,.62,cou)));
+          if(${P11?1:0}>0){float cg_=texture2D(tN,vec2((vW.x+vW.z)*.06,vW.y*.09)).g;strata*=mix(.8,1.16,texture2D(tN,vW.xz*.11+vW.y*.05).r)*(1.-.28*smoothstep(.09,.0,abs(cg_-.5)));}
           strata*=mix(.74,1.28,mix(texture2D(tN,vec2(vW.x*.07,vW.y*.011)).g,texture2D(tN,vec2(vW.z*.07+.2,vW.y*.011)).g,wx));
           strata*=mix(.78,1.24,texture2D(tN,vW.xz/96.+vec2(.17,.61)).b)*mix(1.,1.12,smoothstep(40.,140.,vW.y));
           diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*mac),strata*1.08,rock);`)
         .replace('#include <aomap_fragment>',`vec2 guv=vW.xz/${HALF*2}.+.5;vec4 g4=texture2D(tGL,guv);float ct=texture2D(tCT,guv).r;
           reflectedLight.directDiffuse*=g4.g*mix(1.,ct,.55);reflectedLight.directSpecular*=g4.g*ct;
-          reflectedLight.indirectDiffuse*=mix(.5,1.08,g4.r)*mix(1.,ct,.55)*(1.+.4*rock);
+          reflectedLight.indirectDiffuse*=mix(${P11?'.76,1.04':'.5,1.08'},g4.r)*mix(1.,ct,${P11?'.38':'.55'})*(1.+.4*rock);
           if(uSpark>.5){float dc=length(vW-cameraPosition);float sp=step(.9965,fract(hs3(floor(vW*14.))+dot(normalize(vW-cameraPosition),vec3(3.1,1.7,2.3))));reflectedLight.directSpecular+=vec3(sp*.45*g4.g*(1.-rock)*smoothstep(24.,6.,dc));}
           #include <aomap_fragment>`)};
     groundMat.customProgramCacheKey=()=>'dmground2'}
@@ -2467,7 +2483,7 @@ function buildWorld(key){
       g.setAttribute('position',new THREE.Float32BufferAttribute([bx+px,0,bz+pz,bx-px,0,bz-pz,tx,h,tz],3));const c1=new THREE.Color('#8c7a52'),c2=new THREE.Color('#c9b98a');g.setAttribute('color',new THREE.Float32BufferAttribute([...c1.toArray(),...c1.toArray(),...c2.toArray()],3));g.computeVertexNormals();bl.push(g)}
     inst(merge(bl),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),quality==='high'?1400:700,(x,y,z)=>{const s0=.7+rd2()*.9;Md.compose(Vd.set(x,y-.04,z),Qd.setFromEuler(Ed.set(0,rd2()*6.28,0)),Sd.set(s0,s0*(.8+rd2()*.6),s0))});
     /* wind-sculpted snow mounds */
-    const mdG=new THREE.SphereGeometry(1,14,8,0,6.29,0,1.5);mdG.scale(1,.32,1);inst(mdG,new THREE.MeshPhongMaterial({color:biome.g3,specular:0x1c2026,shininess:10}),quality==='high'?260:140,(x,y,z)=>{const s0=.6+rd2()*1.8;Md.compose(Vd.set(x,y-.18*s0,z),Qd.setFromEuler(Ed.set(0,rd2()*6.28,0)),Sd.set(s0*(1.3+rd2()),s0,s0))});
+    const mdG=new THREE.SphereGeometry(1,14,8,0,6.29,0,1.5);mdG.scale(1,P11?.2:.32,1);inst(mdG,new THREE.MeshPhongMaterial({color:P11?biome.g1:biome.g3,specular:0x1c2026,shininess:10}),P11?(quality==='high'?80:40):(quality==='high'?260:140),(x,y,z)=>{const s0=.6+rd2()*1.8;Md.compose(Vd.set(x,y-.18*s0,z),Qd.setFromEuler(Ed.set(0,rd2()*6.28,0)),Sd.set(s0*(1.3+rd2()),s0,s0))});
     /* fallen twigs */
     const twG=merge([part(new THREE.CylinderGeometry(.025,.04,1.4,5),{rz:Math.PI/2,col:'#3f2d20'}),part(new THREE.CylinderGeometry(.015,.022,.5,4),{p:[.25,.12,.05],rz:Math.PI/2-.7,col:'#3f2d20'}),part(new THREE.CylinderGeometry(.012,.018,.35,4),{p:[-.3,.08,-.06],rz:Math.PI/2+.8,col:'#4a3526'})]);
     inst(twG,VCd,quality==='high'?220:110,(x,y,z)=>{Md.compose(Vd.set(x,y+.02,z),Qd.setFromEuler(Ed.set(0,rd2()*6.28,0)),Sd.set(1,1,1))});
@@ -2505,7 +2521,7 @@ function buildWorld(key){
       for(let q=0;q<op.count;q++){const x=op.getX(q),y=op.getY(q),z=op.getZ(q),k=1+.2*Math.sin(x*4.3+z*2.7)*Math.cos(y*3.1)+.09*Math.sin(x*11+y*9+z*7)+.04*Math.sin(x*23+z*19);op.setXYZ(q,x*k*1.2,y*k*.75,z*k);
         tc.copy(rkA).multiplyScalar(.85+.3*Math.abs(Math.sin(y*6+x*2)));tc.lerp(sw,sstep(.3,.6,y+.12*Math.sin(x*9+z*8)));oc.set([tc.r,tc.g,tc.b],q*3)}
       og.setAttribute('color',new THREE.BufferAttribute(oc,3));og.computeVertexNormals();
-      const nO=hi?70:35,IO=new THREE.InstancedMesh(og,new THREE.MeshLambertMaterial({vertexColors:true}),nO);let ko=0;
+      const nO=hi?70:35,IO=new THREE.InstancedMesh(og,rockFx(new THREE.MeshLambertMaterial({vertexColors:true})),nO);let ko=0;
       while(ko<nO){const s0=spot(HW+21,75);if(!s0)break;const n=2+Math.floor(rs()*3);for(let q=0;q<n&&ko<nO;q++){const x=s0[0]+(rs()-.5)*7,z=s0[2]+(rs()-.5)*7;if(fdAt(x,z)<HW+17)continue;const sc=1.2+Math.pow(rs(),1.5)*2.6;
         Mz.compose(Vz.set(x,H(x,z)-sc*(.35+.5*Math.min(.8,Math.hypot(H(x+1,z)-H(x-1,z),H(x,z+1)-H(x,z-1))*.5)),z),Qz.setFromEuler(Ez.set((rs()-.5)*.3,rs()*6.28,(rs()-.5)*.3)),Sz.set(sc,sc*(.7+rs()*.5),sc*(.8+rs()*.4)));IO.setMatrixAt(ko++,Mz);solid(x,z,sc*.9,sc*1.2,'boulder')}}
       IO.count=ko;IO.castShadow=shadows;IO.receiveShadow=shadows;world.add(IO);
@@ -2603,7 +2619,7 @@ function buildWorld(key){
   for(let v=0;v<3;v++){
     const lg=rockGeo(v*3.7+1,2,.12,false,pale,biome.g2),bg=rockGeo(v*5.1+2,1,.35,true,dark,biome.g2);
     const ls=launch.filter(k=>!k.ramp).filter((_,i)=>i%3===v),bs=bould.filter((b,i)=>i%3===v&&!b.hide);
-    const lm=new THREE.InstancedMesh(lg,new THREE.MeshLambertMaterial({vertexColors:true}),ls.length||1),bm=new THREE.InstancedMesh(bg,LOOK2?new THREE.MeshLambertMaterial({vertexColors:true}):FLAT({vertexColors:true}),bs.length||1);
+    const lm=new THREE.InstancedMesh(lg,new THREE.MeshLambertMaterial({vertexColors:true}),ls.length||1),bm=new THREE.InstancedMesh(bg,LOOK2?rockFx(new THREE.MeshLambertMaterial({vertexColors:true})):FLAT({vertexColors:true}),bs.length||1);
     ls.forEach((k,i)=>{Qt.setFromAxisAngle(Y,k.x);Sv.set(k.r*.88,k.h*1.15,k.r*.88);Pv.set(k.x,k.y,k.z);M.compose(Pv,Qt,Sv);lm.setMatrixAt(i,M)});lm.count=ls.length;
     bs.forEach((b,i)=>{Qt.setFromAxisAngle(Y,b.rot);Sv.set(b.r*1.15,b.h*.62,b.r);Pv.set(b.x,b.y+b.h*.3,b.z);M.compose(Pv,Qt,Sv);bm.setMatrixAt(i,M)});bm.count=bs.length;
     for(const m of [lm,bm]){m.instanceMatrix.needsUpdate=true;m.castShadow=shadows;m.receiveShadow=shadows;world.add(m)}}
@@ -2845,11 +2861,11 @@ function buildWorld(key){
   try{const sc='#'+scene.background.getHexString();document.documentElement.style.background=sc;document.body.style.background=sc}catch(e){}
   hemi.color.set(biome.top).lerp(new THREE.Color('#ffffff'),.6);hemi.groundColor=new THREE.Color(biome.g2);if(biome.winter){hemi.color.lerp(new THREE.Color('#bcd4ff'),.35);hemi.groundColor.lerp(new THREE.Color('#8ea6c8'),.55)}sun.color.set(biome.sunC);
   if(LOOK2){FOGU.uSun.value.copy(SUNDIR);FOGU.uFogSun.value.set(biome.sunC).lerp(new THREE.Color(biome.sky),.45);const ff=(biome.fog||[160,1100])[1]*(quality==='high'?1:.8);
-    FOGU.uFogP.value.set(1.9/ff,biome.tid==='whiteout'?.03:biome.night?.006:biome.tid==='dawn'||biome.tid==='falls'?.009:.0035,.05,waterY);scene.fog.near=1;scene.fog.far=ff;fogifyScene()}
+    FOGU.uFogP.value.set((P11&&biome.tid!=='whiteout'?(biome.night?1.5:1.0):1.9)/ff,biome.tid==='whiteout'?.03:biome.night?.006:biome.tid==='dawn'||biome.tid==='falls'?(P11?.0045:.009):(P11?.0016:.0035),.05,waterY);scene.fog.near=1;scene.fog.far=ff;fogifyScene()}
   if(LOOK2&&biome.sunI){sun.intensity=biome.sunI;hemi.intensity=biome.hemiI;if(biome.hemiS)hemi.color.set(biome.hemiS);if(biome.hemiG)hemi.groundColor.set(biome.hemiG);const U=skyMat.uniforms;U.uCov.value=biome.cloud;U.uNight.value=biome.night||0;U.uAur.value=biome.aurora||0;U.uDisc.value=biome.disc===0?0:1;U.uGlow.value.set(...(biome.glow||biome.sunDir)).normalize();
     /* the haze's warm lobe points where the sky glows (the set sun at blue hour), so ground haze and sky agree; a day can name its own glow colour */
     FOGU.uSun.value.copy(U.uGlow.value);if(biome.fogSun)FOGU.uFogSun.value.set(biome.fogSun);
-    FOGU.uWrap.value=biome.wrap!=null?biome.wrap:.3;FOGU.uWrapL.value=FOGU.uWrap.value*.65;FOGU.uKnee.value=.8;FOGU.uGrade.value.set(...(biome.grade||(biome.night?[.45,.08]:[.75,.16])));
+    FOGU.uWrap.value=biome.wrap!=null?biome.wrap:.3;FOGU.uWrapL.value=FOGU.uWrap.value*.65;FOGU.uKnee.value=.8;FOGU.uGrade.value.set(...(biome.grade||(biome.night?[.45,.08]:P11?[.72,.22]:[.75,.16])));
     U.uMid.value.set(biome.mid||biome.sky);if(!biome.mid)U.uMid.value.lerp(new THREE.Color(biome.top),.55);
     U.uDet.value=DET();U.uCir.value=biome.cir!=null?biome.cir:.4;U.uStar.value=biome.stars!=null?biome.stars:(biome.night?1:0);U.uMoon.value=biome.moon?1:0;
     /* the moon sits in the moonlight's direction but lower in the sky (moon:[elevation in degrees, phase]), so it shows above the hills in race view */
