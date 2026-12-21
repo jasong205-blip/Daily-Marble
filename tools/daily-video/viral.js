@@ -478,7 +478,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     snd.cueNext = 'go';
     if (CALL) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`, `And we're racing!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
     const [A, B] = PW, close = B && B.t - A.t < 0.6;
-    let stretch = false, chatter = 0; const saidAlready = new Set();
+    let stretch = false, chatter = 0, stab = -1, stabAt = 0; const saidAlready = new Set();
     const ro = { cam: PACKCAM, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
       say(`*${A.cname} wins`, { big: true, col: A.paint, sub: storyEnd(STORY, A.cname, CUP && CUP.wins) + ` · by ${list.gap}s` }); flash = 0.3; snd.cueNext = 'win';
       if (CALL) { const w = cap1(A.cname), by = margin(+list.gap), n = ((CUP && CUP.wins && CUP.wins[A.cname]) || 0) + 1;
@@ -492,8 +492,10 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       onLead: async (lead) => { const c = cap1(racers[lead].cname); if (speak(pickOne([`${c} takes the lead!`, `${c} goes to the front!`, `Here comes ${c}!`, `And it's ${c} now!`, `${c} hits the front!`]))) snd.x = 'crowd' },
       onTick: async ({ T, sec, r, slowA, lead }) => {
         if (!stretch && T > slowA - 2.4) { stretch = true; speak(close ? pickOne([`It's going to be close!`, `Nothing in it as they come to the line!`]) : pickOne([`${cap1(racers[r[0]].cname)} can see the line!`, `Into the final stretch!`]), ); return }
-        /* chatter about the leader the race has settled on (not a split-second flicker), never the same line twice */
-        if (!stretch && T > 3 && sec > voUntil + 2.2 && chatter < 3 && r.length > 1 && lead >= 0) { const L1 = lead, L2 = r.find(k => k !== L1), a = cap1(racers[L1].cname), b2 = cap1(racers[L2].cname);
+        /* chatter only agrees with the standings on screen: the same marble has been first there for a second and the race has
+           called it the leader (while a lead change is still being confirmed, wait for "Here comes ...!"); never the same line twice */
+        if (r[0] !== stab) { stab = r[0]; stabAt = sec }
+        if (!stretch && T > 3 && sec > voUntil + 2.2 && chatter < 3 && r.length > 1 && lead >= 0 && stab === lead && sec - stabAt >= 1) { const L1 = lead, L2 = r[1], a = cap1(racers[L1].cname), b2 = cap1(racers[L2].cname);
           const opts = [`${a} out in front, ${b2} chasing.`, `${b2} right on ${a}'s tail.`, `${a} still leads.`, `${b2} is closing in!`].filter(x => !saidAlready.has(x));
           if (opts.length) { const t = pickOne(opts); if (speak(t)) { saidAlready.add(t); chatter++ } } } } });
     const ok = await race(ro);
