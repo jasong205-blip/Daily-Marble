@@ -11,17 +11,29 @@
      secret  "the map says 3 shortcuts. there are more": the new track, for maps that hide extra shortcuts (else drop)
      devlog  "Day X of building a game until it goes viral": that day's line from data/devlog.json, showing off new marbles
      reply   a reply to a viewer's comment (REPLY_USER, REPLY_TEXT): today's fastest run, "prove it"
+   New formats that talk (not on any schedule yet; voice lines from voice.js, made as each moment happens):
+     call    the colour race, called live by a British sportscaster (lead changes, the finish, the Color Cup story)
+     glowup  "try 1 vs try N": the winner's first finished run races their best one, told by a nature-documentary narrator
+     crown   how first place changed hands through the day: every run that took #1, raced together, told like a movie trailer
    Env: DAY (race day, default yesterday), LIVE=1 (today's race, still going), OUTN (file name, default FORMAT),
         SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SITE_DOMAIN, FAKE_GHOSTS, LOCAL_THREE, MAX_FRAMES, SHOTS, MUSIC_STYLE
+        KOKORO_DIR (voice for call/glowup/crown), SCALE (pixel ratio, default 2 = 1080x1920; 1 for quick previews),
+        FAKE_NOW (YYYY-MM-DD: previews only, the page and the date maths act as if it is noon on that day in New York)
+        CUP_FILE (previews only: a local color-cup.json instead of the one in the video bucket)
+        COS=1 (show cosmetics that are still switched off for players: window.__DM_COS, for teasers before an update ships)
+        Big-update videos (FORMAT=devlog): TEASE=1 (sneak peek, whispered) or LAUNCH=1 (the new marbles' first race, called live),
+        DEV_TEXT / DEV_SKINS (comma list of marble ids) instead of that day's data/devlog.json line
    Writes out/<OUTN>.mp4 (music + sounds), out/<OUTN>-nomusic.mp4 (sounds only, to add a trending sound in TikTok), out/<OUTN>.json */
 const { chromium } = require('playwright');
 const { clean: cleanName } = require('./names');
 let createClient; try { ({ createClient } = require('@supabase/supabase-js')) } catch (e) { }
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
+const { makeVoice, margin, secs } = require('./voice');
 
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'out');
 fs.mkdirSync(OUT, { recursive: true });
-const nyDate = (off) => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); d.setDate(d.getDate() + off); return d };
+const FAKE_NOW = /^\d{4}-\d\d-\d\d$/.test(process.env.FAKE_NOW || '') ? process.env.FAKE_NOW : null;   /* previews of a day that hasn't come yet */
+const nyDate = (off) => { const d = FAKE_NOW ? new Date(FAKE_NOW + 'T12:00:00') : new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); d.setDate(d.getDate() + off); return d };
 const key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const LIVE = process.env.LIVE === '1';
 const DAY = process.env.DAY || key(nyDate(LIVE ? 0 : -1));
@@ -45,7 +57,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   /* ---------- who raced (each player's best run, as they really drove it) ---------- */
   let G = [];
   /* the Color Cup: wins per colour across every pick-a-colour race, kept in the public video bucket (written after upload) */
-  let CUP = null; try { if (process.env.SUPABASE_URL) { const r = await fetch(process.env.SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/object/public/daily/color-cup.json?t=' + Date.now()); if (r.ok) CUP = await r.json() } } catch (e) { }
+  let CUP = null; try { if (process.env.CUP_FILE) CUP = JSON.parse(fs.readFileSync(process.env.CUP_FILE, 'utf8')); else if (process.env.SUPABASE_URL) { const r = await fetch(process.env.SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/object/public/daily/color-cup.json?t=' + Date.now()); if (r.ok) CUP = await r.json() } } catch (e) { }
   const cupLine = () => 'color cup · race ' + (((CUP && CUP.races) || 0) + 1);
   /* the Color Cup as a running season, so every colour race continues a story (a streak, a drought, a leader, a rematch)
      and its hook and title come from that story; the kind used last time is skipped, so back-to-back videos differ */
@@ -70,7 +82,10 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     if (st.kind === 'tie') return win === st.c || win === st.c2 ? `${win} takes the lead · ${n} wins` : `${win} now has ${n}`;
     return `${win} now has ${n} win${n > 1 ? 's' : ''}` };
   const DEVSTART = process.env.DEVLOG_START || '2026-12-11';
-  let DEV = null; if (FORMAT === 'devlog') { try { DEV = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'devlog.json'), 'utf8'))[DAY] || null } catch (e) { } if (!DEV) FORMAT = 'swarm' }
+  let DEV = null; if (FORMAT === 'devlog') { try { DEV = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'devlog.json'), 'utf8'))[DAY] || null } catch (e) { }
+    if (process.env.DEV_TEXT || process.env.DEV_SKINS) DEV = { text: process.env.DEV_TEXT || (DEV && DEV.text) || 'new marbles', skins: (process.env.DEV_SKINS || '').split(',').map(x => x.trim()).filter(Boolean) };
+    if (!DEV) FORMAT = 'swarm' }
+  const TEASE = FORMAT === 'devlog' && process.env.TEASE === '1', LAUNCH = FORMAT === 'devlog' && process.env.LAUNCH === '1' && !TEASE;
   const REPLY = { user: (process.env.REPLY_USER || '').replace(/^@/, '').replace(/[^\w.]/g, '').slice(0, 24), text: (process.env.REPLY_TEXT || '').replace(/\s+/g, ' ').trim().slice(0, 90) };
   if (FORMAT === 'reply' && !REPLY.text) FORMAT = 'pov';
   if (!['drop', 'secret', 'devlog'].includes(FORMAT)) {
@@ -79,22 +94,65 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
       const c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 100 }); if (c.error) throw c.error; rows = c.data }
     G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map(r => ({
-      d: r.ghost.d.slice(), rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: ((n) => /[a-z0-9]/i.test(n) ? n : 'Racer')(cleanName(r.name || 'Racer').slice(0, 14)), real: r.best_t }));
+      d: r.ghost.d.slice(), rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: ((n) => /[a-z0-9]/i.test(n) ? n : 'Racer')(cleanName(r.name || 'Racer').slice(0, 14)), real: r.best_t, uid: r.user_id }));
     G.sort((a, b) => a.real - b.real);
     /* "Racer" twice reads as a bug: number the unnamed ones */
     { let n = 0; const dup = G.filter(g => /^racer$/i.test(g.name)).length > 1; if (dup) G.forEach(g => { if (/^racer$/i.test(g.name)) g.name = 'Racer ' + (++n) }) }
-    if (FORMAT === 'pick' && G.length < 3) FORMAT = G.length >= 2 ? 'finish' : 'pov';
+    if ((FORMAT === 'pick' || FORMAT === 'call') && G.length < 3) FORMAT = G.length >= 2 ? 'finish' : 'pov';
     if ((FORMAT === 'finish' || FORMAT === 'pov') && G.length < 2) skip('not enough runs');
     if (FORMAT === 'swarm' && G.length < 5) FORMAT = G.length >= 3 ? 'pick' : 'finish';
     if (FORMAT === 'reply' && G.length < 1) skip('no runs today');
     if (G.length < (FORMAT === 'reply' ? 1 : 2)) skip('not enough runs');
   }
 
+  /* glowup and crown tell a story from the day's single attempts (who finished when, and how fast), not only each
+     player's best: they read the attempts table (the nightly recap already does), in order, finished runs only */
+  let ATT = [];
+  if (FORMAT === 'glowup' || FORMAT === 'crown') {
+    if (process.env.FAKE_GHOSTS) ATT = (JSON.parse(fs.readFileSync(process.env.FAKE_GHOSTS, 'utf8')).attempts || []).map((a, i) => Object.assign({ id: i + 1 }, a));
+    else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+      /* the light columns for every attempt first; the paths only for the few runs the video shows */
+      const a = await sb.from('attempts').select('id,user_id,t,done,created_at').eq('day', DAY).order('id').limit(20000);
+      if (a.error) console.log('attempts:', a.error.message); else ATT = a.data || [];
+      ATT.fetchPaths = async (ids) => { if (!ids.length) return; const r = await sb.from('attempts').select('id,d').in('id', ids); if (r.error) throw r.error; const m = new Map(r.data.map(x => [x.id, x.d])); for (const x of ATT) if (m.has(x.id)) x.d = m.get(x.id) } }
+    if (!ATT.fetchPaths) ATT.fetchPaths = async () => { };
+  }
+  const nameOf = uid => { const g = G.find(x => x.uid && x.uid === uid); return g ? g.name : 'Racer' };
+  const clockOf = (iso) => { if (!iso) return ''; const d = new Date(iso); return d.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) };
+  const runOf = (a, extra) => Object.assign({ d: a.d.slice(), rate: 10, t: (a.d.length / 3 - 1) / 10, skin: 'silver', real: +a.t, uid: a.user_id, name: nameOf(a.user_id) }, extra || {});
+  /* glowup: the day's winner (or the top-5 player who improved the most) on their first finished try vs their best */
+  let GLOW = null;
+  if (FORMAT === 'glowup') {
+    const cands = [];
+    for (const g of G.slice(0, 5)) { const mine = ATT.filter(a => a.user_id === g.uid), fins = mine.filter(a => a.done);
+      if (fins.length < 2) continue; const first = fins[0], bestI = mine.reduce((bi, a, i) => a.done && (bi < 0 || +a.t < +mine[bi].t) ? i : bi, -1);
+      const gain = +first.t - g.real; if (gain < 0.8 || first === mine[bestI]) continue;
+      cands.push({ g, first, tries: bestI + 1, gain, score: gain + (g === G[0] ? 3 : 0) }) }
+    cands.sort((a, c) => c.score - a.score); GLOW = cands[0] || null;
+    /* no glow-up today: tell the crown story instead (or, failing that, the photo finish this slot used to make) */
+    if (!GLOW) { console.log('glowup: nobody improved enough; trying the crown instead'); FORMAT = 'crown' }
+    else { await ATT.fetchPaths([GLOW.first.id]); if (!Array.isArray(GLOW.first.d) || GLOW.first.d.length < 30) { GLOW = null; FORMAT = 'crown' } }
+  }
+  /* crown: every time first place changed hands, in the order it happened (one run per spell on top: its fastest) */
+  let CROWN = null;
+  if (FORMAT === 'crown') {
+    let best = 1e9; const spells = [];
+    for (const a of ATT) { if (!a.done || !(+a.t > 0) || +a.t >= best - 1e-6) continue; best = +a.t;
+      const last = spells[spells.length - 1]; if (last && last.user_id === a.user_id) spells[spells.length - 1] = a; else spells.push(a) }
+    CROWN = spells.slice(-5);
+    await ATT.fetchPaths(CROWN.map(a => a.id));
+    CROWN = CROWN.filter(a => Array.isArray(a.d) && a.d.length >= 30);
+    if (CROWN.length < 2) { console.log('crown: first place never changed hands; making the photo finish instead'); CROWN = null; FORMAT = 'finish' }
+  }
+
   /* ---------- the game, headless, on a virtual clock ---------- */
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
-  const ctx = await b.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2, timezoneId: 'America/New_York' });
+  const ctx = await b.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: +process.env.SCALE || 2, timezoneId: 'America/New_York' });
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('page error:', e.message));
+  if (FAKE_NOW) await p.addInitScript((day) => { const off = Date.parse(day + 'T17:00:00Z') - Date.now(), D = Date;
+    class FD extends D { constructor(...a) { if (a.length === 0) super(D.now() + off); else super(...a) } static now() { return D.now() + off } } window.Date = FD }, FAKE_NOW);
+  if (process.env.COS === '1') await p.addInitScript(() => { window.__DM_COS = 1 });
   await p.addInitScript(() => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
     window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) };
     /* the game caps a frame at 1/30 s, so a faster clip steps it several times */
@@ -149,11 +207,14 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     G.forEach(g => { const o = (g.num - 1 - (G.length - 1) / 2) * 1.7; for (let i = 0; i < 40 && i * 3 < g.d.length; i++) { const w = Math.cos(i / 39 * Math.PI / 2); g.d[i * 3] += px * o * w; g.d[i * 3 + 2] += pz * o * w } }) }
   const dayN = Math.floor((new Date(DAY + 'T12:00:00') - new Date(DEVSTART + 'T12:00:00')) / 864e5) + 1;
 
+  /* runs that all start on the same spot fan out across the start line for the first second, so they don't sit inside each other */
+  const gridOut = (L) => { const d0 = L[0].d, hx = d0[30] - d0[0], hz = d0[32] - d0[2], hl = Math.hypot(hx, hz) || 1, px = -hz / hl, pz = hx / hl;
+    L.forEach((g, k) => { g.d = g.d.slice(); const o = (k - (L.length - 1) / 2) * 1.7; for (let i = 0; i < 14 && i * 3 < g.d.length; i++) { const w = Math.cos(i / 13 * Math.PI / 2); g.d[i * 3] += px * o * w; g.d[i * 3 + 2] += pz * o * w } }) };
   /* ---------- who is in the video ---------- */
   let result = null;
   let list, capPlan = [], endCaps = [], title = '', caption = '', tags = [], STORY = null;
   const W = G[0], when = LIVE ? 'today' : 'yesterday', When = LIVE ? 'Today' : 'Yesterday';
-  if (FORMAT === 'pick' || SIM) {
+  if (FORMAT === 'pick' || FORMAT === 'call' || SIM) {
     if (!SIM) {
       /* six real runs chosen for drama: neighbours on the leaderboard (similar pace); the window with the most lead changes
          and the closest finish wins. Each run gets a colour to pick; the run itself (its path and time) is real. */
@@ -183,9 +244,28 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     list.gap = gp.toFixed(2);
     /* three colour races a day, three different titles */
     STORY = cupStory();
-    title = (SIM ? `New track! ${STORY.title}` : STORY.title) + ` ${emo} Marble Race${payoff}`;
+    title = (SIM ? `New track! ${STORY.title}` : STORY.title) + ` ${emo} Marble Race${payoff}` + (FORMAT === 'call' ? ' 🎙️' : '');
     caption = SIM ? `First race on today's brand new Daily Marble track (${trk.km} km${trk.shortcuts ? ', ' + trk.shortcuts + '+ shortcuts' : ''}). Pick a color before the gate drops 🏁 then race it yourself, free in your browser. #marblerace #pickacolor #satisfying #marblerun #dailymarble`
       : `Pick a color before the gate drops 🏁 6 real players' runs from ${when}'s Daily Marble track${gp < 0.3 ? ', decided by ' + list.gap + 's' : ''}. Comment your color 👇 #marblerace #pickacolor #satisfying #marblerun #dailymarble`;
+    if (FORMAT === 'call') caption = caption.replace('Pick a color before the gate drops 🏁', 'Pick a color, then listen to the call 🎙️🏁');
+  } else if (FORMAT === 'glowup') {
+    /* the same player twice: their first finished try (cool grey) against their best (gold) */
+    const { g, first, tries } = GLOW, A = runOf(first, { name: g.name, skin: g.skin }), B = Object.assign({}, g);
+    A.cname = 'TRY 1'; A.paint = '#9FB3C8'; A.tagCol = '#9FB3C8'; A.tagInk = '#111'; B.cname = 'TRY ' + tries; B.paint = '#FFC21A'; B.tagCol = '#FFC21A'; B.tagInk = '#111';
+    [A, B].forEach(x => { x.gold = false; x.tagAlways = true });
+    list = [B, A]; gridOut(list); tags = ['TRY ' + tries, 'TRY 1']; list.tries = tries; list.gain = (A.real - B.real).toFixed(2); list.who = g.name;
+    title = `Try 1 vs try ${tries}: ${list.gain} seconds faster`;
+    caption = `${g.name}'s first finished run on ${when}'s Daily Marble track vs their best, ${tries} tries later: ${list.gain} seconds faster. Real runs, same player. Your try 1 starts today, free in your browser. #dailymarble #glowup #progress #marblerace #satisfying`;
+  } else if (FORMAT === 'crown') {
+    /* every run that took first place, in the order it happened, each with the time of day it was set; the last one won the day */
+    const pal = [COLORS[4], COLORS[3], COLORS[5], COLORS[1], COLORS[0]];
+    list = CROWN.map((a, k) => { const c = pal[(k + pal.length - CROWN.length) % pal.length], r = runOf(a);
+      return Object.assign(r, { cname: clockOf(a.created_at), clock: clockOf(a.created_at), paint: c[1], tagCol: c[1], tagInk: c[3], gold: false, tagAlways: true }) });
+    gridOut(list); tags = list.map(g => g.name);
+    const hands = list.length - 1, champ = list[list.length - 1];
+    list.hands = hands; list.champ = champ;
+    title = hands >= 2 ? `First place changed hands ${hands} times ${when}` : `${champ.name} took first place at ${champ.clock}`;
+    caption = `Every run that took first place on ${when}'s Daily Marble track, in the order it happened, racing each other: ${list.map(g => g.clock + ' ' + g.name).join(', ')}. ${champ.name} held on with ${fmt(champ.real)}s. Same track for everyone, a new one every day. Where would yours land? #dailymarble #leaderboard #marblerace #satisfying #gaming`;
   } else if (FORMAT === 'finish') {
     /* the closest finish in the top 10 */
     /* #1 vs #2; only if first place was won by more than a second, the closest pair in the top 10 instead */
@@ -209,8 +289,10 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     caption = `Every player's best run on ${when}'s Daily Marble track, all racing at the same time. ${W.name} came out on top. Where would you finish? #dailymarble #marblerace #satisfying #oddlysatisfying #gaming #fyp #foryou #race`;
   } else if (FORMAT === 'devlog') {
     list = G; tags = G.map(g => g.name);
-    title = `Day ${dayN} of building a game until it goes viral`;
+    title = TEASE ? `Something new is rolling in 👀 ${DEV.text}` : LAUNCH ? `The update is live: ${DEV.text} 🏁` : `Day ${dayN} of building a game until it goes viral`;
     caption = `Day ${dayN} of building a browser game until it goes viral. Today: ${DEV.text}. Play free at ${SITE}, a new track every day. #gamedev #indiedev #buildinpublic #devlog #dailymarble #gaming #fyp #foryou #marblerace #browsergame`;
+    if (TEASE) caption = `Sneak peek 👀 ${DEV.text}. Coming to Daily Marble very soon. Which one do you want first? 👇 #dailymarble #marblerace #comingsoon #satisfying #gaming`;
+    if (LAUNCH) caption = `The big Daily Marble update is live: ${DEV.text}. Here are the new marbles' first ever race. Which one is yours? Free in your browser: ${SITE} #dailymarble #marblerace #update #satisfying #gaming`;
   } else if (FORMAT === 'reply') {
     list = [W]; tags = [null];
     title = `Reply to @${REPLY.user || 'a comment'}`;
@@ -224,7 +306,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     title = 'New track just dropped';
     caption = `Day ${trk.map} on Daily Marble: ${trk.name}, ${trk.km} km, ${trk.cps} checkpoints${trk.shortcuts ? ', ' + trk.shortcuts + ' hidden shortcuts' : ''}. Everyone gets the same track for 24 hours. Fastest time wins. Free in your browser, link in bio. #dailymarble #newtrack #marblerace #gaming #fyp #foryou #browsergame #race`;
   }
-  if (['pick', 'finish', 'pov', 'swarm', 'reply'].includes(FORMAT)) caption = caption.replace(' #', ' Top 3 every day get a shoutout in our videos. #');
+  if (['pick', 'call', 'glowup', 'crown', 'finish', 'pov', 'swarm', 'reply'].includes(FORMAT)) caption = caption.replace(' #', ' Top 3 every day get a shoutout in our videos. #');
   const racers = list.map((g, k) => Object.assign({}, g, { tag: tags[k] || null }));
   if (FORMAT === 'pov') racers[0].name = 'You';
 
@@ -281,7 +363,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       document.getElementById('fl').style.opacity = s.fl || 0;
       document.getElementById('url').style.opacity = s.url === false ? 0 : .85;
       document.getElementById('bub').style.opacity = s.bub ? 1 : 0;
-    } }, [racers.map(g => ({ skin: g.skin, name: g.name, num: g.num, col: g.tagCol, cname: g.cname, paint: g.paint, wins: g.cname && CUP && CUP.wins ? CUP.wins[g.cname] || 0 : 0 })), esc(SITE.toUpperCase()), FORMAT === 'pick' || SIM || FORMAT === 'devlog']);
+    } }, [racers.map(g => ({ skin: g.skin, name: g.name, num: g.num, col: g.tagCol, cname: g.cname, paint: g.paint, wins: g.cname && CUP && CUP.wins ? CUP.wins[g.cname] || 0 : 0 })), esc(SITE.toUpperCase()), FORMAT === 'pick' || FORMAT === 'call' || SIM || FORMAT === 'devlog']);
 
   /* ---------- live standings from where each marble is on the road ---------- */
   const prog = racers.map(() => 0);
@@ -314,7 +396,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await p.evaluate(s => window.__vf(s), { ck: cap ? cap.ck : null, words: cap ? cap.words : [], big: cap && cap.big, col: cap ? cap.col : '', sub, ca: cap ? (f - capAt) / FPS : 0, st: st2, clk: extra.clk || '', line: !!extra.line, fl: flash, url: extra.url, bub: !!extra.bub });
     flash = Math.max(0, flash - 0.25);
     ffm.stdin.write(await p.screenshot({ type: 'jpeg', quality: 90 }));
-    snd.push({ v: extra.v != null ? extra.v : (st.t > 0 && !st.done[0] ? st.ls : 0), ev: st.ev - (snd.ev || 0), fin: st.fin - (snd.fin || 0), cue: extra.cue || snd.cueNext || null }); snd.cueNext = null; snd.ev = st.ev; snd.fin = st.fin;
+    snd.push({ v: extra.v != null ? extra.v : (st.t > 0 && !st.done[0] ? st.ls : 0), ev: st.ev - (snd.ev || 0), fin: st.fin - (snd.fin || 0), cue: extra.cue || snd.cueNext || null, ...(snd.x ? { xcue: snd.x } : {}) }); snd.cueNext = null; snd.x = null; snd.ev = st.ev; snd.fin = st.fin;
     if (process.env.SHOTS && process.env.SHOTS.split(',').map(Number).includes(f)) fs.writeFileSync(path.join(OUT, OUTN + '-shot' + f + '.jpg'), await p.screenshot({ type: 'jpeg', quality: 82 }));
     f++; if (f % 150 === 0) console.log(FORMAT, 'frame', f, 'race t', st.t.toFixed(1));
     return st };
@@ -340,7 +422,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       const held = f - candF >= 15 && (r.length < 2 || prog[r[0]] - prog[r[1]] >= 2 || T >= racers[r[0]].t);
       if (o.leadCalls !== false && T > 1.5 && T < slowA - 0.5 && lastLead >= 0 && held && lead !== lastLead && sec > leadCd) {
         if (racers[lead].cname) say(pickOne([`*${racers[lead].cname} takes the lead`, `*${racers[lead].cname} in front`, `here comes *${racers[lead].cname}`]), { col: racers[lead].paint }); else say(pickOne(['*lead change', '*new leader', 'and *' + racers[lead].name.split(' ')[0] + ' takes it']), { sub: racers[lead].name + ' in front' }); cue = 'whoosh'; leadCd = sec + 3; flash = 0.3;
-        if (o.follow == null) await setView(lead, o.cam || LOW); nextCut = sec + 2.2 }
+        if (o.follow == null) await setView(lead, o.cam || LOW); nextCut = sec + 2.2; if (o.onLead) await o.onLead(lead, r) }
       if (lastLead < 0 || held) lastLead = lead;
       if (o.steady !== false) { if (!called) { called = true; await setView(o.follow != null ? o.follow : lead, o.cam || LOW) } }
       else if (!slow && sec >= nextCut && T < slowA - 1.2) {
@@ -350,6 +432,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       if (o.finishSide && slow && !o._fs) { o._fs = true; await setView(r[0], o.finCam || FINV) }
       if (o.steady === false && T >= slowA - 1.2 && !called) { called = true; await setView(o.follow != null ? o.follow : lead, o.finishView || FINV); if (o.onFinal) await o.onFinal() }
       if (cap && sec - capAt / FPS > (o.capHold || 2.2) && !o.keepCap) hush();
+      if (o.onTick) await o.onTick({ T, sec, r, slow, slowA });
       const st2 = await frame(slow ? speed / FPS / 3 * (o.slowMul || 1) : speed / FPS, { st: o.rows === 0 ? null : st, clk: clockAt(T), cue, line: false });
       if (st2 === false) return false;
       T = st2.t;
@@ -358,23 +441,101 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       if (f > FPS * 120) return true;
     } };
 
+  /* ---------- voice: the talking formats each have their own character (voice.js) ---------- */
+  const CHAR = { call: 'caster', glowup: 'nature', crown: 'trailer' }[FORMAT] || (TEASE ? 'whisper' : LAUNCH ? 'caster' : null);
+  const VOX = CHAR ? makeVoice(process.env.VOICE_CHAR || CHAR, OUT, OUTN) : null, VO = [];
+  let voUntil = 0;
+  /* say a line now; one that would talk over another is dropped, unless it must be heard (then it waits its turn) */
+  const speak = (text, o = {}) => { if (!VOX) return null; const now = f / FPS + (o.delay || 0);
+    if (!o.must && now < voUntil) return null;
+    /* no voice installed: keep the same rhythm (the captions still follow the story), just silent */
+    const v = VOX.on ? VOX.line(text) : null; if (!v) { voUntil = Math.max(now, voUntil) + text.split(/\s+/).length * 0.34 + 0.2; return { d: 0, text } }
+    const at = Math.max(now, voUntil); VO.push([v, at]); voUntil = at + v.d + (o.gap != null ? o.gap : 0.12); return v };
+  const left = () => Math.max(0, voUntil - f / FPS);   /* seconds of talking still to come */
+  /* stop whatever is being said right now (a line not started yet is dropped), so a big moment can be called at once */
+  const cutVoice = () => { const now = f / FPS; for (const e of VO) if (e[1] + e[0].d > now) e[2] = Math.max(0, now - e[1]); voUntil = Math.min(voUntil, now) };
+  const cap1 = (w) => w.charAt(0) + w.slice(1).toLowerCase();   /* RED -> Red, for the voice */
+
   /* ---------- the formats ---------- */
-  if (FORMAT === 'pick' || SIM) {
+  if (FORMAT === 'pick' || FORMAT === 'call' || SIM) {
+    const CALL = FORMAT === 'call';
     /* frame 0 is the start gate with all six marbles and the hook; the gate drops at 1.5 s; the finish is in slow motion;
        the winner card; then the opening frame again, so it loops */
     const lineV = Object.assign({}, PACK, { back: 19, up: 14, look: 2, noTags: true }), PW = racers.slice().sort((a, c) => a.t - c.t), CUPLINE = cupLine();
     const HOOK = STORY.hook, HSUB = (SIM ? 'new track · ' : '') + STORY.sub;
     const opening = async (sec) => { say(HOOK, { sub: HSUB, col: STORY.c ? hexOf(STORY.c) : '' }); return hold(sec, { line: true, st: null }) };
     await startRace(lineV); await p.evaluate(() => window.__adv(16));
-    if (!(await opening(0.6))) return finish();
+    /* call: the caster sets up the story over the start gate (the Color Cup storyline as one spoken line) */
+    if (CALL) { const c = STORY.c ? cap1(STORY.c) : '', c2 = STORY.c2 ? cap1(STORY.c2) : '', nW = (CUP && CUP.wins && STORY.c) ? CUP.wins[STORY.c] || 0 : 0, races = ((CUP && CUP.races) || 0) + 1;
+      const intro = { streak: [`${c} has won ${STORY.k} in a row. Can anyone stop them?`, `${STORY.k} straight wins for ${c}. Who's got an answer?`],
+        leader: [`${c} leads the Color Cup on ${nW} wins. Pick your color.`, `${c} is top of the Color Cup. Can anyone catch them?`],
+        tie: [`${c} and ${c2} are level at the top. Something has to give.`], drought: [`${c} has never won a Color Cup race. Is today the day?`],
+        rematch: [`${c} won the last one by a whisker. Rematch!`], race: [`Color Cup, race ${races}. Pick your color!`] }[STORY.kind] || [`Color Cup, race ${races}. Pick your color!`];
+      speak(pickOne(intro), { must: true }) }
+    if (!(await opening(CALL ? Math.min(2.6, Math.max(0.6, left() - 0.7)) : 0.6))) return finish();
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
     await ffwd(1.15); say('*go', { big: true }); await setView(0, Object.assign({}, lineV, { noTags: false }));
     snd.cueNext = 'go';
+    if (CALL) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`, `And we're racing!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
     const [A, B] = PW, close = B && B.t - A.t < 0.6;
-    const ok = await race({ cam: PACKCAM, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
-      say(`*${A.cname} wins`, { big: true, col: A.paint, sub: storyEnd(STORY, A.cname, CUP && CUP.wins) + ` · by ${list.gap}s` }); flash = 0.3; snd.cueNext = 'win' }, after: 1.6 });
+    let stretch = false, chatter = 0;
+    const ro = { cam: PACKCAM, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
+      say(`*${A.cname} wins`, { big: true, col: A.paint, sub: storyEnd(STORY, A.cname, CUP && CUP.wins) + ` · by ${list.gap}s` }); flash = 0.3; snd.cueNext = 'win';
+      if (CALL) { const w = cap1(A.cname), by = margin(+list.gap), n = ((CUP && CUP.wins && CUP.wins[A.cname]) || 0) + 1;
+        snd.x = 'cheer'; cutVoice();   /* the finish call cuts in over any chatter */
+        speak(+list.gap < 0.1 ? pickOne([`Photo finish! ${w} wins it by ${by}!`, `${w}! By ${by}! What a finish!`]) : pickOne([`${w} wins it! By ${by}.`, `And it's ${w}! ${w} wins by ${by}.`]), { must: true });
+        const after = STORY.kind === 'streak' ? (A.cname === STORY.c ? `That's ${STORY.k + 1} in a row for ${w}!` : `And the streak is over!`)
+          : STORY.kind === 'drought' && A.cname === STORY.c ? `${w}'s first ever win!` : n === 1 ? `First Color Cup win for ${w}.` : `That's ${n} wins for ${w}.`;
+        speak(after, { must: true, gap: 0.3 }); speak('Who did you pick?', { must: true });
+        ro.after = Math.max(1.6, left() + 0.2) } }, after: 1.6 };
+    if (CALL) Object.assign(ro, {
+      onLead: async (lead) => { const c = cap1(racers[lead].cname); if (speak(pickOne([`${c} takes the lead!`, `${c} goes to the front!`, `Here comes ${c}!`, `And it's ${c} now!`, `${c} hits the front!`]))) snd.x = 'crowd' },
+      onTick: async ({ T, sec, r, slowA }) => {
+        if (!stretch && T > slowA - 2.4) { stretch = true; speak(close ? pickOne([`It's going to be close!`, `Nothing in it as they come to the line!`]) : pickOne([`${cap1(racers[r[0]].cname)} can see the line!`, `Into the final stretch!`]), ); return }
+        if (!stretch && T > 3 && sec > voUntil + 2.2 && chatter < 3 && r.length > 1) { chatter++; const a = cap1(racers[r[0]].cname), b2 = cap1(racers[r[1]].cname);
+          speak(pickOne([`${a} out in front, ${b2} chasing.`, `${b2} right on ${a}'s tail.`, `${a} still leads.`, `${b2} is closing in!`])) } } });
+    const ok = await race(ro);
     result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(g => g.name), story: STORY.kind };
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
+  } else if (FORMAT === 'glowup') {
+    /* a nature documentary about one player getting good: try 1 and try N set off together; the narrator follows the
+       story (first try, N tries later, the gap opening, the finish), the camera cuts between the two */
+    const [B, A] = racers, who = list.who, n1 = list.tries - 1;
+    await startRace(LOW); await ffwd(1.2);
+    say(`*try 1 vs *try ${list.tries}`, { sub: who + ' · same track, same day' });
+    speak(pickOne([`Here we observe ${who}, on their very first try.`, `This is ${who}. First try. Full of hope.`, `${who}, attempt number one. Cautious. Curious.`]), { must: true });
+    let said = 0;
+    const lines2 = [pickOne([`Notice the racing line. The confidence.`, `A remarkable adaptation. Braking before the corner, not after.`, `It has learned where the road goes.`]),
+      pickOne([`Try one, meanwhile, is still finding its way.`, `Somewhere behind, try one presses on.`, `Try one has not yet seen this part of the track.`])];
+    await race({ speed: 1.4, steady: false, views: [CH, WIDE, SIDE, CH, MAP, LOW, CH], rows: 2, leadCalls: false, capHold: 2.4, fin: [B.t], after: 2.0, cam: CH,
+      onTick: async ({ T, sec, slowA }) => {
+        if (said === 0 && sec > voUntil + 0.3) { if (speak(`And here is the same marble, ${n1} ${n1 === 1 ? 'try' : 'tries'} later.`)) { said++; say(`*${n1} ${n1 === 1 ? 'try' : 'tries'} later`, { sub: who }); flash = 0.2 } }
+        else if ((said === 1 || said === 2) && sec > voUntil + 0.9 && T < slowA - 3.2) { if (speak(lines2[said - 1])) said++ }
+        else if (said < 4 && T > slowA - 2.2 && sec > voUntil) { said = 4; speak(pickOne([`And there it is.`, `The moment arrives.`])) } },
+      onDone: async () => { cutVoice(); say(`*${list.gain}s faster`, { sub: `try ${list.tries} vs try 1` }); flash = 0.3; snd.cueNext = 'win';
+        speak(`${secs(+list.gain)} faster than try one.`, { must: true, delay: 0.2 }) } });
+    speak(pickOne([`Practice. Paying off. Nature is beautiful.`, `Truly, one of nature's great glow-ups.`, `From hopeful beginner to the top of the board. Nature is healing.`]), { must: true, gap: 0.4 });
+    speak(`Your try one is today.`, { must: true });
+    say('your *try 1 is today', { sub: SITE }); await hold(Math.max(1.6, left() + 0.3));
+  } else if (FORMAT === 'crown') {
+    /* the day's fight for first place as a movie trailer: every run that took #1 sets off together, labelled with the
+       time it was set; the narrator walks through the day in order while they race; the last one to take it wins */
+    const champ = list.champ, hands = list.hands, order = racers.map((g, k) => k);   /* racers are in the order they took first */
+    await startRace(WIDE); await ffwd(1.2);
+    snd.cueNext = 'braam';
+    say(hands >= 2 ? `first place changed hands *${hands} *times` : `*${champ.clock}: the run that won it`, { sub: `${when} · one track · real runs` });
+    speak(hands >= 2 ? pickOne([`${When}, first place changed hands ${hands} times.`, `In a world where everyone races the same track... first place changed hands ${hands} times.`]) : `${When}, it came down to one run.`, { must: true, gap: 0.35 });
+    let li = 0, ticks = 0;
+    await race({ speed: 1.35, steady: false, views: [CH, WIDE, LOW, SIDE, CH, MAP, LOW], rows: Math.min(4, racers.length), leadCalls: false, capHold: 2.6, fin: [champ.t], after: 2.0, cam: CH,
+      onTick: async ({ T, sec, slowA }) => {
+        if (++ticks % 15 === 0 && !snd.x) snd.x = 'tick';   /* a clock ticking under the whole story */
+        if (li < order.length && sec > voUntil + 0.15 && T < slowA - 1.0) { const g = racers[order[li]], last = li === order.length - 1;
+          const t = li === 0 ? pickOne([`${g.clock}. ${g.name} sets the time to beat.`, `${g.clock}. ${g.name} takes first.`]) : last ? `And at ${g.clock}... ${g.name}.` : pickOne([`${g.clock}. ${g.name} takes the crown.`, `${g.clock}. ${g.name} goes faster.`, `${g.clock}. Now it's ${g.name}.`]);
+          if (speak(t)) { say(`*${g.clock}`, { sub: `${g.name} takes #1 · ${fmt(g.real)}s`, col: g.paint }); if (last) snd.x = 'braam'; else snd.cueNext = 'hit'; li++ } } },
+      onDone: async () => { cutVoice(); say(`*${champ.name} holds on`, { sub: `${fmt(champ.real)}s · first place`, col: champ.paint }); flash = 0.35; snd.cueNext = 'win';
+        speak(`${champ.name}. ${secs(champ.real)}. First place.`, { must: true, delay: 0.15 }) } });
+    speak(pickOne([`Tonight, the crown is up for grabs again.`, `A new track. A new day. Who takes it next?`]), { must: true, gap: 0.3 });
+    say(`today's track is *live`, { sub: SITE }); await hold(Math.max(1.6, left() + 0.3));
   } else if (FORMAT === 'finish') {
     const [A, B] = racers; await startRace(LOW); await ffwd(1.2 + A.t - 1.15);
     const FHOOK = [`*${A.name} vs *${B.name}`, `${list.gap}s apart for ${list.place}. who wins?`];
@@ -400,15 +561,24 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   } else if (FORMAT === 'devlog') {
     /* the day's new marbles line up and race: hook on frame 0, gate at 1.5 s, slow-motion finish, winner, loop */
     const lineV = Object.assign({}, PACK, { back: 19, up: 14, look: 2, noTags: true }), PW = racers.slice().sort((a, c) => a.t - c.t);
-    const opening = async (sec) => { say(`*day ${dayN} of building a game`, { sub: 'until it goes viral' }); return hold(sec, { line: true, st: null }) };
+    const hook = TEASE ? ['*something *new is rolling in', 'coming soon'] : LAUNCH ? ['*the update is *live', `${racers.length} new marbles · first race ever`] : [`*day ${dayN} of building a game`, 'until it goes viral'];
+    const opening = async (sec) => { say(hook[0], { sub: hook[1] }); return hold(sec, { line: true, st: null }) };
     await startRace(lineV); await p.evaluate(() => window.__adv(16));
-    if (!(await opening(1.0))) return finish();
+    if (TEASE) speak(pickOne([`Something new is rolling in.`, `Shh. Nobody's seen these yet.`]), { must: true });
+    if (LAUNCH) speak(`The update is live. ${racers.length} new marbles, racing for the very first time. Pick one.`, { must: true });
+    if (!(await opening(VOX ? Math.min(3.2, Math.max(1.0, left() - 0.7)) : 1.0))) return finish();
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
-    await ffwd(1.15); say(`today: *${DEV.text}`); await setView(0, lineV);
+    await ffwd(1.15); say(TEASE ? `*${DEV.text}` : `today: *${DEV.text}`); await setView(0, lineV);
     snd.cueNext = 'go';
+    if (LAUNCH) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
+    if (TEASE) speak(`Which one would you pick?`, { must: true, delay: 0.6 });
     const [A, B] = PW;
-    const ok = await race({ cam: Object.assign({}, PACKCAM, { noTags: true }), finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9, noTags: true }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2, onDone: async () => {
-      say(`*${A.name} wins`, { big: true, sub: `follow for day ${dayN + 1}` }); flash = 0.3; snd.cueNext = 'win' }, after: 1.6 });
+    const ok = await race({ cam: Object.assign({}, PACKCAM, { noTags: true }), finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9, noTags: true }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2,
+      ...(LAUNCH ? { onLead: async (lead) => { if (speak(pickOne([`${racers[lead].name} takes the lead!`, `Here comes ${racers[lead].name}!`, `${racers[lead].name} goes to the front!`]))) snd.x = 'crowd' } } : {}),
+      onDone: async () => {
+      say(`*${A.name} wins`, { big: true, sub: TEASE ? 'coming soon · ' + SITE : LAUNCH ? 'race them free · ' + SITE : `follow for day ${dayN + 1}` }); flash = 0.3; snd.cueNext = 'win';
+      if (LAUNCH) { snd.x = 'cheer'; cutVoice(); speak(`${A.name} wins the first ever race!`, { must: true }); speak(`Race them yourself. Daily marble dot net.`, { must: true, gap: 0.3 }) }
+      if (TEASE) { cutVoice(); speak(pickOne([`Coming soon.`, `Soon.`]), { must: true }) } }, after: VOX ? 2.6 : 1.6 });
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'reply') {
     await startRace(LOW); await ffwd(1.2);
@@ -449,16 +619,29 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     /* sound: game sounds + music. The -nomusic copy is for adding a trending sound inside TikTok. */
     const evf = path.join(OUT, OUTN + '-sfx.json'), sfx = path.join(OUT, OUTN + '-sfx.wav'), mus = path.join(OUT, OUTN + '-music.wav');
     fs.writeFileSync(evf, JSON.stringify(snd)); execFileSync('python3', [path.join(__dirname, 'sfx.py'), evf, sfx]);
-    const style = process.env.MUSIC_STYLE || pickOne(['glide', 'glide', 'sleigh', 'drive']);
+    const style = process.env.MUSIC_STYLE || ({ glowup: 'glide', crown: 'drive' }[FORMAT]) || pickOne(['glide', 'glide', 'sleigh', 'drive']);
     /* a real track from tools/daily-video/music when there are any; otherwise our own generated music */
     let real = false; try { execFileSync('python3', [path.join(__dirname, 'track.py'), mus, String(Math.ceil(dur + 1)), String(seed % 100000), FORMAT], { stdio: 'inherit' }); real = true } catch (e) { }
     if (!real) try { execFileSync('python3', [path.join(__dirname, 'music2.py'), style, mus, String(Math.ceil(dur + 1)), String(seed % 1000)]) } catch (e) { execFileSync('python3', [path.join(__dirname, 'music.py'), mus, String(Math.ceil(dur + 1))]) }
     const fade = `afade=t=out:st=${Math.max(0, dur - 0.25).toFixed(2)}:d=0.25`;   /* short, so the loop back to the start isn't a gap */
+    const vo = VO.filter(e => e[2] == null || e[2] > 0.05);
+    if (!vo.length) {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, '-filter_complex', `[1:a]volume=0.9[s];[2:a]volume=${real ? 0.8 : 0.55}[m];[s][m]amix=inputs=2:normalize=0:duration=first,${fade}[a]`,
       '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '.mp4')]);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-af', fade, '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '-nomusic.mp4')]);
+    } else {
+      /* talking formats: the voice on top, music lower under it, a limiter so nothing clips; the -nomusic copy keeps the voice */
+      const ins = vo.flatMap(e => ['-i', e[0].file]), vp = vo.map((e, i) => { const ms = Math.round(e[1] * 1000), tr = e[2] != null ? `atrim=0:${e[2].toFixed(2)},afade=t=out:st=${Math.max(0, e[2] - 0.08).toFixed(2)}:d=0.08,` : '';
+        return `[${i + 3}:a]aresample=44100,${tr}volume=1.55,adelay=${ms}|${ms}[v${i}]` }).join(';'), vl = vo.map((e, i) => `[v${i}]`).join('');
+      const mg = { call: 0.32, glowup: 0.42, crown: 0.3 }[FORMAT] || 0.35;
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, ...ins, '-filter_complex', `[1:a]volume=0.85[s];[2:a]volume=${(real ? mg * 1.4 : mg).toFixed(2)}[m];${vp};[s][m]${vl}amix=inputs=${vo.length + 2}:normalize=0:duration=first,alimiter=limit=0.93,${fade}[a]`,
+        '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '.mp4')]);
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, ...ins, '-filter_complex', `[1:a]volume=0.85[s];${vp};[s]${vl}amix=inputs=${vo.length + 1}:normalize=0:duration=first,alimiter=limit=0.93,${fade}[a]`,
+        '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '-nomusic.mp4')]);
+    }
     fs.unlinkSync(tmp);
     fs.writeFileSync(path.join(OUT, OUTN + '.json'), JSON.stringify({ mode: OUTN, format: FORMAT, date: DAY, live: LIVE, title, caption, result, pin: result ? `Which color did you pick? 👇 Race today's track free in your browser: ${SITE}` : `Play free in your browser: ${SITE} · a new track every day at midnight ET · top 3 every day get a shoutout`, music: style, seconds: +dur.toFixed(1), track: trk,
+      ...(VO.length ? { voice: { character: CHAR, kokoro: VOX.voice, lines: VO.filter(e => e[2] == null || e[2] > 0.05).map(e => ({ at: +e[1].toFixed(2), text: e[0].text })) } } : {}),
       top: G.slice(0, 3).map(g => ({ name: g.name, time: fmt(g.real) })) }, null, 2));
     console.log('done', FORMAT, f, 'frames', dur.toFixed(1) + 's');
     process.exit(0);

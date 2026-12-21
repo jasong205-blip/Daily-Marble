@@ -51,12 +51,35 @@ def win():
         i = int(k * 0.07 * sr); s[i:i + n] += tone[:len(s) - i]
     return s
 
-CUES = {'beep': lambda: beep(880, 0.16), 'go': lambda: beep(1320, 0.3), 'whoosh': whoosh, 'hit': hit, 'win': win}
+def crowd(d=1.6, g=0.5):
+    # a stadium swell: pink-ish noise in the voice band, rising then falling (no samples, so no licence questions)
+    n = int(d * sr); t = np.arange(n) / sr; x = rng.standard_normal(n)
+    b = np.cumsum(x); b -= np.convolve(b, np.ones(400) / 400, mode='same')      # roughly 100 Hz - 3 kHz
+    b = b - np.concatenate([b[:1], b[:-1]]) * 0.6
+    env = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5 * (1 + 0.25 * np.sin(2 * np.pi * 5.5 * t))
+    return b / (np.max(np.abs(b)) + 1e-9) * env * g
+
+def braam():
+    # a low brass "trailer hit": stacked sawtooth partials on A1, quick attack, long fall
+    n = int(2.2 * sr); t = np.arange(n) / sr; s = np.zeros(n)
+    for f0, a in ((55, 1.0), (82.4, 0.55), (110, 0.45), (164.8, 0.2)):
+        for h in range(1, 9): s += a / h * np.sin(2 * np.pi * f0 * h * t + h)
+    env = np.minimum(1, t / 0.04) * np.exp(-t / 0.9)
+    return s / (np.max(np.abs(s)) + 1e-9) * env * 0.8
+
+def tick():
+    # a dry clock tick
+    n = int(0.03 * sr); t = np.arange(n) / sr
+    return (rng.standard_normal(n) * np.exp(-t / 0.002) * 0.5 + np.sin(2 * np.pi * 2400 * t) * np.exp(-t / 0.004)) * 0.35
+
+CUES = {'beep': lambda: beep(880, 0.16), 'go': lambda: beep(1320, 0.3), 'whoosh': whoosh, 'hit': hit, 'win': win,
+        'crowd': lambda: crowd(1.6, 0.45), 'cheer': lambda: crowd(3.2, 0.7), 'braam': braam, 'tick': tick}
 
 FIN, CR = [0, -9.0], [-9.0]
 for i, e in enumerate(ev):
     t0 = i / fps
     if e.get('cue') in CUES: add(CUES[e['cue']](), t0, 1.0)
+    if e.get('xcue') in CUES: add(CUES[e['xcue']](), t0, 1.0)   # a second sound on the same frame (talking formats)
     # no checkpoint ticks (with many marbles they turned into constant clicking); a pop only for the first 3 finishers
     if int(e.get('fin', 0)) > 0 and FIN[0] < 3 and t0 - FIN[1] > 0.25:
         add(pop(), t0, 0.6); FIN[0] += 1; FIN[1] = t0
