@@ -577,12 +577,20 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     if (LAUNCH) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
     if (TEASE) speak(`Which one would you pick?`, { must: true, delay: 0.6 });
     const [A, B] = PW;
-    const ok = await race({ cam: Object.assign({}, PACKCAM, { noTags: true }), finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9, noTags: true }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2,
-      ...(LAUNCH ? { onLead: async (lead) => { if (speak(pickOne([`${racers[lead].name} takes the lead!`, `Here comes ${racers[lead].name}!`, `${racers[lead].name} goes to the front!`]))) snd.x = 'crowd' } } : {}),
+    let stab = -1, stabAt = 0, chatter = 0; const saidAlready = new Set();
+    const dro = { cam: Object.assign({}, PACKCAM, { noTags: true }), finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9, noTags: true }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2,
+      ...(LAUNCH ? { onLead: async (lead) => { if (speak(pickOne([`${racers[lead].name} takes the lead!`, `Here comes ${racers[lead].name}!`, `${racers[lead].name} goes to the front!`]))) snd.x = 'crowd' },
+        /* between lead changes the caster keeps talking about the marbles by name (only what the standings on screen show) */
+        onTick: async ({ T, sec, r, slowA, lead }) => { if (r[0] !== stab) { stab = r[0]; stabAt = sec }
+          if (T > 3 && T < slowA - 2 && sec > voUntil + 2.0 && chatter < 4 && r.length > 1 && lead >= 0 && stab === lead && sec - stabAt >= 1) {
+            const a = racers[lead].name, b2 = racers[r[1]].name, opts = [`${a} out in front, ${b2} chasing.`, `${b2} right on ${a}'s tail.`, `${a} still leads.`, `${b2} is closing in!`, `What a debut for ${a}.`].filter(x => !saidAlready.has(x));
+            if (opts.length) { const t = pickOne(opts); if (speak(t)) { saidAlready.add(t); chatter++ } } } } } : {}),
       onDone: async () => {
       say(`*${A.name} wins`, { big: true, sub: TEASE ? 'coming soon · ' + SITE : LAUNCH ? 'race them free · ' + SITE : `follow for day ${dayN + 1}` }); flash = 0.3; snd.cueNext = 'win';
       if (LAUNCH) { snd.x = 'cheer'; cutVoice(); speak(`${A.name} wins the first ever race!`, { must: true }); speak(`Race them yourself. Daily marble dot net.`, { must: true, gap: 0.3 }) }
-      if (TEASE) { cutVoice(); speak(pickOne([`Coming soon.`, `Soon.`]), { must: true }) } }, after: VOX ? 2.6 : 1.6 });
+      if (TEASE) { cutVoice(); speak(pickOne([`Coming soon.`, `Soon.`]), { must: true }) }
+      if (VOX) dro.after = Math.max(1.6, left() + 0.3) }, after: 1.6 };   /* stay on the finish until the last word is said */
+    const ok = await race(dro);
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'reply') {
     await startRace(LOW); await ffwd(1.2);
