@@ -823,7 +823,7 @@ const BIOMES=[
 /* the new look goes live for everyone from LOOK_FROM (New York date at page load), so a day's track never changes look or
    surroundings part way through. Before that, ?look=2 shows it as a preview whose runs are never ranked. */
 const LOOK_FROM='2026-12-21',LOOK_DAY=(()=>{try{return keyOf(nyNow())}catch(e){return ''}})();
-const LOOK2=(()=>{try{if(window.__DM_LOOK===0)return false;return window.__DM_LOOK>=2||LOOK_DAY>=LOOK_FROM||/[?&]look=2/.test(location.search)||localStorage.getItem('dm-look')==='2'}catch(e){return false}})();
+const LOOK2=(()=>{try{if(window.__DM_LOOK===0)return false;return window.__DM_LOOK>=2||LOOK_DAY>=LOOK_FROM||/[?&]look=[23]/.test(location.search)||localStorage.getItem('dm-look')==='2'}catch(e){return false}})();
 const LOOK_PREVIEW=LOOK2&&LOOK_DAY<LOOK_FROM&&window.__DM_LOOK===undefined;
 /* polish pass 11 (clearer air, clean ground, detailed rock): its own start date so a track that is already live never changes look */
 const P11_FROM='2026-12-21',P11=LOOK2&&(window.__DM_LOOK>=3||(window.__DM_LOOK===undefined&&(LOOK_DAY>=P11_FROM||/[?&]look=3/.test(location.search))));
