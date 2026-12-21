@@ -3,11 +3,12 @@
 -- the cosmetics flag (COS in game/index.html) on for everyone. Until then the game keeps a player's pick on their device.
 --
 -- What it does:
---   1. profiles.flair: the name style and winner mark a player picked, e.g. {"s":"nf-gold","b":"nb-flower"}
+--   1. profiles.flair: the name style and winner mark a player picked: {"s":"nf-holo","b":"nb-flower"} for the whole name,
+--      or one style per letter: {"s":["nf-rose","","nf-holo","nf-holo"],"b":null} ('' = plain letter)
 --   2. adds the name styles and winner marks to the price list (items, kind 'f'), so buy_item sells the
 --      coin styles exactly like marbles. Challenge colours and every winner mark have no price: they can't be bought.
 --   3. _wins(user): how many days a player finished 1st (days with 5+ finishers, never today), and my_podium()
---   4. set_flair(p_style, p_badge): pick a style and a winner mark. A bought style must be owned; a winner mark needs
+--   4. set_flair(p_style, p_badge): pick styles (one, or one per letter) and a winner mark. Bought styles must be owned; a winner mark needs
 --      enough wins (see _mark_wins). Challenge colours are checked by the game, the same way achievement marbles are.
 --   5. get_profile also returns flair, wins, winrow (best run of wins in a row) and podiums
 --   6. get_lb and get_top_ghosts also return each player's flair, so everyone sees everyone's style
@@ -74,18 +75,33 @@ create or replace function public._mark_wins(p text) returns int language sql im
     when 'nb-blossom' then 5 when 'nb-gem' then 5 when 'nb-moon' then 5 when 'nb-flag' then 5
     when 'nb-royal' then 10 end $$;
 
-create or replace function public.set_flair(p_style text, p_badge text) returns jsonb language plpgsql security definer set search_path = public as $$
-declare u uuid := _me(); me profiles; it items; need int; f jsonb;
+-- p_style: one style id for the whole name, or a list with one id per letter ('' or null = plain, at most 16).
+-- Every style used must be one you can use. (An earlier draft took text; it is dropped here so only this one exists.)
+drop function if exists public.set_flair(text, text);
+create or replace function public.set_flair(p_style jsonb, p_badge text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := _me(); me profiles; it items; need int; f jsonb; st jsonb; sid text;
 begin
-  p_style := nullif(btrim(coalesce(p_style, '')), ''); p_badge := nullif(btrim(coalesce(p_badge, '')), '');
+  p_badge := nullif(btrim(coalesce(p_badge, '')), '');
   select * into me from profiles where id = u;
-  if p_style is not null then
-    select * into it from items where id = p_style and kind = 'f' and id like 'nf-%';
-    if not found then raise exception 'Unknown name style'; end if;
-    if it.cost is not null and not (p_style = any(me.owned)) then raise exception 'You don''t own that name style yet'; end if;
-    -- Winner's Gold: only for players who have won a day
-    if p_style = 'nf-gold' and _wins(u) < 1 then raise exception 'Win a day to use Winner''s Gold'; end if;
+  if p_style is null or jsonb_typeof(p_style) = 'null' then st := null;
+  elsif jsonb_typeof(p_style) = 'string' then st := case when btrim(p_style #>> '{}') = '' then null else to_jsonb(btrim(p_style #>> '{}')) end;
+  elsif jsonb_typeof(p_style) = 'array' then
+    if jsonb_array_length(p_style) > 16 then raise exception 'A name has at most 16 letters'; end if;
+    if exists (select 1 from jsonb_array_elements(p_style) e where jsonb_typeof(e) not in ('string', 'null')) then raise exception 'Unknown name style'; end if;
+    st := (select jsonb_agg(coalesce(btrim(e #>> '{}'), '') order by k) from jsonb_array_elements(p_style) with ordinality t(e, k));
+    if not exists (select 1 from jsonb_array_elements_text(st) x where x <> '') then st := null; end if;
+  else raise exception 'Unknown name style';
   end if;
+  for sid in select distinct x from (
+      select st #>> '{}' as x where jsonb_typeof(st) = 'string'
+      union all select jsonb_array_elements_text(st) where jsonb_typeof(st) = 'array') z
+    where x is not null and x <> '' loop
+    select * into it from items where items.id = sid and kind = 'f' and items.id like 'nf-%';
+    if not found then raise exception 'Unknown name style'; end if;
+    if it.cost is not null and not (sid = any(me.owned)) then raise exception 'You don''t own that name style yet'; end if;
+    -- Winner's Gold: only for players who have won a day
+    if sid = 'nf-gold' and _wins(u) < 1 then raise exception 'Win a day to use Winner''s Gold'; end if;
+  end loop;
   if p_badge is not null then
     select * into it from items where id = p_badge and kind = 'f' and id like 'nb-%';
     if not found then raise exception 'Unknown winner mark'; end if;
@@ -98,8 +114,8 @@ begin
       if _wins(u) < need then raise exception '%', case when need = 1 then 'Win a day to use that mark' else 'Win ' || need || ' days to use that mark' end; end if;
     end if;
   end if;
-  f := case when p_style is null and p_badge is null then null
-            else jsonb_strip_nulls(jsonb_build_object('s', p_style, 'b', p_badge)) end;
+  f := case when st is null and p_badge is null then null
+            else jsonb_strip_nulls(jsonb_build_object('s', st, 'b', p_badge)) end;
   update profiles set flair = f where id = u;
   return f;
 end $$;
@@ -114,11 +130,13 @@ begin
     'flair', r.flair, 'wins', coalesce((pod->>'wins')::int, 0), 'winrow', coalesce((pod->>'winrow')::int, 0), 'podiums', coalesce((pod->>'podiums')::int, 0));
 end $$;
 
--- leaderboard reads gain a flair column (a new return column means drop and create; grants are put back below)
+-- leaderboard reads gain a flair column (a new return column means drop and create; grants are put back below).
+-- get_lb sends each player's flair once, on their latest day, to keep the 20-second refresh small.
 drop function if exists public.get_lb(int);
 create function public.get_lb(p_days int default 14) returns table(user_id uuid, name text, day date, best_t real, attempts int, skin text, trail text, flair jsonb)
 language sql stable security definer set search_path = public as $$
-  select r.user_id, p.name, r.day, r.best_t, r.attempts, r.skin, r.trail, p.flair
+  select r.user_id, p.name, r.day, r.best_t, r.attempts, r.skin, r.trail,
+    case when row_number() over (partition by r.user_id order by r.day desc) = 1 then p.flair end
   from runs r join profiles p on p.id = r.user_id
   where r.best_t is not null and r.day >= today_ny() - least(greatest(p_days,0),30)
   order by r.day, r.best_t limit 5000 $$;
@@ -130,7 +148,7 @@ language sql stable security definer set search_path = public as $$
   where r.day = p_day and r.best_t is not null and r.ghost is not null order by r.best_t limit least(p_limit, 300) $$;
 
 -- who can call what (same rules as schema.sql)
-revoke all on function public.get_lb(int), public.get_top_ghosts(date,int), public.set_flair(text,text), public._wins(uuid), public._mark_wins(text), public._win_min(), public.my_podium() from public, anon;
-grant execute on function public.get_lb(int), public.get_top_ghosts(date,int), public.set_flair(text,text), public.my_podium() to authenticated;
+revoke all on function public.get_lb(int), public.get_top_ghosts(date,int), public.set_flair(jsonb,text), public._wins(uuid), public._mark_wins(text), public._win_min(), public.my_podium() from public, anon;
+grant execute on function public.get_lb(int), public.get_top_ghosts(date,int), public.set_flair(jsonb,text), public.my_podium() to authenticated;
 grant execute on function public.get_top_ghosts(date,int) to service_role;
 revoke execute on function public._wins(uuid), public._mark_wins(text), public._win_min() from authenticated;
