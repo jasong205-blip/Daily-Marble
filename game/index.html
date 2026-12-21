@@ -4642,7 +4642,7 @@ function flairShop(){let h=`<div class="tabs two">${[['s','Style'],['b','Winner 
   return h+flairBar()}
 function flairBar(){if(fPv==null)return'';const it=fSub==='s'?nfById(fPv):NBS.find(m=>m.id===fPv);if(!it||(fSub==='s'?nfHas(it):nbHas(it)))return'';
   const x=`<button class="sbx" data-act="fx" aria-label="Stop previewing">${XI}</button>`;
-  if(it.coin){const c=it.coin,ok=coins>=c,arm=fArm===it.id,soon=NET&&!FLS.srv;
+  if(it.coin){const c=typeof priceOf==='function'?priceOf(it):it.coin,ok=coins>=c,arm=fArm===it.id,soon=NET&&!FLS.srv;   /* the storefront's price: today's Daily Deal price when this style is the deal */
     return`<div class="sbar">${x}<div class="sbt"><b>${it.name}</b><small>${soon?'Opens soon':ok?`${coinTag(c)} · you'll have ${coins-c} left`:`${coinTag(c)} · you need ${c-coins} more`}</small></div>${soon?'':ok?`<button class="btn sm go${arm?' arm':''}" data-act="fbuy" data-id="${it.id}">${arm?'Confirm':'Buy'}</button>`:`<button class="btn sm go" data-act="tab" data-id="c">Get coins</button>`}</div>`}
   const e=it.earn,n=e.type==='wins'?Math.min(1,winsN()/e.n):e.type==='winrow'?Math.min(1,winRow()/e.n):progFrac(e);
   return`<div class="sbar">${x}<div class="sbt"><b>${it.name}</b><small>${e.label} · ${fProg(e)}</small>${n!=null?`<div class="prog"><i style="width:${Math.round(n*100)}%"></i></div>`:''}</div></div>`}
@@ -4659,11 +4659,11 @@ function flairAct(act,id){
     if(isS&&mine){fPaint(id);fPv=null;fArm=null}else if(mine){flairSetB(id||null);fPv=null;fArm=null;shopPulse=true}else{fPv=fPv===id?null:id;fArm=null}}
   else if(act==='fbuy'){const it=nfById(id);if(!it||!it.coin||nfHas(it))return;
     if(fArm!==id){fArm=id;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}fArm=null;
-    if(coins<it.coin){tab='c';renderShop();return}
+    const c=typeof priceOf==='function'?priceOf(it):it.coin,dl=typeof isDeal==='function'&&isDeal(it);if(coins<c){tab='c';renderShop();return}
     const got=()=>{fPv=null;fPaint(id);SFX.buy();shopPulse=true};
-    if(NET){if(!FLS.srv||FLS.busy)return;FLS.busy=true;NET.buy(id).then(r=>{FLS.busy=false;if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins();
+    if(NET){if(!FLS.srv||FLS.busy)return;FLS.busy=true;(dl?buyDeal(id):NET.buy(id)).then(r=>{FLS.busy=false;if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins();
         track('buy_flair');got();renderShop()}).catch(e=>{FLS.busy=false;renderShop();toastShop((e&&e.message)||'That didn\u2019t go through. Try again.')});return}
-    addCoins(-it.coin);owned.push(id);store.set('dm-owned',owned);got()}
+    addCoins(-c);owned.push(id);store.set('dm-owned',owned);got()}
   renderShop()}
 /* after the shop draws: shrink the designer's letters until the whole name fits */
 function flairAfter(){const st=$('shopBody').querySelector('.stop'),sg=$('shopNow');if(st&&sg&&sg.classList.contains('stk'))sg.style.top=st.offsetHeight+'px';   /* under the new shop's sticky header */
