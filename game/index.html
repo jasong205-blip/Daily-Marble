@@ -3897,6 +3897,181 @@ const SBACH={bakerst:{type:'secrets',n:30,label:'Use secret launch pads 30 times
   madhatter:{type:'pbs',n:60,label:'Beat your own best 60 times'},dracula:{type:'days',n:60,label:'Race on 60 different days'},
   tinwoodman:{type:'clean',n:75,label:'Finish 75 races without touching grass'},raven:{type:'allcoins',n:15,label:'Find all 10 coins on 15 different tracks'}};
 
+/* ---------- animated contrails and gem marbles (swarm2, preview with ?cos=1) ----------
+   Contrails: each one is a 512x256 canvas holding two tiles, A on top and B below, that repeat along the trail at the
+   ribbon's own aspect (a tile is 4 ribbon-widths long), so a petal or a koi keeps its shape near the marble and grows as the
+   vapour widens. One shader (TR2_*) does the motion: A and B flow along at their own speeds (B is a parallax layer), the
+   ribbon can wave, twist like satin (with a glint each time it faces you), twinkle, crackle or shift hue. Per frame only
+   two phase uniforms change (tr2Tick), so it costs the same as the old trails on a phone.
+   Settings (t.tr2): A,B painters; fa,fb flow in tiles/s (+ = toward the tail); bs,bk B scale and strength; eg soft-edge width;
+   wa,wf,ws wave amount/frequency/speed; tA,tB,tc,tws twinkle on A/B, cells per tile, speed; cr,crs crackle on A and its rate;
+   tx,txs,txw,gl twist turns per tile, twist speed, ribbon width, glint; hu,hs hue turns per tile/s; ha,hf hue wobble; gs glint band speed. */
+const T2W=512,T2H=128;
+const wrapX=(x,r,f)=>{f(x);if(x<r)f(x+T2W);if(x>T2W-r)f(x-T2W)};
+const radG=(g,x,y,r,stops)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);for(const[o,c]of stops)gr.addColorStop(o,c);g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const petal=(g,R)=>{g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-R*.58,-R*.22,-R*.62,-R*.86,-R*.2,-R);g.lineTo(0,-R*.82);g.lineTo(R*.2,-R);g.bezierCurveTo(R*.62,-R*.86,R*.58,-R*.22,0,0);g.closePath()};
+function blossom(g,x,y,R,rot,tip,base){g.save();g.translate(x,y);g.rotate(rot);
+  for(let k=0;k<5;k++){g.save();g.rotate(k*1.2566);const gr=g.createLinearGradient(0,0,0,-R);gr.addColorStop(0,base);gr.addColorStop(1,tip);g.fillStyle=gr;petal(g,R);g.fill();g.strokeStyle='rgba(205,70,120,.6)';g.lineWidth=1.1;g.stroke();g.restore()}
+  radG(g,0,0,R*.42,[[0,'rgba(236,60,120,.9)'],[1,'rgba(236,60,120,0)']]);
+  g.strokeStyle='#e8507f';g.lineWidth=.9;g.fillStyle='#ffd84a';for(let k=0;k<8;k++){const a=k*.785+.3,l=R*(.36+.08*(k%2));g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*l,Math.sin(a)*l);g.stroke();g.beginPath();g.arc(Math.cos(a)*l,Math.sin(a)*l,1.5,0,7);g.fill()}
+  g.restore()}
+function koi(g,x,y,L,kind,bend){/* seen from above, swimming toward -x (the way the marble goes) */
+  const N=24,sp=[];for(let i=0;i<=N;i++){const s=i/N,hw=L*(s<.22?.16*Math.sqrt(s/.22):.16-(.16-.035)*Math.pow((s-.22)/.78,1.1));sp.push([x-L*.5+s*L*.82,y+bend*L*.07*Math.sin(s*3.6),hw])}
+  const body=()=>{g.beginPath();sp.forEach(([px,py,hw],i)=>i?g.lineTo(px,py-hw):g.moveTo(px,py-hw));for(let i=N;i>=0;i--)g.lineTo(sp[i][0],sp[i][1]+sp[i][2]);g.closePath()};
+  const[tx,ty]=sp[N],ba=bend*.5;const col={kohaku:'#fbf6ec',showa:'#18181c',ogon:'#ffb52e',chagoi:'#ff7a24',tancho:'#fbf6ec'}[kind];
+  g.save();g.translate(3,4);g.fillStyle='rgba(0,30,50,.22)';body();g.fill();g.restore();
+  g.fillStyle=kind==='showa'?'rgba(250,246,236,.75)':kind==='ogon'?'rgba(255,214,120,.8)':'rgba(255,240,226,.8)';
+  for(const s of[-1,1]){g.beginPath();g.ellipse(sp[6][0]+L*.03,sp[6][1]+s*L*.17,L*.11,L*.045,s*.7,0,7);g.fill()}
+  g.beginPath();g.moveTo(tx-2,ty);g.quadraticCurveTo(tx+L*.12,ty-L*.2+ba*6,tx+L*.2,ty-L*.17+ba*8);g.quadraticCurveTo(tx+L*.1,ty+ba*4,tx+L*.2,ty+L*.17+ba*8);g.quadraticCurveTo(tx+L*.12,ty+L*.2+ba*6,tx-2,ty);g.fill();
+  g.fillStyle=col;body();g.fill();
+  g.save();body();g.clip();const r=rng(Math.floor(x*7+y*13));
+  if(kind==='kohaku'||kind==='showa'){g.fillStyle='#f2441c';for(let i=0;i<3;i++){g.beginPath();g.ellipse(sp[3+i*6][0],sp[3+i*6][1]+(r()-.5)*L*.1,L*(.09+r()*.06),L*(.07+r()*.06),r()*3,0,7);g.fill()}}
+  if(kind==='showa'){g.fillStyle='#fbf6ec';g.beginPath();g.ellipse(sp[15][0],sp[15][1]+L*.05,L*.08,L*.05,0,0,7);g.fill()}
+  if(kind==='tancho'){g.fillStyle='#f2441c';g.beginPath();g.arc(sp[3][0]+L*.03,sp[3][1],L*.07,0,7);g.fill()}
+  if(kind==='ogon'||kind==='chagoi'){g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;for(let i=4;i<N-2;i+=2){g.beginPath();g.arc(sp[i][0],sp[i][1],L*.05,-1.2,1.2);g.stroke()}}
+  const sg=g.createLinearGradient(0,y-L*.17,0,y+L*.17);sg.addColorStop(0,'rgba(0,0,0,.28)');sg.addColorStop(.45,'rgba(255,255,255,.22)');sg.addColorStop(.55,'rgba(255,255,255,.22)');sg.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=sg;g.fillRect(x-L,y-L*.3,L*2,L*.6);g.restore();
+  g.fillStyle='#101014';for(const s of[-1,1]){g.beginPath();g.arc(sp[2][0],sp[2][1]+s*L*.075,1.3,0,7);g.fill()}}
+function dendrite(g,x,y,R,rot){g.save();g.translate(x,y);g.rotate(rot);const arm=()=>{g.beginPath();for(let k=0;k<6;k++){const a=k*1.0472,c=Math.cos(a),s=Math.sin(a);g.moveTo(0,0);g.lineTo(c*R,s*R);
+    for(const t of[.32,.52,.7,.85]){const l=(1-t)*R*.5,px=c*t*R,py=s*t*R;for(const d of[-1.0472,1.0472]){g.moveTo(px,py);g.lineTo(px+Math.cos(a+d)*l,py+Math.sin(a+d)*l)}}}};
+  g.lineCap='round';arm();g.strokeStyle='rgba(140,205,255,.38)';g.lineWidth=6;g.stroke();g.strokeStyle='#3f8fd8';g.lineWidth=2.8;g.stroke();g.strokeStyle='#ffffff';g.lineWidth=1.3;g.stroke();
+  g.fillStyle='#e9f7ff';g.strokeStyle='#3f8fd8';g.lineWidth=1.2;g.beginPath();for(let k=0;k<6;k++)g.lineTo(Math.cos(k*1.0472)*R*.16,Math.sin(k*1.0472)*R*.16);g.closePath();g.fill();g.stroke();g.restore()}
+function feather(g,x,y,L){const r=rng(Math.floor(x*3+y*5)),ex=x+L*.86;g.lineCap='round';
+  for(let i=0;i<96;i++){const s=i/96,px=x+s*L*.8,l=7+s*24;for(const d of[-1,1]){g.strokeStyle=['rgba(74,168,62,.85)','rgba(190,160,60,.8)','rgba(40,160,140,.8)'][i%3];g.lineWidth=1.3;g.beginPath();g.moveTo(px,y);g.quadraticCurveTo(px+l*.5,y+d*l*.5,px+l*.9,y+d*l*(.75+.2*r()));g.stroke()}}
+  for(let i=0;i<56;i++){const a=i/56*6.283;g.strokeStyle=i%2?'rgba(60,170,90,.85)':'rgba(200,170,60,.8)';g.lineWidth=1.3;g.beginPath();g.moveTo(ex+Math.cos(a)*18,y+Math.sin(a)*14);g.lineTo(ex+Math.cos(a)*34,y+Math.sin(a)*27);g.stroke()}
+  g.strokeStyle='#e4d59a';g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);g.lineTo(ex-8,y);g.stroke();
+  for(const[rx,ry,c,o]of[[26,20,'#d1a84a',0],[21,16,'#23a85e',0],[16,12.5,'#10aab4',-1],[11,9,'#1b2878',-2.5],[6.5,5.5,'#4560ea',-3]]){g.fillStyle=c;g.beginPath();g.ellipse(ex+o,y,rx,ry,0,0,7);g.fill()}
+  g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.ellipse(ex-8,y-5,3,2,-.5,0,7);g.fill()}
+function lantern(g,x,y,col){radG(g,x,y,54,[[0,'rgba(255,190,90,.5)'],[.5,'rgba(255,150,60,.18)'],[1,'rgba(255,140,50,0)']])
+  const gr=g.createRadialGradient(x-4,y-3,2,x,y,30);gr.addColorStop(0,'#fff6cf');gr.addColorStop(.35,'#ffd27a');gr.addColorStop(.8,col);gr.addColorStop(1,'#7a1d10');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,29,22,0,0,7);g.fill();
+  g.strokeStyle='rgba(110,30,12,.38)';g.lineWidth=1.2;for(const k of[.25,.55,.8])for(const s of[-1,1]){g.beginPath();g.ellipse(x,y,29,22*k,0,s<0?Math.PI:0,s<0?6.283:Math.PI);g.stroke()}
+  g.fillStyle='#2e1c12';for(const s of[-1,1]){g.beginPath();g.roundRect?g.roundRect(x+s*29-(s>0?1:5),y-8,6,16,2):g.rect(x+s*29-(s>0?1:5),y-8,6,16);g.fill()}
+  g.strokeStyle='#e8b84a';g.lineWidth=1;for(const s of[-1,1]){g.beginPath();g.moveTo(x+s*(s>0?31:29),y-8);g.lineTo(x+s*(s>0?31:29),y+8);g.stroke()}
+  g.strokeStyle='#c8281e';g.lineWidth=1.2;g.beginPath();g.moveTo(x+35,y);g.lineTo(x+43,y);g.stroke();for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(x+43,y+k*.8);g.lineTo(x+56,y+k*1.6);g.stroke()}}
+function spark(g,x,y,r){radG(g,x,y,15,[[0,'#ffffff'],[.3,'rgba(255,236,150,.95)'],[.6,'rgba(255,190,70,.45)'],[1,'rgba(255,170,40,0)']]);const n=7+Math.floor(r()*5);g.lineCap='round';
+  for(let k=0;k<n;k++){const a=r()*6.283,l=16+r()*30,ex=x+Math.cos(a)*l,ey=y+Math.sin(a)*l;
+    for(const[lw,c]of[[4.4,'rgba(214,92,16,.5)'],[2.3,null]]){g.lineWidth=lw;if(c)g.strokeStyle=c;else{const gr=g.createLinearGradient(x,y,ex,ey);gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#ffd65a');gr.addColorStop(1,'#ff8a1f');g.strokeStyle=gr}
+      g.beginPath();g.moveTo(x,y);g.lineTo(ex,ey);const fx=x+Math.cos(a)*l*.6,fy=y+Math.sin(a)*l*.6,fa=a+(r()<.5?-.55:.55);g.moveTo(fx,fy);g.lineTo(fx+Math.cos(fa)*l*.38,fy+Math.sin(fa)*l*.38);g.stroke()}}}
+function streaks(g,n,sd,cols,y0,y1,l0,l1,w0,w1,a0){const r=rng(sd);for(let i=0;i<n;i++){const y=y0+(y1-y0)*(.5+.5*(r()+r()-1)),l=l0+r()*(l1-l0),lw=w0+r()*(w1-w0),c=cols[i%cols.length],al=a0*(.55+.45*r());
+  wrapX(r()*T2W,l+4,x=>{const gr=g.createLinearGradient(x,0,x+l,0);gr.addColorStop(0,c.replace('A',al));gr.addColorStop(1,c.replace('A',0));g.strokeStyle=gr;g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y);g.stroke()})}}
+const TP2={
+  roseA:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);[[0,'#7a3648'],[.09,'#b8667a'],[.28,'#f2aea8'],[.4,'#ffe6df'],[.5,'#f9c3bb'],[.72,'#d98a8c'],[.91,'#9d5266'],[1,'#7a3648']].forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,w,h);
+    const r=rng(301);for(let i=0;i<64;i++){const y=6+r()*(h-12),m=1+Math.floor(r()*3),ph=r()*6.3;g.globalAlpha=.07+r()*.07;g.strokeStyle=r()<.5?'#ffffff':'#5a2430';g.lineWidth=.6+r()*1.1;g.beginPath();for(let x=0;x<=w;x+=8)g.lineTo(x,y+Math.sin(x/w*6.283*m+ph)*1.6);g.stroke()}g.globalAlpha=1;
+    g.strokeStyle='rgba(255,226,170,.9)';g.lineWidth=2;g.setLineDash([8,8]);for(const y of[9,h-9]){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.setLineDash([]);
+    for(let i=0;i<46;i++){const x=r()*w,y=16+r()*(h-32),s=.6+r()*1.6;g.fillStyle=r()<.5?'#fff7ee':'#ffe0a6';g.globalAlpha=.45+r()*.55;g.fillRect(x,y,s,s)}g.globalAlpha=1},
+  holoA:(g,w,h)=>{g.fillStyle='#c6bde6';g.fillRect(0,0,w,h);
+    for(let i=-12;i<44;i++){const x=i*16;g.fillStyle=`hsla(${((i%32+32)%32)*11.25},95%,66%,.85)`;g.beginPath();g.moveTo(x,0);g.lineTo(x+16,0);g.lineTo(x+16+h*.75,h);g.lineTo(x+h*.75,h);g.fill()}
+    const sg=g.createLinearGradient(0,0,0,h);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.42,'rgba(255,255,255,.22)');sg.addColorStop(.5,'rgba(255,255,255,.38)');sg.addColorStop(.58,'rgba(255,255,255,.22)');sg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sg;g.fillRect(0,0,w,h);
+    g.fillStyle='rgba(255,255,255,.3)';for(let x=0;x<w;x+=16)for(let y=8;y<h;y+=16){g.save();g.translate(x+((y/16)%2)*8,y);g.rotate(.785);g.fillRect(-1.6,-1.6,3.2,3.2);g.restore()}
+    const r=rng(303);for(let i=0;i<14;i++){const s=4+r()*7,y=26+r()*76;wrapX(r()*w,s,x=>{g.fillStyle='#ffffff';g.beginPath();for(let k=0;k<8;k++){const a=k*.785,d=k%2?s*.22:s;g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.fill()})}},
+  holoB:(g,w,h)=>{const r=rng(304),c=['#ffffff','#ffd6f5','#d6f0ff','#fff6c8','#e2d6ff'];for(let i=0;i<220;i++){const s=1+r()*2.2;g.fillStyle=c[i%5];g.globalAlpha=.6+r()*.4;g.fillRect(r()*w,14+r()*(h-28),s,s)}g.globalAlpha=1},
+  koiA:(g,w,h)=>{const ks=['kohaku','ogon','showa','tancho','chagoi','kohaku'],r=rng(305);
+    [[50,52,92],[160,82,78],[262,46,100],[350,78,72],[438,60,96]].forEach(([x,y,L],i)=>wrapX(x,L*.8,xx=>koi(g,xx,y,L,ks[i%ks.length],(i%2?1:-1)*(.6+r()*.5))))},
+  koiB:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(20,120,170,.15)');gr.addColorStop(.5,'rgba(24,140,190,.5)');gr.addColorStop(1,'rgba(20,120,170,.15)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.lineCap='round';const r=rng(306);for(let k=0;k<12;k++){const m=2+Math.floor(r()*4),ph=r()*6.3,y0=14+r()*(h-28),a=3+r()*7;g.strokeStyle=`rgba(200,245,255,${.25+r()*.3})`;g.lineWidth=1+r()*2;g.beginPath();for(let x=0;x<=w;x+=6)g.lineTo(x,y0+Math.sin(x/w*6.283*m+ph)*a+Math.sin(x/w*6.283*(m+3)+ph*2)*a*.4);g.stroke()}
+    g.strokeStyle='rgba(235,252,255,.6)';g.lineWidth=1;for(let i=0;i<18;i++){const x=r()*w,y=20+r()*(h-40),s=1.5+r()*3;g.beginPath();g.arc(x,y,s,0,7);g.stroke()}},
+  lanternA:(g,w,h)=>{const sy=x=>64+9*Math.sin(x/w*6.283*2+.5);g.strokeStyle='#2a1a12';g.lineWidth=2;g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,sy(x));g.stroke();
+    ['#e3342a','#ff7b26','#f7aa2e','#ff5a78'].forEach((c,i)=>{const x=64+i*128;wrapX(x,60,xx=>lantern(g,xx,sy(x),c))})},
+  lanternB:(g,w,h)=>{const r=rng(307);for(let i=0;i<46;i++){const x=r()*w,y=18+r()*(h-36),s=3+r()*8;wrapX(x,s,xx=>radG(g,xx,y,s,[[0,'rgba(255,230,170,.6)'],[.6,'rgba(255,180,90,.3)'],[1,'rgba(255,160,70,0)']]))}},
+  sparkA:(g,w,h)=>{const r=rng(308),bd=g.createLinearGradient(0,0,0,h);bd.addColorStop(0,'rgba(255,190,80,0)');bd.addColorStop(.5,'rgba(255,200,90,.3)');bd.addColorStop(1,'rgba(255,190,80,0)');g.fillStyle=bd;g.fillRect(0,0,w,h);for(let i=0;i<22;i++){const x=i*(w/22)+r()*14,y=38+r()*52;wrapX(x,40,xx=>spark(g,xx,y,rng(i*17+3)))}},
+  sparkB:(g,w,h)=>{const r=rng(309),c=['#fff3b0','#ffd23f','#ff9a2a','#ffffff'];for(let i=0;i<150;i++){const x=r()*w,y=26+r()*76,s=1.2+r()*2.2;g.fillStyle=c[i%4];g.globalAlpha=.55+r()*.45;g.beginPath();g.arc(x,y,s,0,7);g.fill()}g.globalAlpha=1},
+  inkA:(g,w,h)=>{const r=rng(310),top=x=>36+6*Math.sin(x/w*6.283*3+1)+3*Math.sin(x/w*6.283*7+2),bot=x=>92+5*Math.sin(x/w*6.283*2+4)+3.5*Math.sin(x/w*6.283*9+.5);
+    for(const[d,a]of[[9,.22],[5,.38],[2.5,.55]]){g.fillStyle=`rgba(246,238,218,${a})`;g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,top(x)-d);for(let x=w;x>=0;x-=4)g.lineTo(x,bot(x)+d);g.fill()}
+    g.save();g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,top(x));for(let x=w;x>=0;x-=4)g.lineTo(x,bot(x));g.clip();g.clearRect(0,0,w,h);g.restore();
+    g.fillStyle='rgba(18,18,24,.93)';g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,top(x));for(let x=w;x>=0;x-=4)g.lineTo(x,bot(x));g.fill();
+    g.globalCompositeOperation='destination-out';for(let y=30;y<100;y+=1.6){const e=Math.min(Math.abs(y-top(0)),Math.abs(bot(0)-y)),n=Math.floor(2+r()*4+(e<12?6:0));for(let k=0;k<n;k++){const l=8+r()*60;wrapX(r()*w,l,x=>{g.strokeStyle=`rgba(0,0,0,${.4+r()*.6})`;g.lineWidth=.6+r()*1.1;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y);g.stroke()})}}
+    g.globalCompositeOperation='source-over';g.strokeStyle='rgba(165,178,210,.34)';g.lineWidth=1.3;for(let k=0;k<5;k++){const y=52+k*6+r()*3;g.beginPath();for(let x=0;x<=w;x+=8)g.lineTo(x,y+Math.sin(x/w*6.283*2+k)*2);g.stroke()}
+    g.fillStyle='rgba(18,18,24,.9)';for(let i=0;i<46;i++){const x=r()*w,up=r()<.5,y=up?top(x)-2-r()*12:bot(x)+2+r()*12,s=.7+r()*2.6;g.beginPath();g.arc(x,y,s,0,7);g.fill()}},
+  inkB:(g,w,h)=>{const r=rng(311);for(let i=0;i<40;i++){const x=r()*w,y=30+r()*68,s=3+r()*5.5,n=4+Math.floor(r()*3),gr=g.createLinearGradient(x-s,y-s,x+s,y+s);gr.addColorStop(0,'#fff3c2');gr.addColorStop(.5,'#e6bf52');gr.addColorStop(1,'#b8862a');g.fillStyle=gr;
+    g.beginPath();for(let k=0;k<n;k++){const a=k/n*6.283+r()*.6,d=s*(.55+r()*.5);g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.fill()}},
+  sakuraA:(g,w,h)=>{const r=rng(312),C=[['#fff0f5','#ff9cc0'],['#ffe3ee','#ff86b2'],['#ffffff','#ffb3cf']];for(let i=0;i<10;i++){const R=15+r()*8,x=i*(w/10)+r()*20,y=38+r()*52,c=C[i%3],rot=r()*6.3;wrapX(x,R,xx=>blossom(g,xx,y,R,rot,c[0],c[1]))}},
+  sakuraB:(g,w,h)=>{const r=rng(313),C=['#ffc6da','#ff9ec2','#ffe6ef','#ffb0cc'];for(let i=0;i<40;i++){const R=7+r()*6,x=r()*w,y=24+r()*80,rot=r()*6.3,c=C[i%4];wrapX(x,R,xx=>{g.save();g.translate(xx,y);g.rotate(rot);g.scale(1,.8);g.fillStyle=c;petal(g,R);g.fill();g.strokeStyle='rgba(210,80,130,.5)';g.lineWidth=.8;g.stroke();g.restore()})}},
+  frostA:(g,w,h)=>{const r=rng(314);for(let i=0;i<8;i++){const R=17+r()*13,x=i*(w/8)+r()*24,y=40+r()*48,rot=r();wrapX(x,R+4,xx=>dendrite(g,xx,y,R,rot))}for(let i=0;i<12;i++){const R=6+r()*5,x=r()*w,y=26+r()*76,rot=r();wrapX(x,R+4,xx=>dendrite(g,xx,y,R,rot))}},
+  frostB:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(175,220,255,0)');gr.addColorStop(.5,'rgba(175,220,255,.3)');gr.addColorStop(1,'rgba(175,220,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    const r=rng(315);for(let i=0;i<500;i++){g.fillStyle=r()<.7?'rgba(255,255,255,.75)':'rgba(120,190,255,.6)';const s=r()<.9?1:2;g.fillRect(r()*w,14+r()*(h-28),s,s)}},
+  machA:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);[[0,'rgba(40,70,255,0)'],[.2,'rgba(48,86,255,.32)'],[.37,'rgba(80,190,255,.62)'],[.46,'rgba(215,248,255,.92)'],[.5,'#ffffff'],[.54,'rgba(215,248,255,.92)'],[.63,'rgba(80,190,255,.62)'],[.8,'rgba(48,86,255,.32)'],[1,'rgba(40,70,255,0)']].forEach(([o,c])=>gr.addColorStop(o,c));g.fillStyle=gr;g.fillRect(0,0,w,h);
+    for(let k=0;k<4;k++){const cx=64+k*128;g.save();g.beginPath();g.moveTo(cx-38,64);g.lineTo(cx,64-25);g.lineTo(cx+38,64);g.lineTo(cx,64+25);g.closePath();g.clip();radG(g,cx,64,40,[[0,'#fffbe8'],[.42,'#ffe28e'],[.78,'rgba(255,150,96,.7)'],[1,'rgba(255,110,80,.15)']]);g.restore();
+      g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.2;g.beginPath();g.moveTo(cx-24,64);g.lineTo(cx,64-15);g.lineTo(cx+24,64);g.lineTo(cx,64+15);g.closePath();g.stroke()}},
+  machB:(g,w,h)=>streaks(g,70,316,['rgba(255,255,255,A)','rgba(150,230,255,A)','rgba(120,150,255,A)'],38,90,20,100,.8,2.2,.7),
+  warpA:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(24,14,80,0)');gr.addColorStop(.5,'rgba(36,18,120,.58)');gr.addColorStop(1,'rgba(24,14,80,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    streaks(g,96,317,['rgba(255,255,255,A)','rgba(200,245,255,A)','rgba(110,225,255,A)','rgba(255,170,250,A)'],22,106,50,240,1.2,3,1);g.strokeStyle='rgba(190,248,255,.7)';g.lineWidth=2.4;g.beginPath();g.moveTo(0,64);g.lineTo(w,64);g.stroke()},
+  warpB:(g,w,h)=>streaks(g,120,318,['rgba(255,255,255,A)','rgba(170,235,255,A)','rgba(215,200,255,A)'],18,110,14,70,.6,1.4,.8),
+  peacockA:(g,w,h)=>{[[0,44],[205,84],[410,58],[102,72],[307,40]].forEach(([x,y])=>wrapX(x,190,xx=>feather(g,xx,y,150)))},
+  flyA:(g,w,h)=>{const r=rng(319);for(let i=0;i<12;i++){const x=i*(w/12)+r()*24,y=36+r()*56,R=19+r()*8,c=3.4+r()*1.6;wrapX(x,R,xx=>{radG(g,xx,y,R,[[0,'rgba(244,255,160,.95)'],[.22,'rgba(205,250,80,.6)'],[.55,'rgba(120,200,40,.2)'],[1,'rgba(90,170,30,0)']]);radG(g,xx,y,c,[[0,'#ffffff'],[.5,'#fbffc0'],[1,'#e2f56a']])})}},
+  flyB:(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(16,56,48,0)');gr.addColorStop(.5,'rgba(16,56,48,.14)');gr.addColorStop(1,'rgba(16,56,48,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    const r=rng(320);for(let i=0;i<30;i++){const x=r()*w,y=22+r()*84,R=8+r()*5;wrapX(x,R,xx=>{radG(g,xx,y,R,[[0,'rgba(236,255,150,.8)'],[.35,'rgba(190,245,80,.35)'],[1,'rgba(150,230,60,0)']]);radG(g,xx,y,2.2,[[0,'#ffffff'],[1,'#f0ff9a']])})}}
+};
+function tr2Tex(t){const r=t.tr2;return canvasTex(T2W,T2H*2,g=>{for(const[k,y0]of[['A',0],['B',T2H]])if(r[k]){g.save();g.beginPath();g.rect(0,y0,T2W,T2H);g.clip();g.translate(0,y0);r[k](g,T2W,T2H);g.restore()}})}
+/* shop picture: the same little scene as the other contrails, with the tiles laid along the curve the way the game lays them */
+function thumbT2(s){const r=s.tr2;if(!s.t2cv)s.t2cv=tr2Tex(s);const src=s.t2cv,sg=(r.eg||.3)*T2H;
+  const flat=canvasTex(T2W,T2H,g=>{if(r.B&&r.bk){g.globalAlpha=Math.min(1,r.bk);const bw=T2W/(r.bs||1);for(let x=0;x<T2W;x+=bw)g.drawImage(src,0,T2H,T2W,T2H,x,0,bw,T2H);g.globalAlpha=1}g.drawImage(src,0,0,T2W,T2H,0,0,T2W,T2H);
+    if(!r.tx){const im=g.getImageData(0,0,T2W,T2H),d=im.data;for(let y=0;y<T2H;y++){const e=Math.exp(-(((y-64)/sg)**2));for(let x=0;x<T2W;x++)d[(y*T2W+x)*4+3]*=e}g.putImageData(im,0,0)}});
+  const tb=r.tbg||['#26386e','#0c1226'];return canvasTex(240,150,(g,w,h)=>{const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,tb[0]);bg.addColorStop(1,tb[1]);g.fillStyle=bg;g.fillRect(0,0,w,h);
+    g.fillStyle=r.tbg?'rgba(60,40,10,.07)':'rgba(255,255,255,.06)';for(let i=0;i<5;i++)g.fillRect(0,h*.62+i*9,w,2);
+    const P0=[14,126],P1=[90,150],P2=[130,20],P3=[196,58],pt=t=>{const u=1-t;return[u*u*u*P0[0]+3*u*u*t*P1[0]+3*u*t*t*P2[0]+t*t*t*P3[0],u*u*u*P0[1]+3*u*u*t*P1[1]+3*u*t*t*P2[1]+t*t*t*P3[1]]};
+    const N=110,L=canvasTex(w,h,()=>{}),lg=L.getContext('2d'),seg=[];let a=0;
+    for(let i=N-1;i>=0;i--){const t=i/N,p=pt(t),q=pt(t+1/N),len=Math.hypot(q[0]-p[0],q[1]-p[1]),wd=(12+30*t)*(s.w||1);seg[i]={p,ang:Math.atan2(q[1]-p[1],q[0]-p[0]),len,wd,a};a+=len/(4*wd)}
+    for(let i=0;i<N;i++){const{p,ang,len,wd,a}=seg[i],f=1-i/N,fade=Math.min(1,f*14)*Math.pow(1-f,.9);let hw=1,sh=0,gl=0;
+      if(r.tx){const c=Math.cos(a*r.tx*6.283+.6);hw=Math.max(Math.abs(c),.07)*(r.txw||.6);sh=c>0?.4-.4*c:.58-.25*(-c);gl=(r.gl||0)*Math.pow(Math.max(c,0),24)}
+      const sx=((a%1)+1)%1*T2W,sw=Math.max(1,T2W*len/(4*wd)),dh=wd*hw;lg.save();lg.translate(p[0],p[1]);lg.rotate(ang);lg.globalAlpha=fade;
+      if(sx+sw<=T2W)lg.drawImage(flat,sx,0,sw,T2H,0,-dh/2,len+1.2,dh);else{const k=(T2W-sx)/sw;lg.drawImage(flat,sx,0,T2W-sx,T2H,0,-dh/2,(len+1.2)*k,dh);lg.drawImage(flat,0,0,sw-(T2W-sx),T2H,(len+1.2)*k,-dh/2,(len+1.2)*(1-k),dh)}
+      if(sh||gl){lg.globalCompositeOperation='source-atop';if(sh){lg.fillStyle=`rgba(40,10,20,${sh})`;lg.fillRect(0,-dh/2,len+1.2,dh)}if(gl){lg.fillStyle=`rgba(255,244,236,${Math.min(1,gl)})`;lg.fillRect(0,-dh/2,len+1.2,dh)}lg.globalCompositeOperation='source-over'}lg.restore()}
+    g.globalCompositeOperation=s.add?'lighter':'source-over';g.drawImage(L,0,0);g.globalCompositeOperation='source-over';
+    const[hx0,hy0]=P3,gr=g.createRadialGradient(hx0-5,hy0-6,1,hx0,hy0,17);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,'#d3d8df');gr.addColorStop(.8,'#5d636c');gr.addColorStop(1,'#2a2e34');
+    g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(hx0+3,hy0+17,13,4,0,0,7);g.fill();g.fillStyle=gr;g.beginPath();g.arc(hx0,hy0,16,0,7);g.fill()}).toDataURL('image/jpeg',.88)}
+const TR2_PARS=`uniform float uAS;uniform vec4 uFl,uWv,uTw,uTx,uPh,uPh2;varying float vAl;
+vec3 dmHue(vec3 c,float a){const vec3 k=vec3(.57735);float ca=cos(a);return c*ca+cross(k,c)*sin(a)+k*dot(k,c)*(1.-ca);}
+float dmH1(float n){return fract(sin(n)*43758.5453);}
+`;
+const TR2_MAP=`#ifdef USE_MAP
+{float f_=vUv.x,al_=vAl*uAS,vv_=vUv.y-.5+uWv.x*sin((al_*uWv.y+uPh.z)*6.2832);
+ float m_=min(1.,f_*25.6)*pow(max(1.-f_,0.),1.2),sh_=1.,gk_=0.;
+ if(uTx.x>0.){float c_=cos((al_*uTx.x+uPh2.x)*6.2832),hw_=max(abs(c_),.07)*uTx.z;
+   m_*=1.-smoothstep(.82,1.,abs(vv_)/(.5*hw_));vv_/=hw_;sh_=c_>0.?.6+.4*c_:.42+.25*(-c_);gk_=uTx.w*pow(max(c_,0.),24.);}
+ else{m_*=exp(-vv_*vv_/(uFl.w*uFl.w));if(uTx.w>0.)gk_=uTx.w*exp(-pow((fract(al_*.3-uPh2.w)-.5)*8.,2.));}
+ float s_=clamp(.5-vv_,.004,.996),xa_=al_-uPh.x,xb_=al_*uFl.x+.37-uPh.y;
+ vec4 a_=texture2D(map,vec2(xa_,1.-.5*s_)),b_=uFl.y>0.?texture2D(map,vec2(xb_,.5-.5*s_))*uFl.y:vec4(0.);
+ if(uFl.z>0.)a_*=mix(1.,.15+.85*step(.42,dmH1(floor(xa_*7.)*7.13+floor(s_*3.)*31.7+uPh2.z)),uFl.z);
+ if(uTw.x+uTw.y>0.){float ka_=.5+.5*sin((uPh.w+dmH1(floor(xa_*uTw.z)*1.7+floor(s_*3.)*9.1))*6.2832),kb_=.5+.5*sin((uPh.w+dmH1(floor(xb_*uTw.z)*2.3+floor(s_*3.)*5.9+.5))*6.2832);
+   a_*=mix(1.,smoothstep(.08,.9,ka_)*1.25,uTw.x);b_*=mix(1.,smoothstep(.08,.9,kb_)*1.25,uTw.y);}
+ vec4 o_=a_+b_*(1.-min(a_.a,1.));vec3 c_=o_.rgb/max(o_.a,.003);
+ if(uTw.w!=0.||uPh2.y!=0.||uWv.z!=0.)c_=max(dmHue(c_,(al_*uTw.w+uPh2.y+uWv.z*sin((al_*uWv.w+uPh.z)*6.2832))*6.2832),0.);
+ diffuseColor*=vec4(c_*sh_+gk_*vec3(1.,.95,.92),min(o_.a,1.)*m_);}
+#endif`;
+/* gem marbles: patterns here, the light in marbleFx (iri turns the colours with the viewing angle as the ball rolls, sheen is
+   light that sits in the stone: + centre glow like moonstone, - rim glow like a pearl's orient) */
+const BOP=randDirs(130,91);
+/* black opal: a dark body with broad, wavy-edged patches of pure spectral colour that flash in and out (harlequin), each patch
+   striated; returns [colour, glow] */
+function opalAt(x,y,z){const wx=x+.24*n3(x,y,z,2.6),wy=y+.24*n3(y,z,x,2.6),wz=z+.24*n3(z,x,y,2.6);let b1=-2,b2=-2,bi=0;
+  for(let i=0;i<BOP.length;i++){const d=dot3(BOP[i],wx,wy,wz);if(d>b1){b2=b1;b1=d;bi=i}else if(d>b2)b2=d}
+  const q=BOP[bi][3],n=fb3(x,y,z,3.2),body=shd([10,13,28],.7+.5*sstep(-.5,.6,n));if(q<.26)return[body,[0,0,0]];
+  const e=sstep(.003,.035,b1-b2),fl=sstep(-.3,.3,fb3(x*1.4+q*9,y*1.4,z*1.4,3.5)),st=.5+.5*Math.sin(dot3(BOP[(bi+7)%BOP.length],x,y,z)*64+n*5);
+  const hc=hsl3(frc(q*1.618+n*.3)*360,.9,.26+.2*st),k=e*fl;return[mixc(body,hc,k),shd(hsl3(frc(q*1.618+n*.3)*360,1,.5),k*st*.8)]}
+/* Borealis: two aurora curtains inside glass, rays from 3D noise (so nothing converges at the poles), green at the hem to violet above */
+function auroraAt(x,y,z,b0,b1,kk){const a=Math.atan2(z,x);let c=mixc(b0,b1,sstep(-.8,.9,y+.3*fb3(x,y,z,2)));
+  for(const[y0,ph,lo,hi]of[[.22,.6,[60,255,160],[170,110,255]],[-.36,2.2,[40,230,210],[110,170,255]]]){const e=y-(y0+.2*Math.sin(a*2+ph)+.09*Math.sin(a*5+ph*2));
+    if(e>-.05&&e<.5){const ray=.5+.5*sstep(-.15,.35,n3(x*6,y*.8,z*6,3)),k=(e<0?Math.exp(-((e/.025)**2)):Math.exp(-e/.2))*ray;c=mixc(c,mixc(lo,hi,sstep(0,.3,e)),Math.min(1,k*kk))}}return c}
+const GEM={
+  bopal:SPH((x,y,z)=>opalAt(x,y,z)[0]),bopalE:SPH((x,y,z)=>opalAt(x,y,z)[1]),
+  moon:SPH((x,y,z)=>{const n=fb3(x,y,z,2.1),v=fb3(x*.7+3,y*2.6,z*.7,3.4);let c=mixc([146,156,178],[204,210,224],sstep(-.35,.45,n));c=mixc(c,[120,142,186],sstep(.15,.75,v)*.6);
+    return mixc(c,[236,240,248],sstep(.5,.9,n3(x+2,y*3,z,9))*.3)}),
+  bpearl:SPH((x,y,z)=>{const n=fb3(x,y,z,1.5),k=fb3(x+5,y,z,2.3);let c=mixc([22,24,30],[52,34,60],sstep(-.45,.55,n));c=mixc(c,[24,50,46],sstep(-.1,.8,k)*.65);
+    return shd(c,.9+.06*Math.sin(y*80+n*7)+.06*n3(x,y,z,24))}),
+  bpearlT:SPH((x,y,z)=>{const n=fb3(x,y,z,1.5),k=fb3(x+5,y,z,2.3);let c=mixc([30,32,42],[96,52,104],sstep(-.45,.6,n));c=mixc(c,[34,96,86],sstep(-.1,.8,k)*.7);
+    return shd(c,.92+.08*Math.sin(y*80+n*7)+.06*n3(x,y,z,24))}),
+  boreal:SPH((x,y,z)=>auroraAt(x,y,z,[40,86,122],[70,130,160],1)),borealE:SPH((x,y,z)=>auroraAt(x,y,z,[0,0,0],[0,0,0],.9)),
+  borealT:SPH((x,y,z)=>auroraAt(x,y,z,[18,40,72],[40,86,120],1.2)),
+};
+/* gem light (marbleFx, LOOK2): iri turns the colours with the viewing angle, so patches flash through the spectrum as the ball
+   rolls (play of colour); sheen is light that sits in the stone (shp>0 a glow facing you, like moonstone; shp<0 a glow at the rim,
+   like a pearl's orient). Uniforms only, so changing marbles never recompiles. */
+const gemU=U=>COS?Object.assign(U,{uGIri:{value:0},uGShC:{value:new THREE.Color(0)},uGShP:{value:0}}):U;
+function gemFx(sh,U){Object.assign(sh.uniforms,{uGIri:U.uGIri,uGShC:U.uGShC,uGShP:U.uGShP});
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uGIri,uGShP;uniform vec3 uGShC;\nvec3 dmGHueR(vec3 c,float a){const vec3 k=vec3(.57735);float ca=cos(a);return c*ca+cross(k,c)*sin(a)+k*dot(k,c)*(1.-ca);}\nvoid main() {')
+    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n  float dmGNV=saturate(dot(normal,normalize(vViewPosition))),dmGIA=uGIri*(1.-dmGNV)*6.2832;if(uGIri!=0.)diffuseColor.rgb=max(dmGHueR(diffuseColor.rgb,dmGIA),0.);')
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n  if(uGIri!=0.)totalEmissiveRadiance=max(dmGHueR(totalEmissiveRadiance,dmGIA),0.);\n  if(uGShP!=0.)totalEmissiveRadiance+=uGShC*(uGShP>0.?pow(dmGNV,uGShP):pow(1.-dmGNV,-uGShP))*(.6+.4*dot(diffuseColor.rgb,vec3(.3333)));')}
+function gemSet(m,s){const U=m.userData.mfx,g=s.gfx||{};if(!U||!U.uGIri)return;if(g.glass)U.uGlass.value=g.glass;U.uGIri.value=g.iri||0;U.uGShC.value.set(g.sh||'#000000');U.uGShP.value=g.shp||0}
+/* ---------- end animated contrails and gem marbles ---------- */
 const M=(id,name,o)=>Object.assign({id,k:'m',name},o),T=(id,name,o)=>Object.assign({id,k:'t',name},o);
 const fin=(n)=>({type:'fin',n,label:'Finish '+n+' races'});
 const ITEMS=[
@@ -4374,6 +4549,12 @@ const ITEMS=[
   M('orchidm','Orchid Marble',{rarity:'Legendary',added:'2026-12-21',nu:1,earn:hard('coinsFound',450,'Find 450 hidden coins'),p:orchidm,fin:{rough:.15,coat:1,coatR:.03}}),
   M('stealth','Stealth',{rarity:'Legendary',added:'2026-12-21',nu:1,hi:1,earn:hard('km',600,'Roll 600 km in total'),metal:.35,p:stealth,th:stealthT,rm:stealthR,fin:{metal:.35,rough:1,coat:0,env:1.1}}),
   M('oilslick','Oil Slick',{rarity:'Legendary',added:'2026-12-21',nu:1,earn:hard('ghosts',45,'Beat a ghost you were chasing 45 times'),metal:1,p:oilslick,fin:{rough:.14,env:1},iri:{k:.6,f:1.4,t:1.2,c:['#3fe0d0','#9a5cff','#ffc45a'],g:1.6},fx:{iri:.03}})]})():[]),
+ /* gem marbles (swarm2, preview with ?cos=1; each one a specified asset: rarity, date added, one way to get it): real stones and glass whose colours move with the light (GEM, gemFx). Two to buy, two to earn the hard way */
+ ...(COS?[
+ M('blackopal','Black Opal',{rarity:'Legendary',added:'2026-12-21',price:4.99,cat:'gem',p:GEM.bopal,e:GEM.bopalE,ei:.3,gfx:{iri:.45},fin:{rough:.05,coat:1,coatR:.02,env:.85}}),
+ M('borealis','Borealis Glass',{rarity:'Epic',added:'2026-12-21',price:2.99,cat:'gem',p:GEM.boreal,pt:GEM.borealT,e:GEM.borealE,ei:.5,gfx:{glass:.42,iri:.3},fin:{rough:.04,coat:1,coatR:.02,env:1}}),
+ M('moonstone','Moonstone',{rarity:'Epic',added:'2026-12-21',earn:{type:'streak',n:28,label:'Keep a 28-day streak'},p:GEM.moon,gfx:{glass:.3,sh:'#3f7dff',shp:3},fin:{rough:.1,coat:1,coatR:.04,env:.6}}),
+ M('blackpearl','Black Pearl',{rarity:'Epic',added:'2026-12-21',earn:{type:'clean',n:100,label:'Finish 100 races without touching grass'},p:GEM.bpearl,pt:GEM.bpearlT,gfx:{iri:.2,sh:'#4a3870',shp:-3},fin:{rough:.3,coat:.8,coatR:.1,env:.6}})]:[]),
  /* contrails: challenge ones, legendary ones that shift colour, and more to buy */
  T('t-nitro','Nitro',{earn:{type:'boosts',n:25,label:'Hit 25 boost pads'},tp:TP.fire('#ffffff','#9fe6ff','#38e1ff','#1d63ff','#0a1a4d'),add:1,w:1.3}),
  T('t-treasure','Treasure Trail',{earn:{type:'allcoins',n:3,label:'Find all 10 coins on 3 different tracks'},tp:TP.xmarks()}),
@@ -4391,6 +4572,21 @@ const ITEMS=[
  T('t-flakes','Snowflakes',{price:.99,tp:TP.flakes('#ffffff')}),
  T('t-milky','Milky Way',{price:4.99,tp:TP.sparkle('rgba(60,30,140,.55)','#ffffff',420),add:1,w:1.5,tfx:{pulse:.4}})
 ];
+/* animated contrails (swarm2, preview with ?cos=1; each one a specified asset: rarity, date added, one way to get it): six to buy, six to earn the hard way. They move: see TP2 and TR2_MAP */
+if(COS)ITEMS.push(
+ T('t-rosegold','Rose Gold Ribbon',{rarity:'Legendary',added:'2026-12-21',price:4.99,cat:'fx',w:1.25,tr2:{A:TP2.roseA,tx:.7,txs:.3,txw:.7,gl:.9}}),
+ T('t-holo','Holo Film',{rarity:'Epic',added:'2026-12-21',price:2.99,cat:'fx',w:1.3,tr2:{A:TP2.holoA,B:TP2.holoB,bk:1,fb:.25,eg:.3,tB:1,tc:10,tws:1.4,hu:.35,hs:.22,gl:.55,gs:.45}}),
+ T('t-koi','Koi Pond',{rarity:'Epic',added:'2026-12-21',price:2.99,cat:'fx',w:1.35,tr2:{A:TP2.koiA,B:TP2.koiB,bk:1,fa:-.05,fb:.3,eg:.34,wa:.025,wf:1.5,ws:.5}}),
+ T('t-lantern','Lantern Festival',{rarity:'Epic',added:'2026-12-21',price:2.99,cat:'fx',w:1.35,tr2:{A:TP2.lanternA,B:TP2.lanternB,bk:1,fa:.03,fb:.12,eg:.34,wa:.035,wf:1,ws:.35,tB:.8,tc:6,tws:.5}}),
+ T('t-sparkler','Sparkler',{rarity:'Rare',added:'2026-12-21',price:1.99,cat:'fx',w:1.2,tr2:{A:TP2.sparkA,B:TP2.sparkB,bk:1,fa:.4,fb:.9,eg:.28,cr:.8,crs:16,tB:1,tc:12,tws:2.2}}),
+ T('t-ink','Sumi Ink',{rarity:'Rare',added:'2026-12-21',price:1.99,cat:'fx',w:1.25,tr2:{tbg:['#f3ead6','#d8c9a8'],A:TP2.inkA,B:TP2.inkB,bk:1,fb:.1,eg:.36,tB:.7,tc:8,tws:.8}}),
+ T('t-sakura','Sakura Drift',{rarity:'Epic',added:'2026-12-21',earn:{type:'days',n:60,label:'Race on 60 different days'},w:1.35,tr2:{A:TP2.sakuraA,B:TP2.sakuraB,bk:1,fa:.1,fb:.4,eg:.34,wa:.03,wf:2,ws:.35}}),
+ T('t-hoarfrost','Hoarfrost',{rarity:'Epic',added:'2026-12-21',earn:{type:'ghosts',n:50,label:'Beat a ghost you were chasing 50 times'},w:1.3,tr2:{A:TP2.frostA,B:TP2.frostB,bk:1,fa:.04,fb:.18,eg:.32,tA:.35,tB:.8,tc:8,tws:.9}}),
+ T('t-mach','Mach Diamonds',{rarity:'Epic',added:'2026-12-21',earn:{type:'launches',n:300,label:'Get launched 300 times'},w:1.15,tr2:{A:TP2.machA,B:TP2.machB,bk:.9,fb:1.6,eg:.26}}),
+ T('t-warp','Hyperdrive',{rarity:'Epic',added:'2026-12-21',earn:{type:'km',n:750,label:'Roll 750 km in total'},w:1.3,tr2:{A:TP2.warpA,B:TP2.warpB,bk:.8,fa:1.6,fb:2.8,eg:.3}}),
+ T('t-peacock','Peacock Plume',{rarity:'Epic',added:'2026-12-21',earn:{type:'pbs',n:150,label:'Beat your own best 150 times'},w:1.4,tr2:{A:TP2.peacockA,eg:.34,wa:.025,wf:1,ws:.3,ha:.06,hf:1.2,tA:.25,tc:6,tws:.7}}),
+ T('t-fireflies','Fireflies',{rarity:'Epic',added:'2026-12-21',earn:{type:'coinsFound',n:450,label:'Find 450 hidden coins'},w:1.35,tr2:{A:TP2.flyA,B:TP2.flyB,bk:1,fa:-.04,fb:.1,eg:.34,tA:1,tB:1,tc:10,tws:.45,wa:.02,wf:2,ws:.25}})
+);
 /* the older legendaries and epics move too now */
 {const up={blackhole:{scroll:.04,pulse:[.8,1.5,.35],aura:'#8a5bff',auraA:.4},crown:{pulse:[.8,1.2,.5],aura:'#ffd23f',auraA:.35},voidb:{scroll:.03,pulse:[.6,1.3,.3],aura:'#5b2fd6',auraA:.45},
   phoenix:{scroll:.06,flicker:1,aura:'#ff7a1a',auraA:.45},nova:{pulse:[.5,1.5,.45],aura:'#fff2c0',auraA:.45},spiral:{scroll:.05,aura:'#a66bff',auraA:.35},inferno:{scroll:.08,flicker:1,aura:'#ff3d1a',auraA:.45},
@@ -4422,6 +4618,8 @@ const ACH={red:fin(3),soccer:{type:'days',n:3,label:'Race on 3 different days'},
 if(COS)Object.assign(ACH,SBACH);   /* Storybook Legends: their goals stay goals (anything earnable that isn't in ACH is sold instead) */
 /* COS preview: the new drop's earned marbles carry their own (hard) goals; they go in ACH so they stay earned */
 if(COS)for(const it of ITEMS)if(it.nu&&it.earn)ACH[it.id]=it.earn;
+/* the COS wave's earned items (each also carries its goal on the item): hard, from the economy ladder's Very hard band, all synced by sync_stats */
+if(COS)for(const it of ITEMS)if(it.earn&&['moonstone','blackpearl','t-sakura','t-hoarfrost','t-mach','t-warp','t-peacock','t-fireflies'].includes(it.id))ACH[it.id]=it.earn;
 const BASIC=new Set(['white','yellow','orange','purple','green','blue','red','black','tennis','golf','pingpong','soccer','basket']);
 const retier=c=>c<=150?100:c<=200?200:c<=300?300:c<=500?500:c<=800?800:1000;   /* 800: premium (animated name styles); every item today is 500 or less */
 for(const it of ITEMS){
@@ -4433,7 +4631,7 @@ const byId=id=>ITEMS.find(i=>i.id===id);
 function prep(s){if(s.done)return s;s.done=1;if(s.p){s.cv=s.hi?canvasTex(1024,512,s.p):paint(s.p);s.url=s.cv.toDataURL('image/jpeg',.82)}if(s.e)s.ecv=paint(s.e);if(s.bm)s.bcv=paint(s.bm);if(s.rm)s.rcv=s.hi?canvasTex(1024,512,s.rm):paint(s.rm);if(s.tp){s.cv=trailTex(s.tp);s.url=s.cv.toDataURL('image/png')}return s}
 ITEMS.forEach(s=>{if(!(s.p&&s.p.sph))prep(s)});
 /* shop pictures: small renders for sphere designs; contrails get a little scene with the trail curling behind a marble */
-function prepThumb(s){if(s.turl)return s.turl;
+function prepThumb(s){if(s.turl)return s.turl;if(COS&&s.tr2)return s.turl=thumbT2(s);
   if(s.k==='t'){prep(s);const cv=canvasTex(240,150,(g,w,h)=>{const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#26386e');bg.addColorStop(1,'#0c1226');g.fillStyle=bg;g.fillRect(0,0,w,h);
       g.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<5;i++)g.fillRect(0,h*.62+i*9,w,2);
       const P0=[26,118],P1=[90,150],P2=[130,20],P3=[196,58],pt=t=>{const u=1-t;return[u*u*u*P0[0]+3*u*u*t*P1[0]+3*u*t*t*P2[0]+t*t*t*P3[0],u*u*u*P0[1]+3*u*u*t*P1[1]+3*u*t*t*P2[1]+t*t*t*P3[1]]};
@@ -4442,7 +4640,7 @@ function prepThumb(s){if(s.turl)return s.turl;
       const[hx0,hy0]=P3,gr=g.createRadialGradient(hx0-5,hy0-6,1,hx0,hy0,17);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,'#d3d8df');gr.addColorStop(.8,'#5d636c');gr.addColorStop(1,'#2a2e34');
       g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(hx0+3,hy0+17,13,4,0,0,7);g.fill();g.fillStyle=gr;g.beginPath();g.arc(hx0,hy0,16,0,7);g.fill()});
     return s.turl=cv.toDataURL('image/jpeg',.85)}
-  if(s.p&&s.p.sph)return s.turl=(s.th?canvasTex(192,96,s.th):s.p.fn?sbThumb(s.p):canvasTex(192,96,s.p)).toDataURL('image/jpeg',.86);
+  if(s.p&&s.p.sph)return s.turl=(s.th?canvasTex(192,96,s.th):s.pt?canvasTex(192,96,s.pt):s.p.fn?sbThumb(s.p):canvasTex(192,96,s.p)).toDataURL('image/jpeg',.86);
   prep(s);return s.turl=s.url}
 const PAINTS=['#e0262f','#ff7a1a','#ffd23f','#2ecc71','#1e88e5','#7b4dff','#ff4f8b','#222831'];
 let owned=store.get('dm-owned',[]);
@@ -4565,7 +4763,7 @@ function finishFor(s){if(LOOK2)return finish2(s);const metal=s.metal??0,mirror=s
    so the ball shows an upside-down, tinted view of the world behind it, deeper in colour through the thick middle (the
    marble's own pattern is the inner colour), with the sun focused into a soft glow on the far side, as in a real glass marble.
    Always compiled in and switched by a uniform, so changing skins never recompiles; it chains onto fogify's patch either way round. */
-function marbleFx(m){if(!LOOK2||m.userData.mfx)return m;const U=m.userData.mfx={uGlass:{value:0}},p=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
+function marbleFx(m){if(!LOOK2||m.userData.mfx)return m;const U=m.userData.mfx=gemU({uGlass:{value:0}}),p=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
   if(COS)Object.assign(U,{uIri:{value:new THREE.Vector4()},uIA:{value:new THREE.Color()},uIB:{value:new THREE.Color()},uIC:{value:new THREE.Color()},uGlit:{value:new THREE.Vector4()},uGlC:{value:new THREE.Color()}});
   m.onBeforeCompile=(sh,r)=>{p.call(m,sh,r);sh.uniforms.uGlass=U.uGlass;
     sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uGlass;\nvoid main() {').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -4587,7 +4785,7 @@ function marbleFx(m){if(!LOOK2||m.userData.mfx)return m;const U=m.userData.mfx={
     reflectedLight.directDiffuse+=directionalLights[0].color*gT*pow(saturate(dot(gN,-directionalLights[0].direction)),4.)*uGlass*.5;
   #endif
   }
-#endif`);if(COS)cosFx(sh,U)};
+#endif`);if(COS){cosFx(sh,U);gemFx(sh,U)}};
   m.customProgramCacheKey=()=>key+(COS?'|mfx|cos':'|mfx');m.needsUpdate=true;return m}
 /* COS preview: two looks for the new marbles, switched by uniforms like the glass, so changing skins never recompiles.
    Holographic shift (uIri): the colour slides round a loop of three colours as the surface turns from facing you to the rim, the way
@@ -4612,7 +4810,7 @@ void main() {`).replace('#include <emissivemap_fragment>',`if(uIri.x>0.){float i
 function cosSet(U,s){if(!U.uIri)return;const i=s.iri,g=s.glit,pal=(i&&i.c)||(g&&g.pal),k=(i&&i.g)||1;U.uIri.value.set(i?i.k:0,i?i.f||1:0,0,i?i.t||0:0);
   if(pal){U.uIA.value.set(pal[0]).multiplyScalar(k);U.uIB.value.set(pal[1]).multiplyScalar(k);U.uIC.value.set(pal[2]).multiplyScalar(k)}
   U.uGlit.value.set(g?g.k:0,g?g.n||110:0,g?g.d||.4:0,g?g.p||0:0);U.uGlC.value.set((g&&g.c)||'#ffffff')}
-function skinMat(m,s,col){m.userData.fxs=1;if(LOOK2){marbleFx(m);m.userData.mfx.uGlass.value=GLASS2[s.id]||s.glass||0;if(COS)cosSet(m.userData.mfx,s)}if(s.pixel){s.cv=pxCanvas(pxData);s.url=null}else prep(s);for(const k of ['map','emissiveMap','bumpMap'])if(m[k]&&m[k]!==microTex){m[k].dispose();m[k]=null}
+function skinMat(m,s,col){m.userData.fxs=1;if(LOOK2){marbleFx(m);m.userData.mfx.uGlass.value=GLASS2[s.id]||s.glass||0;if(COS){cosSet(m.userData.mfx,s);gemSet(m,s)}}if(s.pixel){s.cv=pxCanvas(pxData);s.url=null}else prep(s);for(const k of ['map','emissiveMap','bumpMap'])if(m[k]&&m[k]!==microTex){m[k].dispose();m[k]=null}
   if(s.cv){m.map=new THREE.CanvasTexture(s.cv);if(s.pixel){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestFilter;m.map.generateMipmaps=false}}if(s.ecv){m.emissiveMap=new THREE.CanvasTexture(s.ecv);m.emissive.set('#ffffff');m.emissiveIntensity=s.ei||1}else m.emissive.set('#000000');
   const f=Object.assign(finishFor(s),s.fin||{});m.color.set(col||s.color||'#ffffff');m.metalness=f.metal;m.roughness=f.rough;m.clearcoat=f.coat;m.clearcoatRoughness=f.coatR??.16;m.envMapIntensity=f.env;
   if(s.fx&&s.fx.scroll)for(const k of ['map','emissiveMap'])if(m[k]){m[k].wrapS=THREE.RepeatWrapping;m[k].needsUpdate=true}
@@ -4997,10 +5195,28 @@ const trGeo=new THREE.BufferGeometry();trGeo.setAttribute('position',new THREE.B
 const trMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});
 const trail=new THREE.Mesh(trGeo,trMat);trail.frustumCulled=false;scene.add(trail);
 let trW=1;
+/* animated contrails (COS): a second material for the same ribbon, see TR2_MAP. aAl runs along the trail in tiles,
+   a tile being 4 ribbon-widths long where it is laid (the ribbon widens with age), so shapes keep their proportions */
+/* half-width profile of these ribbons: they leave the marble wider than the old vapour (1 m instead of 0.6 m at w=1) and end the same */
+const tr2W=f=>.5+Math.pow(f,1.1);
+const TR2U={uAS:{value:1},uFl:{value:new THREE.Vector4()},uWv:{value:new THREE.Vector4()},uTw:{value:new THREE.Vector4()},uTx:{value:new THREE.Vector4()},uPh:{value:new THREE.Vector4()},uPh2:{value:new THREE.Vector4()}};
+let trMat2=null,tr2Cur=null;
+if(COS){const a=new Float32Array(TN*2);let s=0;for(let i=0;i<TN;i++){a[i*2]=a[i*2+1]=s;s+=.6/(8*tr2W(i/(TN-1)))}trGeo.setAttribute('aAl',new THREE.BufferAttribute(a,1));
+  trMat2=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});
+  trMat2.onBeforeCompile=sh=>{Object.assign(sh.uniforms,TR2U);sh.vertexShader='attribute float aAl;varying float vAl;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvAl=aAl;');sh.fragmentShader=TR2_PARS+sh.fragmentShader.replace('#include <map_fragment>',TR2_MAP)};
+  trMat2.customProgramCacheKey=()=>'dmtr2';if(LOOK2)for(const m of[trMat,trMat2]){fogify(m);m.toneMapped=false}}
+function tr2Apply(t){const r=t&&t.tr2;tr2Cur=r||null;if(!r){trail.material=trMat;return}
+  if(!t.t2cv)t.t2cv=tr2Tex(t);if(trMat2.map)trMat2.map.dispose();const x=new THREE.CanvasTexture(t.t2cv);x.wrapS=THREE.RepeatWrapping;x.premultiplyAlpha=true;x.anisotropy=4;trMat2.map=x;
+  trMat2.blending=t.add?THREE.AdditiveBlending:THREE.NormalBlending;trMat2.needsUpdate=true;trail.material=trMat2;trail.visible=true;
+  TR2U.uAS.value=(r.tile||1)/(t.w||1);TR2U.uFl.value.set(r.bs||1,r.B?r.bk||0:0,r.cr||0,r.eg||.3);TR2U.uWv.value.set(r.wa||0,r.wf||1,r.ha||0,r.hf||1);TR2U.uTw.value.set(r.tA||0,r.tB||0,r.tc||8,r.hu||0);TR2U.uTx.value.set(r.tx||0,0,r.txw||.6,r.gl||0)}
+function tr2Tick(T){const r=tr2Cur;if(!r||trail.material!==trMat2)return;trMat2.opacity=trMat.opacity;trMat2.color.copy(trMat.color);
+  TR2U.uPh.value.set(frc(T*(r.fa||0)),frc(T*(r.fb||0)),frc(T*(r.ws||0)),frc(T*(r.tws||0)));TR2U.uPh2.value.set(frc(T*(r.txs||0)),frc(T*(r.hs||0)),Math.floor(T*(r.crs||14))%997,frc(T*(r.gs||0)))}
 const tA=new THREE.Vector3(),tB=new THREE.Vector3(),tC=new THREE.Vector3();
 function resetTrail(){for(const h of hist)h.copy(pos);buildTrail()}
 function stepTrail(dt){
-  if(hist[0].distanceTo(pos)>.6){for(let i=TN-1;i>0;i--)hist[i].copy(hist[i-1])}
+  /* COS: a new point every 0.6 m (was: only when one frame moved 0.6 m, so below ~130 km/h at 60 fps the trail froze and its
+     faded first slice was stretched over the whole gap, which made contrails nearly invisible on most phones) */
+  if((COS?hist[1]:hist[0]).distanceTo(pos)>.6){for(let i=TN-1;i>0;i--)hist[i].copy(hist[i-1])}
   hist[0].copy(pos);
   for(let i=1;i<TN;i++)hist[i].y+=dt*.5*(i/TN);
   buildTrail()}
@@ -5008,14 +5224,14 @@ function buildTrail(){
   for(let i=0;i<TN;i++){const p=hist[i],a=hist[Math.max(0,i-1)],b=hist[Math.min(TN-1,i+1)];
     tA.subVectors(a,b);if(tA.lengthSq()<1e-6)tA.set(Math.sin(yaw),0,Math.cos(yaw));
     tB.subVectors(cam.position,p);tC.crossVectors(tA,tB);if(tC.lengthSq()<1e-6)tC.set(1,0,0);tC.normalize();
-    const f=i/(TN-1),w=(.3+1.2*Math.pow(f,1.1))*trW;
+    const f=i/(TN-1),w=(tr2Cur?tr2W(f):.3+1.2*Math.pow(f,1.1))*trW;
     trP.set([p.x+tC.x*w,p.y+tC.y*w,p.z+tC.z*w,p.x-tC.x*w,p.y-tC.y*w,p.z-tC.z*w],i*6)}
   trGeo.attributes.position.needsUpdate=true}
 function applySkin(o){const os=o?byId(o):null,s=(os&&os.k!=='t'?os:null)||byId(skinId)||byId('silver');
   skinMat(marbleMat,s,s.custom?paintColor:null);
   const t=(os&&os.k==='t'?os:null)||byId(trailId);if(trMat.map){trMat.map.dispose();trMat.map=null}
   skinFx=s.fx||null;trailFx=(t&&t.tfx)||null;
-  trail.visible=!!(t&&t.cv);trW=(t&&t.w)||1;if(t&&t.cv){trMat.map=new THREE.CanvasTexture(t.cv);trMat.blending=t.add?THREE.AdditiveBlending:THREE.NormalBlending;trMat.needsUpdate=true}}
+  trail.visible=!!(t&&t.cv);trW=(t&&t.w)||1;if(t&&t.cv){trMat.map=new THREE.CanvasTexture(t.cv);trMat.blending=t.add?THREE.AdditiveBlending:THREE.NormalBlending;trMat.needsUpdate=true}if(COS)tr2Apply(t)}
 
 /* animated finishes: patterns that flow round the ball, glow that pulses or beats, colour cycling, storm flicker and a soft aura */
 let skinFx=null,trailFx=null;const fxMats=new Map();
@@ -5034,7 +5250,7 @@ function skinFxTick(){const T=performance.now()/1000;
     if(skinFx.aura&&marble.visible){skinAura.visible=true;skinAura.position.copy(marble.position);skinAura.material.color.set(skinFx.aura);skinAura.material.opacity=Math.min(.9,(skinFx.auraA||.4)*(.7+.3*Math.min(2,k)));skinAura.scale.setScalar(R*(skinFx.auraS||4.2)*(.95+.05*Math.sin(T*3)))}else skinAura.visible=false}
   else skinAura.visible=false;
   for(const[m,fx]of fxMats)fxApply(m,fx,T,m.userData.ei||1);
-  if(trailFx&&trailFx.hue)trMat.color.setHSL(frc(T*trailFx.hue),.9,.62);else if(trailFx&&trailFx.pulse){const v=.7+.3*Math.sin(T*trailFx.pulse*6.283);trMat.color.setRGB(v,v,v)}else trMat.color.setRGB(1,1,1)}
+  if(trailFx&&trailFx.hue)trMat.color.setHSL(frc(T*trailFx.hue),.9,.62);else if(trailFx&&trailFx.pulse){const v=.7+.3*Math.sin(T*trailFx.pulse*6.283);trMat.color.setRGB(v,v,v)}else trMat.color.setRGB(1,1,1);if(COS)tr2Tick(T)}
 
 /* ---------- state ---------- */
 let dayOff=0,dayKey='',state='menu',countT=0,runT=0,ghostOn=store.get('dm-ghostOn',true),ghostData=null,rec=[],audio=null;
@@ -6103,6 +6319,7 @@ function renderShop(){if(COS)return renderShopCos();
     if(smode==='buy'){
       if(tab==='m')h+=`<button class="studio" data-act="studio"><span class="ball" style="${thumb(byId('pixel'))}"></span><div><b>Pixel Studio</b><small>Design your own marble, pixel by pixel. 1 coin per pixel you change.</small></div></button>`;
       for(const k in SEASONS)if(inSeason(k))h+=section(`${SEASONS[k][0]} drop <span class="lim">Leaves ${seasonEnd(k)}</span>`,buy.filter(i=>i.season===k));
+      if(COS)h+=section(tab==='m'?'Gemstones <span class="lim">New</span>':'Animated contrails <span class="lim">New</span>',buy.filter(i=>i.cat===(tab==='m'?'gem':'fx')));
       if(tab==='m'){if(COS)h+=section('New marbles <span class="lim">Just added</span>',buy.filter(i=>i.cat==='nu'));const nx=nextSeason();if(nx)h+=`<p class="note">Next drop: ${nx[0]} marbles arrive ${nx[1].toLocaleDateString(undefined,{month:'short',day:'numeric'})}.</p>`;
         if(COS)h+=section('Storybook <span class="lim">New</span>',buy.filter(i=>i.cat==='legends'));
         h+=section('Sports balls',buy.filter(i=>i.cat==='sports'));h+=section('Snacks',buy.filter(i=>i.cat==='food'));h+=section('Space',buy.filter(i=>i.cat==='space'));h+=section('Fun',buy.filter(i=>i.cat==='fun'))}
