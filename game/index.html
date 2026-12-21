@@ -3829,11 +3829,12 @@ function flairStage(){const f=FL||{},pvM=fSub==='b'&&fPv!=null?NBS.find(m=>m.id=
   const mk=m.id?markSvg(m,m.legend?19:17):`<span class="crown"></span>`,n=fChars(myName).length,fs=n?Math.max(18,Math.min(34,Math.floor(300/(n*.7+.6)))):30;
   const prev=`<div class="fcap"><span>The day after you win</span><span class="ftag">${fNameHTML({dark:1})}${m.id?markSvg(m,15):''}</span></div>
     <div class="frow"><b>#1</b><span class="ball xs" style="${thumb(byId(skinId)||byId('silver'),paintColor)}"></span><span class="nm nmf">${fNameHTML({})}<span class="crown wm">${mk}</span></span><span class="tm">${fmt(bt!=null?bt:31.204)}</span></div>`;
-  if(fSub==='s'){const can=n>0;requestAnimationFrame(flairAfter);   /* whoever draws the shop, fit the letters once they're on the page */
+  requestAnimationFrame(flairAfter);   /* whoever draws the shop, fit the letters and the sticky offset once they're on the page */
+  if(fSub==='s'){const can=n>0;
     return`<div class="fstage stk${pv?' pvw':''}" id="shopNow"><div class="fdh"><span class="pvk">${pv?'Previewing':'Design your name'}</span>
       <span class="fdb"><button class="fbt" data-act="fundo"${fUndo.length?'':' disabled'}>Undo</button><button class="fbt" data-act="freset"${can?'':' disabled'}>Reset</button><button class="fbt dk" data-act="fall"${fAct!=null&&can?'':' disabled'}>Apply to all</button></span></div>
       <div class="fbig fdz" style="font-size:${fs}px">${can?fNameHTML({letters:1,sel:fSel}):`<span class="nmt fph">${escH(myNm())}</span>`}</div>
-      <p class="fhint">${!can?'Pick a racer name on the menu to style it letter by letter. A style you pick now paints your whole name.':fSel.size?`${fSel.size===1?'1 letter':fSel.size+' letters'} picked. Tap a style below to paint ${fSel.size===1?'it':'them'}.`:'Tap or drag across letters, then tap a style. With no letters picked, a style paints your whole name.'}</p>${prev}</div>`}
+      <p class="fhint">${!can?'Pick a racer name on the menu to style it letter by letter. A style you pick now paints your whole name.':fSel.size?`${fSel.size===1?'1 letter':fSel.size+' letters'} picked. Tap a style below to paint ${fSel.size===1?'it':'them'}.`:'Tap or drag across letters, then tap a style. None picked paints them all.'}</p>${prev}</div>`}
   return`<div class="fstage stk${pv?' pvw':''}" id="shopNow"><span class="pvk">${pv?'Previewing':'Your name'}</span><div class="fbig">${fNameHTML({})}</div>${prev}</div>`}
 function fCard(it,kind){const isS=kind==='s',cur=FL||{},id=isS?(it?it.id:''):it.id,mine=isS?(!it||nfHas(it)):nbHas(it),pv=fPv!=null&&fPv===id&&!mine;
   let on,tag;
@@ -3882,11 +3883,12 @@ function flairAct(act,id){
     addCoins(-it.coin);owned.push(id);store.set('dm-owned',owned);got()}
   renderShop()}
 /* after the shop draws: shrink the designer's letters until the whole name fits */
-function flairAfter(){const L=$('fLetters');if(!L)return;const box=L.parentNode;let fs=parseFloat(box.style.fontSize)||34;
+function flairAfter(){const st=$('shopBody').querySelector('.stop'),sg=$('shopNow');if(st&&sg&&sg.classList.contains('stk'))sg.style.top=st.offsetHeight+'px';   /* under the new shop's sticky header */
+  const L=$('fLetters');if(!L)return;const box=L.parentNode;let fs=parseFloat(box.style.fontSize)||34;
   for(let k=0;k<4&&L.scrollWidth>box.clientWidth+1&&fs>14;k++){fs=Math.max(14,Math.floor(fs*box.clientWidth/L.scrollWidth));box.style.fontSize=fs+'px'}}
 /* picking letters: tap one to pick or unpick it, or drag across several */
 function fSelPaint(){const L=$('fLetters');if(!L)return;for(const e of L.querySelectorAll(':scope>.nc[data-i]'))e.classList.toggle('sel',fSel.has(+e.dataset.i));
-  const h=$('shopBody').querySelector('.fhint');if(h)h.textContent=fSel.size?`${fSel.size===1?'1 letter':fSel.size+' letters'} picked. Tap a style below to paint ${fSel.size===1?'it':'them'}.`:'Tap or drag across letters, then tap a style. With no letters picked, a style paints your whole name.'}
+  const h=$('shopBody').querySelector('.fhint');if(h)h.textContent=fSel.size?`${fSel.size===1?'1 letter':fSel.size+' letters'} picked. Tap a style below to paint ${fSel.size===1?'it':'them'}.`:'Tap or drag across letters, then tap a style. None picked paints them all.'}
 if(COS){const at=(x,y)=>{const e=document.elementFromPoint(x,y),c=e&&e.closest&&e.closest('#fLetters>.nc[data-i]');return c?+c.dataset.i:null};
   $('shopBody').addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('#fLetters>.nc[data-i]');if(!c)return;e.preventDefault();fDrag={a:+c.dataset.i,b:+c.dataset.i,moved:false,base:new Set(fSel)}});
   addEventListener('pointermove',e=>{if(!fDrag)return;const i=at(e.clientX,e.clientY);if(i==null||i===fDrag.b)return;fDrag.b=i;fDrag.moved=true;fSel=new Set();for(let k=Math.min(fDrag.a,i);k<=Math.max(fDrag.a,i);k++)fSel.add(k);fSelPaint()});
@@ -3925,12 +3927,13 @@ function flairCss(){const g=(st,ang=90)=>`linear-gradient(${ang}deg,${st.join(',
 .fcap{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:var(--soft)}
 .ftag{flex:none;max-width:62%;display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:rgba(10,16,26,.82);font:800 13px Archivo,sans-serif;color:#bff6ff}.ftag .nmt{min-width:0}
 .fss{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}.fms{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
-.fc.fs{justify-items:stretch;text-align:left;padding:10px 10px 9px;align-content:start}.fc.fs b{font-size:13px}.fc.fs small,.fc.fs .price{justify-self:start}
+.skin.fc.fs,.skin.fc.fm{padding:10px 10px 9px;gap:4px;overflow:visible}.skin.fc.fm{padding:12px 6px 10px;justify-items:center}.skin.fc.fs b,.skin.fc.fm b{margin:0;font-size:13px}
+.skin.fc.fs{justify-items:stretch;text-align:left;align-content:start}.fc.fs small,.fc.fs .price{justify-self:start}
 .fnm{display:flex;min-width:0;font:800 26px/1.15 Archivo,sans-serif;color:var(--ink);padding:0 0 4px;border-bottom:1px solid var(--line);margin-bottom:2px}.fnm .nmt{min-width:0}
 .fmk{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper2)}.fc.locked.earn .fmk svg,.fc.locked.earn .fmk .crown{opacity:.72}.fmk .crown{margin:0}
-.fc.leg{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;column-gap:14px;padding:14px;background:radial-gradient(120% 140% at 0 0,#2c3a66 0,#16213a 60%);border-color:#16213a;color:#fff}
+.skin.fc.leg{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;align-items:center;column-gap:14px;padding:14px;background:radial-gradient(120% 140% at 0 0,#2c3a66 0,#16213a 60%);border-color:#16213a;color:#fff}
 .fc.leg .fmk{grid-row:span 3;width:64px;height:64px;background:radial-gradient(circle,rgba(255,206,60,.28),rgba(255,206,60,0) 70%)}.fc.leg .fmk svg{opacity:1!important}
-.fc.leg b{font-size:15px;color:#fff}.fc.leg small{color:#ffd86b}.fc.leg .lgk{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffc21a}
+.skin.fc.leg b{font-size:15px;color:#fff}.fc.leg small{color:#ffd86b}.fc.leg .lgk{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffc21a}
 .fc.locked.earn .fnm{opacity:.62}
 .fnote{margin:-4px 0 8px;font-size:12.5px;font-weight:600;color:var(--soft)}
 .fwin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff6dc}
