@@ -1340,7 +1340,13 @@ function hitProps(){for(const p of PROPS){if(p.hit)continue;const dx=pos.x-p.x,d
   for(const o of ROLLERS){const dx=pos.x-o.x,dz=pos.z-o.z,d=Math.hypot(dx,dz),m=R+1.5;if(d>=m||d<1e-4||Math.abs(pos.y-o.y)>2.6)continue;
     const nx=dx/d,nz=dz/d;pos.x=o.x+nx*m;pos.z=o.z+nz*m;const vn=(vel.x-o.vx)*nx+(vel.z-o.vz)*nz;if(vn<0){vel.x-=nx*vn*1.6;vel.z-=nz*vn*1.6}vel.x+=o.vx*.5;vel.z+=o.vz*.5;
     if(o.cd<=0){o.cd=.8;vel.multiplyScalar(.7);SFX.thud();evAdd('roller');burst(o.x,o.y+1,o.z,biome.winter?['#ffffff','#e8f2ff']:['#e0262f','#ffffff'],24,5);toast('Bonk!','#ffffff')}}}
-function stepProps(dt){const t=propClock();
+/* start lights on the LOOK2 gantry: off at rest; during the start countdown 3-2-1 they light red (two, four, then all five);
+   GO turns all five green, and they stay green for the run. A resume countdown after leaving the tab doesn't touch them. */
+let START_LAMPS=[];const LAMPC={off:new THREE.Color('#3a0f0d'),offH:new THREE.Color('#5a2622'),red:new THREE.Color('#ff2a22'),redH:new THREE.Color('#ffc0b4'),grn:new THREE.Color('#2bff6e'),grnH:new THREE.Color('#d8ffe6')};
+function lampTick(){if(!START_LAMPS.length)return;let n=0,on='red';
+  if(state==='count'&&!awayPause){const c=Math.ceil(countT);n=c>=3?2:c===2?4:5}else if(state==='run'||state==='count'||state==='done'){n=5;on='grn'}
+  START_LAMPS.forEach(([f,h],q)=>{const lit=4-q<n;f.color.copy(lit?LAMPC[on]:LAMPC.off);h.color.copy(lit?LAMPC[on+'H']:LAMPC.offH)})}
+function stepProps(dt){const t=propClock();lampTick();
   for(const o of ROLLERS){const s=Math.sin(t*o.w+o.ph)*o.amp,nx=TZ[o.i],nz=-TX[o.i],x=PX[o.i]+nx*s,z=PZ[o.i]+nz*s;o.vx=dt>0?(x-o.x)/dt:0;o.vz=dt>0?(z-o.z)/dt:0;if(Math.abs(o.vx)>30||Math.abs(o.vz)>30)o.vx=o.vz=0;
     o.x=x;o.z=z;o.m.position.set(x,o.y,z);o.m.rotation.set(0,Math.atan2(TX[o.i],TZ[o.i]),-s/1.5);o.cd-=dt}
   {const T=performance.now()/1000;for(const c of COINS){if(c.done)continue;c.m.rotation.z=T*2.4+c.idx;c.m.position.y=c.y+Math.sin(T*2+c.idx)*.18}}
@@ -2109,15 +2115,18 @@ function buildWorld(key){
         for(const f of [-1.8,-.6,.6,1.8]){const cx=bx+TZ[j]*f,cz=bz-TX[j]*f,key=Math.floor(cx/10)+','+Math.floor(cz/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x:cx,z:cz,y:by,h:3.9,r:.65,kind:'sign'})}}}}
 
   /* checkpoint and finish arches */
-  /* LOOK2 checkpoint light: a soft column, bright in its core and fading out at the sides, rising out of the arch and thinning into the sky */
-  const BEAMM=fin=>new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(fin?0xffd23f:0x38e1ff)},uOp:{value:.34}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+  /* LOOK2 checkpoint: a tall glass-like cylinder exactly as wide as the zone that counts (HW+5 from the centre line), so you can see
+     you only need to touch its edge. Walls glow brighter where you see them edge-on, a bright ring where it meets the ground,
+     fading out up into the sky. */
+  const CPH=140,BEAMM=fin=>new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(fin?0xffd23f:0x38e1ff)},uOp:{value:.34},uH:{value:CPH}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
     vertexShader:'varying vec3 vN,vV;varying float vY;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=-mv.xyz;vY=uv.y;gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'uniform vec3 uC;uniform float uOp;varying vec3 vN,vV;varying float vY;void main(){float f=abs(dot(normalize(vN),normalize(vV)));float a=pow(f,3.)*smoothstep(0.,.1,vY)*(1.-smoothstep(.25,1.,vY))*smoothstep(1400.,300.,length(vV));gl_FragColor=vec4(uC*a*uOp,1.);}'});
+    fragmentShader:'uniform vec3 uC;uniform float uOp,uH;varying vec3 vN,vV;varying float vY;void main(){float f=abs(dot(normalize(vN),normalize(vV))),h=vY*uH;float edge=pow(1.-f,2.2),base=smoothstep(3.2,.2,h),fade=1.-smoothstep(.12,1.,vY);float a=((.12+.88*edge)*fade*.6+base*1.3)*smoothstep(1600.,250.,length(vV));gl_FragColor=vec4(uC*a*uOp,1.);}'});
   const archG=new THREE.TorusGeometry(HW+2,.6,10,48,Math.PI);
   CPS.forEach((i,k)=>{const fin=k===CPS.length-1;
     const m=new THREE.Mesh(archG,LOOK2?new THREE.MeshPhongMaterial({color:fin?0xffd23f:0x38e1ff,emissive:fin?0x806a10:0x116c80,shininess:70,specular:0x777777,transparent:true}):new THREE.MeshBasicMaterial({color:fin?0xffd23f:0x38e1ff,transparent:true}));m.position.set(PX[i],RH[i],PZ[i]);m.rotation.y=Math.atan2(TX[i],TZ[i]);world.add(m);
-    const beam=LOOK2?new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,170,24,1,true),BEAMM(fin)):new THREE.Mesh(new THREE.CylinderGeometry(HW+1,HW+1,220,24,1,true),new THREE.MeshBasicMaterial({color:fin?0xffd23f:0x38e1ff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));
-    beam.position.set(PX[i],RH[i]+(LOOK2?88:110),PZ[i]);world.add(beam);cpMeshes.push({arch:m,beam,fin})});
+    const beam=LOOK2?new THREE.Mesh(new THREE.CylinderGeometry(HW+5,HW+5,CPH,48,1,true),BEAMM(fin)):new THREE.Mesh(new THREE.CylinderGeometry(HW+1,HW+1,220,24,1,true),new THREE.MeshBasicMaterial({color:fin?0xffd23f:0x38e1ff,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));
+    beam.position.set(PX[i],RH[i]+(LOOK2?CPH/2-1.5:110),PZ[i]);world.add(beam);cpMeshes.push({arch:m,beam,fin})});
+  START_LAMPS=[];
   if(LOOK2){/* start gantry: aluminium box-truss towers and beam like event rigging, concrete ballast, a printed banner on both faces,
        an F1-style light pod with visors; on winter days a garland swagged under the beam with warm bulbs and bows, wreaths on the towers, snow along the top */
     const G=new THREE.Group(),B=pkB(),det=DET(),span=HW*2+3.4,yb=7.25,bh=1.15,bd=.66,al='#c9d0d8',al2='#a3acb6',sg=det>1?6:4,rc=.06,rb=.03,hw=.32,win=biome.winter,rib0=(biome.rib||['#c4182c'])[0],halo=[],C4=[[1,1],[1,-1],[-1,-1],[-1,1]];
@@ -2133,8 +2142,10 @@ function buildWorld(key){
       if(det>1)for(const yy of [yb,yb+bh])B.S.push(pkRod([up?xb:xa,yy,-bd/2],[up?xa:xb,yy,bd/2],rb,al2,sg));if(det>0)B.S.push(pkRod([xa,yb,-bd/2],[xa,yb,bd/2],rb,al2,sg),pkRod([xa,yb+bh,-bd/2],[xa,yb+bh,bd/2],rb,al2,sg))}
     /* light pod: dark housing on two hangers, five red lamps a face with visors */
     const py=yb-.95;B.L.push(pkS(pkR(5.9,1.0,.56,.14,14,6),{p:[0,py,0],col:'#15181c'}));for(const sd of [-1,1])B.S.push(pkRod([sd*2.2,py+.45,0],[sd*2.2,yb,0],.04,al2,5));
-    for(let q=0;q<5;q++){const x0=(q-2)*1.12;for(const fz of [-1,1]){B.G.push(part(new THREE.CircleGeometry(.27,det>1?18:10),{p:[x0,py,fz*.29],ry:fz<0?Math.PI:0,col:'#ff2a22'}),part(new THREE.CircleGeometry(.12,det>1?12:8),{p:[x0-.05,py+.06,fz*.295],ry:fz<0?Math.PI:0,col:'#ffb4a6'}));
-      if(det>0)B.L.push(pkS(new THREE.CylinderGeometry(.33,.33,.22,det>1?12:8,1,true,-Math.PI/2,Math.PI),{p:[x0,py+.02,fz*.4],rx:-Math.PI/2,col:'#0f1114'}))}}
+    /* the five lamps are live: dark at rest, they light red two, four, five with the 3-2-1, and all turn green on GO (lampTick) */
+    for(let q=0;q<5;q++){const x0=(q-2)*1.12,lf=[],lh=[];for(const fz of [-1,1]){lf.push(part(new THREE.CircleGeometry(.27,det>1?18:10),{p:[x0,py,fz*.29],ry:fz<0?Math.PI:0,col:'#ffffff'}));lh.push(part(new THREE.CircleGeometry(.12,det>1?12:8),{p:[x0-.05,py+.06,fz*.295],ry:fz<0?Math.PI:0,col:'#ffffff'}))
+      if(det>0)B.L.push(pkS(new THREE.CylinderGeometry(.33,.33,.22,det>1?12:8,1,true,-Math.PI/2,Math.PI),{p:[x0,py+.02,fz*.4],rx:-Math.PI/2,col:'#0f1114'}))}
+      const mf=new THREE.Mesh(merge(lf),new THREE.MeshBasicMaterial({vertexColors:true,color:LAMPC.off})),mh=new THREE.Mesh(merge(lh),new THREE.MeshBasicMaterial({vertexColors:true,color:LAMPC.offH}));G.add(mf,mh);START_LAMPS.push([mf.material,mh.material])}
     if(win){B.L.push(pkS(pkR(span+.9,.34,bd+.34,.3,det>1?40:16,6,.03,4),{p:[0,yb+bh+.14,0],col:pkSnowC()}));
       for(const fz of [-1,1]){if(det<1&&fz>0)continue;const zz=fz*(bd/2+.2),anc=6,pts=[],cur=t=>{const u=(t*anc)%1;return new THREE.Vector3(xL+.45+(xR-xL-.9)*t,yb+.12-Math.sin(Math.PI*u)*.48,zz)};for(let q=0;q<=72;q++)pts.push(cur(q/72));
         const tg=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),det>1?260:100,.17,det>1?7:4,false),pp=tg.attributes.position;for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i),kk=.045*Math.sin(x*23+y*31)*Math.cos(z*17+x*7);pp.setXYZ(i,x,y+kk,z+kk)}tg.computeVertexNormals();
