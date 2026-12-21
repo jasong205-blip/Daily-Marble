@@ -56,6 +56,7 @@ def kind(mode, meta):
     f, t = (meta.get('format') or '').lower(), meta.get('title') or ''
     if mode == 'recap': return 'recap'
     if mode == 'chase': return 'chase'
+    if f in ('call', 'glowup', 'crown'): return f   # the talking story formats are judged on their own, not as colour races
     if meta.get('race') or f in ('pick', 'live'): return 'color'   # any colour race, whichever slot made it
     if f: return f
     if re.search(r'Marble Race|Which color', t): return 'color'

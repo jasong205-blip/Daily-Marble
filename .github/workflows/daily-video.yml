@@ -39,7 +39,7 @@ jobs:
           npx playwright install --with-deps chromium
           pip install --quiet numpy
       - name: Narrator voice
-        if: matrix.video == 'recap'
+        if: matrix.video == 'recap' || matrix.video == 'finish'
         run: |
           pip install --quiet kokoro-onnx==0.6.1 soundfile
           mkdir -p voice && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sSL -o voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
@@ -65,16 +65,22 @@ jobs:
           FORMAT: pick
           OUTN: chase
         run: node tools/daily-video/viral.js
-      - name: "Photo finish"
+      - name: "Story slot (the crown or the glow-up; was the photo finish)"
         if: matrix.video == 'finish'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SITE_DOMAIN: dailymarble.net
           DAY: ${{ github.event.inputs.day }}
-          FORMAT: finish
           OUTN: original
-        run: node tools/daily-video/viral.js
+          KOKORO_DIR: voice
+        # one story a night, taking turns: the crown (how first place changed hands) and the glow-up (try 1 vs try N).
+        # Each falls back by itself when the day has no such story: glowup -> crown -> photo finish.
+        run: |
+          J=$((10#$(TZ=America/New_York date +%j)))
+          if [ $((J % 2)) -eq 0 ]; then export FORMAT=crown; else export FORMAT=glowup; fi
+          echo "story slot: $FORMAT"
+          node tools/daily-video/viral.js
       - name: Keep the finished video
         if: always()
         uses: actions/upload-artifact@v4
