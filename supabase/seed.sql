@@ -1,4 +1,6 @@
 -- Daily Marble price list and seasons (generated from the game's catalogue). Run after schema.sql.
+-- Dec 21 economy update: if you run this again after migrations-2026-12-21-economy2-switch.sql, run that file again too
+-- (this list still has the old prices for the 44 items that are earned again).
 insert into public.seasons(id,label,from_md,to_md) values
 ('xmas','Christmas','11-25','01-02'),
 ('ny','New Year''s','12-26','01-07'),

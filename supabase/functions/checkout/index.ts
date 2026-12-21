@@ -1,8 +1,11 @@
 // Creates a Stripe Checkout page for a coin pack. The price and coin amount are set here on the
 // server, never by the browser. Needs secrets: STRIPE_SECRET_KEY and SITE_URL.
+// Dec 21 economy update: the price list lives in the database (coin_packs, read through pack_price()), so the
+// $0.99 pack can become $1.99 for 200 coins and a first pack can show its bonus. Game pages that still show the old
+// prices (they don't send v: 2), or a database without the update, get exactly the old prices below.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
-const PACKS: Record<string, { coins: number; cents: number }> = {
+const LEGACY: Record<string, { coins: number; cents: number }> = {
   "pack-1": { coins: 100, cents: 99 },
   "pack-2": { coins: 550, cents: 499 },
   "pack-3": { coins: 1200, cents: 999 },
@@ -24,9 +27,23 @@ Deno.serve(async (req) => {
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return json({ error: "Please reload the game and try again." }, 401);
 
-  let pack = "";
-  try { pack = (await req.json()).pack; } catch { /* empty body */ }
-  const p = PACKS[pack];
+  let pack = "", v = 0;
+  try { const b = await req.json(); pack = String(b.pack ?? ""); v = Number(b.v) || 0; } catch { /* empty body */ }
+
+  // the price this player's game showed: the database price list for the new shop (v: 2), the old list otherwise
+  let p: { coins: number; cents: number } | null = null, bonus = 0;
+  if (v === 2) {
+    const { data, error } = await sb.rpc("pack_price", { p_pack: pack });
+    if (!error && data && Number(data.cents) >= 50 && Number(data.coins) > 0) {
+      p = { coins: Number(data.coins), cents: Number(data.cents) };
+      bonus = Math.max(0, Number(data.bonus) || 0);
+    } else if (error && error.code !== "PGRST202") {
+      return json({ error: "Checkout is unavailable right now." }, 502);
+    } else if (!error && !data) {
+      return json({ error: "Unknown coin pack" }, 400);
+    }
+  }
+  if (!p) p = LEGACY[pack] ?? null;   // an old game page, or the economy SQL isn't run yet (PGRST202: no such function)
   if (!p) return json({ error: "Unknown coin pack" }, 400);
 
   const site = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "");
@@ -42,6 +59,12 @@ Deno.serve(async (req) => {
     "metadata[user_id]": user.id,
     "metadata[pack]": pack,
   });
+  // the bonus is added when the coins are paid out (grant_coins), once per player and per card; say so honestly here
+  if (bonus > 0) {
+    body.set("line_items[0][price_data][product_data][description]",
+      `First pack bonus: +${bonus} coins (${p.coins + bonus} in total). Your first coin pack only: one per player and per card.`);
+    body.set("metadata[bonus]", String(bonus));
+  }
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: { Authorization: `Bearer ${Deno.env.get("STRIPE_SECRET_KEY")}`, "Content-Type": "application/x-www-form-urlencoded" },
