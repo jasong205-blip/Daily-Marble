@@ -1101,9 +1101,11 @@ function updateEnv(dt){if(LOOK2)return;/* LOOK2: a still, made-once reflection (
   marble.visible=vis[0];ghost.visible=vis[1];trail.visible=vis[2];const t=pmrem.fromCubemap(cubeRT.texture).texture;
   const old=envTex;envTex=t;marbleMat.envMap=t;for(const m of bcMats.values())m.envMap=t;if(old)old.dispose()}
 /* upright phones: widen the view so the road ahead stays visible */
-const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(LOOK2?80:74,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(74,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
+/* size the 3D view from the canvas's own on-screen box, not innerWidth/innerHeight: on iPhone Safari the page runs under the
+   floating toolbar, so the canvas is taller than innerHeight and the picture was being stretched tall (egg-shaped marble) */
+function resize(){const r=canvas.getBoundingClientRect(),w=Math.round(r.width)||innerWidth,h=Math.round(r.height)||innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
 
 /* ---------- nature helpers: merged low-poly parts with baked shading, and wind sway ---------- */
 const WIND={value:0},Y0=new THREE.Vector3(0,1,0),_m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v3=new THREE.Vector3(),_s3=new THREE.Vector3();
