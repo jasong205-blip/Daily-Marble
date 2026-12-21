@@ -778,6 +778,7 @@ html.cos .skin .el{display:block;margin:4px 8px 0;font-size:11px;line-height:1.2
 html.cos .skin .cbar,html.cos .sbar .prog{display:block;width:calc(100% - 22px);height:5px;margin:7px 11px 0;border-radius:3px;background:var(--paper3);overflow:hidden}
 html.cos .skin .cbar i{display:block;height:100%;border-radius:3px;background:var(--orange)}
 html.cos .skin .ch{margin-top:4px;font-size:11.5px;font-weight:800;color:var(--ink)}
+html.cos .skin .ecn{margin:3px 8px 0;font-size:10.5px;line-height:1.25}
 html.cos .pc{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 9px 3px 5px;border-radius:99px;background:var(--ink);color:#ffd23f;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 html.cos .pc .cn{width:15px;height:15px;margin:0}
 html.cos .pc.dl{background:var(--orange);color:#fff}
@@ -5915,6 +5916,9 @@ const CH_GROUPS=[['Racing milestones',['fin','days']],['Skill challenges',['pbs'
 const goalOk=e=>!!e&&(['fin','days','pbs','clean','air','ghosts','launches','km','top','boosts','dbl','coinsFound','allcoins','secrets','ice','deer','snowmen','gifts','canes','giftsRun','dodge','boxes','owned','streak','rank','sfin'].includes(e.type)
   ||['wins','podiums','winrow'].includes(e.type)&&typeof ecPlace==='function');   /* wins need the economy update's counter */
 /* a progress bar for every goal: the n/goal in the progress text, or the best so far for top speed and air time */
+/* the progress line without the economy update's goal-change note; the note (for 14 days after goals change) gets its own line */
+const progBold=e=>typeof progText0==='function'?progText0(e):progText(e);
+const goalNote=e=>e&&e.note&&typeof ecNoteOn==='function'&&ecNoteOn()?e.note:'';
 const goalFrac=e=>{const f=progFrac(e);if(f!=null)return f;if(e.type==='top')return Math.min(1,(stats.top||0)/e.n);if(e.type==='air')return Math.min(1,(stats.air||0)/e.n);return null};
 /* the Name tab (name styles and winner marks, swarm2-names) joins between Trails and Mystery once its flairShop() is in the file */
 const SHOP_TABS=[['f','Featured'],['m','Marbles'],['t','Trails'],...(typeof flairShop==='function'?[['n','Name']]:[]),['x','Mystery'],['c','Coins']];
@@ -5928,7 +5932,7 @@ function cardCos(s){
   let foot,act='equip';
   if(mine)foot=`<span class="st${on?' on':''}">${on?'Equipped':'Owned'}</span>`;
   else if(s.price||isSpot(s)){foot=priceChip(s);act='pv'}
-  else if(s.earn){const f=goalFrac(s.earn);foot=`<small class="el">${s.earn.label}</small>${f!=null?`<span class="cbar"><i style="width:${Math.round(f*100)}%"></i></span>`:''}<span class="ch">${progText(s.earn)}</span>`;act='pv'}
+  else if(s.earn){const f=goalFrac(s.earn),nt=goalNote(s.earn);foot=`<small class="el">${s.earn.label}</small>${f!=null?`<span class="cbar"><i style="width:${Math.round(f*100)}%"></i></span>`:''}<span class="ch">${progBold(s.earn)}</span>${nt?`<em class="ecn">${nt}</em>`:''}`;act='pv'}
   else{foot=`<span class="st">Mystery box</span>`;act='pv'}
   const tag=d?`<em class="nw dl">-${Math.round((1-d.now/d.was)*100)}%</em>`:!mine&&isSpot(s)?'<em class="nw sp">Spotlight</em>':!mine&&isNewItem(s)?'<em class="nw">New</em>':'';
   return`<button class="skin${on?' on':''}${s.id===pvId?' pv':''}${mine?' own':' locked'}${!mine&&s.earn?' earn':''}" data-act="${act}" data-id="${s.id}"${r?` data-r="${r}"`:''}><span class="sart">${pic(s)}${tag}${mine&&!on?'<i class="ok" aria-hidden="true"></i>':''}</span>${r?`<span class="rb">${r}</span>`:'<span class="rb nr"></span>'}<b>${s.name}</b>${foot}</button>`}
@@ -5942,7 +5946,7 @@ function heroCos(s,previewing){
   if(mine){price=`<span class="fhp own">${on?'Equipped':'In your collection'}</span>`;if(!on)btns=`<button class="btn sm go" data-act="equip" data-id="${s.id}">Use it</button>`}
   else if(s.price||isSpot(s)){price=`<span class="fhp"><i class="cn"></i>${d?`<s>${fmtN(d.was)}</s>${fmtN(d.now)}`:fmtN(priceOf(s))}</span>`;
     btns=`<button class="btn sm go" data-act="hbuy" data-id="${s.id}">Buy</button>`+(pvId===s.id?`<button class="btn sm gh" data-act="pvx">Stop preview</button>`:`<button class="btn sm gh" data-act="pv" data-id="${s.id}">Try it on</button>`)}
-  else if(s.earn)price=`<span class="fhp ch">${s.earn.label}. ${progText(s.earn)}</span>`;
+  else if(s.earn)price=`<span class="fhp ch">${s.earn.label}. ${progBold(s.earn)}</span>`;
   else{price=`<span class="fhp ch">Only from the Mystery ${s.k==='t'?'Contrail':'Marble'} box</span>`;btns=`<button class="btn sm gh" data-act="pvbox" data-id="${s.k}">See the box</button>`}
   return`<div class="fh${previewing?' pvw':''}" id="shopNow"${r?` data-r="${r}"`:''}><div class="stg">${stageArt(s)}</div><div class="fhx"><span class="fhk">${kick}</span><b class="fhn">${s.name}</b>${r?`<span class="fhr"><i></i>${r} ${kindWord(s)}</span>`:''}${price}<div class="fhb">${btns}</div>${!previewing&&featItem()===s?`<span class="fhu">Next featured marble ${featUntil().toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`:''}</div></div>`}
 function nowCos(){const sk=byId(skinId),tr=byId(trailId),sh=pvId?byId(pvId):null,s=sh||sk,r=rarityOf(s);
@@ -5963,8 +5967,9 @@ function featuredCos(sh){const f=featItem(),s=sh||f,live=x=>(x.k==='m'||x.k==='t
   const d=dealToday();if(d)h+=dealCos(d);
   const sp=spotToday();if(sp)h+=spotCos(sp);
   h+=rowC('New in the shop',ITEMS.filter(x=>live(x)&&isNewItem(x)).sort((a,b)=>has(a)-has(b)));
+  h+=rowC('Storybook Legends',ITEMS.filter(x=>x.cat==='legends'&&live(x)).sort((a,b)=>has(a)-has(b)||!!a.earn-!!b.earn),'From the original books');
   h+=mystStrip();
-  h+=rowC('Legendary',ITEMS.filter(x=>live(x)&&x.price&&!x.myst&&rarityOf(x)==='Legendary'&&!has(x)),'The rarest in the shop');
+  h+=rowC('Legendary',ITEMS.filter(x=>live(x)&&x.price&&!x.myst&&x.cat!=='legends'&&rarityOf(x)==='Legendary'&&!has(x)),'The rarest in the shop');
   for(const k in SEASONS)if(inSeason(k)){const l=ITEMS.filter(x=>live(x)&&x.season===k&&x.price&&!has(x));h+=rowC(`${SEASONS[k][0]} drop`,l,'Leaves '+seasonEnd(k))}
   return h+`<p class="note">Everything in the shop is just for looks: every marble rolls exactly the same.</p>`}
 const pct=x=>{const v=x*100;return(v>=1?v.toFixed(v<10?1:0):v>=.1?v.toFixed(1):v.toFixed(2)).replace(/\.0$/,'')+'%'};
@@ -5989,7 +5994,7 @@ function tierPrices(){const m={};for(const s of ITEMS)if(s.k==='m'&&s.price&&!s.
 function packBuys(n,i,tp){const tiers=TIERW.filter(t=>tp[t]);if(!tiers.length)return'';const t=tiers[Math.min(i,tiers.length-1)],k=Math.floor(n/tp[t]);return k>=1?`Buys ${k} ${t} marble${k>1?'s':''}`:''}
 function coinsCos(){let h='';const tp=tierPrices();
   const fo=packOffer();   /* shown only when the server says this player's first pack is doubled */
-  if(fo)h+=`<div class="wb"><i class="cn"></i><div><b>First pack: double coins</b><small>Your first coin pack, any size, comes with twice the coins (up to ${fmtN(fo.cap)} extra). Once per account.</small></div></div>`;
+  if(fo)h+=`<div class="wb"><i class="cn"></i><div><b>First pack: double coins</b><small>Your first coin pack, any size, comes with twice the coins (up to ${fmtN(fo.cap)} extra). One per player and card.</small></div></div>`;
   h+=`<div class="packs2">${PACKS.map((p,i)=>{const q=Math.min(i,3),best=/best value/i.test(p.tag||''),got=p.n+(fo?Math.min(p.n,fo.cap):0);
     return`<button class="pk${best?' best':''}" data-act="buy" data-id="${p.id}">${best?`<em class="rib">${p.tag}</em>`:''}<span class="pile" aria-hidden="true">${PILE[q].map(([x,n])=>`<span class="stk" style="left:${x+(q<2?0:q<3?3:-4)}px">${'<i></i>'.repeat(n)}</span>`).join('')}</span><b>${fmtN(p.n)}</b><small>coins</small>${fo?`<span class="bon fp">First pack: ${fmtN(p.n+Math.min(p.n,fo.cap))}</span>`:p.tag&&!best?`<span class="bon">${p.tag}</span>`:'<span class="bon nb">&nbsp;</span>'}<span class="buys">${packBuys(got,i,tp)}</span><span class="usd">${money(p.usd)}</span></button>`}).join('')}</div>`;
   return h+`<div class="free"><b>Free coins every day</b><div><i class="cn"></i><span>${DAILY_COINS} for finishing the day\u2019s race, once a day</span></div><div><i class="cn"></i><span>10 more on every track: 5 on the road and 5 hidden off it</span></div></div>`}
@@ -6018,7 +6023,8 @@ function renderShopCos(){
     const mine=list.filter(has).sort((a,b)=>((b.id===skinId||b.id===trailId)-(a.id===skinId||a.id===trailId))),locked=list.filter(i=>!has(i)),buy=locked.filter(i=>i.price),earn=locked.filter(i=>i.earn);
     h+=rowC('Yours',mine,mine.length+' of '+ITEMS.filter(i=>i.k===tab).length);
     if(smode==='buy'){
-      const nw=buy.filter(isNewItem);h+=sectionC('New',nw);const bb=buy.filter(i=>!isNewItem(i));
+      const sb=buy.filter(i=>i.cat==='legends'),rest=buy.filter(i=>i.cat!=='legends'),nw=rest.filter(isNewItem),bb=rest.filter(i=>!isNewItem(i));
+      h+=sectionC('Storybook <span class="lim">New</span>',sb);h+=sectionC('New',nw);
       if(tab==='m')h+=`<button class="studio" data-act="studio"><span class="ball" style="${thumb(byId('pixel'))}"></span><div><b>Pixel Studio</b><small>Design your own marble, pixel by pixel. 1 coin per pixel you change.</small></div></button>`;
       for(const k in SEASONS)if(inSeason(k))h+=sectionC(`${SEASONS[k][0]} drop <span class="lim">Leaves ${seasonEnd(k)}</span>`,bb.filter(i=>i.season===k));
       if(tab==='m'){const nx=nextSeason();if(nx)h+=`<p class="note">Next drop: ${nx[0]} marbles arrive ${nx[1].toLocaleDateString(undefined,{month:'short',day:'numeric'})}.</p>`;
@@ -6029,10 +6035,11 @@ function renderShopCos(){
       h+=`<p class="note">Want something you can't buy? Check <b>Achievements</b> for rewards you unlock by playing, or try the Mystery boxes.</p>`}
     else{
       h+=`<p class="note" style="margin-top:10px">These can't be bought. Earn them by playing.</p>`;
-      const ez=l=>l.filter(i=>goalOk(i.earn)).sort((a,b)=>goalScore(a.earn)-goalScore(b.earn)),grp=(t,ty)=>h+=sectionC(t,ez(earn.filter(i=>!i.season&&ty.includes(i.earn.type))));
-      for(const k in SEASONS)if(inSeason(k))h+=sectionC(`${SEASONS[k][0]} challenges <span class="lim">Leaves ${seasonEnd(k)}</span>`,ez(earn.filter(i=>i.season===k)));
+      const ez=l=>l.filter(i=>goalOk(i.earn)).sort((a,b)=>goalScore(a.earn)-goalScore(b.earn)),eL=earn.filter(i=>i.cat==='legends'),eG=earn.filter(i=>i.cat!=='legends'),grp=(t,ty)=>h+=sectionC(t,ez(eG.filter(i=>!i.season&&ty.includes(i.earn.type))));
+      h+=sectionC('Storybook challenges <span class="lim">New</span>',ez(eL));
+      for(const k in SEASONS)if(inSeason(k))h+=sectionC(`${SEASONS[k][0]} challenges <span class="lim">Leaves ${seasonEnd(k)}</span>`,ez(eG.filter(i=>i.season===k)));
       for(const[t,ty]of CH_GROUPS)grp(t,ty);
-      h+=sectionC('More challenges',ez(earn.filter(i=>!i.season&&!CH_GROUPS.some(g=>g[1].includes(i.earn.type)))))}}
+      h+=sectionC('More challenges',ez(eG.filter(i=>!i.season&&!CH_GROUPS.some(g=>g[1].includes(i.earn.type)))))}}
   h+='</div>';
   if(sh)h+=pvBarCos(sh);
   $('shopBody').innerHTML=h;
