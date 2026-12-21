@@ -865,6 +865,11 @@ if(LOOK2){
      bleached) and any channel still near 1 rolls off softly, so sunlit snow never clips flat white
    Materials that never went through fogify() don't declare DM_WRAP or get these uniforms, so they render exactly as before. */
 if(LOOK2){const C=THREE.ShaderChunk;
+  /* sun shadows keep a third of the sunlight, the way bright snow bounces light back into them: soft blue-white shade on snow,
+     not dark grey patches. Applies to per-pixel (Phong, Standard) and per-vertex (Lambert) lighting alike. */
+  {const a='? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
+   if(C.lights_fragment_begin.includes(a))C.lights_fragment_begin=C.lights_fragment_begin.replace(a,'? (.34+.66*'+a.slice(2,-7)+') : 1.0;');
+   const sm=C.shadowmask_pars_fragment,ix=sm.lastIndexOf('return shadow;');if(ix>0)C.shadowmask_pars_fragment=sm.slice(0,ix)+'return .34+.66*shadow;'+sm.slice(ix+14)}
   /* r128 bug: with a PMREM env map, cube_uv_reflection_fragment #defines v1 (=0.276) before bsdfs declares a parameter named v1,
      so any Phong material with envMap (the glossy ornaments) failed to compile and was never drawn. Rename bsdfs' locals. */
   C.bsdfs=C.bsdfs.replace(/\bv1\b/g,'ev1_').replace(/\bv2\b/g,'ev2_');
@@ -1914,6 +1919,9 @@ function buildWorld(key){
     for(let r=0;r<GN;r++)for(let c=0;c<GN;c++){const x=-HALF+(c+.5)/GN*HALF*2,z=-HALF+(r+.5)/GN*HALF*2,y=hAt(x,z);
       let sky=0;for(const [dx,dz] of dirs){let t=0;for(const d of steps){t=Math.max(t,(hAt(x+dx*d,z+dz*d)-y)/d)}sky+=1/(1+t*t)}sky/=AZ;
       let sh=1;for(let d=4;d<260;d*=1.35){const m=(y+d*tanE)-hAt(x+sx*d,z+sz*d);sh=Math.min(sh,sstep(-1.5,2.5,m));if(sh<=0)break}
+      /* near the track the baked hill shadow and valley darkening fade out: the banks, trees, props and road there are lit by the
+         real sun and its shadow map, and the ground must match them, not sit in a separate painted shadow. Far away it stays, softened. */
+      const w=sstep(HW+8,HW+45,fdAt(x,z));sh=1-(1-(.28+.72*sh))*w;sky=sky+(Math.max(sky,.8)-sky)*(1-w);
       const k=(r*GN+c)*4;data[k]=Math.round(clamp(sky,0,1)*255);data[k+1]=Math.round(sh*255);data[k+2]=255;data[k+3]=255}
     GLT=new THREE.DataTexture(data,GN,GN,THREE.RGBAFormat);GLT.magFilter=GLT.minFilter=THREE.LinearFilter;GLT.needsUpdate=true}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));GROUNDG=g;GROUNDSEG=SEG;
@@ -1951,9 +1959,9 @@ function buildWorld(key){
           strata*=mix(.78,1.24,texture2D(tN,vW.xz/96.+vec2(.17,.61)).b)*mix(1.,1.12,smoothstep(40.,140.,vW.y));
           diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*mac),strata*1.08,rock);`)
         .replace('#include <aomap_fragment>',`vec2 guv=vW.xz/${HALF*2}.+.5;vec4 g4=texture2D(tGL,guv);float ct=texture2D(tCT,guv).r;
-          reflectedLight.directDiffuse*=g4.g*mix(1.,ct,.75);reflectedLight.directSpecular*=g4.g*ct;
+          reflectedLight.directDiffuse*=g4.g*mix(1.,ct,.55);reflectedLight.directSpecular*=g4.g*ct;
           reflectedLight.indirectDiffuse*=mix(.5,1.08,g4.r)*mix(1.,ct,.55)*(1.+.4*rock);
-          if(uSpark>.5){float dc=length(vW-cameraPosition);float sp=step(.992,fract(hs3(floor(vW*9.))+dot(normalize(vW-cameraPosition),vec3(3.1,1.7,2.3))));reflectedLight.directSpecular+=vec3(sp*.9*g4.g*(1.-rock)*smoothstep(38.,8.,dc));}
+          if(uSpark>.5){float dc=length(vW-cameraPosition);float sp=step(.9965,fract(hs3(floor(vW*14.))+dot(normalize(vW-cameraPosition),vec3(3.1,1.7,2.3))));reflectedLight.directSpecular+=vec3(sp*.45*g4.g*(1.-rock)*smoothstep(24.,6.,dc));}
           #include <aomap_fragment>`)};
     groundMat.customProgramCacheKey=()=>'dmground2'}
   else groundMat=new THREE.MeshLambertMaterial({vertexColors:true,map:detail});
