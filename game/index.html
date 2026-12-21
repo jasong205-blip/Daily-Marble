@@ -6249,8 +6249,8 @@ function renderShopCos(){
       h+=`<p class="note">Want something you can't buy? Check <b>Achievements</b> for rewards you unlock by playing, or try the Mystery boxes.</p>`}
     else{
       h+=`<p class="note" style="margin-top:10px">These can't be bought. Earn them by playing.</p>`;
-      const ez=l=>l.filter(i=>goalOk(i.earn)).sort((a,b)=>goalScore(a.earn)-goalScore(b.earn)),eL=earn.filter(i=>i.cat==='legends'),eG=earn.filter(i=>i.cat!=='legends'),grp=(t,ty)=>h+=sectionC(t,ez(eG.filter(i=>!i.season&&ty.includes(i.earn.type))));
-      h+=sectionC('Storybook challenges <span class="lim">New</span>',ez(eL));
+      const ez=l=>l.filter(i=>goalOk(i.earn)).sort((a,b)=>goalScore(a.earn)-goalScore(b.earn)),eL=earn.filter(i=>i.cat==='legends'),eN=earn.filter(i=>i.cat!=='legends'&&isNewItem(i)),eG=earn.filter(i=>i.cat!=='legends'&&!isNewItem(i)),grp=(t,ty)=>h+=sectionC(t,ez(eG.filter(i=>!i.season&&ty.includes(i.earn.type))));
+      h+=sectionC('Storybook challenges <span class="lim">New</span>',ez(eL));h+=sectionC('New challenges',ez(eN));
       for(const k in SEASONS)if(inSeason(k))h+=sectionC(`${SEASONS[k][0]} challenges <span class="lim">Leaves ${seasonEnd(k)}</span>`,ez(eG.filter(i=>i.season===k)));
       for(const[t,ty]of CH_GROUPS)grp(t,ty);
       h+=sectionC('More challenges',ez(eG.filter(i=>!i.season&&!CH_GROUPS.some(g=>g[1].includes(i.earn.type)))))}}
