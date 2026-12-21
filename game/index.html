@@ -702,6 +702,8 @@ html.cos .deal .dt{display:block;margin-top:2px;font-size:12.5px;font-weight:600
 html.cos .deal .dp{display:grid;justify-items:end;gap:3px}
 html.cos .deal .dp>s{font-size:12.5px;font-weight:700;color:var(--soft)}
 html.cos .deal .pc{margin:0;font-size:14px;padding:4px 10px 4px 6px}
+html.cos .deal.dn{grid-template-columns:minmax(0,1fr) auto;row-gap:10px;padding:10px 14px 12px 12px}
+html.cos .deal .dnm{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:60px;padding:6px 12px;border-radius:13px;overflow:hidden;white-space:nowrap;background:radial-gradient(circle at 50% 44%,#fff 0,#fff 30%,var(--rt) 95%);box-shadow:inset 0 -4px 0 var(--rc);font:900 28px/1.1 Archivo,system-ui,sans-serif;letter-spacing:-.01em;color:var(--ink)}
 /* mystery boxes */
 html.cos .mstrip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 html.cos .mtile,html.cos .mbox{color:#fff;background:radial-gradient(90% 90% at 50% 18%,#5b36cc 0,#2b1774 58%,#170c40 100%)}
@@ -4786,7 +4788,28 @@ function addCoins(n){coins=Math.max(0,coins+n);store.set('dm-coins',coins);rende
      added:'YYYY-MM-DD'                         the same, automatically, for 14 days from that date (New York) */
 const fmtN=n=>Number(n).toLocaleString('en-US');
 const PVS=COS?320:256;   /* size of the live marble render in the shop (pixels, square) */
-const rarityOf=s=>s.rarity||s.myst||(s.price&&!s.free?(c=>c>=500?'Legendary':c>=300?'Epic':c>=200?'Rare':'Common')(coinCost(s)):null);
+/* rarity. Bought items: their price tier, the same words the mystery boxes use (100 Common, 200 Rare, 300 Epic, 500+ Legendary).
+   Earned items have no price, so they're labelled by how hard their challenge is (hard ones are Epic or Legendary).
+   Order: an explicit rarity:'Epic' on the item; its mystery tier; its price; then the challenge's difficulty, read from an
+   optional tier/diff on the item or its goal (0-3 or 'easy'|'medium'|'hard'|'very hard'|'legendary'), else scored against
+   the economy plan's ladder (section 6.1: the goal that makes Hard, Very hard and Legendary for each kind of goal). */
+const TIERW=['Common','Rare','Epic','Legendary'];
+const LADDER={fin:[75,250,750],days:[14,45,100],streak:[10,21,45],pbs:[30,100,250],clean:[25,75,200],air:[4.5,6,8],top:[140,150,160],km:[150,400,2000],
+  launches:[100,250,750],coinsFound:[150,400,1000],allcoins:[3,7,20],secrets:[5,20,60],ghosts:[15,40,100],boosts:[75,250,750],dbl:[15,50,150],
+  deer:[50,150,400],snowmen:[50,150,400],gifts:[50,150,400],canes:[40,80,250],giftsRun:[6,8,10],dodge:[5,10,25],ice:[45,120,300],sfin:[15,40,75],
+  boxes:[10,25,50],owned:[60,100,200],wins:[1,3,10],podiums:[3,10,30],winrow:[2,3,5]};
+/* how hard a goal is, on the ladder: 0-1 below Hard, 1-2 Hard, 2-3 Very hard, 3+ Legendary. Also sorts the challenge lists. */
+function goalScore(e){if(!e)return 0;if(e.type==='rank')return e.n<=1?3:e.n<=2?2.4:e.n<=3?1.6:e.n<=10?.6:.3;const L=LADDER[e.type],n=+e.n||0;if(!L)return 1;
+  const[a,b,c]=L;return n<a?n/a:n<b?1+(n-a)/(b-a):n<c?2+(n-b)/(c-b):Math.min(4,3+(n-c)/c)}
+function diffTier(s){const d=s.tier!=null?s.tier:s.diff!=null?s.diff:s.earn&&(s.earn.tier!=null?s.earn.tier:s.earn.diff);
+  if(typeof d==='number')return TIERW[Math.max(0,Math.min(3,Math.round(d)))];if(typeof d==='string'){const k=d.toLowerCase();if(TIERW.includes(d))return d;
+    return{easy:'Common',medium:'Rare',hard:'Epic','very hard':'Legendary',veryhard:'Legendary',legendary:'Legendary'}[k]||null}
+  const g=goalScore(s.earn);return g<.5?'Common':g<1?'Rare':g<2?'Epic':'Legendary'}
+const rarityOf=s=>s.rarity||s.myst||((s.price||s.coin)&&!s.free?(c=>c>=500?'Legendary':c>=300?'Epic':c>=200?'Rare':'Common')(coinCost(s)):s.earn?diffTier(s):null);
+/* anything the shop can sell by id: marbles and contrails, and name styles once the Name tab (swarm2-names) is in */
+const isStyle=s=>!!s&&typeof s.id==='string'&&s.id.startsWith('nf-')&&!s.k;
+const shopItem=id=>byId(id)||(typeof nfById==='function'&&typeof id==='string'&&id.startsWith('nf-')?nfById(id):null)||undefined;
+function equipAny(id){const s=shopItem(id);if(isStyle(s)){if(typeof flairSetS==='function'){flairSetS(id);if(typeof refreshBoards==='function')refreshBoards()}else if(typeof flairSet==='function')flairSet('s',id)}else equip(id)}
 function isNewItem(s){if(s.isNew||s.new)return true;if(!s.added)return false;const a=Date.parse(s.added+'T00:00:00'),t=nyNow().getTime();return t>=a&&t-a<14*864e5}
 /* ---------- shop offers (approved Dec 20): Daily Deal, Box Spotlight, 5-box bundle, first-pack double coins ----------
    The server owns every price. One read when the shop opens:
@@ -4803,18 +4826,22 @@ function isNewItem(s){if(s.isNew||s.new)return true;if(!s.added)return false;con
    Never a seasonal or premium (800+) item. Spotlight: one box-only Legendary, buyable outright for 1,000 coins, every 48 hours. */
 const DEAL_OFF=.3,dealPrice=c=>Math.round(c*(1-DEAL_OFF)/10)*10,SPOT_PRICE=1000,BOX5={n:5,price:1000};
 const dayNo=k=>Math.round((Date.parse(k+'T12:00:00Z')-Date.parse('2026-01-01T12:00:00Z'))/864e5);   /* days since Jan 1 2026, for turns */
-const dealable=s=>(s.k==='m'||s.k==='t')&&s.price&&!s.myst&&!s.free&&!s.custom&&!s.pixel&&!s.season&&coinCost(s)<800;
+const dealable=s=>(s.k==='m'||s.k==='t')&&s.price&&!s.myst&&!s.free&&!s.custom&&!s.pixel&&!s.season&&coinCost(s)<800&&!(typeof ACHR==='object'&&ACHR&&ACHR[s.id]);
+const dealStyles=()=>typeof NFS!=='undefined'&&Array.isArray(NFS)?NFS.filter(f=>f.coin>0&&f.coin<800&&!f.earn):[];   /* bought name styles under 800 (the holographic 800s stay out) */
 let OFFERS=null,offAsk=0,offMemo=null;
-function offersToday(){if(!COS)return null;const day=keyOf(nyNow()),mk=day+'|'+(NET?JSON.stringify(OFFERS):'L'+(stats.boxes||0));if(offMemo&&offMemo.k===mk)return offMemo.v;const v={deal:null,spot:null,box5:null,first:null,box:null};
+const fpbLocal=()=>typeof EC==='object'&&EC?EC.first||null:(window.__DM_FPB===1||/[?&]fpb=1/.test(location.search))&&!store.get('dm-fpb-used',false)?{cap:1200}:null;   /* test mode: preview with ?fpb=1 */
+function offersToday(){if(!COS)return null;const day=keyOf(nyNow()),mk=day+'|'+(NET?JSON.stringify(OFFERS):'L'+(stats.boxes||0)+JSON.stringify(fpbLocal()));if(offMemo&&offMemo.k===mk)return offMemo.v;const v={deal:null,spot:null,box5:null,first:null,box:null};
   if(NET){const o=OFFERS&&OFFERS.day===day?OFFERS:null;
-    if(o&&o.deal){const s=byId(o.deal.item),was=+o.deal.cost,now=+o.deal.price;if(s&&(s.k==='m'||s.k==='t')&&now>0&&now<was)v.deal={s,was,now}}
+    if(o&&o.deal){const s=shopItem(o.deal.item),was=+o.deal.cost,now=+o.deal.price;if(s&&(s.k==='m'||s.k==='t'||isStyle(s))&&now>0&&now<was)v.deal={s,was,now}}
     if(o&&o.spotlight){const s=byId(o.spotlight.item),pr=+o.spotlight.price;if(s&&s.myst&&pr>0)v.spot={s,price:pr,until:o.spotlight.until||null}}
     if(o&&o.box5&&+o.box5.price>0)v.box5={n:+o.box5.n||5,price:+o.box5.price};
     if(o&&o.first_pack)v.first={cap:+o.first_pack.cap||1200};
     if(o&&o.box)v.box={nodup:!!o.box.nodup,pity:+o.box.pity||0,since:o.box.since||{}}}
-  else{const pool=ITEMS.filter(dealable).sort((a,b)=>hashStr('deal|'+a.id)-hashStr('deal|'+b.id));if(pool.length){const s=pool[((dayNo(day)%pool.length)+pool.length)%pool.length],c=coinCost(s);v.deal={s,was:c,now:dealPrice(c)}}
-    const sp=ITEMS.filter(s=>s.myst==='Legendary').sort((a,b)=>hashStr('spot|'+a.id)-hashStr('spot|'+b.id));if(sp.length)v.spot={s:sp[featWin()%sp.length],price:SPOT_PRICE,until:null};
-    v.box5=BOX5;if(window.__DM_FPB===1)v.first={cap:1200};if(window.__DM_BOXUI===1)v.box={nodup:true,pity:40,since:{m:(stats.boxes||0)%40,t:0}}}
+  else{const pool=[...ITEMS.filter(dealable),...dealStyles()].sort((a,b)=>hashStr('deal|'+a.id)-hashStr('deal|'+b.id)||(a.id<b.id?-1:1));   /* the server's order: _fnv('deal|'||id), id */if(pool.length){const s=pool[((dayNo(day)%pool.length)+pool.length)%pool.length],c=coinCost(s);v.deal={s,was:c,now:dealPrice(c)}}
+    const sp=ITEMS.filter(s=>s.myst==='Legendary').sort((a,b)=>hashStr('spot|'+a.id)-hashStr('spot|'+b.id)||(a.id<b.id?-1:1));if(sp.length)v.spot={s:sp[featWin()%sp.length],price:SPOT_PRICE,until:null};
+    v.box5=BOX5;v.first=fpbLocal();
+    if(typeof ecRoll==='function')v.box={nodup:true,pity:40,since:Object.assign({m:0,t:0},stats.lsince||{})};   /* the economy update's fair boxes, played on this device */
+    else if(window.__DM_BOXUI===1)v.box={nodup:true,pity:40,since:{m:(stats.boxes||0)%40,t:0}}}
   offMemo={k:mk,v};return v}
 const dealToday=()=>{const o=offersToday();return o&&o.deal};
 const spotToday=()=>{const o=offersToday();return o&&o.spot};
@@ -4823,10 +4850,10 @@ const isSpot=s=>{const d=spotToday();return!!(d&&s&&d.s===s)};
 const priceOf=s=>isDeal(s)?dealToday().now:isSpot(s)?spotToday().price:coinCost(s);   /* what buying it costs right now */
 function packOffer(){const o=offersToday();return o&&o.first}   /* {cap} when this player's first pack gets double coins */
 function fetchOffers(){if(!COS||!NET||typeof NET.call!=='function')return;offAsk=Date.now();const was=JSON.stringify(OFFERS),set=o=>{OFFERS=o;if(JSON.stringify(OFFERS)!==was&&!$('shop').hidden)renderShop()};
-  NET.call('get_shop_today').then(o=>set(o&&typeof o==='object'&&o.day?o:null)).catch(()=>NET.call('get_deal').then(d=>set(d&&typeof d==='object'&&typeof d.item==='string'?{day:d.day,deal:{item:d.item,cost:d.cost,price:d.deal}}:null)).catch(()=>set(null)))}
+  NET.call('get_shop_today').then(o=>{if(o&&typeof o==='object'&&o.day&&typeof ecTake==='function'){try{EC.asked=Date.now();ecTake(o)}catch(e){}}set(o&&typeof o==='object'&&o.day?o:null)}).catch(()=>NET.call('get_deal').then(d=>set(d&&typeof d==='object'&&typeof d.item==='string'?{day:d.day,deal:{item:d.item,cost:d.cost,price:d.deal}}:null)).catch(()=>set(null)))}
 const buyDeal=id=>NET.call('buy_deal',{p_item:id});
 const buySpotlight=id=>NET.call('buy_spotlight',{p_item:id});
-const buyBoxBundle=kind=>NET.call('open_box5',{p_kind:kind});
+const buyBoxBundle=kind=>NET.openBox5?NET.openBox5(kind):NET.call('open_box5',{p_kind:kind});   /* the economy update's wrapper also keeps the Legendary count */
 function dealLeft(){const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000),h=Math.floor(sec/3600),mi=Math.floor(sec%3600/60);return'New deal in '+(h?h+'h '+mi+'m':Math.max(1,mi)+'m')}
 if(COS)setInterval(()=>{const e=document.querySelector('#shopBody .dlt');if(e)e.textContent=dealLeft();if(NET&&!$('shop').hidden&&(!OFFERS||OFFERS.day!==keyOf(nyNow()))&&Date.now()-offAsk>120000)fetchOffers()},30000);
 /* the featured marble: the same for everyone, changing every 48 hours at midnight New York time. New marbles take the slot
@@ -4898,9 +4925,20 @@ function renderShop(){if(COS)return renderShopCos();
   {const sh=$('shopBody').querySelector('.sheet');if(sh){const r=sh.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)sh.scrollIntoView({block:'center',behavior:'smooth'})}}
   const pk=$('paintPick');if(pk)pk.addEventListener('input',e=>{paintColor=e.target.value;store.set('dm-paint',paintColor);applySkin()})}
 /* ---------- the new storefront (COS only; renderShop hands over to it). Same actions, same purchase code, new layout ---------- */
+/* the Achievements lists: each group easy to hard. Only goals the game really counts are listed (checked Dec 21: each has a
+   counter in the race code, can reach its goal, and shows a progress bar); a goal of any other kind stays hidden. */
+const CH_GROUPS=[['Racing milestones',['fin','days']],['Skill challenges',['pbs','clean','air','ghosts']],['Speed and air',['launches','km','top','boosts','dbl']],
+  ['Explorer',['coinsFound','allcoins','secrets','ice']],['Winter achievements',['deer','snowmen','gifts','canes','giftsRun','dodge']],['Collector',['boxes','owned']],
+  ['Streak rewards',['streak']],['Daily placement',['rank','wins','podiums','winrow']]];
+const goalOk=e=>!!e&&(['fin','days','pbs','clean','air','ghosts','launches','km','top','boosts','dbl','coinsFound','allcoins','secrets','ice','deer','snowmen','gifts','canes','giftsRun','dodge','boxes','owned','streak','rank','sfin'].includes(e.type)
+  ||['wins','podiums','winrow'].includes(e.type)&&typeof ecPlace==='function');   /* wins need the economy update's counter */
+/* a progress bar for every goal: the n/goal in the progress text, or the best so far for top speed and air time */
+const goalFrac=e=>{const f=progFrac(e);if(f!=null)return f;if(e.type==='top')return Math.min(1,(stats.top||0)/e.n);if(e.type==='air')return Math.min(1,(stats.air||0)/e.n);return null};
 /* the Name tab (name styles and winner marks, swarm2-names) joins between Trails and Mystery once its flairShop() is in the file */
 const SHOP_TABS=[['f','Featured'],['m','Marbles'],['t','Trails'],...(typeof flairShop==='function'?[['n','Name']]:[]),['x','Mystery'],['c','Coins']];
 let shopLast=null;
+/* the Shop button opens on Featured the first time each day (New York), and after that on the last tab used. The coin pill still opens Coins. */
+function shopOpenTab(){const day=keyOf(nyNow());if(store.get('dm-shopday','')!==day){store.set('dm-shopday',day);return'f'}const t=store.get('dm-shoptab','f');return SHOP_TABS.some(x=>x[0]===t)?t:'f'}
 const kindWord=s=>s.k==='t'?'contrail':'marble';
 function priceChip(s){const d=isDeal(s)?dealToday():null;return d?`<span class="pc dl"><i class="cn"></i><s>${fmtN(d.was)}</s>${fmtN(d.now)}</span>`:`<span class="pc"><i class="cn"></i>${fmtN(priceOf(s))}</span>`}
 function cardCos(s){
@@ -4908,7 +4946,7 @@ function cardCos(s){
   let foot,act='equip';
   if(mine)foot=`<span class="st${on?' on':''}">${on?'Equipped':'Owned'}</span>`;
   else if(s.price||isSpot(s)){foot=priceChip(s);act='pv'}
-  else if(s.earn){const f=progFrac(s.earn);foot=`<small class="el">${s.earn.label}</small>${f!=null?`<span class="cbar"><i style="width:${Math.round(f*100)}%"></i></span>`:''}<span class="ch">${progText(s.earn)}</span>`;act='pv'}
+  else if(s.earn){const f=goalFrac(s.earn);foot=`<small class="el">${s.earn.label}</small>${f!=null?`<span class="cbar"><i style="width:${Math.round(f*100)}%"></i></span>`:''}<span class="ch">${progText(s.earn)}</span>`;act='pv'}
   else{foot=`<span class="st">Mystery box</span>`;act='pv'}
   const tag=d?`<em class="nw dl">-${Math.round((1-d.now/d.was)*100)}%</em>`:!mine&&isSpot(s)?'<em class="nw sp">Spotlight</em>':!mine&&isNewItem(s)?'<em class="nw">New</em>':'';
   return`<button class="skin${on?' on':''}${s.id===pvId?' pv':''}${mine?' own':' locked'}${!mine&&s.earn?' earn':''}" data-act="${act}" data-id="${s.id}"${r?` data-r="${r}"`:''}><span class="sart">${pic(s)}${tag}${mine&&!on?'<i class="ok" aria-hidden="true"></i>':''}</span>${r?`<span class="rb">${r}</span>`:'<span class="rb nr"></span>'}<b>${s.name}</b>${foot}</button>`}
@@ -4928,8 +4966,14 @@ function heroCos(s,previewing){
 function nowCos(){const sk=byId(skinId),tr=byId(trailId),sh=pvId?byId(pvId):null,s=sh||sk,r=rarityOf(s);
   const sub=sh?(sh.price||isSpot(sh)?`${coinTag(fmtN(priceOf(sh)))}${isDeal(sh)?' today':isSpot(sh)?' in the spotlight':''}`:sh.earn?sh.earn.label:`Only from the Mystery ${sh.k==='t'?'Contrail':'Marble'} box`):(trailId==='t-none'?'No contrail':'Contrail: '+tr.name);
   return`<div class="fnow${sh?' pvw':''}" id="shopNow"${r?` data-r="${r}"`:''}><div class="stg">${sh&&sh.k==='t'?pic(sh):stageArt(sh||sk)}</div><div class="fnx"><span class="fhk">${sh?'Previewing':'Equipped'}</span><b>${s.name}</b><small>${sub}</small></div></div>`}
-function dealCos(d){const s=d.s,r=rarityOf(s),mine=has(s),pct=Math.round((1-d.now/d.was)*100);
-  return`<button class="deal" data-act="${mine?'equip':'pv'}" data-id="${s.id}"${r?` data-r="${r}"`:''}><span class="sart">${pic(s)}</span><span class="dx"><span class="dk">Deal of the day</span><b>${s.name}</b><span class="dt">${mine?'Already in your collection.':`${pct}% off today only. <span class="dlt">${dealLeft()}</span>`}</span></span><span class="dp">${mine?'<span class="st">Owned</span>':`<s>${fmtN(d.was)}</s><span class="pc dl"><i class="cn"></i>${fmtN(d.now)}</span>`}</span></button>`}
+/* a name style shown on your own name (or "Your name"), drawn by the Name tab's own renderer */
+function styleArt(st){const ch=Array.from((typeof myName==='string'&&myName)||'Your name').slice(0,16);return typeof nfHTML==='function'?nfHTML(ch,ch.map(()=>st),{}):`<span class="nmt">${escS(ch.join(''))}</span>`}
+const escS=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ownsAny=s=>isStyle(s)?(typeof nfHas==='function'&&nfHas(s)):has(s);
+function dealCos(d){const s=d.s,r=rarityOf(s),mine=ownsAny(s),pct=Math.round((1-d.now/d.was)*100),st=isStyle(s);
+  const txt=mine?'Already in your collection.':`${pct}% off today only. <span class="dlt">${dealLeft()}</span>`,price=mine?'<span class="st">Owned</span>':`<s>${fmtN(d.was)}</s><span class="pc dl"><i class="cn"></i>${fmtN(d.now)}</span>`;
+  if(st)return`<button class="deal dn" data-act="${mine?'tab':'buy'}" data-id="${mine?'n':s.id}"${r?` data-r="${r}"`:''}><span class="dnm" aria-hidden="true">${styleArt(s)}</span><span class="dx"><span class="dk">Deal of the day</span><b>${escS(s.name)} name style</b><span class="dt">${txt}</span></span><span class="dp">${price}</span></button>`;
+  return`<button class="deal" data-act="${mine?'equip':'pv'}" data-id="${s.id}"${r?` data-r="${r}"`:''}><span class="sart">${pic(s)}</span><span class="dx"><span class="dk">Deal of the day</span><b>${s.name}</b><span class="dt">${txt}</span></span><span class="dp">${price}</span></button>`}
 function mystStrip(){return`<div class="rowh"><h3>Mystery boxes</h3></div><div class="mstrip">${[['m','Mystery marble'],['t','Mystery contrail']].map(([k,n])=>{const pool=ITEMS.filter(s=>s.myst&&s.k===k),f=pool.filter(s=>owned.includes(s.id)).length;
   return`<button class="mtile${k==='t'?' qt':''}" data-act="pvbox" data-id="${k}"><span class="qball${k==='t'?' qt':''}">?</span><b>${n}</b><small>${f} of ${pool.length} found</small><span class="pc"><i class="cn"></i>${BOXCOST}</span></button>`}).join('')}</div>`}
 function featuredCos(sh){const f=featItem(),s=sh||f,live=x=>(x.k==='m'||x.k==='t')&&(!x.season||inSeason(x.season)||has(x));let h='';
@@ -4956,11 +5000,16 @@ function boxCos(kind){const pool=ITEMS.filter(s=>s.myst&&s.k===kind),found=pool.
 /* five boxes at once: the five results in a row, each tappable to use it */
 function revealMany(l){sheet={many:l,spinning:true};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.many===l){sheet.spinning=false;const best=[...TIERS].reverse().find(t=>l.some(x=>byId(x.id).myst===t))||'Common';SFX.reveal(best);if(l.every(x=>x.dup))setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}
 const PILE=[[[18,2]],[[18,4]],[[6,5],[30,3]],[[0,6],[24,4],[48,5]]];   /* coin stacks per pack: [left px, coins] */
-function coinsCos(){let h='';
+/* what a pack buys, worked out from live prices: the usual price of each rarity among the marbles on sale now, and the pack's
+   coins from PACKS (the server's list when there is one), doubled when the first-pack offer applies. Never typed in. */
+function tierPrices(){const m={};for(const s of ITEMS)if(s.k==='m'&&s.price&&!s.myst&&!s.free&&!s.custom&&!s.pixel&&(!s.season||inSeason(s.season))){const r=rarityOf(s),c=coinCost(s);(m[r]=m[r]||{})[c]=(m[r][c]||0)+1}
+  const o={};for(const r in m)o[r]=+Object.entries(m[r]).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];return o}
+function packBuys(n,i,tp){const tiers=TIERW.filter(t=>tp[t]);if(!tiers.length)return'';const t=tiers[Math.min(i,tiers.length-1)],k=Math.floor(n/tp[t]);return k>=1?`Buys ${k} ${t} marble${k>1?'s':''}`:''}
+function coinsCos(){let h='';const tp=tierPrices();
   const fo=packOffer();   /* shown only when the server says this player's first pack is doubled */
   if(fo)h+=`<div class="wb"><i class="cn"></i><div><b>First pack: double coins</b><small>Your first coin pack, any size, comes with twice the coins (up to ${fmtN(fo.cap)} extra). Once per account.</small></div></div>`;
-  h+=`<div class="packs2">${PACKS.map((p,i)=>{const q=Math.min(i,3),best=/best value/i.test(p.tag||''),cost=[100,200,300,500][q],k=Math.floor(p.n/cost);
-    return`<button class="pk${best?' best':''}" data-act="buy" data-id="${p.id}">${best?`<em class="rib">${p.tag}</em>`:''}<span class="pile" aria-hidden="true">${PILE[q].map(([x,n])=>`<span class="stk" style="left:${x+(q<2?0:q<3?3:-4)}px">${'<i></i>'.repeat(n)}</span>`).join('')}</span><b>${fmtN(p.n)}</b><small>coins</small>${fo?`<span class="bon fp">First pack: ${fmtN(p.n+Math.min(p.n,fo.cap))}</span>`:p.tag&&!best?`<span class="bon">${p.tag}</span>`:'<span class="bon nb">&nbsp;</span>'}<span class="buys">${k>=1?`Buys ${k} ${['Common','Rare','Epic','Legendary'][q]} marble${k>1?'s':''}`:''}</span><span class="usd">${money(p.usd)}</span></button>`}).join('')}</div>`;
+  h+=`<div class="packs2">${PACKS.map((p,i)=>{const q=Math.min(i,3),best=/best value/i.test(p.tag||''),got=p.n+(fo?Math.min(p.n,fo.cap):0);
+    return`<button class="pk${best?' best':''}" data-act="buy" data-id="${p.id}">${best?`<em class="rib">${p.tag}</em>`:''}<span class="pile" aria-hidden="true">${PILE[q].map(([x,n])=>`<span class="stk" style="left:${x+(q<2?0:q<3?3:-4)}px">${'<i></i>'.repeat(n)}</span>`).join('')}</span><b>${fmtN(p.n)}</b><small>coins</small>${fo?`<span class="bon fp">First pack: ${fmtN(p.n+Math.min(p.n,fo.cap))}</span>`:p.tag&&!best?`<span class="bon">${p.tag}</span>`:'<span class="bon nb">&nbsp;</span>'}<span class="buys">${packBuys(got,i,tp)}</span><span class="usd">${money(p.usd)}</span></button>`}).join('')}</div>`;
   return h+`<div class="free"><b>Free coins every day</b><div><i class="cn"></i><span>${DAILY_COINS} for finishing the day\u2019s race, once a day</span></div><div><i class="cn"></i><span>10 more on every track: 5 on the road and 5 hidden off it</span></div></div>`}
 function pvBarCos(s){if(!s.price&&!isSpot(s))return pvBar(s).replace('<b>',`<b><i></i><span>`).replace('</b>','</span></b>').replace('class="sbar"',`class="sbar"${rarityOf(s)?` data-r="${rarityOf(s)}"`:''}`);
   const c=priceOf(s),ok=coins>=c,arm=pvArm===s.id,d=isDeal(s)?dealToday():null,r=rarityOf(s);
@@ -4968,7 +5017,7 @@ function pvBarCos(s){if(!s.price&&!isSpot(s))return pvBar(s).replace('<b>',`<b><
 function renderShopCos(){
   if(pvId&&has(byId(pvId))){pvId=null;pvArm=null;shopPulse=true}
   if(!SHOP_TABS.some(t=>t[0]===tab))tab='f';
-  const sh=pvId?byId(pvId):null,enter=tab!==shopLast;shopLast=tab;
+  const sh=pvId?byId(pvId):null,enter=tab!==shopLast;if(enter)store.set('dm-shoptab',tab);shopLast=tab;
   const old=$('shopBody').querySelector('.ctabs'),oldX=old?old.scrollLeft:0;
   let h=`<div class="stop"><div class="shd"><h2 class="hd">Shop</h2><button class="cwal" data-act="tab" data-id="c" aria-label="${fmtN(coins)} coins. Get coins"><i class="cn"></i><b>${fmtN(coins)}</b><span class="plus" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button><button class="xb" data-act="shopx" aria-label="Close shop">${XI}</button></div>`;
   h+=`<div class="ctabs" role="tablist">${SHOP_TABS.map(([k,n])=>`<button class="ctab${tab===k?' on':''}" data-act="tab" data-id="${k}" role="tab" aria-selected="${tab===k}">${n}</button>`).join('')}</div></div><div class="tbody${enter?' enter':''}">`;
@@ -4998,17 +5047,10 @@ function renderShopCos(){
       h+=`<p class="note">Want something you can't buy? Check <b>Achievements</b> for rewards you unlock by playing, or try the Mystery boxes.</p>`}
     else{
       h+=`<p class="note" style="margin-top:10px">These can't be bought. Earn them by playing.</p>`;
-      for(const k in SEASONS)if(inSeason(k))h+=sectionC(`${SEASONS[k][0]} challenges <span class="lim">Leaves ${seasonEnd(k)}</span>`,earn.filter(i=>i.season===k));
-      h+=sectionC('Racing milestones',earn.filter(i=>!i.season&&['fin','days'].includes(i.earn.type)));
-      h+=sectionC('Skill challenges',earn.filter(i=>!i.season&&['pbs','clean','air','ghosts'].includes(i.earn.type)));
-      h+=sectionC('Speed and air',earn.filter(i=>!i.season&&['launches','km','top'].includes(i.earn.type)));
-      h+=sectionC('Explorer',earn.filter(i=>!i.season&&['coinsFound','secrets','ice'].includes(i.earn.type)));
-      h+=sectionC('Winter achievements',earn.filter(i=>!i.season&&['deer','snowmen','gifts','canes'].includes(i.earn.type)));
-      h+=sectionC('Collector',earn.filter(i=>!i.season&&['boxes','owned'].includes(i.earn.type)));
-      h+=sectionC('Streak rewards',earn.filter(i=>!i.season&&i.earn.type==='streak'));
-      h+=sectionC('Daily placement',earn.filter(i=>!i.season&&i.earn.type==='rank'));
-      const shown=['fin','days','pbs','clean','air','ghosts','launches','km','top','coinsFound','secrets','ice','deer','snowmen','gifts','canes','boxes','owned','streak','rank'];
-      h+=sectionC('More challenges',earn.filter(i=>!i.season&&!shown.includes(i.earn.type)))}}
+      const ez=l=>l.filter(i=>goalOk(i.earn)).sort((a,b)=>goalScore(a.earn)-goalScore(b.earn)),grp=(t,ty)=>h+=sectionC(t,ez(earn.filter(i=>!i.season&&ty.includes(i.earn.type))));
+      for(const k in SEASONS)if(inSeason(k))h+=sectionC(`${SEASONS[k][0]} challenges <span class="lim">Leaves ${seasonEnd(k)}</span>`,ez(earn.filter(i=>i.season===k)));
+      for(const[t,ty]of CH_GROUPS)grp(t,ty);
+      h+=sectionC('More challenges',ez(earn.filter(i=>!i.season&&!CH_GROUPS.some(g=>g[1].includes(i.earn.type)))))}}
   h+='</div>';
   if(sh)h+=pvBarCos(sh);
   $('shopBody').innerHTML=h;
@@ -5027,7 +5069,7 @@ function pvBar(s){const x=`<button class="sbx" data-act="pvx" aria-label="Stop p
   if(s.earn){const f=progFrac(s.earn);return`<div class="sbar">${x}<div class="sbt"><b>${s.name}</b><small>${s.earn.label} · ${progText(s.earn)}</small>${f!=null?`<div class="prog"><i style="width:${Math.round(f*100)}%"></i></div>`:''}</div></div>`}
   return`<div class="sbar">${x}<div class="sbt"><b>${s.name}</b><small>Only from the Mystery ${s.k==='t'?'Contrail':'Marble'} box</small></div><button class="btn sm go" data-act="pvbox" data-id="${s.k}">See box</button></div>`}
 /* the preview marble is the real in-game material, rendered off screen and spun */
-let PV=null;
+let PV=null,pvArmP=0;   /* pvArmP: the price shown when Buy was armed (COS) */
 function pvAttach(cv,sid){if(!cv)return;try{if(!PV){const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(26,1,.1,30);cm.position.set(0,.4,4.7);cm.lookAt(0,0,0);
       sc.add(new THREE.HemisphereLight(0xffffff,0x8a94a6,.75));const dl=new THREE.DirectionalLight(0xffffff,1.05);dl.position.set(-3,4,5);sc.add(dl);
       const ms=new THREE.Mesh(new THREE.SphereGeometry(1,56,40),marbleMat);ms.rotation.z=.18;sc.add(ms);const S=PVS;PV={sc,cm,ms,S,rt:new THREE.WebGLRenderTarget(S,S),buf:new Uint8Array(S*S*4),bad:0,f:0}}
@@ -5052,7 +5094,7 @@ function sheetHtml(){
   if(sheet.id.startsWith('pack-')){const p=PACKS.find(q=>q.id===sheet.id),fo=COS&&packOffer();
     return`<div class="sheet"><p><b>Buy ${p.n} coins for ${money(p.usd)}?</b><br>${fo?`<span class="fpo">First pack: you get ${fmtN(p.n+Math.min(p.n,fo.cap))} coins (double).</span><br>`:''}<span class="note">${NET?'You\u2019ll pay securely with Stripe, then come straight back here.':'Checkout isn\u2019t connected yet. This test purchase is free and only adds coins on this device.'}</span></p><div class="row"><button class="btn sm go" data-act="confirm">${NET?'Checkout':'Test purchase'}</button><button class="btn sm" data-act="close">Cancel</button></div></div>`}
   const isBox=sheet.id.startsWith('box-'),kind=isBox?sheet.id.slice(4):null;
-  const s=isBox?{name:kind==='m'?'a Mystery Marble':'a Mystery Contrail'}:byId(sheet.id),cost=isBox?BOXCOST:priceOf(s);
+  const s0=isBox?{name:kind==='m'?'a Mystery Marble':'a Mystery Contrail'}:shopItem(sheet.id),s=isStyle(s0)?{name:'the '+s0.name+' name style'}:s0,cost=isBox?BOXCOST:priceOf(s0);if(COS&&!isBox)sheet.shown=cost;
   if(coins<cost)return`<div class="sheet"><p><b>${s.name} costs ${coinTag(cost)}</b><br><span class="note">You have ${coins}. You need ${cost-coins} more coins. Find them hidden on today's map, or grab a pack.</span></p><div class="row"><button class="btn sm go" data-act="tab" data-id="c">Get coins</button><button class="btn sm" data-act="close">Cancel</button></div></div>`;
   return`<div class="sheet"><p><b>${isBox?'Open':'Buy'} ${s.name} for ${coinTag(cost)}?</b><br><span class="note">You have ${coins} coins.${COS?` ${fmtN(cost)} coins is about ${money(cost*PACKS[0].usd/PACKS[0].n)} in coin packs.`:''}</span></p><div class="row"><button class="btn sm go" data-act="confirm">${isBox?'Open':'Buy'}</button><button class="btn sm" data-act="close">Cancel</button></div></div>`}
 function toastShop(t){const n=document.createElement('p');n.className='unl';n.textContent=t;const st=$('shopBody').querySelector('.stop');if(st)st.after(n);else $('shopBody').prepend(n);setTimeout(()=>n.remove(),1800)}
@@ -5064,9 +5106,9 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
   if(act==='pv'){pvId=pvId===id?null:id;pvArm=null;sheet=null;applySkin(pvId);renderShop();return}
   if(act==='pvx'){pvId=null;pvArm=null;applySkin();renderShop();return}
   if(act==='pvbox'){pvId=null;pvArm=null;applySkin();tab='x';box=id;sheet=null;renderShop();$('shop').scrollTop=0;return}
-  if(act==='pvbuy'){if(pvArm!==id){pvArm=id;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}pvArm=null;sheet={id};act='confirm'}
+  if(act==='pvbuy'){if(pvArm!==id){pvArm=id;if(COS)pvArmP=priceOf(shopItem(id));renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}pvArm=null;sheet={id};if(COS)sheet.shown=pvArmP;act='confirm'}
   if(act==='shopx'){$('bShopX').click();return}
-  if(act==='hbuy'){pvId=id;pvArm=id;sheet=null;applySkin(id);renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}
+  if(act==='hbuy'){pvId=id;pvArm=id;pvArmP=priceOf(shopItem(id));sheet=null;applySkin(id);renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}
   if((act==='tab'||act==='box'||act==='smode')&&pvId){pvId=null;pvArm=null;applySkin()}
   if(act==='tab'){if(COS&&tab!==id)$('shop').scrollTop=0;tab=id;sheet=null}
   else if(act==='box'){box=id;sheet=null}
@@ -5079,19 +5121,20 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
   else if(act==='close')sheet=null;
   else if(act==='studio'){openStudio();return}
   else if(act==='confirm'){
+    if(COS&&sheet&&sheet.shown!=null){const it=shopItem(sheet.id);if(it&&priceOf(it)!==sheet.shown){sheet={id:sheet.id};renderShop();toastShop('The price just changed (a new day started). Check it and try again.');return}}   /* never charge a price the player wasn't shown */
     if(NET){const id=sheet.id;sheet={wait:1};renderShop();
       const done=r=>{if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
       const fail=e=>{sheet=null;renderShop();toastShop((e&&e.message)||'That didn’t go through. Try again.')};
       if(id.startsWith('pack-')){track('pack_click');store.set('dm-paybase',coins);const tab=EMBED?window.open('','_blank'):null;NET.checkout(id).then(r=>{if(r&&r.url){if(tab){tab.location.href=r.url;sheet=null;renderShop();toastShop('Checkout opened in a new tab. Your coins arrive when you come back.')}else location.href=r.url}else{if(tab)tab.close();fail()}}).catch(e=>{if(tab)tab.close();fail(e)})}
       else if(id.startsWith('box-'))NET.openBox(id.slice(4)).then(r=>{done(r);track('box_open');stats.boxes=(stats.boxes||0)+1;sheet={reveal:r.item,spinning:true,dup:r.dup};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.reveal===r.item){sheet.spinning=false;SFX.reveal(byId(r.item).myst);if(r.dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}).catch(fail);
       else if(id.startsWith('box5-'))buyBoxBundle(id.slice(5)).then(r=>{done(r);track('box_open');track('box5_open');stats.boxes=(stats.boxes||0)+5;const l=(r&&r.items||[]).map((x,k)=>({id:x,dup:!!(r.dups&&r.dups[k])})).filter(x=>byId(x.id));revealMany(l)}).catch(e=>{fetchOffers();fail(e)});
-      else{const it=byId(id),dl=isDeal(it),sp=!dl&&isSpot(it);(dl?buyDeal(id):sp?buySpotlight(id):NET.buy(id)).then(r=>{done(r);track('buy_item');if(dl)track('buy_deal');if(sp)track('buy_spotlight');equip(id);sheet=null;SFX.buy();renderShop()}).catch(e=>{if(dl||sp)fetchOffers();fail(e)})}
+      else{const it=shopItem(id),dl=isDeal(it),sp=!dl&&isSpot(it);(dl?buyDeal(id):sp?buySpotlight(id):NET.buy(id)).then(r=>{done(r);track('buy_item');if(dl)track('buy_deal');if(sp)track('buy_spotlight');equipAny(id);sheet=null;SFX.buy();renderShop()}).catch(e=>{if(dl||sp)fetchOffers();fail(e)})}
       return}
-    if(sheet.id.startsWith('pack-')){const p=PACKS.find(q=>q.id===sheet.id);addCoins(p.n);sheet=null;SFX.buy();toastShop('+'+p.n+' coins')}
+    if(sheet.id.startsWith('pack-')){const p=PACKS.find(q=>q.id===sheet.id),fo=COS&&packOffer(),bo=fo?Math.min(p.n,fo.cap):0;addCoins(p.n+bo);if(bo){store.set('dm-fpb-used',true);if(typeof EC==='object'&&EC)EC.first=null}sheet=null;SFX.buy();toastShop('+'+(COS?fmtN(p.n+bo):p.n)+' coins'+(bo?' (first-pack bonus)':''))}
     else if(sheet.id.startsWith('box5-')){const b5=offersToday().box5,kind=sheet.id.slice(5);if(!b5||coins<b5.price){renderShop();return}addCoins(-b5.price);stats.boxes=(stats.boxes||0)+b5.n;store.set('dm-stats',stats);const l=[];for(let k=0;k<b5.n;k++){const s=rollMystery(kind),dup=owned.includes(s.id);if(!dup)owned.push(s.id);l.push({id:s.id,dup})}store.set('dm-owned',owned);revealMany(l);return}
     else if(sheet.id.startsWith('box-')){if(coins<BOXCOST){sheet={id:sheet.id};renderShop();return}addCoins(-BOXCOST);stats.boxes=(stats.boxes||0)+1;store.set('dm-stats',stats);const s=rollMystery(sheet.id.slice(4)),dup=owned.includes(s.id);if(!dup){owned.push(s.id);store.set('dm-owned',owned)}sheet={reveal:s.id,spinning:true,dup};SFX.spin(1.3);
       setTimeout(()=>{if(sheet&&sheet.reveal===s.id){sheet.spinning=false;SFX.reveal(s.myst);if(dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}
-    else{const it=byId(sheet.id),c=priceOf(it);if(coins<c){renderShop();return}addCoins(-c);owned.push(sheet.id);store.set('dm-owned',owned);equip(sheet.id);sheet=null;SFX.buy()}}
+    else{const it=shopItem(sheet.id),c=priceOf(it);if(coins<c){renderShop();return}addCoins(-c);owned.push(sheet.id);store.set('dm-owned',owned);equipAny(sheet.id);sheet=null;SFX.buy()}}
   renderShop();
   if(sheet){const el=$('shopBody').querySelector('.sheet');el&&el.scrollIntoView({block:'nearest'})}});
 
@@ -5137,7 +5180,7 @@ $('bGateBack').onclick=()=>{gateThen=null;refreshMenu();show('menu')};
 $('bPlay').onclick=playGated;$('bAgain').onclick=playGated;
 $('bBack').onclick=toMenu;$('bMenu').onclick=toMenu;$('bRestart').onclick=startRun;
 $('pCoins').onclick=()=>{tab='c';$('bShop').onclick()};
-$('bShop').onclick=$('bShop2').onclick=e=>{ensureAudio();track('shop_open');sheet=null;if(COS){if(e)tab='f';fetchOffers()}renderShop();show('shop');$('shop').scrollTop=0};$('bShopBack').onclick=()=>{sheet=null;show(state==='done'?'done':'menu')};$('bShopX').onclick=()=>{sheet=null;if(state==='done')toMenu();else show('menu')};
+$('bShop').onclick=$('bShop2').onclick=e=>{ensureAudio();track('shop_open');sheet=null;if(COS){if(e)tab=shopOpenTab();fetchOffers()}renderShop();show('shop');$('shop').scrollTop=0};$('bShopBack').onclick=()=>{sheet=null;show(state==='done'?'done':'menu')};$('bShopX').onclick=()=>{sheet=null;if(state==='done')toMenu();else show('menu')};
 $('lbQ').addEventListener('input',()=>{lbQ=$('lbQ').value;refreshBoards()});
 $('bBoard').onclick=()=>{lbAll=false;lbQ='';$('lbQ').value='';show('board');renderLeagues();$('bdDay').textContent=(dayOff===0?'Today · ':'')+$('mDate').textContent+' · Map '+$('mNo').textContent;refreshBoards()};
 $('bBoard2').onclick=$('bBoard').onclick;$('bBoardBack').onclick=()=>{show(state==='done'?'done':'menu')};
