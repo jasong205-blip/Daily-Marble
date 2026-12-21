@@ -826,7 +826,7 @@ const LOOK_FROM='2026-12-21',LOOK_DAY=(()=>{try{return keyOf(nyNow())}catch(e){r
 const LOOK2=(()=>{try{if(window.__DM_LOOK===0)return false;return window.__DM_LOOK>=2||LOOK_DAY>=LOOK_FROM||/[?&]look=2/.test(location.search)||localStorage.getItem('dm-look')==='2'}catch(e){return false}})();
 const LOOK_PREVIEW=LOOK2&&LOOK_DAY<LOOK_FROM&&window.__DM_LOOK===undefined;
 /* polish pass 11 (clearer air, clean ground, detailed rock): its own start date so a track that is already live never changes look */
-const P11_FROM='2099-01-01',P11=LOOK2&&(window.__DM_LOOK>=3||(window.__DM_LOOK===undefined&&(LOOK_DAY>=P11_FROM||/[?&]look=3/.test(location.search))));
+const P11_FROM='2026-12-21',P11=LOOK2&&(window.__DM_LOOK>=3||(window.__DM_LOOK===undefined&&(LOOK_DAY>=P11_FROM||/[?&]look=3/.test(location.search))));
 /* LOOK2 atmosphere: sky-matched exponential haze plus height fog that pools in valleys, warmed toward the sun (Quilez).
    Replaces three's linear fog for every material; the uniforms are shared, so each day's look just updates the values. */
 const FOGU={uSun:{value:new THREE.Vector3(-.55,.62,-.45).normalize()},uFogSun:{value:new THREE.Color('#ffe2b8')},uFogP:{value:new THREE.Vector4(1/1400,.02,.05,0)},
