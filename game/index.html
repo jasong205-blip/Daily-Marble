@@ -4184,6 +4184,192 @@ const ITEMS=[
   M('dracula','Count Dracula',{cat:'legends',earn:SBACH.dracula,p:SB.dracula,e:SB.draculaE,ei:1,fin:{rough:.22,coat:.85,coatR:.06},fx:{pulse:[.55,1.3,.3]}}),
   M('tinwoodman','Tin Woodman',{cat:'legends',earn:SBACH.tinwoodman,metal:1,p:SB.tin,e:SB.tinE,ei:.9,fin:{rough:.2,coat:.3,env:1},fx:{beat:1.1,aura:'#ff2d55',auraA:.2}}),
   M('raven','The Raven',{cat:'legends',earn:SBACH.raven,p:SB.raven,fin:{rough:.2,coat:.8,coatR:.06,env:.35}})]:[]),
+ /* ---------- next drop, preview only (COS): 16 marbles, most of them pretty pinks and purples, plus three sleek dark ones.
+    Seven are bought, nine are earned and the achievements are hard. Every design is a function of the direction on the ball
+    (no seam, nothing pinched at the poles); flowers, hearts and bows are drawn in a small flat frame round scattered centres.
+    Holo Pearl, Unicorn Swirl and Oil Slick shift colour with the viewing angle and the glitter ones catch the sun flake by
+    flake (see cosFx); Stealth has its own roughness map (matte with glossy seams). ---------- */
+ ...(COS?(()=>{
+  const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const FRM=(q,e)=>{q=nz3(q);const e1=nz3(cr(e||(Math.abs(q[1])<.9?[0,1,0]:[1,0,0]),q));return{q,e1,e2:cr(q,e1),ca:1,sa:0}};
+  /* n roughly even centres (golden spiral, jittered), each with its own frame, spin and random numbers */
+  const SPOTS=(n,sd,jit=.6)=>{const r=rng(sd),o=[],j=jit*Math.sqrt(4/n);for(let i=0;i<n;i++){const yy=1-2*(i+.5)/n,rr=Math.sqrt(1-yy*yy),a=i*2.39996,
+    f=FRM([Math.cos(a)*rr+(r()-.5)*j,yy+(r()-.5)*j,Math.sin(a)*rr+(r()-.5)*j]),sp=r()*6.283;f.ca=Math.cos(sp);f.sa=Math.sin(sp);f.r=r();f.r2=r();f.r3=r();o.push(f)}return o};
+  const dq=(f,x,y,z)=>f.q[0]*x+f.q[1]*y+f.q[2]*z;
+  /* flat coordinates round a centre (about radians near it), turned by its spin */
+  const LOC=(f,x,y,z)=>{const d=dq(f,x,y,z),u=(f.e1[0]*x+f.e1[1]*y+f.e1[2]*z)/d,v=(f.e2[0]*x+f.e2[1]*y+f.e2[2]*z)/d;return[u*f.ca-v*f.sa,u*f.sa+v*f.ca]};
+  /* scattered centres sorted into a coarse grid of directions, so each texel only tests the few centres that can reach it (same order kept) */
+  const NEAR=(sp,rad)=>{const NX=48,NY=24,B=[];for(let j=0;j<NY;j++){const th=(j+.5)/NY*Math.PI,st=Math.sin(th),ct=Math.cos(th),cr=Math.cos(Math.min(Math.PI,rad+Math.hypot(Math.PI/NY/2,Math.PI/NX*Math.max(st,.05))+.01));
+      for(let i=0;i<NX;i++){const ph=(i+.5)/NX*2*Math.PI,x=-Math.cos(ph)*st,z=Math.sin(ph)*st;B.push(sp.filter(f=>dq(f,x,ct,z)>cr))}}
+    return(x,y,z)=>{let ph=Math.atan2(z,-x);if(ph<0)ph+=2*Math.PI;return B[Math.min(NY-1,Math.floor(Math.acos(clamp(y,-1,1))/Math.PI*NY))*NX+Math.min(NX-1,Math.floor(ph/(2*Math.PI)*NX))]}};
+  const cyc=(pal,t)=>{t=frc(t)*pal.length;const i=Math.floor(t),k=t-i;return mixc(pal[i],pal[(i+1)%pal.length],k*k*(3-2*k))};
+  const H3=(i,j,l)=>frc(Math.sin(i*127.1+j*311.7+l*74.7)*43758.5453);
+  /* inside test for a turned ellipse: returns (distance / radius), under 1 inside */
+  const ell=(X,Y,cx,cy,rx,ry,rot)=>{const dx=X-cx,dy=Y-cy,c=Math.cos(rot),s=Math.sin(rot),a=(dx*c+dy*s)/rx,b=(-dx*s+dy*c)/ry;return Math.sqrt(a*a+b*b)};
+  const seg=(X,Y,ax,ay,bx,by)=>{const vx=bx-ax,vy=by-ay,t=clamp(((X-ax)*vx+(Y-ay)*vy)/(vx*vx+vy*vy),0,1);return[Math.hypot(X-ax-vx*t,Y-ay-vy*t),t]};
+  const hard=(type,n,label)=>({type,n,label});
+
+  /* Rose Gold: polished rose gold like a watch case or a locket. A mirror-smooth middle edged with a row of beads on each side, and an
+     engine-turned rosette cut into each cap (a bump map, so the light runs round the grooves as it rolls); the rest is clean mirror */
+  const RG=hx('#f4b2aa');
+  const rgH=(x,y,z)=>{const ay=Math.abs(y);if(ay<.3)return[1,.5];if(ay<.312)return[.8,.15];
+    if(ay<.36){const a=Math.atan2(z,x),r=Math.sqrt(1-ay*ay),k=frc(a/(2*Math.PI)*Math.round(140*r))-.5,m=(ay-.336)/.021,d=4*k*k+m*m;return d<1?[.84+.16*Math.sqrt(1-d),.15+.85*Math.sqrt(1-d)]:[.8,.15]}
+    if(ay<.372)return[.8,.15];if(ay<.74)return[1,.5];if(ay<.75)return[.8,.15];
+    const th=Math.acos(ay),a=Math.atan2(z,x),w=Math.sin(th*120+1.2*Math.sin(a*16+th*10));return[.94+.06*w,.5+.5*w]};
+  const rosegoldT=SPH((x,y,z)=>{const h=Math.abs(y)>.74?.97:rgH(x,y,z)[0],t=y>.06?mixc(hx('#f6c3b8'),[255,240,234],Math.min(1,(y-.06)*1.6)):y>-.08?mixc(hx('#a9645c'),hx('#e7a596'),(y+.08)/.14):mixc(hx('#c98276'),hx('#f0b0a2'),Math.min(1,-y*1.4));return shd(t,h)});
+  const rosegold=SPH((x,y,z)=>shd(RG,rgH(x,y,z)[0])),rosegoldB=SPH((x,y,z)=>{const v=255*rgH(x,y,z)[1];return[v,v,v]});
+
+  /* Holo Pearl: pearl nacre, faintly banded, tinted pink, lilac, aqua and cream; in the game the shader slides it pink to violet to teal */
+  const HP=['#ffd0e8','#e6d3ff','#c9f3ee','#fff0d6'].map(hx);
+  const holopearl=SPH((x,y,z)=>{const n=fb3(x,y,z,1.25),m=n3(x,y,z,5);return shd(mixc(cyc(HP,n*.9+y*.3+.4),[253,249,251],.42+.12*m),.975+.025*Math.sin((n*2.2+y*.6)*70))});
+
+  /* Glitter Bomb: violet to berry under a deep clear coat, packed with pink, silver, lilac and a little gold glitter */
+  const glitter=SPH((x,y,z)=>{let c=mixc(hx('#3a136e'),hx('#c8136f'),clamp(.55+.6*fb3(x,y,z,1.2),0,1));
+    const K=24,X=(x*.8+z*.6)*K,Y=(y*.96+x*.17+z*.22)*K,Z=(z*.8-x*.6)*K,i=Math.floor(X),j=Math.floor(Y),l=Math.floor(Z),h=H3(i,j,l);
+    if(h>.3){const dd=(X-i-.5-(frc(h*7.1)-.5)*.4)**2+(Y-j-.5-(frc(h*3.3)-.5)*.4)**2+(Z-l-.5-(frc(h*5.9)-.5)*.4)**2;
+      const r2=.07+.1*frc(h*2.3);if(dd<r2*1.3){const h2=frc(h*91.7),h3=frc(h*13.37);return mixc(c,mixc(h2<.5?[255,120,206]:h2<.72?[250,244,255]:h2<.92?[190,150,255]:[255,214,150],[255,255,255],.25*h3),sstep(r2*1.3,r2*.8,dd))}}
+    if(n3(x,y,z,140)>.5)c=mixc(c,[255,190,236],.7);return c});
+
+  /* Unicorn Swirl: a soft pastel rainbow wound in two arms from pole to pole, with little four-point sparkles */
+  const UNI=['#ffb0d6','#ffcfb0','#fff0a6','#b6f0d6','#b0d8ff','#d2b6ff'].map(hx),UA=nz3([.3,1,.25]),UST=SPOTS(56,507,.8),USTN=NEAR(UST,.065);
+  const unicorn=SPH((x,y,z)=>{let c=mixc(cyc(UNI,tangent(UA,x,y,z)/Math.PI+Math.acos(clamp(dot3(UA,x,y,z),-1,1))*1.15+.22*fb3(x,y,z,1.5)),[255,255,255],.12);
+    for(const f of USTN(x,y,z)){if(dq(f,x,y,z)<.998)continue;const[u,v]=LOC(f,x,y,z),s=.03+.026*f.r,q=Math.sqrt(Math.abs(u)/s)+Math.sqrt(Math.abs(v)/s);
+      if(q<1)return mixc([255,255,255],[255,236,248],q*q);if(q<1.7)c=mixc(c,[255,255,255],.4*(1.7-q)/.7)}return c});
+
+  /* Peony Bouquet: the ball is a posy of peonies. Each bloom is five rings of scalloped petals, inner rings lying over outer ones,
+     lit at the rim and shaded where the next ring covers them; leaves show in the gaps */
+  const PEO=SPOTS(22,611,.35),PEC=[['#ffd0dd','#e47b9c'],['#ffc4b8','#e0566a'],['#ffb0d4','#b81f62'],['#fff0e4','#e0a890'],['#ead4ff','#9a68d6']].map(p=>p.map(hx)),PN=[8,7,7,6,5],PR=[.92,.74,.56,.38,.22];
+  const peony=SPH((x,y,z)=>{let b=-2,b2=-2,f=null;for(const g of PEO){const d=dq(g,x,y,z);if(d>b){b2=b;b=d;f=g}else if(d>b2)b2=d}
+    const[u,v]=LOC(f,x,y,z),rr=Math.hypot(u,v)/.5,a=Math.atan2(v,u),pc=PEC[Math.floor(f.r*5)],ph=f.r2*6.283,edge=k=>PR[k]*(.86+.14*Math.abs(Math.sin(PN[k]*a/2+ph+k*1.7)));
+    if(rr>edge(0)){const n=n3(x,y,z,9),vein=Math.abs(Math.sin(a*5+ph+n*2))<.07;return shd(mixc([34,92,48],[86,146,70],clamp(.5+n,0,1)),vein?1.3:.85+.15*(1-rr))}
+    let k=4;while(k>0&&rr>edge(k))k--;
+    if(k===4&&rr<.1)return f.r3>.45?(n3(x,y,z,90)>.15?[255,214,96]:shd(pc[1],.7)):shd(pc[1],.75+.25*Math.sin(a*3+rr*40));
+    const e0=edge(k),e1=k<4?edge(k+1):0,t=clamp((rr-e1)/(e0-e1),0,1),s=frc((PN[k]*a/2+ph+k*1.7)/Math.PI),crease=Math.exp(-Math.pow(Math.min(s,1-s)*7,2)),
+      sh=(.36+.64*Math.pow(t,.85))*(1-.3*crease)*(.97+.03*Math.sin(a*70))*(b-b2<.008?.72:1);
+    return shd(mixc(pc[1],pc[0],sh),.82+.18*sh)});
+
+  /* Strawberry Milk: milk with ribbons of strawberry purée folded through it, and the seeds in the purée */
+  const strawmilk=SPH((x,y,z)=>{const t=Math.sin((y*2.1+fb3(x,y,z,1.3)*2.3+.5*n3(x,y,z,3.1))*3.1);let c=mixc(hx('#ffd2df'),hx('#ffe6ec'),.5+.5*n3(x,y,z,1.8));
+    if(t<-.6)c=mixc(c,hx('#fff3f2'),.8*sstep(-.6,-.95,t));
+    if(t>.15)c=mixc(c,mixc(hx('#f58bb0'),hx('#d9447a'),sstep(.5,.95,t)),sstep(.15,.55,t));
+    if(t>.62){const K=14,X=x*K,Y=y*K,Z=z*K,i=Math.floor(X),j=Math.floor(Y),l=Math.floor(Z),h=H3(i,j,l);
+      if(h>.55){const dd=(X-i-.5-(frc(h*7.1)-.5)*.5)**2+(Y-j-.5-(frc(h*3.3)-.5)*.5)**2+(Z-l-.5-(frc(h*5.9)-.5)*.5)**2;if(dd<.13)return dd<.08?[250,222,128]:[196,70,98]}}return c});
+
+  /* Forged Carbon: chopped carbon fibre pressed into a marbled sheet (supercar trim). Irregular flakes, each with its fibres
+     running its own way and its own silky sheen, under a deep clear coat */
+  const forged=SPH((x,y,z)=>{const K=6.5,X=(x+.05*n3(x,y,z,3))*K,Y=(y+.05*n3(y,z,x,3))*K,Z=(z+.05*n3(z,x,y,3))*K,i0=Math.floor(X),j0=Math.floor(Y),l0=Math.floor(Z);let f1=9,f2=9,hb=0;
+    for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++)for(let l=l0-1;l<=l0+1;l++){const h=H3(i,j,l),d=(X-i-frc(h*7.13))**2+(Y-j-frc(h*3.71))**2+(Z-l-frc(h*5.37))**2;if(d<f1){f2=f1;f1=d;hb=h}else if(d<f2)f2=d}
+    const dx=frc(hb*3.1)-.5,dy=frc(hb*5.7)-.5,dz=frc(hb*9.3)-.5,fib=.5+.5*Math.sin((dx*x+dy*y+dz*z)*200),g=(.06+.12*frc(hb*17.7))*(frc(hb*29.3)>.72?1.6:1)*(.82+.36*fib)*(Math.sqrt(f2)-Math.sqrt(f1)<.1?.7:1);
+    return[g*238,g*250,g*268]});
+
+  /* ---- earned ---- */
+  /* Sakura Night: cherry blossoms and drifting petals on a plum-and-indigo night sky; the petals glow faintly in the dark */
+  const SKF=SPOTS(26,811,.5),SKP=SPOTS(80,812,.95),SKS=SPOTS(70,813,1),SKFN=NEAR(SKF,.23),SKPN=NEAR(SKP,.08),SKSN=NEAR(SKS,.015);
+  const SK5=[0,1,2,3,4].map(k=>[Math.cos(k*1.2566),Math.sin(k*1.2566)]),petal=(u,v,L,W)=>{const t=v/L;if(t<.02||t>1.05)return-1;if((u/(.17*L))**2+((v-1.05*L)/(.17*L))**2<1)return-1;return(u/(W*(.5+.5*clamp(t*1.7,0,1))))**2+((v-.56*L)/(.5*L))**2<1?t:-1};
+  const sak=(x,y,z,em)=>{let c=null;
+    for(const f of SKPN(x,y,z)){if(dq(f,x,y,z)<.997)continue;const[u,v]=LOC(f,x,y,z),L=.055+.025*f.r,t=petal(u,v+L*.55,L,.36*L);if(t>=0)c=mixc(hx('#ffc2da'),hx('#fff0f6'),t)}
+    for(const f of SKFN(x,y,z)){if(dq(f,x,y,z)<.976)continue;const[u,v]=LOC(f,x,y,z),S=.14+.06*f.r,r=Math.hypot(u,v);if(r>S*1.12)continue;
+      if(r<.15*S){c=hx('#d94786');continue}
+      let st=false;if(r>.2*S&&r<.34*S){const a=Math.atan2(v,u)-f.r2,k=Math.round(a/.6283),px=Math.cos(k*.6283+f.r2)*.27*S,py=Math.sin(k*.6283+f.r2)*.27*S;st=(u-px)**2+(v-py)**2<(.04*S)**2}
+      if(st){c=hx('#ffe08a');continue}
+      for(const[ca,sa]of SK5){const t=petal(u*ca+v*sa,-u*sa+v*ca,S,.4*S);
+        if(t>=0){c=shd(mixc(hx('#ff86b6'),hx('#ffe6f0'),Math.pow(t,.7)),.95+.05*Math.sin(Math.atan2(u*ca+v*sa,-u*sa+v*ca)*28));if(r<.24*S&&Math.abs(Math.sin(Math.atan2(v,u)*10+f.r2))<.25)c=hx('#f49cc4');break}}}
+    if(em)return c?shd(c,.55):[0,0,0];if(c)return c;
+    for(const f of SKSN(x,y,z))if(dq(f,x,y,z)>.99993)return[214,210,246];
+    return mixc(hx('#161536'),hx('#4b2160'),clamp(.45+.55*fb3(x,y,z,1.1)+.15*y,0,1))};
+  const sakura=SPH((x,y,z)=>sak(x,y,z,0)),sakuraE=SPH((x,y,z)=>sak(x,y,z,1));
+
+  /* Lavender Fields: sprigs of lavender scattered over warm linen, like a botanical print. Each sprig is a sage stem with buds
+     set alternately up its top half, darker at the bottom and paling to the tip */
+  const LAV=SPOTS(185,709,.75).map(f=>{const sg=f.r3<.5?1:-1;f.cu=t=>.06*Math.sin(t*2.4+f.r2*3)*sg;f.bud=[];for(let k=0;k<12;k++){const vb=k*.052-.02,sd=k===11?0:k%2?1:-1,sc=1-.4*k/11;f.bud.push([f.cu(vb)+sd*.055*(1-.45*k/11),vb,.05*sc,.075*sc,Math.cos(-sd*.5),Math.sin(-sd*.5),Math.min(3,Math.floor(k/3))])}return f}),LAVN=NEAR(LAV,.22),LB=['#5b3b9c','#7653c0','#9474d8','#b49ae9'].map(hx);
+  const lavender=SPH((x,y,z)=>{let c=shd(mixc(hx('#d6c8ea'),hx('#efe8e4'),clamp(.5+.5*fb3(x,y,z,1.4),0,1)),.97+.03*n3(x,y,z,55));
+    for(const f of LAVN(x,y,z)){if(dq(f,x,y,z)<.976)continue;const[u,v]=LOC(f,x,y,z),L=.24+.09*f.r,U=u/L,V=v/L;if(V<-.56||V>.64||Math.abs(U)>.3)continue;
+      const cu=f.cu;let hit=null;
+      if(Math.abs(U-cu(V))<.022&&V<.5)hit=shd([116,146,98],.85+.2*(V+.5));
+      for(const sd of[-1,1]){const lv=-.38+.1*sd,[d,t]=seg(U,V,cu(lv),lv,cu(lv)+sd*.17,lv+.3);if(d<.026*(1-t*.6))hit=shd([132,160,112],.9+.15*t)}
+      if(V>-.06&&V<.62)for(const[ub,vb,rx,ry,c,sn,li]of f.bud){const dx=U-ub,dy=V-vb;if(dx*dx+dy*dy>ry*ry)continue;const a=(dx*c+dy*sn)/rx,b=(dy*c-dx*sn)/ry,e=Math.sqrt(a*a+b*b);
+        if(e<1)hit=shd(mixc(LB[li],LB[Math.floor(f.r*4)],.3),.78+.34*(1-e)*(V>vb?1:.65))}
+      if(hit)c=hit}return c});
+
+  /* Heart Confetti: a shower of little glossy hearts, pink, red, lilac, blush and gold foil, with dots of confetti between */
+  const HCS=SPOTS(135,913,.9),HCD=SPOTS(120,914,.95),HCSN=NEAR(HCS,.13),HCDN=NEAR(HCD,.02),HCP=['#ff3d8f','#e01e48','#a77bff','#ff9cc2','#f2c45a','#ff63ad'].map(hx);
+  const heartconf=SPH((x,y,z)=>{let c=mixc(hx('#ffe9f0'),hx('#ffcfdf'),clamp(.5+.6*fb3(x,y,z,1.4),0,1));
+    for(const f of HCDN(x,y,z))if(dq(f,x,y,z)>.99989)c=HCP[Math.floor(f.r2*6)];
+    for(const f of HCSN(x,y,z)){if(dq(f,x,y,z)<.9925)continue;const s=.064+.04*f.r,[u,v]=LOC(f,x,y,z),X=u/s*1.25,Y=v/s*1.25+.25,q=X*X+Y*Y-1;
+      if(q*q*q-X*X*Y*Y*Y<0){const ci=Math.floor(f.r2*6);let hc=ci===4?mixc([196,142,54],[255,232,150],clamp(.5-.3*X+.4*Y,0,1)):HCP[ci];const hl=(X+.45)**2+(Y-.5)**2;if(hl<.09)hc=mixc(hc,[255,255,255],.28*(1-hl/.09));c=hc}}
+    return c});
+
+  /* Butterflies: butterflies in pink, violet, coral, aqua and orchid on a lilac-to-blush sky. Fore and hind wings shade from pale at
+     the body to deep at the tip, with a dark border dotted white, faint veins, a body and antennae */
+  const BF=SPOTS(11,1017,.45),BFP=[['#ffc0e0','#ff4fa3','#3a1534','#ffffff'],['#d6c4ff','#7a4fe6','#211a48','#ffffff'],['#ffe0c2','#ff7c6a','#3e1f1a','#fff4e0'],['#c9f4f0','#33aec2','#11353f','#ffffff'],['#ffd6f0','#c04fd8','#2c1440','#ffffff']].map(p=>p.map(hx));
+  const butterfly=SPH((x,y,z)=>{let c=mixc(hx('#b9a2f0'),hx('#ffb5d2'),clamp(.5-.45*y+.25*fb3(x,y,z,1.3),0,1));const cl=fb3(x+2,y,z,2.2);if(cl>.32)c=mixc(c,[255,246,252],Math.min(.35,(cl-.32)*1.4));
+    for(const f of BF){if(dq(f,x,y,z)<.9)continue;const s=.26+.07*f.r,[u,v]=LOC(f,x,y,z),X=Math.abs(u)/s,Y=v/s;if(X>1.15||Y>1.1||Y<-.8)continue;
+      const pal=BFP[f.r2<.3?0:f.r2<.55?1:f.r2<.7?2:f.r2<.82?3:4];
+      const[da]=seg(X,Y,.03,.42,.24,.86);if(da<.035||Math.hypot(X-.24,Y-.86)<.06){c=pal[2];continue}
+      const eb=ell(X,Y,0,-.05,.085,.55,0);if(eb<1){c=shd(pal[2],.75+.6*(1-eb));continue}
+      const fw=ell(X,Y,.5,.32,.52,.34,.45),hw=ell(X,Y,.4,-.28,.36,.28,-.4),e=fw<1?fw:hw<1?hw:9;if(e>=1)continue;
+      const cx=fw<1?.5:.4,cy=fw<1?.32:-.28;let wc=mixc(pal[0],pal[1],Math.pow(e,1.1));
+      if(e>.8){wc=pal[2];if(e>.84&&e<.95&&Math.sin(Math.atan2(Y-cy,X-cx)*9)>.6)wc=pal[3]}else if(Math.abs(Math.sin(Math.atan2(Y,X)*7))<.07)wc=shd(wc,.82);
+      if(fw<1&&Math.hypot(X-.62,Y-.42)<.09)wc=pal[3];c=wc}
+    return c});
+
+  /* Satin Bow: blush ballet satin with soft sheen, tied round with a deeper rose ribbon (stitched edges) and a bow at front and back */
+  const SBq=nz3([0,.15,1]),SBN=nz3(cr(SBq,[1,.45,0])),SBt=nz3(cr(SBN,SBq)),SBB=[FRM(SBq,cr(SBt,SBq)),FRM(SBq.map(a=>-a),cr(SBt,SBq.map(a=>-a)))];
+  const RIB=hx('#cc3f72'),RIBl=hx('#f27fa8'),RIBd=hx('#8a2148');
+  const satinbow=SPH((x,y,z)=>{let c=mixc(hx('#f2b6c8'),hx('#ffe3ea'),.5+.5*Math.sin((x*.9+y*.35-z*.2)*4.2+1.2*fb3(x,y,z,.8)));
+    const dn=dot3(SBN,x,y,z),ad=Math.abs(dn);
+    if(ad<.072){const al=Math.atan2(dot3(SBt,x,y,z),dot3(SBq,x,y,z));c=mixc(RIB,RIBl,Math.max(0,1-ad/.03)*.6);if(ad>.056&&ad<.064&&Math.sin(al*120)>0)c=RIBl}
+    for(const f of SBB){if(dq(f,x,y,z)<.86)continue;const S=.52,[u,v]=LOC(f,x,y,z),X=u/S,Y=v/S,AX=Math.abs(X);
+      for(const sd of[-1,1]){const[d,t]=seg(X,Y,.06*sd,-.08,.3*sd,-.78),w=.13+.03*t;if(d<w&&!(t>.9&&d<(t-.9)*1.7))c=shd(mixc(RIB,RIBl,.35*(1-d/w)),.72+.28*(1-d/w))}
+      const e=ell(AX,Y,.4,.1,.42,.36,.38);if(e<1){const hole=ell(AX,Y,.42,.12,.2,.13,.38);c=hole<1?shd(RIBd,.6+.3*hole):e>.9?RIBd:shd(mixc(RIB,RIBl,Math.min(1,AX*1.6)*(1-.4*Math.abs(e-.55))),e>.8?1.12:1)}
+      const k=ell(X,Y,0,.02,.14,.19,0);if(k<1)c=shd(mixc(RIB,RIBl,(1-AX/.14)*.75),.82+.25*(1-k))}
+    return c});
+
+  /* Orchid Marble: lilac marble with soft white drifts, fine violet veins and the odd thread of gold */
+  const orchidm=SPH((x,y,z)=>{let c=mixc(hx('#a982d6'),hx('#e2d2f4'),clamp(.5+fb3(x,y,z,1.1)*.9,0,1));
+    const w1=Math.abs(fb3(x*1.3+2,y*1.3,z*1.3,1.6));if(w1<.07)c=mixc(c,[250,246,255],.9*(1-w1/.07));
+    const w2=Math.abs(n3(x,y,z,4.2)+.4*n3(x,y,z,9));if(w2<.022)c=mixc(c,hx('#4f3080'),.8*(1-w2/.022));
+    const w3=Math.abs(fb3(x-3,y+1,z,1.2)+.15);if(w3<.008)c=mixc(c,hx('#d6a24a'),.85*(1-w3/.012));return c});
+
+  /* Rose Quartz: pale pink crystal you can half see into, clouded with milky drifts and fine white fractures */
+  const rosequartz=SPH((x,y,z)=>{let c=mixc(hx('#ee93ad'),hx('#ffd6e0'),clamp(.45+fb3(x,y,z,1.8)*.8,0,1));
+    const fr=Math.abs(n3(x*1.2,y*1.2,z*1.2,3.3));if(fr<.025)c=mixc(c,[255,246,250],.6*(1-fr/.025));
+    const cl=fb3(x+4,y,z,4);if(cl>.3)c=mixc(c,[255,236,242],Math.min(.5,(cl-.3)*1.5));return c});
+
+  /* Stealth: matte black panels (the cells round evenly spread points, four to six sides each), glossy seams between them and a
+     few glossy panels, so it only shows its pattern where the light catches it */
+  const STN=520,STP=[];for(let i=0;i<STN;i++){const yy=1-2*(i+.5)/STN,rr=Math.sqrt(1-yy*yy),a=i*2.39996;STP.push([Math.cos(a)*rr,yy,Math.sin(a)*rr,H3(i,7,3)])}
+  const stc=(x,y,z)=>{const i0=Math.round((1-y)*STN/2-.5);let b1=-2,b2=-2,bi=0;for(let i=Math.max(0,i0-46);i<=Math.min(STN-1,i0+46);i++){const q=STP[i],d=q[0]*x+q[1]*y+q[2]*z;if(d>b1){b2=b1;b1=d;bi=i}else if(d>b2)b2=d}
+    const h=STP[bi][3];return Math.acos(clamp(b2,-1,1))-Math.acos(clamp(b1,-1,1))<.024?0:h<.13?1:h>.5&&h<.56?3:2};
+  const stealth=SPH((x,y,z)=>{const k=stc(x,y,z);return k===0?[34,36,42]:k===1?[13,13,16]:k===3?[22,26,34]:shd([25,26,29],.92+.08*n3(x,y,z,40))}),
+    stealthT=SPH((x,y,z)=>{const k=stc(x,y,z),l=.6+.4*y;return k===0?shd([92,96,108],l):k===1?shd([40,42,50],l+.2):k===3?[26,30,40]:shd([22,23,26],.9+.1*l)}),
+    stealthR=SPH((x,y,z)=>{const v=[30,42,205,190][stc(x,y,z)];return[v,v,v]});
+
+  /* Oil Slick: black chrome with petrol rainbows floating on it, teal through violet to gold, sliding as the angle changes */
+  const OIL=['#1fcfc0','#3b6cff','#9a4dff','#ff4fa8','#ffcc4a','#4dffa0'].map(hx);
+  const oilslick=SPH((x,y,z)=>{const t=fb3(x,y,z,1.1)*2.2+.4*n3(x,y,z,3.3),k=sstep(.2,1,Math.sin(t*5));return mixc([12,13,17],shd(cyc(OIL,t*2.6),.8),.12+.7*k)});
+
+  /* each is a specified asset: rarity (bought ones by price, 200 Rare, 300 Epic, 500 Legendary; earned ones by how hard the goal is,
+     Hard is Epic, Very hard is Legendary), the date it was added, and exactly one way to get it (a coin price or a goal) */
+  return[
+  /* bought */
+  M('rosegold','Rose Gold',{coin:500,price:5,rarity:'Legendary',added:'2026-12-21',cat:'nu',metal:1,p:rosegold,th:rosegoldT,bm:rosegoldB,bs:.0012,fin:{rough:.09,env:1}}),
+  M('holopearl','Holo Pearl',{coin:500,price:5,rarity:'Legendary',added:'2026-12-21',cat:'nu',metal:.3,p:holopearl,fin:{rough:.2,coat:1,coatR:.05},iri:{k:.85,f:1.15,t:.6,c:['#ff9fd6','#b49cff','#8eeee4'],g:1.3},fx:{iri:.05}}),
+  M('glitter','Glitter Bomb',{coin:300,price:3,rarity:'Epic',added:'2026-12-21',cat:'nu',hi:1,metal:.5,p:glitter,fin:{rough:.3,coat:1,coatR:.02},glit:{k:1.2,n:110,d:.5,c:'#ffd9f2',p:.8,pal:['#ff8fd8','#f4efff','#b993ff']}}),
+  M('unicorn','Unicorn Swirl',{coin:300,price:3,rarity:'Epic',added:'2026-12-21',cat:'nu',p:unicorn,fin:{rough:.25,coat:1,coatR:.04},iri:{k:.35,f:.9,c:['#ffb3e0','#c7b5ff','#a6efe8'],g:1.15},glit:{k:.7,n:120,d:.2,c:'#ffffff',p:.5},fx:{iri:.04}}),
+  M('peony','Peony Bouquet',{coin:300,price:3,rarity:'Epic',added:'2026-12-21',cat:'nu',hi:1,p:peony,fin:{rough:.55,coat:.25,coatR:.2}}),
+  M('forged','Forged Carbon',{coin:300,price:3,rarity:'Epic',added:'2026-12-21',cat:'nu',metal:.3,p:forged,fin:{rough:.28,coat:1,coatR:.025}}),
+  M('strawmilk','Strawberry Milk',{coin:200,price:2,rarity:'Rare',added:'2026-12-21',cat:'nu',hi:1,p:strawmilk,fin:{rough:.32,coat:.7,coatR:.08}}),
+  /* earned, and hard */
+  M('sakura','Sakura Night',{rarity:'Legendary',added:'2026-12-21',nu:1,hi:1,earn:hard('streak',25,'Keep a 25-day streak'),p:sakura,e:sakuraE,ei:.32,fin:{rough:.3,coat:.8,coatR:.05}}),
+  M('lavender','Lavender Fields',{rarity:'Legendary',added:'2026-12-21',nu:1,hi:1,earn:hard('days',60,'Race on 60 different days'),p:lavender,fin:{rough:.6,coat:.15,coatR:.2}}),
+  M('rosequartz','Rose Quartz',{rarity:'Epic',added:'2026-12-21',nu:1,earn:hard('clean',50,'Finish 50 races without touching grass'),p:rosequartz,glass:.5,fin:{rough:.05,coat:1,coatR:.03,env:.9},glit:{k:.35,n:130,d:.08,c:'#ffffff'}}),
+  M('heartconf','Heart Confetti',{rarity:'Epic',added:'2026-12-21',nu:1,hi:1,earn:hard('pbs',50,'Beat your own best 50 times'),p:heartconf,fin:{rough:.25,coat:1,coatR:.05},glit:{k:.6,n:120,d:.12,c:'#ffe6a8'}}),
+  M('butterfly','Butterflies',{rarity:'Epic',added:'2026-12-21',nu:1,hi:1,earn:hard('launches',150,'Get launched by rocks or ramps 150 times'),p:butterfly,fin:{rough:.4,coat:.6,coatR:.08}}),
+  M('satinbow','Satin Bow',{rarity:'Legendary',added:'2026-12-21',nu:1,hi:1,earn:hard('allcoins',10,'Find all 10 coins on 10 different tracks'),p:satinbow,fin:{rough:.34,coat:.3,coatR:.18}}),
+  M('orchidm','Orchid Marble',{rarity:'Legendary',added:'2026-12-21',nu:1,earn:hard('coinsFound',450,'Find 450 hidden coins'),p:orchidm,fin:{rough:.15,coat:1,coatR:.03}}),
+  M('stealth','Stealth',{rarity:'Legendary',added:'2026-12-21',nu:1,hi:1,earn:hard('km',600,'Roll 600 km in total'),metal:.35,p:stealth,th:stealthT,rm:stealthR,fin:{metal:.35,rough:1,coat:0,env:1.1}}),
+  M('oilslick','Oil Slick',{rarity:'Legendary',added:'2026-12-21',nu:1,earn:hard('ghosts',45,'Beat a ghost you were chasing 45 times'),metal:1,p:oilslick,fin:{rough:.14,env:1},iri:{k:.6,f:1.4,t:1.2,c:['#3fe0d0','#9a5cff','#ffc45a'],g:1.6},fx:{iri:.03}})]})():[]),
  /* contrails: challenge ones, legendary ones that shift colour, and more to buy */
  T('t-nitro','Nitro',{earn:{type:'boosts',n:25,label:'Hit 25 boost pads'},tp:TP.fire('#ffffff','#9fe6ff','#38e1ff','#1d63ff','#0a1a4d'),add:1,w:1.3}),
  T('t-treasure','Treasure Trail',{earn:{type:'allcoins',n:3,label:'Find all 10 coins on 3 different tracks'},tp:TP.xmarks()}),
@@ -4230,6 +4416,8 @@ const ACH={red:fin(3),soccer:{type:'days',n:3,label:'Race on 3 different days'},
   't-nitro':{type:'boosts',n:25,label:'Hit 25 boost pads'},'t-treasure':{type:'allcoins',n:3,label:'Find all 10 coins on 3 different tracks'},'t-wrap':{type:'giftsRun',n:5,label:'Smash 5 presents in one race'},
   't-cape':{type:'dodge',n:2,label:'Finish 2 reindeer-day races without touching a reindeer'},'t-top':{type:'top',n:140,label:'Hit 140 km/h'},'t-mist':{type:'secrets',n:1,label:'Find and use a secret launch pad'}};
 if(COS)Object.assign(ACH,SBACH);   /* Storybook Legends: their goals stay goals (anything earnable that isn't in ACH is sold instead) */
+/* COS preview: the new drop's earned marbles carry their own (hard) goals; they go in ACH so they stay earned */
+if(COS)for(const it of ITEMS)if(it.nu&&it.earn)ACH[it.id]=it.earn;
 const BASIC=new Set(['white','yellow','orange','purple','green','blue','red','black','tennis','golf','pingpong','soccer','basket']);
 const retier=c=>c<=150?100:c<=200?200:c<=300?300:c<=500?500:c<=800?800:1000;   /* 800: premium (animated name styles); every item today is 500 or less */
 for(const it of ITEMS){
@@ -4238,7 +4426,7 @@ for(const it of ITEMS){
 
 const TIERS=['Common','Rare','Epic','Legendary'],ODDS={Common:.55,Rare:.30,Epic:.12,Legendary:.03};
 const byId=id=>ITEMS.find(i=>i.id===id);
-function prep(s){if(s.done)return s;s.done=1;if(s.p){s.cv=paint(s.p);s.url=s.cv.toDataURL('image/jpeg',.82)}if(s.e)s.ecv=paint(s.e);if(s.bm)s.bcv=paint(s.bm);if(s.tp){s.cv=trailTex(s.tp);s.url=s.cv.toDataURL('image/png')}return s}
+function prep(s){if(s.done)return s;s.done=1;if(s.p){s.cv=s.hi?canvasTex(1024,512,s.p):paint(s.p);s.url=s.cv.toDataURL('image/jpeg',.82)}if(s.e)s.ecv=paint(s.e);if(s.bm)s.bcv=paint(s.bm);if(s.rm)s.rcv=s.hi?canvasTex(1024,512,s.rm):paint(s.rm);if(s.tp){s.cv=trailTex(s.tp);s.url=s.cv.toDataURL('image/png')}return s}
 ITEMS.forEach(s=>{if(!(s.p&&s.p.sph))prep(s)});
 /* shop pictures: small renders for sphere designs; contrails get a little scene with the trail curling behind a marble */
 function prepThumb(s){if(s.turl)return s.turl;
@@ -4250,7 +4438,7 @@ function prepThumb(s){if(s.turl)return s.turl;
       const[hx0,hy0]=P3,gr=g.createRadialGradient(hx0-5,hy0-6,1,hx0,hy0,17);gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,'#d3d8df');gr.addColorStop(.8,'#5d636c');gr.addColorStop(1,'#2a2e34');
       g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(hx0+3,hy0+17,13,4,0,0,7);g.fill();g.fillStyle=gr;g.beginPath();g.arc(hx0,hy0,16,0,7);g.fill()});
     return s.turl=cv.toDataURL('image/jpeg',.85)}
-  if(s.p&&s.p.sph)return s.turl=(s.p.fn?sbThumb(s.p):canvasTex(192,96,s.p)).toDataURL('image/jpeg',.86);
+  if(s.p&&s.p.sph)return s.turl=(s.th?canvasTex(192,96,s.th):s.p.fn?sbThumb(s.p):canvasTex(192,96,s.p)).toDataURL('image/jpeg',.86);
   prep(s);return s.turl=s.url}
 const PAINTS=['#e0262f','#ff7a1a','#ffd23f','#2ecc71','#1e88e5','#7b4dff','#ff4f8b','#222831'];
 let owned=store.get('dm-owned',[]);
@@ -4374,6 +4562,7 @@ function finishFor(s){if(LOOK2)return finish2(s);const metal=s.metal??0,mirror=s
    marble's own pattern is the inner colour), with the sun focused into a soft glow on the far side, as in a real glass marble.
    Always compiled in and switched by a uniform, so changing skins never recompiles; it chains onto fogify's patch either way round. */
 function marbleFx(m){if(!LOOK2||m.userData.mfx)return m;const U=m.userData.mfx={uGlass:{value:0}},p=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
+  if(COS)Object.assign(U,{uIri:{value:new THREE.Vector4()},uIA:{value:new THREE.Color()},uIB:{value:new THREE.Color()},uIC:{value:new THREE.Color()},uGlit:{value:new THREE.Vector4()},uGlC:{value:new THREE.Color()}});
   m.onBeforeCompile=(sh,r)=>{p.call(m,sh,r);sh.uniforms.uGlass=U.uGlass;
     sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uGlass;\nvoid main() {').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
 #if defined( USE_ENVMAP )
@@ -4394,14 +4583,37 @@ function marbleFx(m){if(!LOOK2||m.userData.mfx)return m;const U=m.userData.mfx={
     reflectedLight.directDiffuse+=directionalLights[0].color*gT*pow(saturate(dot(gN,-directionalLights[0].direction)),4.)*uGlass*.5;
   #endif
   }
-#endif`)};
-  m.customProgramCacheKey=()=>key+'|mfx';m.needsUpdate=true;return m}
-function skinMat(m,s,col){m.userData.fxs=1;if(LOOK2){marbleFx(m);m.userData.mfx.uGlass.value=GLASS2[s.id]||0}if(s.pixel){s.cv=pxCanvas(pxData);s.url=null}else prep(s);for(const k of ['map','emissiveMap','bumpMap'])if(m[k]&&m[k]!==microTex){m[k].dispose();m[k]=null}
+#endif`);if(COS)cosFx(sh,U)};
+  m.customProgramCacheKey=()=>key+(COS?'|mfx|cos':'|mfx');m.needsUpdate=true;return m}
+/* COS preview: two looks for the new marbles, switched by uniforms like the glass, so changing skins never recompiles.
+   Holographic shift (uIri): the colour slides round a loop of three colours as the surface turns from facing you to the rim, the way
+   a thin film or pearl nacre does, nudged by the pattern's own brightness so it swirls, and drifting slowly with time (fx.iri).
+   Glitter (uGlit): the ball is diced into flakes (rows of near-square cells, fewer toward the poles so they stay square), each a tiny
+   mirror tipped at random that flashes when it lines up between the sun and the eye, plus a softer twinkle from the sky;
+   flakes smaller than a pixel fade down, so a ball far away doesn't fizz. */
+function cosFx(sh,U){Object.assign(sh.uniforms,{uIri:U.uIri,uIA:U.uIA,uIB:U.uIB,uIC:U.uIC,uGlit:U.uGlit,uGlC:U.uGlC});
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {',`uniform vec4 uIri,uGlit;uniform vec3 uIA,uIB,uIC,uGlC;
+vec3 cosPal(float t){t=fract(t)*3.;float k=smoothstep(0.,1.,fract(t));return t<1.?mix(uIA,uIB,k):t<2.?mix(uIB,uIC,k):mix(uIC,uIA,k);}
+float cosH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main() {`).replace('#include <emissivemap_fragment>',`if(uIri.x>0.){float ic=saturate(dot(normal,normalize(vViewPosition)));
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*cosPal((1.-ic)*uIri.y+uIri.z+dot(diffuseColor.rgb,vec3(.3,.5,.2))*uIri.w),uIri.x*(.45+.55*(1.-ic*ic)));}
+#include <emissivemap_fragment>`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  if(uGlit.x>0.){float gr=floor(vUv.y*uGlit.y),gn=max(3.,floor(2.*uGlit.y*sin(3.14159*(gr+.5)/uGlit.y)));vec2 gc=vec2(floor(vUv.x*gn),gr);
+    float h1=cosH(gc),h2=cosH(gc+17.31),h3=cosH(gc+41.97),h4=cosH(gc+73.13);
+    if(h4<uGlit.z){vec3 fN=normalize(geometry.normal+(vec3(h1,h2,h3)-.5)*1.2);float gk=uGlit.x*clamp(1.4-fwidth(vUv.y)*uGlit.y*.8,.2,1.);vec3 gC=mix(uGlC,cosPal(h1*3.),uGlit.w);
+  #if NUM_DIR_LIGHTS > 0
+      reflectedLight.directSpecular+=directionalLights[0].color*gC*pow(saturate(dot(fN,normalize(directionalLights[0].direction+geometry.viewDir))),220.)*gk*8.;
+  #endif
+      reflectedLight.indirectSpecular+=gC*pow(saturate(dot(fN,geometry.viewDir)),90.)*gk*.6;}}`)}
+function cosSet(U,s){if(!U.uIri)return;const i=s.iri,g=s.glit,pal=(i&&i.c)||(g&&g.pal),k=(i&&i.g)||1;U.uIri.value.set(i?i.k:0,i?i.f||1:0,0,i?i.t||0:0);
+  if(pal){U.uIA.value.set(pal[0]).multiplyScalar(k);U.uIB.value.set(pal[1]).multiplyScalar(k);U.uIC.value.set(pal[2]).multiplyScalar(k)}
+  U.uGlit.value.set(g?g.k:0,g?g.n||110:0,g?g.d||.4:0,g?g.p||0:0);U.uGlC.value.set((g&&g.c)||'#ffffff')}
+function skinMat(m,s,col){m.userData.fxs=1;if(LOOK2){marbleFx(m);m.userData.mfx.uGlass.value=GLASS2[s.id]||s.glass||0;if(COS)cosSet(m.userData.mfx,s)}if(s.pixel){s.cv=pxCanvas(pxData);s.url=null}else prep(s);for(const k of ['map','emissiveMap','bumpMap'])if(m[k]&&m[k]!==microTex){m[k].dispose();m[k]=null}
   if(s.cv){m.map=new THREE.CanvasTexture(s.cv);if(s.pixel){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestFilter;m.map.generateMipmaps=false}}if(s.ecv){m.emissiveMap=new THREE.CanvasTexture(s.ecv);m.emissive.set('#ffffff');m.emissiveIntensity=s.ei||1}else m.emissive.set('#000000');
   const f=Object.assign(finishFor(s),s.fin||{});m.color.set(col||s.color||'#ffffff');m.metalness=f.metal;m.roughness=f.rough;m.clearcoat=f.coat;m.clearcoatRoughness=f.coatR??.16;m.envMapIntensity=f.env;
   if(s.fx&&s.fx.scroll)for(const k of ['map','emissiveMap'])if(m[k]){m[k].wrapS=THREE.RepeatWrapping;m[k].needsUpdate=true}
   if(m.metalnessMap){m.metalnessMap.dispose();m.metalnessMap=null}
-  m.roughnessMap=microTex;if(s.bcv){m.bumpMap=new THREE.CanvasTexture(s.bcv);m.bumpScale=s.bs||.02}else{m.bumpMap=microTex;m.bumpScale=.0025}m.needsUpdate=true;return m}
+  if(m.roughnessMap&&m.roughnessMap!==microTex)m.roughnessMap.dispose();m.roughnessMap=s.rcv?new THREE.CanvasTexture(s.rcv):microTex;if(s.bcv){m.bumpMap=new THREE.CanvasTexture(s.bcv);m.bumpScale=s.bs||.02}else{m.bumpMap=microTex;m.bumpScale=.0025}m.needsUpdate=true;return m}
 const marbleMat=new THREE.MeshPhysicalMaterial({roughness:.35,metalness:0,clearcoat:.7,clearcoatRoughness:.16});
 const marble=new THREE.Mesh(LOOK2&&DET()>0?new THREE.SphereGeometry(R,64,44):new THREE.SphereGeometry(R,40,28),marbleMat);{const gt=new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
   window.boostGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:'#38e1ff',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));boostGlow.visible=false;scene.add(boostGlow)}scene.add(marble);
@@ -4811,6 +5023,7 @@ function fxApply(m,fx,T,base){
   if(fx.flicker){const r=Math.sin(T*37.1)*Math.sin(T*13.7)*Math.sin(T*5.3);k*=r>.5?2.6:r>.35?1.6:.7}
   /* fade (the Cheshire Cat): every fx.fade seconds the ball slowly vanishes, leaving only what glows (the grin), then comes back */
   if(fx.fade){const q=frc(T/fx.fade),v=q<.56?1:q<.7?1-sstep(.56,.7,q):q<.84?0:sstep(.84,.98,q);m.color.setScalar(.03+.97*v);k*=1+.8*(1-v)}
+  if(fx.iri){const U=m.userData.mfx;if(U&&U.uIri)U.uIri.value.z=T*fx.iri}
   m.emissiveIntensity=base*k;if(fx.hue)m.emissive.setHSL(frc(T*fx.hue),1,.62);return k}
 function skinFxTick(){const T=performance.now()/1000;
   if(skinFx){const k=fxApply(marbleMat,skinFx,T,(byId(skinId)||{}).ei||1);
@@ -5881,12 +6094,12 @@ function renderShop(){if(COS)return renderShopCos();
     const list=ITEMS.filter(i=>i.k===tab&&(!i.myst||has(i))&&(!i.season||inSeason(i.season)||has(i)));
     h+=`<div class="tabs two">${[['earn','Achievements'],['buy','Buy']].map(([k,n])=>`<button class="tab${smode===k?' on':''}" data-act="smode" data-id="${k}">${n}</button>`).join('')}</div>`;
     if(tab==='m'&&skinId==='paint')h+=`<div class="paint">${PAINTS.map(c=>`<button class="sw" data-act="color" data-c="${c}" style="background:${c}" aria-label="Paint color ${c}"></button>`).join('')}<input type="color" id="paintPick" value="${paintColor}" aria-label="Any color"></div>`;
-    const locked=list.filter(i=>!has(i)),buy=locked.filter(i=>i.price),earn=locked.filter(i=>i.earn&&i.cat!=='legends'),earnL=locked.filter(i=>i.earn&&i.cat==='legends');
+    const locked=list.filter(i=>!has(i)),buy=locked.filter(i=>i.price),earn=locked.filter(i=>i.earn&&i.cat!=='legends'&&!i.nu),earnL=locked.filter(i=>i.earn&&i.cat==='legends');
     h+=section('Yours',list.filter(has));
     if(smode==='buy'){
       if(tab==='m')h+=`<button class="studio" data-act="studio"><span class="ball" style="${thumb(byId('pixel'))}"></span><div><b>Pixel Studio</b><small>Design your own marble, pixel by pixel. 1 coin per pixel you change.</small></div></button>`;
       for(const k in SEASONS)if(inSeason(k))h+=section(`${SEASONS[k][0]} drop <span class="lim">Leaves ${seasonEnd(k)}</span>`,buy.filter(i=>i.season===k));
-      if(tab==='m'){const nx=nextSeason();if(nx)h+=`<p class="note">Next drop: ${nx[0]} marbles arrive ${nx[1].toLocaleDateString(undefined,{month:'short',day:'numeric'})}.</p>`;
+      if(tab==='m'){if(COS)h+=section('New marbles <span class="lim">Just added</span>',buy.filter(i=>i.cat==='nu'));const nx=nextSeason();if(nx)h+=`<p class="note">Next drop: ${nx[0]} marbles arrive ${nx[1].toLocaleDateString(undefined,{month:'short',day:'numeric'})}.</p>`;
         if(COS)h+=section('Storybook <span class="lim">New</span>',buy.filter(i=>i.cat==='legends'));
         h+=section('Sports balls',buy.filter(i=>i.cat==='sports'));h+=section('Snacks',buy.filter(i=>i.cat==='food'));h+=section('Space',buy.filter(i=>i.cat==='space'));h+=section('Fun',buy.filter(i=>i.cat==='fun'))}
       h+=section(tab==='m'?'Classics':'Contrails',buy.filter(i=>!i.cat&&!i.season));
@@ -5894,6 +6107,7 @@ function renderShop(){if(COS)return renderShopCos();
     else{
       h+=`<p class="note" style="margin-top:10px">These can't be bought. Earn them by playing.</p>`;
       if(COS)h+=section('Storybook challenges <span class="lim">New</span>',earnL);
+      if(COS)h+=section('New marbles <span class="lim">Hard</span>',locked.filter(i=>i.earn&&i.nu));
       for(const k in SEASONS)if(inSeason(k))h+=section(`${SEASONS[k][0]} challenges <span class="lim">Leaves ${seasonEnd(k)}</span>`,earn.filter(i=>i.season===k));
       h+=section('Racing milestones',earn.filter(i=>!i.season&&['fin','days'].includes(i.earn.type)));
       h+=section('Skill challenges',earn.filter(i=>!i.season&&['pbs','clean','air','ghosts'].includes(i.earn.type)));
