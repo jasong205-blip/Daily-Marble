@@ -842,6 +842,8 @@ const LOOK2=(()=>{try{if(window.__DM_LOOK===0)return false;return window.__DM_LO
 const LOOK_PREVIEW=LOOK2&&LOOK_DAY<LOOK_FROM&&window.__DM_LOOK===undefined;
 /* polish pass 11 (clearer air, clean ground, detailed rock): its own start date so a track that is already live never changes look */
 const P11_FROM='2026-12-21',P11=LOOK2&&(window.__DM_LOOK>=3||(window.__DM_LOOK===undefined&&(LOOK_DAY>=P11_FROM||/[?&]look=3/.test(location.search))));
+/* COS: the cosmetics update (here: the Dec 21 economy changes), off until approved. Preview with ?cos=1 (or window.__DM_COS=1). */
+const COS=(()=>{try{return window.__DM_COS===1||/[?&]cos=1/.test(location.search)}catch(e){return false}})();
 /* LOOK2 atmosphere: sky-matched exponential haze plus height fog that pools in valleys, warmed toward the sun (Quilez).
    Replaces three's linear fog for every material; the uniforms are shared, so each day's look just updates the values. */
 const FOGU={uSun:{value:new THREE.Vector3(-.55,.62,-.45).normalize()},uFogSun:{value:new THREE.Color('#ffe2b8')},uFogP:{value:new THREE.Vector4(1/1400,.02,.05,0)},
@@ -3536,7 +3538,7 @@ const ACH={red:fin(3),soccer:{type:'days',n:3,label:'Race on 3 different days'},
   't-nitro':{type:'boosts',n:25,label:'Hit 25 boost pads'},'t-treasure':{type:'allcoins',n:3,label:'Find all 10 coins on 3 different tracks'},'t-wrap':{type:'giftsRun',n:5,label:'Smash 5 presents in one race'},
   't-cape':{type:'dodge',n:2,label:'Finish 2 reindeer-day races without touching a reindeer'},'t-top':{type:'top',n:140,label:'Hit 140 km/h'},'t-mist':{type:'secrets',n:1,label:'Find and use a secret launch pad'}};
 const BASIC=new Set(['white','yellow','orange','purple','green','blue','red','black','tennis','golf','pingpong','soccer','basket']);
-const retier=c=>c<=150?100:c<=200?200:c<=300?300:500;
+const retier=c=>c<=150?100:c<=200?200:c<=300?300:c<=500?500:c<=800?800:1000;   /* 800: premium (animated name styles); every item today is 500 or less */
 for(const it of ITEMS){
   if(it.earn){OLD_EARN[it.id]=it.earn;if(ACH[it.id])it.earn=ACH[it.id];else{delete it.earn;it.coin=BASIC.has(it.id)?100:200;it.price=it.coin/100}}
   else if(!it.myst&&!it.free&&it.id!=='pixel'&&it.price){it.coin=retier(it.coin||Math.max(50,Math.round(it.price*100/50)*50));it.price=it.coin/100}}
@@ -3567,11 +3569,86 @@ function pxDefault(){return new Array(PXW*PXH).fill('#c7ccd3')}
 let pxData=(()=>{const v=store.get('dm-pixel',null);return Array.isArray(v)&&v.length===PXW*PXH&&v.every(c=>/^#[0-9a-f]{6}$/i.test(c))?v:pxDefault()})();
 function pxCanvas(data,w=512,h=256){return canvasTex(w,h,(g)=>{const cw=w/PXW,ch=h/PXH;for(let y=0;y<PXH;y++)for(let x=0;x<PXW;x++){g.fillStyle=data[y*PXW+x];g.fillRect(Math.floor(x*cw),Math.floor(y*ch),Math.ceil(cw),Math.ceil(ch))}})}
 const SKEYS=['deer','snowmen','coinsFound','secrets','ice','gifts','launches','km','top','ghosts','boxes','canes','boosts','dbl','allcoins','giftsRun','dodge'];
-function progress(e){if(e.type==='owned')return owned.length;if(SKEYS.includes(e.type))return Math.floor(stats[e.type]||0);return e.type==='sfin'?((stats.sfin||{})[e.s]||0):e.type==='streak'?Math.max(stats.bestStreak||0,streakNow().n):e.type==='fin'?stats.fin:e.type==='days'?stats.days.length:e.type==='pbs'?stats.pbs:e.type==='air'?stats.air:e.type==='clean'?stats.clean:stats.rank}
+function progress(e){if(e.type==='wins'||e.type==='podiums'||e.type==='winrow')return ecPlace(e.type);if(e.type==='owned')return owned.length;if(SKEYS.includes(e.type))return Math.floor(stats[e.type]||0);return e.type==='sfin'?((stats.sfin||{})[e.s]||0):e.type==='streak'?Math.max(stats.bestStreak||0,streakNow().n):e.type==='fin'?stats.fin:e.type==='days'?stats.days.length:e.type==='pbs'?stats.pbs:e.type==='air'?stats.air:e.type==='clean'?stats.clean:stats.rank}
 const earned=e=>e.type==='rank'?stats.rank!=null&&stats.rank<=e.n:progress(e)>=e.n;
-function progText(e){if(e.type==='top')return'Best: '+Math.floor(stats.top||0)+' km/h';if(e.type==='km')return Math.min(Math.floor(stats.km||0),e.n)+'/'+e.n+' km';if(e.type==='ice')return Math.min(Math.floor(stats.ice||0),e.n)+'/'+e.n+' s';if(e.type==='rank')return stats.rank?'Best so far: #'+stats.rank:'Not yet';if(e.type==='air')return'Best: '+(stats.air||0).toFixed(1)+' s';return Math.min(progress(e),e.n)+'/'+e.n}
+function progText0(e){if(e.type==='top')return'Best: '+Math.floor(stats.top||0)+' km/h';if(e.type==='km')return Math.min(Math.floor(stats.km||0),e.n)+'/'+e.n+' km';if(e.type==='ice')return Math.min(Math.floor(stats.ice||0),e.n)+'/'+e.n+' s';if(e.type==='rank')return stats.rank?'Best so far: #'+stats.rank:'Not yet';if(e.type==='air')return'Best: '+(stats.air||0).toFixed(1)+' s';return Math.min(progress(e),e.n)+'/'+e.n}
 let KEPT=null;const kept=()=>{if(KEPT)return KEPT;let k=store.get('dm-kept',null);if(!Array.isArray(k)){k=[];try{for(const id in OLD_EARN)if(earned(OLD_EARN[id]))k.push(id)}catch(e){}store.set('dm-kept',k)}return KEPT=new Set(k)};
-const has=it=>!!(it.free||owned.includes(it.id)||kept().has(it.id)||it.earn&&earned(it.earn));
+const has=it=>!!(it.free||owned.includes(it.id)||kept().has(it.id)||KEPT2&&KEPT2.has(it.id)||it.earn&&earned(it.earn));
+/* ---------- economy update (approved Dec 20; behind COS): harder achievements, and 44 sold "achievements" earned again ----------
+   Ladder 2 is on only when COS is on AND the server says so: get_shop_today().ladder.v>=2, which
+   supabase/migrations-2026-12-21-economy2-switch.sql (part 2) sets right after giving every player what they had already earned under the
+   old goals. Before that (or with no server) this is today's game. Preview anywhere with ?cos=1&econ=2.
+   Difficulty (economy plan, section 6): Hard = 2-5 weeks of daily play, Very hard = 2-4 months, Legendary = 6+ months or winning.
+   Red stays the one easy starter (race on 2 different days). Nothing already unlocked is taken away: owned items, the Dec 14
+   snapshot (dm-kept) and a one-time snapshot of what this device had earned under the old goals (dm-kept2, taken the first
+   time ladder 2 is seen) all still count. For 14 days after the switch, locked cards say what changed. */
+const ecF=n=>n.toLocaleString('en-US'),ECLBL={fin:n=>'Finish '+ecF(n)+' races',days:n=>'Race on '+ecF(n)+' different days',streak:n=>'Keep a '+n+'-day streak',pbs:n=>'Beat your own best '+ecF(n)+' times',
+  clean:n=>'Finish '+n+' races without touching grass',air:n=>'Spend '+n+' seconds in the air in one race',top:n=>'Hit '+n+' km/h',km:n=>'Roll '+ecF(n)+' km in total',
+  launches:n=>'Get launched by rocks or ramps '+n+' times',coinsFound:n=>'Find '+ecF(n)+' coins on the tracks',allcoins:n=>'Find all 10 coins on '+n+' different tracks',
+  secrets:n=>'Use secret launch pads '+n+' times',ghosts:n=>'Beat a ghost you were chasing '+n+' times',boosts:n=>'Hit '+n+' boost pads',dbl:n=>'Chain '+n+' double boosts',
+  deer:n=>'Bump into '+n+' reindeer',snowmen:n=>'Bowl over '+n+' snowmen',gifts:n=>'Smash '+n+' presents',canes:n=>'Snap '+n+' candy cane posts',giftsRun:n=>'Smash '+n+' presents in one race',
+  dodge:n=>'Finish '+n+' reindeer-day races without touching a reindeer',ice:n=>'Slide '+n+' seconds on frozen lakes',boxes:n=>'Open '+n+' mystery boxes',owned:n=>'Own '+n+' marbles and contrails',
+  wins:n=>n===1?'Win a day (5+ racers that day)':'Win '+n+' days (5+ racers)',podiums:n=>'Finish top 3 on '+n+' days (5+ racers)',winrow:n=>'Win '+n+' days in a row',
+  'sfin.xmas':n=>'Finish '+n+' races during the Christmas drop','sfin.hallo':n=>'Finish '+n+' races during Halloween'};
+const ecSpec=s=>{const o={};for(const p of s.split('|')){const[id,t,n]=p.trim().split(' '),[type,se]=t.split('.');o[id]=Object.assign({type,n:+n,label:ECLBL[t](+n)},se?{s:se}:{})}return o};
+/* the 50 live achievements: new goals (economy plan 6.3) */
+const ACH2=ecSpec(`red days 2|soccer days 14|blue fin 75|basket streak 10|green fin 125|golf days 30|tennis fin 250|black fin 350|champion wins 1|ohdeer deer 75|
+  coins100 coinsFound 200|days60 days 45|plat500 fin 1000|blaze streak 21|chrome pbs 100|cleanline clean 40|skyline air 6.5|laurel podiums 5|purse coinsFound 500|titan fin 500|
+  pearl days 75|tmap allcoins 3|midas allcoins 15|turbo boosts 250|dbl dbl 25|goblin giftsRun 8|matador dodge 12|gifts20 gifts 100|canes15 canes 80|deer100 deer 250|
+  launch100 launches 250|top140 top 150|secret10 secrets 20|ghost25 ghosts 50|streak60 streak 60|t-jet fin 100|t-spark streak 14|t-sunset days 21|t-winner wins 3|t-100 clean 100|
+  t-deer50 deer 150|t-wildfire streak 30|t-clean clean 75|t-300 podiums 15|t-top top 140|t-mist secrets 5|t-nitro boosts 100|t-treasure allcoins 7|t-wrap giftsRun 6|t-cape dodge 5`);
+/* the 44 sold since Dec 14 that are earned again (the other 13 stay in the shop) */
+const ACHR=ecSpec(`podium podiums 3|runnerup podiums 10|bronze75 fin 150|silver150 fin 400|gold300 fin 750|veteran fin 300|days100 days 120|marathon days 60|t-days30 days 30|
+  pb25 pbs 50|t-pb25 pbs 50|pb50 pbs 250|t-clean25 clean 30|t-50 clean 50|pristine clean 75|clean50 clean 250|air4 air 5|t-air4 air 5|air6 air 7|streak14 streak 14|
+  t-streak14 streak 30|t-hoof deer 50|deer50 deer 100|plow snowmen 60|snow50 snowmen 150|t-gifts gifts 60|t-canes canes 40|t-coins coinsFound 150|t-coins100 coinsFound 300|
+  coins250 coinsFound 1000|rune secrets 10|skate ice 60|ice60 ice 180|t-launch launches 150|t-km km 250|km250 km 1000|t-ghosts ghosts 25|boxes10 boxes 10|t-boxes boxes 25|
+  owned40 owned 100|t-snowfall sfin.xmas 15|snowball sfin.xmas 25|reindeer sfin.xmas 50|pumpkinp sfin.hallo 25`);
+/* what changed, for the cards: "Goal raised to 75 (was 10)", or the old goal when the kind of goal changed */
+for(const id in ACH2){const a=ACH2[id],o=ACH[id],u=a.type==='air'?' s':a.type==='top'?' km/h':'';if(!o||(o.type===a.type&&o.n===a.n))continue;
+  a.note=o.type===a.type?`Goal raised to ${a.n.toLocaleString('en-US')}${u} (was ${o.n.toLocaleString('en-US')}${u})`:`New goal (was: ${o.label.charAt(0).toLowerCase()+o.label.slice(1)})`}
+for(const id in ACHR){const it=ITEMS.find(i=>i.id===id);if(it&&it.coin)ACHR[id].note=`Now earned, not sold (was ${it.coin} coins)`}
+for(const it of ITEMS){it.e1=it.earn;it.c1=it.coin;it.p1=it.price}
+const EC={v:1,since:null,packs:null,first:null,box:null,asked:0};
+let KEPT2=(()=>{const k=store.get('dm-kept2',null);return Array.isArray(k)?new Set(k):null})();
+function ecApply(v){v=COS&&v>=2?2:1;if(v===EC.v)return false;
+  if(v===2&&!KEPT2){/* once per device: everything this device had earned under the old goals stays */const k=[];for(const id in ACH){try{if(earned(ACH[id]))k.push(id)}catch(e){}}store.set('dm-kept2',k);KEPT2=new Set(k)}
+  EC.v=v;for(const it of ITEMS){const n=v===2&&(ACH2[it.id]||ACHR[it.id]);
+    if(n){it.earn=n;if(ACHR[it.id]){delete it.coin;delete it.price}}else{it.earn=it.e1;if(it.c1!=null)it.coin=it.c1;if(it.p1!=null)it.price=it.p1}}
+  return true}
+const ecNoteOn=()=>EC.v===2&&!!EC.since&&Date.now()-Date.parse(EC.since+'T05:00:00Z')<14*864e5;
+/* wins and podium days count only on days with 5+ finishers, never today. The server counts every day (get_profile after the name
+   styles update); this device also remembers what it saw on the 14-day board, so it works before that too. */
+let ecMemo=null;
+function ecBoard(){const W=new Set(store.get('dm-wins',[])),P=new Set(store.get('dm-pods',[]));
+  try{if(myId&&live()&&ecMemo!==lbDocs){ecMemo=lbDocs;const me=lbDocs.get(myId),tk=todayKey();let ch=false;
+    if(me&&me.days)for(const k in me.days){if(k>=tk||k.length!==10)continue;const b=board(k);if(b.length<5)continue;const i=b.findIndex(e=>isMe(e.id)&&!e.local);if(i<0)continue;
+      if(i===0&&!W.has(k)){W.add(k);ch=true}if(i<3&&!P.has(k)){P.add(k);ch=true}}
+    if(ch){store.set('dm-wins',[...W]);store.set('dm-pods',[...P])}}}catch(e){}
+  return{w:W.size,p:P.size}}
+function ecPlace(t){if(t==='wins'){let n=0;try{if(typeof winsN==='function')n=winsN()}catch(e){}return Math.max(n,stats.wins||0,ecBoard().w)}
+  if(t==='podiums')return Math.max(stats.podiums||0,ecBoard().p);
+  let n=0;try{if(typeof winRow==='function')n=winRow()}catch(e){}return Math.max(n,stats.winrow||0)}
+/* the server's answer (get_shop_today): ladder, the coin packs it sells, and whether this player's first pack is doubled */
+function ecTake(o){if(!o||typeof o!=='object'||!o.day)return;const L=o.ladder||{};
+  if(Array.isArray(o.packs)&&o.packs.length&&o.packs.every(p=>p&&typeof p.id==='string'&&p.coins>0&&p.cents>=50))EC.packs=o.packs.map(p=>({id:p.id,n:+p.coins,usd:p.cents/100,tag:p.tag||''}));
+  EC.first=o.first_pack&&+o.first_pack.cap>0?{cap:+o.first_pack.cap}:null;EC.box=o.box&&typeof o.box==='object'?o.box:null;
+  const v=+L.v>=2?2:1;EC.since=v===2&&/^\d{4}-\d\d-\d\d$/.test(L.since||'')?L.since:null;store.set('dm-econ',{v,since:EC.since});
+  if(EC.packs)PACKS=EC.packs;EC.box5=o.box5&&+o.box5.price>0?{n:+o.box5.n||5,price:+o.box5.price}:null;
+  ecApply(v);if(!$('shop').hidden)renderShop()}
+function ecFetch(){if(!COS||!NET)return;EC.asked=Date.now();NET.call('get_shop_today').then(ecTake).catch(()=>{})}
+/* ladder 2 from the last visit applies at once; a first switch (it needs a snapshot) waits until the page has finished starting */
+if(COS){const c=store.get('dm-econ',null),pv=/[?&]econ=2/.test(location.search)||window.__DM_ECON===2;
+  if(pv)EC.since=keyOf(nyNow());else if(c&&c.v===2&&/^\d{4}-\d\d-\d\d$/.test(c.since||''))EC.since=c.since;
+  if(pv||c&&c.v===2){if(KEPT2)ecApply(2);else setTimeout(()=>{ecApply(2);if(!$('shop').hidden)renderShop()},0)}}
+/* test mode: preview the first-pack offer with ?cos=1&fpb=1 (the server decides it for real) */
+if(COS&&!window.DM_SUPABASE&&(window.__DM_FPB===1||/[?&]fpb=1/.test(location.search))&&!store.get('dm-fpb-used',false))EC.first={cap:1200};
+/* locked cards: the progress line also says what changed, for 14 days after the switch */
+function progText(e){const t=progText0(e);return e&&e.note&&ecNoteOn()?t+' \u00b7 '+e.note:t}
+/* finishes per season go to the server as flat numbers (sfin_xmas), which it keeps; they come back the same way */
+function ecStats(st){const o=Object.assign({},st);if(st&&st.sfin&&typeof st.sfin==='object')for(const k in st.sfin)if(/^[a-z]{1,12}$/.test(k)&&typeof st.sfin[k]==='number')o['sfin_'+k]=st.sfin[k];return o}
+function ecProfile(p){const st=p&&p.stats;if(st&&typeof st==='object')for(const k in st){const m=/^sfin_([a-z]{1,12})$/.exec(k);if(m&&typeof st[k]==='number'){stats.sfin=stats.sfin||{};stats.sfin[m[1]]=Math.max(stats.sfin[m[1]]||0,st[k])}}
+  for(const k of ['wins','podiums','winrow'])if(typeof p[k]==='number')stats[k]=Math.max(stats[k]||0,p[k]);
+  if(COS&&NET&&Date.now()-EC.asked>5000)ecFetch()}
 let skinId=store.get('dm-skin','silver');if(skinId==='steel')skinId='silver';if(!byId(skinId)||!has(byId(skinId)))skinId='silver';
 let trailId=store.get('dm-trail','t-none');if(!byId(trailId)||!has(byId(trailId)))trailId='t-none';
 const shade=(hex,k)=>'#'+new THREE.Color(hex).multiplyScalar(k).getHexString();
@@ -4097,13 +4174,14 @@ async function supaBackend(){
   NET={sb,call,uid,
     profile:()=>call('get_profile'),
     buy:(id)=>call('buy_item',{p_item:id}),
-    openBox:(kind)=>call('open_box',{p_kind:kind}),
+    openBox:(kind)=>call('open_box',{p_kind:kind}).then(r=>{ecSince(kind,r);return r}),
+    openBox5:(kind)=>call('open_box5',{p_kind:kind}).then(r=>{ecSince(kind,r);return r}),
     coin:(day,idx)=>call('collect_coin',{p_day:day,p_idx:idx}),
     pixels:(n,data)=>call('save_pixels',{p_changed:n,p_pixels:data.join('')}),
-    stats:(st)=>call('sync_stats',{p_stats:st}),
-    checkout:async(pack)=>{const{data,error}=await sb.functions.invoke('checkout',{body:{pack}});if(error){let m='';try{const b=await error.context.json();m=b&&b.error}catch(e){}throw new Error(m||('Checkout error: '+(error.message||'unknown')))}return data}};
+    stats:(st)=>call('sync_stats',{p_stats:ecStats(st)}),
+    checkout:async(pack)=>{const{data,error}=await sb.functions.invoke('checkout',{body:EC.packs&&PACKS===EC.packs?{pack,v:2}:{pack}});if(error){let m='';try{const b=await error.context.json();m=b&&b.error}catch(e){}throw new Error(m||('Checkout error: '+(error.message||'unknown')))}return data}};
   NET.profile().then(applyProfile).catch(()=>{});
-  netExtras();
+  netExtras();ecFetch();
   /* back from Stripe: the coins can land a few seconds after the page loads, so check again */
   if(location.search.includes('paid=1'))[3000,7000,15000].forEach(ms=>setTimeout(()=>NET.profile().then(applyProfile).catch(()=>{}),ms));
   /* embedded: checkout ran in another tab, so look for the coins when the player comes back to this one */
@@ -4112,6 +4190,7 @@ async function supaBackend(){
 let profSeen=false;
 function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(window.DM_SUPABASE&&window.DM_SUPABASE.email);const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned);{const sk=byId(store.get('dm-skin','silver')),tr=byId(store.get('dm-trail','t-none'));if(sk&&has(sk)&&sk.id!==skinId){skinId=sk.id;applySkin()}if(tr&&has(tr)&&tr.id!==trailId){trailId=tr.id;applySkin()}}}
   if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if((k==='frozen'||k==='played')&&Array.isArray(v)){stats[k]=[...new Set([...(stats[k]||[]),...v.filter(x=>typeof x==='string')])];continue}if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
+  try{ecProfile(p)}catch(e){}
   if(typeof p.pixels==='string'&&p.pixels.length===PXW*PXH*7)pxData=p.pixels.match(/.{7}/g);
   profSeen=true;try{applyFreezes()}catch(e){}
   renderCoins();if(!$('shop').hidden)renderShop();
@@ -4594,7 +4673,11 @@ function renderPast(){const el=$('pastList');el.textContent='';
 let coins=store.get('dm-coins',0);
 const coinCost=s=>s.coin||Math.max(50,Math.round(s.price*100/50)*50);
 const BOXCOST=250,DAILY_COINS=10;
-const PACKS=[{id:'pack-1',n:100,usd:.99},{id:'pack-2',n:550,usd:4.99,tag:'+10% bonus'},{id:'pack-3',n:1200,usd:9.99,tag:'+20% bonus'},{id:'pack-4',n:2600,usd:19.99,tag:'Best value'}];
+let PACKS=[{id:'pack-1',n:100,usd:.99},{id:'pack-2',n:550,usd:4.99,tag:'+10% bonus'},{id:'pack-3',n:1200,usd:9.99,tag:'+20% bonus'},{id:'pack-4',n:2600,usd:19.99,tag:'Best value'}];
+/* COS: the Dec 21 list ($1.99 for 200 instead of $0.99 for 100). With a server, PACKS becomes exactly the server's list (get_shop_today().packs), so the
+   game always shows what checkout will charge; test mode shows this. */
+const PACKS2=[{id:'pack-1',n:200,usd:1.99},{id:'pack-2',n:550,usd:4.99,tag:'+10% bonus'},{id:'pack-3',n:1200,usd:9.99,tag:'+20% bonus'},{id:'pack-4',n:2600,usd:19.99,tag:'Best value'}];
+if(COS&&!window.DM_SUPABASE)PACKS=PACKS2;
 const coinTag=n=>`<i class="cn"></i>${n}`;
 let coinsShown=null;function renderCoins(){if(coinsShown!=null&&coins>coinsShown){pulse($('pCoins'));pulse(document.querySelector('.hcoin'))}coinsShown=coins;for(const id of ['coinN','hCoins'])$(id).textContent=coins;const w=$('shopBody').querySelector('.wallet b');if(w)w.innerHTML=coinTag(coins)}
 function addCoins(n){coins=Math.max(0,coins+n);store.set('dm-coins',coins);renderCoins()}
@@ -4607,14 +4690,14 @@ function cardFor(s){
   let tag,act='equip';
   if(mine)tag=`<small>${on?'Equipped':'Tap to use'}</small>`;
   else if(s.price){tag=`<span class="price co">${coinTag(coinCost(s))}</span>`;act='pv'}
-  else if(s.earn){tag=`<small>${s.earn.label}<br>${progText(s.earn)}</small>`;act='pv'}
+  else if(s.earn){const nt=COS&&s.earn.note&&ecNoteOn();tag=`<small>${s.earn.label}<br>${nt?progText0(s.earn):progText(s.earn)}</small>${nt?`<em class="ecn">${s.earn.note}</em>`:''}`;act='pv'}
   else{tag=`<span class="rar r-${s.myst}">${s.myst}</span>`;act='pv'}
   return`<button class="skin${on?' on':''}${s.id===pvId?' pv':''}${mine?'':' locked'}${!mine&&s.earn?' earn':''}" data-act="${act}" data-id="${s.id}">${pic(s)}<b>${s.name}</b>${tag}</button>`}
 function section(title,list){return list.length?`<h3>${title}</h3><div class="skins">${list.map(cardFor).join('')}</div>`:''}
 const CHAL=['days','pbs','clean','air'];
 function boxHtml(kind){
   const pool=ITEMS.filter(s=>s.myst&&s.k===kind),found=pool.filter(s=>owned.includes(s.id)).length,title=kind==='m'?'Mystery Marble':'Mystery Contrail';
-  let h=`<div class="mys"><div class="qball${kind==='t'?' qt':''}">?</div><div><b>${title}</b><p>${found} of ${pool.length} found · only from this box · every open is a fresh random roll, so duplicates can happen</p><button class="btn sm go" data-act="buy" data-id="box-${kind}">Open for ${coinTag(BOXCOST)}</button></div></div>`;
+  let h=ecOwn()?ecBoxHtml(kind,pool,found,title):`<div class="mys"><div class="qball${kind==='t'?' qt':''}">?</div><div><b>${title}</b><p>${found} of ${pool.length} found · only from this box · every open is a fresh random roll, so duplicates can happen</p><button class="btn sm go" data-act="buy" data-id="box-${kind}">Open for ${coinTag(BOXCOST)}</button></div></div>`;
   for(const tier of TIERS)h+=section(`<span class="rar r-${tier}">${tier}</span> ${Math.round(ODDS[tier]*100)}% chance`,pool.filter(s=>s.myst===tier));
   return h}
 function renderShop(){
@@ -4625,7 +4708,7 @@ function renderShop(){
   h+=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['m','Marbles'],['t','Trails'],['x','Mystery'],['c','Coins']].map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-act="tab" data-id="${k}" role="tab" aria-selected="${tab===k}">${n}</button>`).join('')}</div>`;
   if(!NET)h+=`<p class="test">Test mode: payments aren't connected yet. Coin packs are free and everything stays on this device.</p>`;
   if(sheet)h+=sheetHtml();
-  if(tab==='c'){h+=`<h3>Coin packs</h3><div class="packs">${PACKS.map(p=>`<button class="pack" data-act="buy" data-id="${p.id}"><span class="stack3"><i class="cn"></i></span><b>${p.n}</b>${p.tag?`<small>${p.tag}</small>`:'<small>&nbsp;</small>'}<span class="price">${money(p.usd)}</span></button>`).join('')}</div><p class="note">Free coins: finish the day\u2019s race for 10 (once a day), and every track has 10 more to collect: 5 on the road and 5 hidden off it. Explore to find them; each can be picked up once.</p>`}
+  if(tab==='c'){const fp=ecOwn()&&EC.first;h+=`<h3>Coin packs</h3>${fp?ecFirstBanner(fp):''}<div class="packs">${PACKS.map(p=>`<button class="pack${fp?' fp':''}" data-act="buy" data-id="${p.id}"><span class="stack3"><i class="cn"></i></span><b>${p.n.toLocaleString('en-US')}</b>${fp?`<small class="fpx">+${ecBonus(p,fp).toLocaleString('en-US')} first-pack bonus</small>`:p.tag?`<small>${p.tag}</small>`:'<small>&nbsp;</small>'}<span class="price">${money(p.usd)}</span></button>`).join('')}</div><p class="note">Free coins: finish the day\u2019s race for 10 (once a day), and every track has 10 more to collect: 5 on the road and 5 hidden off it. Explore to find them; each can be picked up once.</p>`}
   else if(tab==='x'){
     h+=`<div class="tabs two">${[['m','Marble box'],['t','Contrail box']].map(([k,n])=>`<button class="tab${box===k?' on':''}" data-act="box" data-id="${k}">${n}</button>`).join('')}</div>`;
     h+=boxHtml(box)}
@@ -4647,12 +4730,12 @@ function renderShop(){
       for(const k in SEASONS)if(inSeason(k))h+=section(`${SEASONS[k][0]} challenges <span class="lim">Leaves ${seasonEnd(k)}</span>`,earn.filter(i=>i.season===k));
       h+=section('Racing milestones',earn.filter(i=>!i.season&&['fin','days'].includes(i.earn.type)));
       h+=section('Skill challenges',earn.filter(i=>!i.season&&['pbs','clean','air','ghosts'].includes(i.earn.type)));
-      h+=section('Speed and air',earn.filter(i=>!i.season&&['launches','km','top'].includes(i.earn.type)));
-      h+=section('Explorer',earn.filter(i=>!i.season&&['coinsFound','secrets','ice'].includes(i.earn.type)));
-      h+=section('Winter achievements',earn.filter(i=>!i.season&&['deer','snowmen','gifts','canes'].includes(i.earn.type)));
+      h+=section('Speed and air',earn.filter(i=>!i.season&&['launches','km','top',...(COS?['boosts','dbl']:[])].includes(i.earn.type)));
+      h+=section('Explorer',earn.filter(i=>!i.season&&['coinsFound','secrets','ice',...(COS?['allcoins']:[])].includes(i.earn.type)));
+      h+=section('Winter achievements',earn.filter(i=>!i.season&&['deer','snowmen','gifts','canes',...(COS?['giftsRun','dodge']:[])].includes(i.earn.type)));
       h+=section('Collector',earn.filter(i=>!i.season&&['boxes','owned'].includes(i.earn.type)));
       h+=section('Streak rewards',earn.filter(i=>!i.season&&i.earn.type==='streak'));
-      h+=section('Daily placement',earn.filter(i=>!i.season&&i.earn.type==='rank'))}}
+      h+=section('Daily placement',earn.filter(i=>!i.season&&['rank','wins','podiums','winrow'].includes(i.earn.type)))}}
   if(sh)h+=pvBar(sh);
   $('shopBody').innerHTML=h;pvAttach($('shopBody').querySelector('.pvc'));if(shopPulse){shopPulse=false;pulse($('shopNow'),true)}
   {const sh=$('shopBody').querySelector('.sheet');if(sh){const r=sh.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)sh.scrollIntoView({block:'center',behavior:'smooth'})}}
@@ -4678,6 +4761,7 @@ function pvTick(dt){if(!PV||!PV.cv||!PV.cv.isConnected||PV.bad>2)return;PV.ms.ro
     const bx=PV.cv.parentNode;if(bx&&!bx.classList.contains('live'))bx.classList.add('live')}catch(e){PV.bad++}}
 function sheetHtml(){
   if(sheet.wait)return`<div class="sheet"><p><b>One moment...</b></p></div>`;
+  if(ecOwn()&&sheet.many)return ecManyHtml();if(ecOwn()&&sheet.id&&/^(pack-|box5-)/.test(sheet.id))return ecSheetHtml();
   if(sheet.info){const s=byId(sheet.info);let how;
     if(s.earn)how=s.earn.label+'. '+progText(s.earn)+'.'+(s.earn.type==='rank'?' A day counts once it is over, using the final leaderboard.':'');
     else how=`Only from the ${s.k==='t'?'Mystery Contrail':'Mystery Marble'} box (${s.myst}).`;
@@ -4691,10 +4775,68 @@ function sheetHtml(){
   if(coins<cost)return`<div class="sheet"><p><b>${s.name} costs ${coinTag(cost)}</b><br><span class="note">You have ${coins}. You need ${cost-coins} more coins. Find them hidden on today's map, or grab a pack.</span></p><div class="row"><button class="btn sm go" data-act="tab" data-id="c">Get coins</button><button class="btn sm" data-act="close">Cancel</button></div></div>`;
   return`<div class="sheet"><p><b>${isBox?'Open':'Buy'} ${s.name} for ${coinTag(cost)}?</b><br><span class="note">You have ${coins} coins.</span></p><div class="row"><button class="btn sm go" data-act="confirm">${isBox?'Open':'Buy'}</button><button class="btn sm" data-act="close">Cancel</button></div></div>`}
 function toastShop(t){const n=document.createElement('p');n.className='unl';n.textContent=t;$('shopBody').prepend(n);setTimeout(()=>n.remove(),1800)}
-function rollMystery(kind){
+function rollMystery(kind){if(COS)return ecRoll(kind);
   const x=Math.random();let acc=0,tier='Common';for(const t of [...TIERS].reverse()){acc+=ODDS[t];if(x<acc){tier=t;break}}
   const l=ITEMS.filter(s=>s.myst===tier&&s.k===kind);return l[Math.floor(Math.random()*l.length)]}
 function equip(id){const s=byId(id);if(s.k==='t'){trailId=id;store.set('dm-trail',id)}else{skinId=id;store.set('dm-skin',id)}applySkin()}
+/* ---------- economy update, shop side (COS): first-pack bonus, fair mystery boxes, 5 boxes for 1,000 ----------
+   The server decides every price and payout (supabase/migrations-2026-12-21-economy.sql); this only shows what it said.
+   The new storefront (renderShopCos), when merged in, draws its own versions of these from the same get_shop_today() answer, so
+   everything here checks ecOwn() first. PACKS, NET.checkout, NET.openBox5 and the ladder are shared by both. */
+const BOX5L={n:5,price:1000};
+const ecOwn=()=>COS&&typeof renderShopCos!=='function';   /* this shop's versions; with the new storefront merged in, it draws its own */
+const ecBonus=(p,fp)=>Math.min(p.n,fp.cap);
+function ecFirstBanner(fp){return`<div class="ecfp"><span class="x2" aria-hidden="true">\u00d72</span><div><b>First pack: double coins</b><small>Your first coin pack, any size, comes with the same again as a bonus (up to +${fp.cap.toLocaleString('en-US')}). One per player and card.</small></div></div>`}
+const ecBox5=()=>COS?(NET?EC.box5:BOX5L):null;
+const ecFair=()=>COS&&(NET?!!(EC.box&&EC.box.nodup):true);
+function ecLeft(kind){const pity=NET?+(EC.box&&EC.box.pity)||0:40,since=NET?EC.box&&EC.box.since&&EC.box.since[kind]:(stats.lsince||{})[kind]||0;return pity>0&&typeof since==='number'?Math.max(1,pity-since):null}
+function ecSince(kind,r){if(r&&typeof r.since==='number'&&EC.box){EC.box.since=Object.assign({},EC.box.since,{[kind]:r.since})}}
+function ecBoxHtml(kind,pool,found,title){const b5=ecBox5(),fair=ecFair(),left=fair?ecLeft(kind):null,tier=kind==='m'?'marble':'contrail';
+  if(NET&&Date.now()-EC.asked>60000)ecFetch();
+  return`<div class="mys"><div class="qball${kind==='t'?' qt':''}">?</div><div><b>${title}</b><p>${found} of ${pool.length} found \u00b7 only from this box \u00b7 ${fair?`no duplicates until you own every ${tier} of that rarity`:'every open is a fresh random roll, so duplicates can happen'}</p>`+
+    `<div class="ecbx"><button class="btn sm go" data-act="buy" data-id="box-${kind}">Open for ${coinTag(BOXCOST)}</button>${b5?`<button class="btn sm ec5" data-act="buy" data-id="box5-${kind}">${b5.n} for ${coinTag(b5.price.toLocaleString('en-US'))}</button>`:''}</div>`+
+    `${left!=null?`<small class="ecpity">${left===1?'Your next open is a guaranteed Legendary':`A Legendary within your next ${left} opens, guaranteed`}</small>`:''}</div></div>`}
+function ecSheetHtml(){const id=sheet.id;
+  if(id.startsWith('pack-')){const p=PACKS.find(q=>q.id===id),fp=EC.first,bo=fp?ecBonus(p,fp):0;
+    return`<div class="sheet"><p><b>Buy ${p.n.toLocaleString('en-US')} coins for ${money(p.usd)}?</b><br>${bo?`<span class="ecfpo">First pack: you get ${(p.n+bo).toLocaleString('en-US')} coins (${p.n.toLocaleString('en-US')} + ${bo.toLocaleString('en-US')} bonus)</span><br>`:''}<span class="note">${NET?'You\u2019ll pay securely with Stripe, then come straight back here.':'Checkout isn\u2019t connected yet. This test purchase is free and only adds coins on this device.'}</span></p><div class="row"><button class="btn sm go" data-act="confirm">${NET?'Checkout':'Test purchase'}</button><button class="btn sm" data-act="close">Cancel</button></div></div>`}
+  const kind=id.slice(5),b5=ecBox5()||BOX5L,nm=kind==='m'?'Mystery Marbles':'Mystery Contrails';
+  if(coins<b5.price)return`<div class="sheet"><p><b>${b5.n} ${nm} cost ${coinTag(b5.price.toLocaleString('en-US'))}</b><br><span class="note">You have ${coins}. You need ${b5.price-coins} more coins. Find them on today's map, or grab a pack.</span></p><div class="row"><button class="btn sm go" data-act="tab" data-id="c">Get coins</button><button class="btn sm" data-act="close">Cancel</button></div></div>`;
+  return`<div class="sheet"><p><b>Open ${b5.n} ${nm} for ${coinTag(b5.price.toLocaleString('en-US'))}?</b><br><span class="note">One at a time they\u2019d cost ${(b5.n*BOXCOST).toLocaleString('en-US')}. You have ${coins.toLocaleString('en-US')} coins.</span></p><div class="row"><button class="btn sm go" data-act="confirm">Open ${b5.n}</button><button class="btn sm" data-act="close">Cancel</button></div></div>`}
+function ecManyHtml(){const l=sheet.many;
+  if(sheet.spinning)return`<div class="sheet reveal"><div class="ecmany">${l.map(()=>`<span class="qball spin sm">?</span>`).join('')}</div><b>Opening ${l.length}...</b></div>`;
+  return`<div class="sheet reveal"><b class="disp" style="font-size:22px">${l.filter(x=>!x.dup).length} new</b><div class="ecmany">${l.map(x=>{const s=byId(x.id);return`<button data-act="equipNew" data-id="${s.id}" aria-label="Use ${s.name}">${pic(s)}<span class="rar r-${s.myst}">${s.myst}</span><span class="nm">${s.name}</span>${x.dup?'<small>Duplicate</small>':''}</button>`}).join('')}</div><span class="note">Tap one to use it.</span><div class="row" style="width:100%;margin-top:4px"><button class="btn" data-act="close">Close</button></div></div>`}
+function ecReveal(l){const best=[...TIERS].reverse().find(t=>l.some(x=>byId(x.id).myst===t))||'Common';sheet={many:l,spinning:true};SFX.spin(1.3);renderShop();
+  setTimeout(()=>{if(sheet&&sheet.many===l){sheet.spinning=false;SFX.reveal(best);if(l.every(x=>x.dup))setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}
+function ecConfirm(id){
+  if(id.startsWith('pack-')){/* test mode only: the free test pack, doubled once if the first-pack offer is on */const p=PACKS.find(q=>q.id===id),bo=EC.first?ecBonus(p,EC.first):0;
+    addCoins(p.n+bo);if(bo){EC.first=null;store.set('dm-fpb-used',true)}sheet=null;SFX.buy();renderShop();toastShop('+'+(p.n+bo).toLocaleString('en-US')+' coins'+(bo?' (first-pack bonus)':''));return}
+  const kind=id.slice(5),b5=ecBox5()||BOX5L;
+  if(NET){sheet={wait:1};renderShop();
+    NET.openBox5(kind).then(r=>{if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins();
+      const l=(r&&Array.isArray(r.items)?r.items:[]).filter(x=>byId(x)).map((x,i)=>({id:x,dup:!!(r.dups||[])[i]}));track('box_open5');stats.boxes=(stats.boxes||0)+l.length;store.set('dm-stats',stats);
+      if(l.length)ecReveal(l);else{sheet=null;renderShop()}})
+    .catch(e=>{sheet=null;renderShop();toastShop((e&&e.message)||'That didn\u2019t go through. Try again.')});return}
+  if(coins<b5.price){renderShop();return}
+  addCoins(-b5.price);const l=[];for(let i=0;i<b5.n;i++){const s=ecRoll(kind),dup=owned.includes(s.id);if(!dup)owned.push(s.id);l.push({id:s.id,dup})}
+  store.set('dm-owned',owned);stats.boxes=(stats.boxes||0)+b5.n;store.set('dm-stats',stats);ecReveal(l)}
+/* test mode (no server): the same rules as the server's open_box. A Legendary by the 40th open since the last one; inside the
+   rolled rarity, things you don't own yet first */
+function ecRoll(kind){const x=Math.random();let acc=0,tier='Common';for(const t of [...TIERS].reverse()){acc+=ODDS[t];if(x<acc){tier=t;break}}
+  const ls=stats.lsince=stats.lsince&&typeof stats.lsince==='object'?stats.lsince:{};if(tier!=='Legendary'&&(ls[kind]||0)>=39)tier='Legendary';ls[kind]=tier==='Legendary'?0:(ls[kind]||0)+1;store.set('dm-stats',stats);
+  const l=ITEMS.filter(s=>s.myst===tier&&s.k===kind),nw=l.filter(s=>!owned.includes(s.id)),pool=nw.length?nw:l;return pool[Math.floor(Math.random()*pool.length)]}
+if(COS){const st=document.createElement('style');st.textContent=`
+.ecfp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#ff5a36,#ff8f3d);color:#fff;box-shadow:0 3px 0 var(--orangeD)}
+.ecfp .x2{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#fff;color:var(--orangeD);font:900 19px/1 Archivo,system-ui,sans-serif;box-shadow:inset 0 -3px 0 rgba(216,67,31,.18)}
+.ecfp b{display:block;font-size:16px;font-weight:900;letter-spacing:.01em}.ecfp small{display:block;margin-top:3px;font-size:12px;font-weight:700;line-height:1.35;color:#fff3ea}
+.pack.fp{border-color:#ff9b5c;background:linear-gradient(180deg,#fff3e6,#ffdcbf)}.pack .fpx{font-size:11px;font-weight:900;color:#fff;background:var(--orange);border-radius:99px;padding:2px 8px}
+.ecfpo{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:#fff1e8;color:var(--orangeD);font-size:13px;font-weight:900}
+.ecbx{display:flex;flex-wrap:wrap;gap:8px}.ecbx .btn{width:auto;flex:1 1 auto}.ecbx .ec5{background:#fff;border-color:#c9b6ff;color:#4c1d95}
+.ecpity{display:block;margin-top:8px;font-size:12px;font-weight:800;color:#5b21b6;line-height:1.3}
+.ecmany{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;margin:6px 0 2px}
+.ecmany button{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:8px 2px;border-radius:8px;background:var(--paper2);font-size:11px;font-weight:800}
+.ecmany .ball{width:44px;height:44px}.ecmany .tr{width:100%;max-width:60px}.ecmany .rar{font-size:9px;padding:1px 5px}.ecmany .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ecmany small{font-size:10px;color:var(--soft)}
+.qball.sm{width:44px;height:44px;font-size:22px;justify-self:center}
+.skin .ecn{display:block;max-width:100%;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.25;color:var(--orangeD)}`;document.head.append(st)}
 $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;let act=b.dataset.act;const id=b.dataset.id;
   if(act==='pv'){pvId=pvId===id?null:id;pvArm=null;sheet=null;applySkin(pvId);renderShop();return}
   if(act==='pvx'){pvId=null;pvArm=null;applySkin();renderShop();return}
@@ -4711,10 +4853,11 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
   else if(act==='info')sheet={info:id};
   else if(act==='close')sheet=null;
   else if(act==='studio'){openStudio();return}
+  else if(act==='confirm'&&ecOwn()&&sheet&&sheet.id&&(sheet.id.startsWith('box5-')||!NET&&sheet.id.startsWith('pack-'))){ecConfirm(sheet.id);return}
   else if(act==='confirm'){
     if(NET){const id=sheet.id;sheet={wait:1};renderShop();
       const done=r=>{if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
-      const fail=e=>{sheet=null;renderShop();toastShop((e&&e.message)||'That didn’t go through. Try again.')};
+      const fail=e=>{sheet=null;renderShop();toastShop((e&&e.message)||'That didn’t go through. Try again.');if(/can.t be bought|deal has ended|spotlight has moved/i.test((e&&e.message)||''))ecFetch()};
       if(id.startsWith('pack-')){track('pack_click');store.set('dm-paybase',coins);const tab=EMBED?window.open('','_blank'):null;NET.checkout(id).then(r=>{if(r&&r.url){if(tab){tab.location.href=r.url;sheet=null;renderShop();toastShop('Checkout opened in a new tab. Your coins arrive when you come back.')}else location.href=r.url}else{if(tab)tab.close();fail()}}).catch(e=>{if(tab)tab.close();fail(e)})}
       else if(id.startsWith('box-'))NET.openBox(id.slice(4)).then(r=>{done(r);track('box_open');stats.boxes=(stats.boxes||0)+1;sheet={reveal:r.item,spinning:true,dup:r.dup};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.reveal===r.item){sheet.spinning=false;SFX.reveal(byId(r.item).myst);if(r.dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}).catch(fail);
       else NET.buy(id).then(r=>{done(r);track('buy_item');equip(id);sheet=null;SFX.buy();renderShop()}).catch(fail);
