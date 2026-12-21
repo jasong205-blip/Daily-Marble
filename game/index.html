@@ -3278,6 +3278,8 @@ const TP2={
   sparkA:(g,w,h)=>{const r=rng(308),bd=g.createLinearGradient(0,0,0,h);bd.addColorStop(0,'rgba(255,190,80,0)');bd.addColorStop(.5,'rgba(255,200,90,.3)');bd.addColorStop(1,'rgba(255,190,80,0)');g.fillStyle=bd;g.fillRect(0,0,w,h);for(let i=0;i<22;i++){const x=i*(w/22)+r()*14,y=38+r()*52;wrapX(x,40,xx=>spark(g,xx,y,rng(i*17+3)))}},
   sparkB:(g,w,h)=>{const r=rng(309),c=['#fff3b0','#ffd23f','#ff9a2a','#ffffff'];for(let i=0;i<150;i++){const x=r()*w,y=26+r()*76,s=1.2+r()*2.2;g.fillStyle=c[i%4];g.globalAlpha=.55+r()*.45;g.beginPath();g.arc(x,y,s,0,7);g.fill()}g.globalAlpha=1},
   inkA:(g,w,h)=>{const r=rng(310),top=x=>36+6*Math.sin(x/w*6.283*3+1)+3*Math.sin(x/w*6.283*7+2),bot=x=>92+5*Math.sin(x/w*6.283*2+4)+3.5*Math.sin(x/w*6.283*9+.5);
+    for(const[d,a]of[[9,.22],[5,.38],[2.5,.55]]){g.fillStyle=`rgba(246,238,218,${a})`;g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,top(x)-d);for(let x=w;x>=0;x-=4)g.lineTo(x,bot(x)+d);g.fill()}
+    g.save();g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,top(x));for(let x=w;x>=0;x-=4)g.lineTo(x,bot(x));g.clip();g.clearRect(0,0,w,h);g.restore();
     g.fillStyle='rgba(18,18,24,.93)';g.beginPath();for(let x=0;x<=w;x+=4)g.lineTo(x,top(x));for(let x=w;x>=0;x-=4)g.lineTo(x,bot(x));g.fill();
     g.globalCompositeOperation='destination-out';for(let y=30;y<100;y+=1.6){const e=Math.min(Math.abs(y-top(0)),Math.abs(bot(0)-y)),n=Math.floor(2+r()*4+(e<12?6:0));for(let k=0;k<n;k++){const l=8+r()*60;wrapX(r()*w,l,x=>{g.strokeStyle=`rgba(0,0,0,${.4+r()*.6})`;g.lineWidth=.6+r()*1.1;g.beginPath();g.moveTo(x,y);g.lineTo(x+l,y);g.stroke()})}}
     g.globalCompositeOperation='source-over';g.strokeStyle='rgba(165,178,210,.34)';g.lineWidth=1.3;for(let k=0;k<5;k++){const y=52+k*6+r()*3;g.beginPath();for(let x=0;x<=w;x+=8)g.lineTo(x,y+Math.sin(x/w*6.283*2+k)*2);g.stroke()}
@@ -3340,31 +3342,28 @@ const TR2_MAP=`#ifdef USE_MAP
 #endif`;
 /* gem marbles: patterns here, the light in marbleFx (iri turns the colours with the viewing angle as the ball rolls, sheen is
    light that sits in the stone: + centre glow like moonstone, - rim glow like a pearl's orient) */
-const BOP=randDirs(78,91);
+const BOP=randDirs(130,91);
 /* black opal: a dark body with broad, wavy-edged patches of pure spectral colour that flash in and out (harlequin), each patch
    striated; returns [colour, glow] */
 function opalAt(x,y,z){const wx=x+.24*n3(x,y,z,2.6),wy=y+.24*n3(y,z,x,2.6),wz=z+.24*n3(z,x,y,2.6);let b1=-2,b2=-2,bi=0;
   for(let i=0;i<BOP.length;i++){const d=dot3(BOP[i],wx,wy,wz);if(d>b1){b2=b1;b1=d;bi=i}else if(d>b2)b2=d}
-  const q=BOP[bi][3],n=fb3(x,y,z,3.2),body=shd([12,15,32],.7+.5*sstep(-.5,.6,n));if(q<.1)return[body,[0,0,0]];
+  const q=BOP[bi][3],n=fb3(x,y,z,3.2),body=shd([10,13,28],.7+.5*sstep(-.5,.6,n));if(q<.26)return[body,[0,0,0]];
   const e=sstep(.003,.035,b1-b2),fl=sstep(-.3,.3,fb3(x*1.4+q*9,y*1.4,z*1.4,3.5)),st=.5+.5*Math.sin(dot3(BOP[(bi+7)%BOP.length],x,y,z)*64+n*5);
-  const hc=hsl3(frc(q*1.618+n*.3)*360,.95,.34+.22*st),k=e*fl;return[mixc(body,hc,k),shd(hsl3(frc(q*1.618+n*.3)*360,1,.5),k*(.4+.6*st))]}
+  const hc=hsl3(frc(q*1.618+n*.3)*360,.9,.26+.2*st),k=e*fl;return[mixc(body,hc,k),shd(hsl3(frc(q*1.618+n*.3)*360,1,.5),k*st*.8)]}
+/* Borealis: two aurora curtains inside glass, rays from 3D noise (so nothing converges at the poles), green at the hem to violet above */
+function auroraAt(x,y,z,b0,b1,kk){const a=Math.atan2(z,x);let c=mixc(b0,b1,sstep(-.8,.9,y+.3*fb3(x,y,z,2)));
+  for(const[y0,ph,lo,hi]of[[.22,.6,[60,255,160],[170,110,255]],[-.36,2.2,[40,230,210],[110,170,255]]]){const e=y-(y0+.2*Math.sin(a*2+ph)+.09*Math.sin(a*5+ph*2));
+    if(e>-.05&&e<.5){const ray=.5+.5*sstep(-.15,.35,n3(x*6,y*.8,z*6,3)),k=(e<0?Math.exp(-((e/.025)**2)):Math.exp(-e/.2))*ray;c=mixc(c,mixc(lo,hi,sstep(0,.3,e)),Math.min(1,k*kk))}}return c}
 const GEM={
   bopal:SPH((x,y,z)=>opalAt(x,y,z)[0]),bopalE:SPH((x,y,z)=>opalAt(x,y,z)[1]),
-  moon:SPH((x,y,z)=>{const n=fb3(x,y,z,2.1),v=fb3(x*.7+3,y*2.6,z*.7,3.4);let c=mixc([206,216,232],[244,246,251],sstep(-.35,.45,n));c=mixc(c,[176,196,228],sstep(.15,.75,v)*.55);
-    return mixc(c,[255,255,255],sstep(.5,.9,n3(x+2,y*3,z,9))*.35)}),
-  bpearl:SPH((x,y,z)=>{const n=fb3(x,y,z,1.5),k=fb3(x+5,y,z,2.3);let c=mixc([40,42,50],[70,48,78],sstep(-.45,.55,n));c=mixc(c,[38,66,60],sstep(-.1,.8,k)*.65);
+  moon:SPH((x,y,z)=>{const n=fb3(x,y,z,2.1),v=fb3(x*.7+3,y*2.6,z*.7,3.4);let c=mixc([146,156,178],[204,210,224],sstep(-.35,.45,n));c=mixc(c,[120,142,186],sstep(.15,.75,v)*.6);
+    return mixc(c,[236,240,248],sstep(.5,.9,n3(x+2,y*3,z,9))*.3)}),
+  bpearl:SPH((x,y,z)=>{const n=fb3(x,y,z,1.5),k=fb3(x+5,y,z,2.3);let c=mixc([22,24,30],[52,34,60],sstep(-.45,.55,n));c=mixc(c,[24,50,46],sstep(-.1,.8,k)*.65);
     return shd(c,.9+.06*Math.sin(y*80+n*7)+.06*n3(x,y,z,24))}),
   bpearlT:SPH((x,y,z)=>{const n=fb3(x,y,z,1.5),k=fb3(x+5,y,z,2.3);let c=mixc([30,32,42],[96,52,104],sstep(-.45,.6,n));c=mixc(c,[34,96,86],sstep(-.1,.8,k)*.7);
     return shd(c,.92+.08*Math.sin(y*80+n*7)+.06*n3(x,y,z,24))}),
-  boreal:SPH((x,y,z)=>{const a=Math.atan2(z,x);let c=[236,246,255];
-    for(const[y0,ph,lo,hi]of[[.22,.6,[60,255,160],[170,110,255]],[-.36,2.2,[40,230,210],[110,170,255]]]){const e=y-(y0+.2*Math.sin(a*2+ph)+.09*Math.sin(a*5+ph*2)),ray=.55+.45*Math.sin(a*46+fb3(x,y,z,4)*3);
-      if(e>-.05){const k=(e<0?Math.exp(-((e/.025)**2)):Math.exp(-e/.28))*ray;c=mixc(c,mixc(lo,hi,sstep(0,.32,e)),Math.min(1,k*1.15))}}return c}),
-  borealT:SPH((x,y,z)=>{const a=Math.atan2(z,x);let c=mixc([18,40,72],[40,86,120],sstep(-.8,.9,y+.3*fb3(x,y,z,2)));
-    for(const[y0,ph,lo,hi]of[[.22,.6,[60,255,160],[170,110,255]],[-.36,2.2,[40,230,210],[110,170,255]]]){const e=y-(y0+.2*Math.sin(a*2+ph)+.09*Math.sin(a*5+ph*2)),ray=.55+.45*Math.sin(a*46+fb3(x,y,z,4)*3);
-      if(e>-.05){const k=(e<0?Math.exp(-((e/.025)**2)):Math.exp(-e/.28))*ray;c=mixc(c,mixc(lo,hi,sstep(0,.32,e)),Math.min(1,k*1.2))}}return c}),
-  borealE:SPH((x,y,z)=>{const a=Math.atan2(z,x);let c=[0,0,0];
-    for(const[y0,ph,lo,hi]of[[.22,.6,[60,255,160],[170,110,255]],[-.36,2.2,[40,230,210],[110,170,255]]]){const e=y-(y0+.2*Math.sin(a*2+ph)+.09*Math.sin(a*5+ph*2)),ray=.55+.45*Math.sin(a*46+fb3(x,y,z,4)*3);
-      if(e>-.05){const k=(e<0?Math.exp(-((e/.025)**2)):Math.exp(-e/.28))*ray;c=mixc(c,mixc(lo,hi,sstep(0,.32,e)),Math.min(1,k))}}return c})
+  boreal:SPH((x,y,z)=>auroraAt(x,y,z,[40,86,122],[70,130,160],1)),borealE:SPH((x,y,z)=>auroraAt(x,y,z,[0,0,0],[0,0,0],.9)),
+  borealT:SPH((x,y,z)=>auroraAt(x,y,z,[18,40,72],[40,86,120],1.2)),
 };
 /* gem light (marbleFx, LOOK2): iri turns the colours with the viewing angle, so patches flash through the spectrum as the ball
    rolls (play of colour); sheen is light that sits in the stone (shp>0 a glow facing you, like moonstone; shp<0 a glow at the rim,
@@ -3653,12 +3652,12 @@ const ITEMS=[
  M('duck','Rubber Duck',{price:1.99,cat:'fun',p:LX.duck,fin:{rough:.3,coat:.6}}),
  M('blueprint','Blueprint',{price:1.99,cat:'fun',p:LX.blueprint,fin:{rough:.7,coat:0}}),
  M('tropic','Tropical',{price:1.99,cat:'fun',p:LX.tropic,fin:{rough:.4,coat:.4}}),
- /* gem marbles (swarm2, preview with ?cos=1): real stones and glass whose colours move with the light (GEM, gemFx). Two to buy, two to earn the hard way */
+ /* gem marbles (swarm2, preview with ?cos=1; each one a specified asset: rarity, date added, one way to get it): real stones and glass whose colours move with the light (GEM, gemFx). Two to buy, two to earn the hard way */
  ...(COS?[
- M('blackopal','Black Opal',{price:4.99,cat:'gem',p:GEM.bopal,e:GEM.bopalE,ei:.35,gfx:{iri:.55},fin:{rough:.05,coat:1,coatR:.02,env:.85}}),
- M('borealis','Borealis Glass',{price:2.99,cat:'gem',p:GEM.boreal,pt:GEM.borealT,e:GEM.borealE,ei:.45,gfx:{glass:.62,iri:.35},fin:{rough:.04,coat:1,coatR:.02,env:1}}),
- M('moonstone','Moonstone',{earn:{type:'streak',n:28,label:'Keep a 28-day streak'},p:GEM.moon,gfx:{glass:.4,sh:'#4f7fd0',shp:2.5},fin:{rough:.12,coat:1,coatR:.04,env:.75}}),
- M('blackpearl','Black Pearl',{earn:{type:'clean',n:100,label:'Finish 100 races without touching grass'},p:GEM.bpearl,pt:GEM.bpearlT,gfx:{iri:.3,sh:'#8a5cc0',shp:-2.2},fin:{rough:.26,coat:1,coatR:.07,env:1}})]:[]),
+ M('blackopal','Black Opal',{rarity:'Legendary',added:'2026-12-21',price:4.99,cat:'gem',p:GEM.bopal,e:GEM.bopalE,ei:.3,gfx:{iri:.45},fin:{rough:.05,coat:1,coatR:.02,env:.85}}),
+ M('borealis','Borealis Glass',{rarity:'Epic',added:'2026-12-21',price:2.99,cat:'gem',p:GEM.boreal,pt:GEM.borealT,e:GEM.borealE,ei:.5,gfx:{glass:.42,iri:.3},fin:{rough:.04,coat:1,coatR:.02,env:1}}),
+ M('moonstone','Moonstone',{rarity:'Epic',added:'2026-12-21',earn:{type:'streak',n:28,label:'Keep a 28-day streak'},p:GEM.moon,gfx:{glass:.3,sh:'#3f7dff',shp:3},fin:{rough:.1,coat:1,coatR:.04,env:.6}}),
+ M('blackpearl','Black Pearl',{rarity:'Epic',added:'2026-12-21',earn:{type:'clean',n:100,label:'Finish 100 races without touching grass'},p:GEM.bpearl,pt:GEM.bpearlT,gfx:{iri:.2,sh:'#4a3870',shp:-3},fin:{rough:.3,coat:.8,coatR:.1,env:.6}})]:[]),
  /* contrails: challenge ones, legendary ones that shift colour, and more to buy */
  T('t-nitro','Nitro',{earn:{type:'boosts',n:25,label:'Hit 25 boost pads'},tp:TP.fire('#ffffff','#9fe6ff','#38e1ff','#1d63ff','#0a1a4d'),add:1,w:1.3}),
  T('t-treasure','Treasure Trail',{earn:{type:'allcoins',n:3,label:'Find all 10 coins on 3 different tracks'},tp:TP.xmarks()}),
@@ -3676,20 +3675,20 @@ const ITEMS=[
  T('t-flakes','Snowflakes',{price:.99,tp:TP.flakes('#ffffff')}),
  T('t-milky','Milky Way',{price:4.99,tp:TP.sparkle('rgba(60,30,140,.55)','#ffffff',420),add:1,w:1.5,tfx:{pulse:.4}})
 ];
-/* animated contrails (swarm2, preview with ?cos=1): six to buy, six to earn the hard way. They move: see TP2 and TR2_MAP */
+/* animated contrails (swarm2, preview with ?cos=1; each one a specified asset: rarity, date added, one way to get it): six to buy, six to earn the hard way. They move: see TP2 and TR2_MAP */
 if(COS)ITEMS.push(
- T('t-rosegold','Rose Gold Ribbon',{price:4.99,cat:'fx',w:1.25,tr2:{A:TP2.roseA,tx:.7,txs:.3,txw:.7,gl:.9}}),
- T('t-holo','Holo Film',{price:2.99,cat:'fx',w:1.3,tr2:{A:TP2.holoA,B:TP2.holoB,bk:1,fb:.25,eg:.3,tB:1,tc:10,tws:1.4,hu:.35,hs:.22,gl:.55,gs:.45}}),
- T('t-koi','Koi Pond',{price:2.99,cat:'fx',w:1.35,tr2:{A:TP2.koiA,B:TP2.koiB,bk:1,fa:-.05,fb:.3,eg:.34,wa:.025,wf:1.5,ws:.5}}),
- T('t-lantern','Lantern Festival',{price:2.99,cat:'fx',w:1.35,tr2:{A:TP2.lanternA,B:TP2.lanternB,bk:1,fa:.03,fb:.12,eg:.34,wa:.035,wf:1,ws:.35,tB:.8,tc:6,tws:.5}}),
- T('t-sparkler','Sparkler',{price:1.99,cat:'fx',w:1.2,tr2:{A:TP2.sparkA,B:TP2.sparkB,bk:1,fa:.4,fb:.9,eg:.28,cr:.8,crs:16,tB:1,tc:12,tws:2.2}}),
- T('t-ink','Sumi Ink',{price:1.99,cat:'fx',w:1.25,tr2:{tbg:['#f3ead6','#d8c9a8'],A:TP2.inkA,B:TP2.inkB,bk:1,fb:.1,eg:.36,tB:.7,tc:8,tws:.8}}),
- T('t-sakura','Sakura Drift',{earn:{type:'days',n:60,label:'Race on 60 different days'},w:1.35,tr2:{A:TP2.sakuraA,B:TP2.sakuraB,bk:1,fa:.1,fb:.4,eg:.34,wa:.03,wf:2,ws:.35}}),
- T('t-hoarfrost','Hoarfrost',{earn:{type:'ghosts',n:50,label:'Beat a ghost you were chasing 50 times'},w:1.3,tr2:{A:TP2.frostA,B:TP2.frostB,bk:1,fa:.04,fb:.18,eg:.32,tA:.35,tB:.8,tc:8,tws:.9}}),
- T('t-mach','Mach Diamonds',{earn:{type:'launches',n:300,label:'Get launched 300 times'},w:1.15,tr2:{A:TP2.machA,B:TP2.machB,bk:.9,fb:1.6,eg:.26}}),
- T('t-warp','Hyperdrive',{earn:{type:'km',n:750,label:'Roll 750 km in total'},w:1.3,tr2:{A:TP2.warpA,B:TP2.warpB,bk:.8,fa:1.6,fb:2.8,eg:.3}}),
- T('t-peacock','Peacock Plume',{earn:{type:'pbs',n:150,label:'Beat your own best 150 times'},w:1.4,tr2:{A:TP2.peacockA,eg:.34,wa:.025,wf:1,ws:.3,ha:.06,hf:1.2,tA:.25,tc:6,tws:.7}}),
- T('t-fireflies','Fireflies',{earn:{type:'coinsFound',n:450,label:'Find 450 hidden coins'},w:1.35,tr2:{A:TP2.flyA,B:TP2.flyB,bk:1,fa:-.04,fb:.1,eg:.34,tA:1,tB:1,tc:10,tws:.45,wa:.02,wf:2,ws:.25}})
+ T('t-rosegold','Rose Gold Ribbon',{rarity:'Legendary',added:'2026-12-21',price:4.99,cat:'fx',w:1.25,tr2:{A:TP2.roseA,tx:.7,txs:.3,txw:.7,gl:.9}}),
+ T('t-holo','Holo Film',{rarity:'Epic',added:'2026-12-21',price:2.99,cat:'fx',w:1.3,tr2:{A:TP2.holoA,B:TP2.holoB,bk:1,fb:.25,eg:.3,tB:1,tc:10,tws:1.4,hu:.35,hs:.22,gl:.55,gs:.45}}),
+ T('t-koi','Koi Pond',{rarity:'Epic',added:'2026-12-21',price:2.99,cat:'fx',w:1.35,tr2:{A:TP2.koiA,B:TP2.koiB,bk:1,fa:-.05,fb:.3,eg:.34,wa:.025,wf:1.5,ws:.5}}),
+ T('t-lantern','Lantern Festival',{rarity:'Epic',added:'2026-12-21',price:2.99,cat:'fx',w:1.35,tr2:{A:TP2.lanternA,B:TP2.lanternB,bk:1,fa:.03,fb:.12,eg:.34,wa:.035,wf:1,ws:.35,tB:.8,tc:6,tws:.5}}),
+ T('t-sparkler','Sparkler',{rarity:'Rare',added:'2026-12-21',price:1.99,cat:'fx',w:1.2,tr2:{A:TP2.sparkA,B:TP2.sparkB,bk:1,fa:.4,fb:.9,eg:.28,cr:.8,crs:16,tB:1,tc:12,tws:2.2}}),
+ T('t-ink','Sumi Ink',{rarity:'Rare',added:'2026-12-21',price:1.99,cat:'fx',w:1.25,tr2:{tbg:['#f3ead6','#d8c9a8'],A:TP2.inkA,B:TP2.inkB,bk:1,fb:.1,eg:.36,tB:.7,tc:8,tws:.8}}),
+ T('t-sakura','Sakura Drift',{rarity:'Epic',added:'2026-12-21',earn:{type:'days',n:60,label:'Race on 60 different days'},w:1.35,tr2:{A:TP2.sakuraA,B:TP2.sakuraB,bk:1,fa:.1,fb:.4,eg:.34,wa:.03,wf:2,ws:.35}}),
+ T('t-hoarfrost','Hoarfrost',{rarity:'Epic',added:'2026-12-21',earn:{type:'ghosts',n:50,label:'Beat a ghost you were chasing 50 times'},w:1.3,tr2:{A:TP2.frostA,B:TP2.frostB,bk:1,fa:.04,fb:.18,eg:.32,tA:.35,tB:.8,tc:8,tws:.9}}),
+ T('t-mach','Mach Diamonds',{rarity:'Epic',added:'2026-12-21',earn:{type:'launches',n:300,label:'Get launched 300 times'},w:1.15,tr2:{A:TP2.machA,B:TP2.machB,bk:.9,fb:1.6,eg:.26}}),
+ T('t-warp','Hyperdrive',{rarity:'Epic',added:'2026-12-21',earn:{type:'km',n:750,label:'Roll 750 km in total'},w:1.3,tr2:{A:TP2.warpA,B:TP2.warpB,bk:.8,fa:1.6,fb:2.8,eg:.3}}),
+ T('t-peacock','Peacock Plume',{rarity:'Epic',added:'2026-12-21',earn:{type:'pbs',n:150,label:'Beat your own best 150 times'},w:1.4,tr2:{A:TP2.peacockA,eg:.34,wa:.025,wf:1,ws:.3,ha:.06,hf:1.2,tA:.25,tc:6,tws:.7}}),
+ T('t-fireflies','Fireflies',{rarity:'Epic',added:'2026-12-21',earn:{type:'coinsFound',n:450,label:'Find 450 hidden coins'},w:1.35,tr2:{A:TP2.flyA,B:TP2.flyB,bk:1,fa:-.04,fb:.1,eg:.34,tA:1,tB:1,tc:10,tws:.45,wa:.02,wf:2,ws:.25}})
 );
 /* the older legendaries and epics move too now */
 {const up={blackhole:{scroll:.04,pulse:[.8,1.5,.35],aura:'#8a5bff',auraA:.4},crown:{pulse:[.8,1.2,.5],aura:'#ffd23f',auraA:.35},voidb:{scroll:.03,pulse:[.6,1.3,.3],aura:'#5b2fd6',auraA:.45},
