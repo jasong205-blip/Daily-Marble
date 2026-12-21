@@ -1302,7 +1302,7 @@ function evPack(){const e={...runEv};let best=null;for(const h of runHits.values
   e.top=Math.round(runTop);e.air=Math.round(airT*10)/10;e.grass=Math.round(grassT*10)/10;return e}
 let awayPause=false;
 function propClock(){return state==='run'||awayPause?runT:state==='count'?0:performance.now()/1000}
-function resetProps(){if(CANES){CANES.mats.forEach(([a,b],k)=>{CANES.IP.setMatrixAt(k,a);CANES.IH.setMatrixAt(k,b)});CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;for(const L of trees.values())for(const t of L)if(t.cane!==undefined)t.broken=0}
+function resetProps(){for(const b of BRK){b.done=0;b.show()}if(CANES){CANES.mats.forEach(([a,b],k)=>{CANES.IP.setMatrixAt(k,a);CANES.IH.setMatrixAt(k,b)});CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;for(const L of trees.values())for(const t of L)if(t.cane!==undefined)t.broken=0}
   for(const p of PROPS){p.hit=0;for(const q of p.parts){q.o.position.copy(q.p);q.o.quaternion.copy(q.q);q.o.visible=true}}for(const d of DEER){d.hit=0;d.m.rotation.set(0,0,0)}if(BIGJ)BIGJ.fly=0;for(const b of BOOSTS)b.cd=0;for(const o of ROLLERS)o.cd=0}
 function hitProps(){for(const p of PROPS){if(p.hit)continue;const dx=pos.x-p.x,dz=pos.z-p.z;if(dx*dx+dz*dz>(p.r+R)**2||pos.y>p.grp.position.y+3)continue;p.hit=1;
     const sp=Math.hypot(vel.x,vel.z);for(const q of p.parts){q.v.set(vel.x*(.5+Math.random()*.6)+(Math.random()-.5)*4,4+Math.random()*6,vel.z*(.5+Math.random()*.6)+(Math.random()-.5)*4);q.w.set(Math.random()*8-4,Math.random()*8-4,Math.random()*8-4)}
@@ -1327,6 +1327,13 @@ function hitProps(){for(const p of PROPS){if(p.hit)continue;const dx=pos.x-p.x,d
     if(o.cd<=0){o.cd=.8;vel.multiplyScalar(.7);SFX.thud();evAdd('roller');burst(o.x,o.y+1,o.z,biome.winter?['#ffffff','#e8f2ff']:['#e0262f','#ffffff'],24,5);toast('Bonk!','#ffffff')}}}
 /* start lights on the LOOK2 gantry: off at rest; during the start countdown 3-2-1 they light red (two, four, then all five);
    GO turns all five green, and they stay green for the run. A resume countdown after leaving the tab doesn't touch them. */
+/* breakable roadside things (LOOK2 distance boards, banners, street lamps): hitting one knocks it down and costs some speed, but
+   never stops you dead or blocks a line. Arrow (chevron) boards stay solid. Everything is put back when a run restarts. */
+let BRK=[];const BRKZ=new THREE.Matrix4().makeScale(0,0,0);
+function brkInst(list){const saved=list.map(([im,k])=>{const m=new THREE.Matrix4();im.getMatrixAt(k,m);return m}),b={done:0,
+  hide(){for(const [im,k] of list){im.setMatrixAt(k,BRKZ);im.instanceMatrix.needsUpdate=true}},show(){list.forEach(([im,k],q)=>{im.setMatrixAt(k,saved[q]);im.instanceMatrix.needsUpdate=true})}};BRK.push(b);return b}
+function brkObj(o){const b={done:0,hide(){o.visible=false},show(){o.visible=true}};BRK.push(b);return b}
+function brkAdd(b,x,z,y,r,h){const key=Math.floor(x/10)+','+Math.floor(z/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x,z,y,h,r,kind:'sign',brk:b})}
 let START_LAMPS=[];const LAMPC={off:new THREE.Color('#3a0f0d'),offH:new THREE.Color('#5a2622'),red:new THREE.Color('#ff2a22'),redH:new THREE.Color('#ffc0b4'),grn:new THREE.Color('#2bff6e'),grnH:new THREE.Color('#d8ffe6')};
 function lampTick(){if(!START_LAMPS.length)return;let n=0,on='red';
   if(state==='count'&&!awayPause){const c=Math.ceil(countT);n=c>=3?2:c===2?4:5}else if(state==='run'||state==='count'||state==='done'){n=5;on='grn'}
@@ -1774,7 +1781,7 @@ function buildWorld(key){
   /* jump shortcuts: where the road doubles back, a low rock slab sits at the edge pointing at a later
      stretch. Hit it fast and you fly over the grass instead of rolling through it. Trees are kept out of
      the flight line, and nothing marks it on the map: you have to spot it. */
-  JUMPS=[];CLEARG=new Map();CLEARL=new Map();{const rj=rng(seed^0x68e31da4),cand=[];
+  JUMPS=[];CLEARG=new Map();CLEARL=new Map();BRK=[];{const rj=rng(seed^0x68e31da4),cand=[];
     /* candidates: tight bends, where flying across the inside beats braking for the corner */
     for(let i=25;i<NS-30;i+=3)for(let j=i+12;j<Math.min(NS-8,i+60);j+=2){const dx=PX[j]-PX[i],dz=PZ[j]-PZ[i],d=Math.hypot(dx,dz),arc=(j-i)*2;if(d<20||d>50||arc-d<10)continue;
       const turn=Math.acos(clamp(TX[i]*TX[j]+TZ[i]*TZ[j],-1,1));if(turn<1.1)continue;
@@ -2058,7 +2065,10 @@ function buildWorld(key){
     const IPo=new THREE.InstancedMesh(mG,new THREE.MeshPhongMaterial({vertexColors:true,shininess:40,specular:0x3a3a3a}),lp.length),IHd=new THREE.InstancedMesh(gG,new THREE.MeshBasicMaterial({vertexColors:true}),lp.length),
       IPl=new THREE.InstancedMesh(poolG,new THREE.MeshBasicMaterial({map:poolT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),lp.length),Mx=new THREE.Matrix4(),Qx=new THREE.Quaternion(),Vx=new THREE.Vector3(),S1=new THREE.Vector3(1,1,1);
     lp.forEach(([x,y,z,i,sd],k)=>{Mx.compose(Vx.set(x,y,z),Qx.setFromAxisAngle(Y0,Math.atan2(PX[i]-x,PZ[i]-z)),S1);IPo.setMatrixAt(k,Mx);IHd.setMatrixAt(k,Mx);const px=PX[i]+TZ[i]*sd*(HW*.4),pz=PZ[i]-TX[i]*sd*(HW*.4);Mx.compose(Vx.set(px,RH[i]+.2,pz),Qx.set(0,0,0,1),new THREE.Vector3(17,1,17));IPl.setMatrixAt(k,Mx)});
-    IPo.castShadow=shadows;world.add(IPo,IHd,IPl,pkHalo(lp.map(([x,y,z])=>[x,y+5.25,z]),'#ffcf8a',2.6));}
+    IPo.castShadow=shadows;const HL=pkHalo(lp.map(([x,y,z])=>[x,y+5.25,z]),'#ffcf8a',2.6);world.add(IPo,IHd,IPl,HL);
+    /* a lamp you hit is knocked down: post, lantern, its pool of light and its glow go out */
+    lp.forEach(([x,y,z],k)=>{const b=brkInst([[IPo,k],[IHd,k],[IPl,k]]),hp=HL.geometry&&HL.geometry.attributes.position,h0=hp?hp.getY(k):0,hd=b.hide,sh=b.show;
+      b.hide=()=>{hd();if(hp){hp.setY(k,-1e4);hp.needsUpdate=true}};b.show=()=>{sh();if(hp){hp.setY(k,h0);hp.needsUpdate=true}};brkAdd(b,x,z,y,.25,5.4)})}
   for(const i of ramps){const t=new THREE.CanvasTexture(hazCv);t.wrapS=t.wrapT=THREE.RepeatWrapping;world.add(ribbon(i-9,i,HW*.7,.2,t,4))}
   const startCv=canvasTex(64,16,(x)=>{for(let i=0;i<8;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#111':'#fff';x.fillRect(i*8,j*8,8,8)}});
   const sT1=new THREE.CanvasTexture(startCv),sT2=new THREE.CanvasTexture(startCv);sT1.magFilter=sT2.magFilter=THREE.NearestFilter;
@@ -2451,18 +2461,19 @@ function buildWorld(key){
     const pG=new THREE.BoxGeometry(.1,1.6,.1),pM=new THREE.MeshLambertMaterial({color:'#9aa2aa'}),bG=new THREE.PlaneGeometry(1.1,1.1);
     {const BRD=[];let last=-99;for(let i=60;i<NS-10;i+=2){const t=angDiff(Math.atan2(TX[Math.min(NS-1,i+12)],TZ[Math.min(NS-1,i+12)]),Math.atan2(TX[i-12],TZ[i-12]));if(Math.abs(t)<.75||i-last<70)continue;last=i;const sd=t>0?1:-1;
       [[75,'150'],[50,'100'],[25,'50']].forEach(([back,lab])=>{const j=i-Math.round(back/2);if(j<2)return;const ro=RO.length&&RO[j]&&Math.sign(RO[j])===sd?Math.abs(RO[j])*TRAPF:0,o=HW+2.6+ro,x=PX[j]+TZ[j]*sd*o,z=PZ[j]-TX[j]*sd*o,y=H(x,z);if(fdAt(x,z)<HW+1)return;
-        BRD.push([x,y,z,Math.atan2(-TX[j],-TZ[j]),lab])})}   /* no collision: the new look adds nothing the marble can hit within reach of the road */
+        BRD.push([x,y,z,Math.atan2(-TX[j],-TZ[j]),lab])})}
       /* all boards in four instanced draws: posts with back plates, and one per number */
       const bb=merge([part(new THREE.BoxGeometry(.1,1.6,.1),{p:[0,.8,0],col:'#9aa2aa'}),part(new THREE.BoxGeometry(1.14,1.14,.04),{p:[0,1.45,.02],col:'#9aa2aa'})]),IBp=new THREE.InstancedMesh(bb,new THREE.MeshLambertMaterial({vertexColors:true}),BRD.length);
       BRD.forEach(([x,y,z,a],k)=>{Md.compose(Vd.set(x,y,z),Qd.setFromEuler(Ed.set(0,a,0)),Sd.set(1,1,1));IBp.setMatrixAt(k,Md)});world.add(IBp);
       for(const lab of ['150','100','50']){const L2=BRD.filter(b=>b[4]===lab);if(!L2.length)continue;const IF=new THREE.InstancedMesh(bG,nb(lab),L2.length),Mo=new THREE.Matrix4().makeTranslation(0,1.45,.05);
-        L2.forEach(([x,y,z,a],k)=>{Md.compose(Vd.set(x,y,z),Qd.setFromEuler(Ed.set(0,a,0)),Sd.set(1,1,1)).multiply(Mo);IF.setMatrixAt(k,Md)});world.add(IF)}}
+        L2.forEach(([x,y,z,a],k)=>{Md.compose(Vd.set(x,y,z),Qd.setFromEuler(Ed.set(0,a,0)),Sd.set(1,1,1)).multiply(Mo);IF.setMatrixAt(k,Md);L2[k].push(IF,k)});world.add(IF)}
+      BRD.forEach(([x,y,z,a,lab,IF,ki],k)=>{const b=brkInst(IF?[[IBp,k],[IF,ki]]:[[IBp,k]]);brkAdd(b,x,z,y,.2,1.6)})}
     /* trackside banners on the outside of the long straights, set back past any run-off */
     const banT=['DAILY MARBLE','dailymarble.net','NEW TRACK EVERY DAY','SNOWBALL SODA','FROST & FINCH','ROLL ON'].map((txt,q)=>{const t=new THREE.CanvasTexture(canvasTex(512,64,(x,w,h)=>{const cs=[[rib[0],'#ffffff'],['#14181d','#ffffff'],['#f4f1ea','#14181d'],[metal,'#14181d']][q%4];x.fillStyle=cs[0];x.fillRect(0,0,w,h);x.fillStyle=cs[1];x.font=(q===1?'800 ':'italic 900 ')+'40px Archivo, Arial Black, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h-5,w,5)}));t.anisotropy=8;return new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide})});
     {let n=0;for(let i=30;i<NS-40&&n<8;i+=6){let ok=true;for(let j=i;j<i+10;j++)if(Math.abs(angDiff(Math.atan2(TX[j+1],TZ[j+1]),Math.atan2(TX[j],TZ[j])))>.03){ok=false;break}if(!ok)continue;const sd=n%2?1:-1;
       const ro=RO.length&&RO[i+5]&&Math.sign(RO[i+5])===sd?Math.abs(RO[i+5])*TRAPF:0,o=HW+4.5+ro,x=PX[i+5]+TZ[i+5]*sd*o,z=PZ[i+5]-TX[i+5]*sd*o,y=H(x,z);if(fdAt(x,z)<HW+2||blockedAt(x,z,4))continue;
       const g=new THREE.Group(),b=new THREE.Mesh(new THREE.PlaneGeometry(8,1),banT[(n+seed)%banT.length]);b.position.y=.85;g.add(b);for(const px of [-3.9,3.9]){const po=new THREE.Mesh(pG,pM);po.position.set(px,.7,-.06);po.scale.y=.9;g.add(po)}
-      g.position.set(x,y,z);g.rotation.y=Math.atan2(PX[i+5]-x,PZ[i+5]-z);world.add(g);n++;i+=30}}
+      g.position.set(x,y,z);g.rotation.y=Math.atan2(PX[i+5]-x,PZ[i+5]-z);world.add(g);{const b=brkObj(g);for(const px of [-3.9,-2.6,-1.3,0,1.3,2.6,3.9])brkAdd(b,x+TX[i+5]*px,z+TZ[i+5]*px,y,.35,1.4)}n++;i+=30}}
     /* ---------- surroundings v2: juniper shrubs, rock outcrops, road delineators, wooden snow fences ---------- */
     {const rs=rng(seed^0x5eed),hi=quality==='high',Mz=new THREE.Matrix4(),Qz=new THREE.Quaternion(),Ez=new THREE.Euler(),Vz=new THREE.Vector3(),Sz=new THREE.Vector3();
       const spot=(dmin,dmax,tries=40)=>{for(let t=0;t<tries;t++){const i=Math.floor(rs()*NS),sd=rs()<.5?-1:1,o=dmin+rs()*(dmax-dmin),x=PX[i]+TZ[i]*sd*o,z=PZ[i]-TX[i]*sd*o;
@@ -3756,6 +3767,7 @@ function physics(dt){
   const ix=Math.floor(pos.x/10),iz=Math.floor(pos.z/10);
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=trees.get((ix+a)+','+(iz+b));if(!L)continue;
     for(const t of L){if(pos.y>t.y+t.h||t.broken)continue;const dx=pos.x-t.x,dz=pos.z-t.z,d=Math.hypot(dx,dz),m=t.r+R;
+      if(t.brk){if(t.brk.done||d>=m)continue;t.brk.done=1;t.brk.hide();vel.x*=.72;vel.z*=.72;SFX.thud();burst(t.x,t.y+1.2,t.z,['#ffffff','#c9d1d9','#ffd23f'],22,6);evAdd('sign');continue}
       if(t.cane!==undefined&&d<m){t.broken=1;const z0=new THREE.Matrix4().makeScale(0,0,0);CANES.IP.setMatrixAt(t.cane,z0);CANES.IH.setMatrixAt(t.cane,z0);CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;vel.x*=.45;vel.z*=.45;SFX.thud();burst(t.x,t.y+1.4,t.z,['#e0122a','#ffffff'],30,6);toast('Snap!','#ff8fa0');stats.canes=(stats.canes||0)+1;evAdd('cane');continue}
       if(d<m&&d>1e-4){const nx=dx/d,nz=dz/d;pos.x=t.x+nx*m;pos.z=t.z+nz*m;const vn=vel.x*nx+vel.z*nz;if(vn<0){if(vn<-2){bump(t,t.kind||'tree');SFX.thud(-vn)}vel.x-=nx*vn*1.5;vel.z-=nz*vn*1.5;vel.multiplyScalar(.75)}}}}
   const vh=Math.hypot(vel.x,vel.z);if(state==='run'){stats.km=(stats.km||0)+vh*dt/1000;if(vh*3.6>(stats.top||0))stats.top=vh*3.6;if(vh*3.6>runTop)runTop=vh*3.6}
