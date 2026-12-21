@@ -300,6 +300,9 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #settings.cs .cs-d b{color:var(--ink)}
 #settings.cs .cs-st{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 9px;border-radius:8px;line-height:1.35;background:var(--paper2);font-size:12.5px;font-weight:800;color:var(--ink)}
 #settings.cs .cs-st[hidden]{display:none}
+#settings.cs .cs-w{display:block;margin-top:4px;font-size:13px;font-weight:700;line-height:1.4;color:var(--orangeD)}
+#settings.cs .cs-w.ok{color:var(--ink)}
+#settings.cs .cs-w:empty{display:none}
 #settings.cs .cs-r>.btn{width:auto;min-height:44px;padding:0 16px;font-size:14px;white-space:nowrap}
 #settings.cs .tsr{grid-column:1/-1;margin-top:0}
 #settings.cs .tsr input{height:44px}
@@ -5077,14 +5080,16 @@ function cosIc(k,n,w){const I={user:'<circle cx="12" cy="8" r="4"/><path d="M4 2
   mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7.5 12 13l8.5-5.5"/>',safe:'<path d="M12 3 5 6v5c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>',
   chev:'<path d="M6 9l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',up:'<path d="M12 19V5M5 12l7-7 7 7"/>'};
   return `<svg aria-hidden="true" width="${n||18}" height="${n||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2.2}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`}
+function cosCanJump(c){return !!(c.jump||(c.swipe&&c.gas!==false))}
 function cosList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 function cosName(g){return g==='j'?'JUMP button':g==='s'?'Arrows':CTL.gas===false?'BRAKE':CTL.brake===false?'GAS':'GAS and BRAKE'}
 function cosMark(g){const s=$('ceSel');if(s)s.textContent=cosName(g);const z=$('ceSzV');if(z)z.textContent=Math.round((g==='j'?CTL.js:g==='s'?CTL.ss:CTL.ps)*100)+'%'}
 /* paints the editor's show/hide chips and the "hidden" note under Settings > Phone buttons */
 function cosCtlPaint(){const set=(id,on,st,na)=>{const b=$(id);if(!b||!b.classList.contains('ce-chip'))return;b.setAttribute('aria-checked',String(!!on));b.querySelector('.st').textContent=st;if(na)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')};
   const g=CTL.gas!==false,br=CTL.brake!==false;
-  set('ceGas',g,g?'On':'Off');set('ceBrake',br,br?'On':'Off');set('ceJump',CTL.jump,CTL.jump?'On':'Off');set('ceSwipe',g&&CTL.swipe,!g?'No GAS':CTL.swipe?'On':'Off',!g);{const sb=$('ceSwipe');if(sb&&sb.classList.contains('ce-chip'))sb.setAttribute('aria-label','Flick up on GAS to jump'+(g?'':' (needs the GAS button)'))}
-  const n=$('csCtlSt');if(n){const h=[!g&&'GAS',!br&&'BRAKE',!CTL.jump&&'JUMP'].filter(Boolean),tx=h.length?cosList(h)+' hidden'+(!g?', so your marble rolls by itself':''):'';n.hidden=!tx;if(n.textContent!==tx)n.textContent=tx}}
+  set('ceGas',g,g?'On':'Off');set('ceBrake',br,br?'On':'Off');set('ceJump',CTL.jump,CTL.jump?'On':'Off');set('ceSwipe',g&&CTL.swipe,!g?'Off':CTL.swipe?'On':'Off',!g);{const sb=$('ceSwipe');if(sb&&sb.classList.contains('ce-chip'))sb.setAttribute('aria-label','Flick up on GAS to jump'+(g?'':' (needs the GAS button)'))}
+  for(const[id,on]of[['csGas',g],['csBrake',br],['csJump',!!CTL.jump]]){const e=$(id);if(e&&e.textContent!==(on?'On':'Off'))e.textContent=on?'On':'Off'}
+  const n=$('csCtlSt');if(n){const h=[!g&&'GAS',!br&&'BRAKE',!CTL.jump&&'JUMP'].filter(Boolean),tx=h.length?cosList(h)+' hidden'+(!g?', so your marble rolls by itself':''):'';n.hidden=true;if(n.textContent!==tx)n.textContent=tx}}
 function cosEditor(ctx){const E=$('ctlEdit'),t=$('touch'),h3=E.querySelector('h3'),tip=h3.nextElementSibling,sel=$('ceSel'),mi=$('ceMinus'),pl=$('cePlus'),cj=$('ceJump'),cw=$('ceSwipe'),warn=$('ceWarn'),rs=$('ceReset'),dn=$('ceDone');
   E.classList.add('cs');E.setAttribute('role','dialog');E.setAttribute('aria-labelledby','ceH');h3.id='ceH';h3.textContent='Phone buttons';E.textContent='';
   const box=cosMk('div','ce-in');E.append(box);
@@ -5137,7 +5142,20 @@ function cosSettings(){const S=$('settings'),R=id=>$(id).closest('.setrow');S.cl
     gNote=$('gNote'),codeNote=$('codeNote'),acctNote=$('acctNote'),codeIn=$('codeIn'),rest=codeIn.parentElement,acctNr=$('acctEmail').parentElement;
   /* Controls */
   const bCtl=$('bCtl'),cst=cosMk('span','cs-st');cst.id='csCtlSt';cst.hidden=true;bCtl.className='btn sm';bCtl.removeAttribute('style');
-  row(ctlR,'Phone buttons','Move, resize or hide GAS, BRAKE and JUMP.',bCtl,{after:cst});
+  row(ctlR,'Move and resize','Put the buttons where your thumbs are and pick their size. Flick-to-jump is in here too.',bCtl,{after:cst});
+  /* GAS, BRAKE and JUMP on or off right here too, in step with the editor's chips (cosCtlPaint writes On/Off, sync() mirrors it).
+     GAS is on for everyone until a player turns it off themselves; turning it off, or the last way to jump, takes a second tap. */
+  const ctlRows={},cw={},fl={gas:0,brake:0,jump:0};let sp=null,spT=0;
+  const say=(k,x,w)=>{for(const j in cw)if(j!==k)cw[j].textContent='';cw[k].textContent=x||'';cw[k].classList.toggle('ok',!w)};
+  const flip=k=>{const off=k==='jump'?!!CTL.jump:CTL[k]!==false,nx=Object.assign({},CTL,{[k]:!off}),lost=cosCanJump(CTL)&&!cosCanJump(nx);clearTimeout(spT);
+    if(off&&sp!==k&&(k==='gas'||lost)){sp=k;spT=setTimeout(()=>{sp=null;say(k,'')},7000);
+      say(k,k==='gas'?'Tap again to turn GAS off. Your marble will roll by itself the whole race'+(nx.brake!==false?', and BRAKE slows it down.':', with no way to slow down.')+(lost?' Flick-to-jump goes too, your last way to jump.':''):'That’s your last way to jump. Tap again to turn it off anyway.',true);return}
+    sp=null;CTL=nx;saveCtl();track('ctl_'+k+(off?'_off':'_on'));
+    say(k,!cosCanJump(CTL)?'Jumping is off on your phone. Turn JUMP back on to jump again.':!off?'':k==='gas'?'GAS is off: your marble rolls by itself.':k==='brake'?(CTL.gas===false?'BRAKE is off too, so your marble never slows down.':'BRAKE is off. The whole right side is GAS now.'):'JUMP is off.'+(CTL.swipe&&CTL.gas!==false?' Flick up on GAS to jump.':''),!cosCanJump(CTL)||(k==='brake'&&CTL.gas===false))};
+  for(const[k,id,label,d]of[['gas','csGas','GAS button','The button you hold to roll. Turn it off and your marble rolls by itself.'],['brake','csBrake','BRAKE button','The button you hold to slow down. Turn it off so you can\u2019t hit it by accident.'],['jump','csJump','JUMP button','The button you tap to jump.']]){
+    const b=cosMk('button','csw','On');b.id=id;b.setAttribute('role','switch');b.onclick=()=>flip(k);cw[k]=cosMk('small','cs-w');cw[k].setAttribute('aria-live','polite');
+    ctlRows[k]=row(cosMk('div'),label,d,b,{after:cw[k]})}
+  $('bCtl').addEventListener('click',()=>{sp=null;for(const j in cw)cw[j].textContent=''});
   row(asR,'Steering help','Slows you down before sharp turns and keeps you on the road. Good for your first races.',sw('bAssist'));
   $('tiltNote').textContent='Steer by tilting your phone left and right instead of using the arrows.';row(tiltR,'Tilt to steer',$('tiltNote'),sw('bTilt'));
   row(tiltSR,'How much to tilt','Lower is calmer: you tilt further for a full turn.',tiltSV,{cls:'cs-sub',tail:tsr});$('tiltS').setAttribute('aria-labelledby',tiltSR.querySelector('.cs-l').id);$('tiltS').removeAttribute('aria-label');
@@ -5174,7 +5192,7 @@ function cosSettings(){const S=$('settings'),R=id=>$(id).closest('.setrow');S.cl
   /* anything else someone adds to the panel later is kept, just above Done */
   const known=[h2,back,ctlR,asR,qR,sndR,musR,ghR,stR,tiltR,tiltSR,remR,gR,codeR,acctR],extra=[...S.children].filter(el=>!known.includes(el));
   S.textContent='';
-  S.append(head,grp('Controls',card(ctlR,asR,tiltR,tiltSR)),grp('Graphics & sound',card(qR,sndR,musR)),grp('Racing',card(ghR)),grp('Notifications',card(remR)),grp('Your progress',pc),grp('Privacy',card(stR)),...extra,back);
+  S.append(head,grp('Controls',card(ctlRows.gas,ctlRows.brake,ctlRows.jump,ctlR,asR,tiltR,tiltSR)),grp('Graphics & sound',card(qR,sndR,musR)),grp('Racing',card(ghR)),grp('Notifications',card(remR)),grp('Your progress',pc),grp('Privacy',card(stR)),...extra,back);
   S.addEventListener('scroll',()=>head.classList.toggle('sc',S.scrollTop>2),{passive:true});
   for(const id of ['fSet','pSet'])$(id).addEventListener('click',()=>{S.scrollTop=0;head.classList.remove('sc')});
   /* tap anywhere on a switch row to flip it, like a phone's own settings */
