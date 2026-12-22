@@ -33,12 +33,12 @@ const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 
 const num = (n) => n < 20 ? WORDS[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + WORDS[n % 10] : '');
 function margin(sec) {
   const s = Math.max(0, +sec);
-  if (s < 0.005) return 'a dead heat';
+  if (s < 0.005) return 'less than a hundredth';
   if (s < 0.015) return 'one hundredth of a second';
   if (s < 1) { const h = Math.round(s * 100); return h % 10 === 0 && h >= 10 ? `${num(h / 10)} tenth${h === 10 ? '' : 's'} of a second` : `${num(h)} hundredths` }
   return `${s.toFixed(1)} seconds`;
 }
 /* "1.37 seconds" style for spoken times */
-const secs = (t) => t < 60 ? `${(+t).toFixed(1)} seconds` : `${Math.floor(t / 60)} minute ${(t % 60).toFixed(1)}`;
+const secs = (t) => { const x = Math.round(t * 10); return x < 600 ? `${(x / 10).toFixed(1)} seconds` : `${Math.floor(x / 600)} minute${x >= 1200 ? 's' : ''} ${((x % 600) / 10).toFixed(1)} seconds` };
 
 module.exports = { makeVoice, margin, secs, CHARACTERS };

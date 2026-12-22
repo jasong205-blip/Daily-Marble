@@ -39,7 +39,7 @@ p = out + '.mp4'
 if os.path.getsize(p) > 47_000_000:
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:v', 'libx264', '-crf', '27', '-maxrate', '4M', '-bufsize', '8M', '-preset', 'veryfast',
                     '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', p + '.small.mp4'], check=True); os.replace(p + '.small.mp4', p)
-today = datetime.datetime.now(ZoneInfo('America/New_York')).date().isoformat()
+today = os.environ.get('DAY') or datetime.datetime.now(ZoneInfo('America/New_York')).date().isoformat()   # the day it was made for, even when the render ends after midnight
 put(f'{today}/{mode}.mp4', open(p, 'rb').read(), 'video/mp4')
 nm = out + '-nomusic.mp4'; nomusic = None
 if os.path.exists(nm) and os.path.getsize(nm) < 47_000_000: put(f'{today}/{mode}-nomusic.mp4', open(nm, 'rb').read(), 'video/mp4'); nomusic = f'{URL}/storage/v1/object/public/daily/{today}/{mode}-nomusic.mp4'

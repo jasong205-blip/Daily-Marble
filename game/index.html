@@ -2,7 +2,7 @@
 <meta name="claude:search" content="Daily Marble is a 3D marble racing game in the browser. Each day brings a new compact, twisty racetrack (snowy winter-wonderland maps with reindeer crossings, snowmen and presents to bowl over through the holidays) (a tight circuit, switchbacks or a flowing loop) with checkpoint gates, hidden shortcuts (faint dirt trails and rock slabs that jump you across tight bends), launch rocks and boulders, plus optional chill lo-fi background music, hidden coins to find off the road, a Pixel Studio to paint your own marble, and a coin shop of marble skins (sports balls, planets, fun designs and limited seasonal holiday drops) and contrails, some earned through challenges and some from mystery boxes; take corners too fast and you slide, so pick your line or cut across the grass. A live daily leaderboard shows runs today and the top 10, lets you race anyone's ghost, and the day's top three times are gold, silver and bronze. The menu is a cream card with a big race button, a new-map countdown, a track card and your racer name. Phones get automatic throttle with steer, brake and jump buttons. Similar to daily racing games like Swervle.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE occasion: a daily arcade racer in the Swervle / Swingle mould
    IDEA a printed race-day programme card laid over a live 3D track
@@ -428,6 +428,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .pubnote{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--soft)}
 #consent{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:70;width:min(560px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #consent[hidden]{display:none}#consent p{margin:0;flex:1 1 260px;font-size:13px;line-height:1.4;color:var(--ink)}#consent a{color:#d61f62;font-weight:700}#consent .cbtns{display:flex;gap:8px;margin-left:auto}#consent .btn{width:auto;min-height:44px}
+@media(max-width:600px){#consent{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 56px)}}   /* phones: up top, never over the Play button */
 @media(min-width:900px){#consent{left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none;width:min(440px,calc(100vw - 32px))}}   /* beside the panel, not on top of it */
 #saveHint{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#fff7d6;border:1px solid #f2d36b;display:grid;gap:6px;justify-items:start;text-align:left}#saveHint[hidden]{display:none}#saveHint span{font-size:13px;color:var(--soft)}
 
@@ -2209,7 +2210,7 @@ function buildWorld(key){
   for(let gz=0;gz<GN;gz++)for(let gx=0;gx<GN;gx++){
     const x=gx*4-HALF,z=gz*4-HALF,cx=Math.floor((x+HALF)/16),cz=Math.floor((z+HALF)/16);let bd=1e18,bi=-1;
     for(let rr=0;rr<=6;rr++){if(bi>=0&&(rr-1)*16>Math.sqrt(bd))break;
-      for(let a=-rr;a<=rr;a++)for(let b=-rr;b<=rr;b++){if(Math.max(Math.abs(a),Math.abs(b))!==rr)continue;const L=cell.get(ck(cx+a,cz+b));if(!L)continue;
+      for(let a=-rr;a<=rr;a++)for(let b=-rr;b<=rr;b+=a===-rr||a===rr?1:2*rr){const L=cell.get(ck(cx+a,cz+b));if(!L)continue;
         for(const i of L){const d=(PX[i]-x)**2+(PZ[i]-z)**2;if(d<bd){bd=d;bi=i}}}}
     FD[gz*GN+gx]=bi<0?200:Math.sqrt(bd);FI[gz*GN+gx]=bi}
   RO=new Float32Array(0);const Hb=(x,z,lv)=>{let h=natural(x,z,fdAt(x,z),lv);const q=roadQ(x,z);if(q.ok){let e=0;if(RO.length){const ro=RO[q.i];if(ro&&((x-PX[q.i])*TZ[q.i]-(z-PZ[q.i])*TX[q.i])*ro>0)e=Math.abs(ro)*TRAPF}if(q.d<HW+26+e)h=q.h+(h-q.h)*sstep(HW+1.5+e,HW+26+e,q.d)}return h};
@@ -4708,7 +4709,7 @@ function ecBoard(){const W=new Set(store.get('dm-wins',[])),P=new Set(store.get(
       if(i===0&&!W.has(k)){W.add(k);ch=true}if(i<3&&!P.has(k)){P.add(k);ch=true}}
     if(ch){store.set('dm-wins',[...W]);store.set('dm-pods',[...P])}}}catch(e){}
   return{w:W.size,p:P.size}}
-function ecPlace(t){if(t==='wins'){let n=0;try{if(typeof winsN==='function')n=winsN()}catch(e){}return Math.max(n,stats.wins||0,ecBoard().w)}
+function ecPlace(t){let srv=false;try{srv=!!(NET&&FLS.srv)}catch(e){}if(t==='wins'){let n=0;try{if(typeof winsN==='function')n=winsN()}catch(e){}return srv?n:Math.max(n,stats.wins||0,ecBoard().w)}if(t==='podiums'&&srv)return stats.podiums||0;
   if(t==='podiums')return Math.max(stats.podiums||0,ecBoard().p);
   let n=0;try{if(typeof winRow==='function')n=winRow()}catch(e){}return Math.max(n,stats.winrow||0)}
 /* the server's answer (get_shop_today): ladder, the coin packs it sells, and whether this player's first pack is doubled */
@@ -4723,6 +4724,8 @@ function ecFetch(){if(!COS||!NET)return;EC.asked=Date.now();NET.call('get_shop_t
 if(COS){const c=store.get('dm-econ',null),pv=/[?&]econ=2/.test(location.search)||window.__DM_ECON===2;
   if(pv)EC.since=keyOf(nyNow());else if(c&&c.v===2&&/^\d{4}-\d\d-\d\d$/.test(c.since||''))EC.since=c.since;
   if(pv||c&&c.v===2){if(KEPT2)ecApply(2);else setTimeout(()=>{ecApply(2);if(!$('shop').hidden)renderShop()},0)}}
+/* what this device had earned under the old goals is noted before any server reply, so a new phone can't unlock things at the old, easier goals */
+if(COS&&!KEPT2)setTimeout(()=>{if(KEPT2)return;const k=[];for(const id in ACH){try{if(earned(ACH[id]))k.push(id)}catch(e){}}store.set('dm-kept2',k);KEPT2=new Set(k)},0);
 /* test mode: preview the first-pack offer with ?cos=1&fpb=1 (the server decides it for real) */
 if(COS&&!window.DM_SUPABASE&&(window.__DM_FPB===1||/[?&]fpb=1/.test(location.search))&&!store.get('dm-fpb-used',false))EC.first={cap:1200};
 /* locked cards: the progress line also says what changed, for 14 days after the switch */
@@ -4824,7 +4827,7 @@ const ghostBaseMat=ghost.material,ghostRim=new THREE.Mesh(new THREE.SphereGeomet
 /* a rival's ghost rolls in their own marble; your own best stays the pale ghost */
 function ghostSkin(){let sk=null;try{if(ghostWho){const e=board(dayKey).find(x=>x.id===ghostWho);sk=e&&e.skin||'silver'}}catch(e){}
   if(sk===ghostSkinId)return;ghostSkinId=sk;if(!sk){ghost.material=ghostBaseMat;return}
-  try{const m=matFor(sk).clone();m.transparent=true;m.opacity=.62;m.depthWrite=false;ghost.material=m}catch(e){ghost.material=ghostBaseMat;ghostSkinId=null}}
+  try{const src=matFor(sk),s0=byId(sk)||byId('silver'),m=src.clone();m.onBeforeCompile=src.onBeforeCompile;m.customProgramCacheKey=src.customProgramCacheKey;m.color.set(s0.color||'#ffffff');m.emissiveIntensity=s0.ei||1;m.transparent=true;m.opacity=.62;m.depthWrite=false;ghost.material=m}catch(e){ghost.material=ghostBaseMat;ghostSkinId=null}}
 /* ---------- COS: name styles and winner marks (off until approved; preview with ?cos=1) ----------
    Name styles colour your racer name wherever it shows: leaderboard, menu, finish screen and the tag over your ghost.
    Solid colours are earned with hard challenges and Winner's Gold by winning a day (gold always means a winner);
@@ -4916,7 +4919,7 @@ let GT=null;   /* the ghost tag's styled name, redrawn while a holographic style
 /* total days won (only days with WIN_MIN+ finishers count): the server counts them from every run (get_profile.wins, after
    the migration); this device also remembers the days it saw you win on the 14-day board, so it works before that too */
 let winMemo=null;
-function winsN(){let loc=store.get('dm-wins',[]);if(!Array.isArray(loc))loc=[];
+function winsN(){if(NET&&FLS.srv)return FLS.wins||0;let loc=store.get('dm-wins',[]);if(!Array.isArray(loc))loc=[];
   if(myId&&live()&&winMemo!==lbDocs){winMemo=lbDocs;const me=lbDocs.get(myId),tk=todayKey();let add=false;
     if(me&&me.days)for(const k in me.days){if(k>=tk||loc.includes(k))continue;const b=board(k);if(b.length>=WIN_MIN&&b[0]&&!b[0].local&&isMe(b[0].id)){loc.push(k);add=true}}
     if(add)store.set('dm-wins',loc)}
@@ -5015,7 +5018,7 @@ function ghostTagDraw(t){const T=GT,g=ghostTagCv.getContext('2d'),mid=T.ch.join(
   ghostTag.material.map.needsUpdate=true}
 function ghostTagTick(){if(!GT||!GT.anim||!ghost.visible)return;const n=performance.now();if(n-GT.at<80)return;GT.at=n;ghostTagDraw(n/1000)}
 /* ---- shop: Name tab. Style = a name designer (pick letters, paint them with any style you own); Winner mark = the crown's stand-in ---- */
-let fSub='s',fPv=null,fArm=null,fSel=new Set(),fUndo=[],fAct=null,fDrag=null;
+let fSub='s',fPv=null,fArm=null,fArmP=null,fSel=new Set(),fUndo=[],fAct=null,fDrag=null;
 const myNm=()=>myName||'Your name';
 /* the letters as they'd look: your pick, plus the style you're previewing on the picked letters (all of them if none are picked) */
 function fDesign(){const ids=myIds();if(fSub==='s'&&fPv){const all=!fSel.size;return ids.map((x,i)=>all||fSel.has(i)?fPv:x)}return ids}
@@ -5072,8 +5075,8 @@ function flairAct(act,id){
   else if(act==='fpv'){const isS=fSub==='s',it=isS?nfById(id):NBS.find(m=>m.id===id),mine=isS?(!id||nfHas(it)):nbHas(it);
     if(isS&&mine){fPaint(id);fPv=null;fArm=null}else if(mine){flairSetB(id||null);fPv=null;fArm=null;shopPulse=true}else{fPv=fPv===id?null:id;fArm=null}}
   else if(act==='fbuy'){const it=nfById(id);if(!it||!it.coin||nfHas(it))return;
-    if(fArm!==id){fArm=id;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}fArm=null;
-    const c=typeof priceOf==='function'?priceOf(it):it.coin,dl=typeof isDeal==='function'&&isDeal(it);if(coins<c){tab='c';renderShop();return}
+    if(fArm!==id){fArm=id;fArmP=typeof priceOf==='function'?priceOf(it):it.coin;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}fArm=null;
+    const c=typeof priceOf==='function'?priceOf(it):it.coin,dl=typeof isDeal==='function'&&isDeal(it);if(c!==fArmP){fArmP=c;renderShop();toastShop('The price just changed. Check it and try again.');return}if(coins<c){tab='c';renderShop();return}
     const got=()=>{fPv=null;fPaint(id);SFX.buy();shopPulse=true};
     if(NET){if(!FLS.srv||FLS.busy)return;FLS.busy=true;(dl?buyDeal(id):NET.buy(id)).then(r=>{FLS.busy=false;if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins();
         track('buy_flair');got();renderShop()}).catch(e=>{FLS.busy=false;renderShop();toastShop((e&&e.message)||'That didn\u2019t go through. Try again.')});return}
@@ -5219,7 +5222,7 @@ function stepTrail(dt){
   if((COS?hist[1]:hist[0]).distanceTo(pos)>.6){for(let i=TN-1;i>0;i--)hist[i].copy(hist[i-1])}
   hist[0].copy(pos);
   for(let i=1;i<TN;i++)hist[i].y+=dt*.5*(i/TN);
-  buildTrail()}
+  if(trail.visible)buildTrail()}
 function buildTrail(){
   for(let i=0;i<TN;i++){const p=hist[i],a=hist[Math.max(0,i-1)],b=hist[Math.min(TN-1,i+1)];
     tA.subVectors(a,b);if(tA.lengthSq()<1e-6)tA.set(Math.sin(yaw),0,Math.cos(yaw));
@@ -5241,12 +5244,13 @@ function fxApply(m,fx,T,base){
   let k=1;if(fx.pulse){const[lo,hi,hz]=fx.pulse;k=lo+(hi-lo)*(.5+.5*Math.sin(T*hz*6.283))}
   if(fx.beat){const q=frc(T*fx.beat);k=.3+1.5*(Math.exp(-q*12)+(q>.2?.75*Math.exp(-(q-.2)*12):0))}
   if(fx.flicker){const r=Math.sin(T*37.1)*Math.sin(T*13.7)*Math.sin(T*5.3);k*=r>.5?2.6:r>.35?1.6:.7}
-  /* fade (the Cheshire Cat): every fx.fade seconds the ball slowly vanishes, leaving only what glows (the grin), then comes back */
-  if(fx.fade){const q=frc(T/fx.fade),v=q<.56?1:q<.7?1-sstep(.56,.7,q):q<.84?0:sstep(.84,.98,q);m.color.setScalar(.03+.97*v);k*=1+.8*(1-v)}
+  /* fade (the Cheshire Cat): every fx.fade seconds the ball slowly vanishes, leaving only what glows (the grin), then comes back.
+     It only vanishes fully in the menu and shop: outside them it stays at least half visible, so no marble is harder to see in a race */
+  if(fx.fade){const q=frc(T/fx.fade),v0=q<.56?1:q<.7?1-sstep(.56,.7,q):q<.84?0:sstep(.84,.98,q),v=state==='menu'?v0:.55+.45*v0;m.color.setScalar(.03+.97*v);k*=1+.8*(1-v)}
   if(fx.iri){const U=m.userData.mfx;if(U&&U.uIri)U.uIri.value.z=T*fx.iri}
   m.emissiveIntensity=base*k;if(fx.hue)m.emissive.setHSL(frc(T*fx.hue),1,.62);return k}
 function skinFxTick(){const T=performance.now()/1000;
-  if(skinFx){const k=fxApply(marbleMat,skinFx,T,(byId(skinId)||{}).ei||1);
+  if(skinFx){const k=fxApply(marbleMat,skinFx,T,(byId(pvId&&(byId(pvId)||{}).k!=='t'?pvId:skinId)||{}).ei||1);
     if(skinFx.aura&&marble.visible){skinAura.visible=true;skinAura.position.copy(marble.position);skinAura.material.color.set(skinFx.aura);skinAura.material.opacity=Math.min(.9,(skinFx.auraA||.4)*(.7+.3*Math.min(2,k)));skinAura.scale.setScalar(R*(skinFx.auraS||4.2)*(.95+.05*Math.sin(T*3)))}else skinAura.visible=false}
   else skinAura.visible=false;
   for(const[m,fx]of fxMats)fxApply(m,fx,T,m.userData.ei||1);
@@ -5265,7 +5269,7 @@ const mapNo=d=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Da
 function normalAt(x,z,o){const e=.6;o.set(H(x-e,z)-H(x+e,z),2*e,H(x,z-e)-H(x,z+e)).normalize();return o}
 
 function loadDay(){const d=dayDate();dayKey=keyOf(d);if(!LOOK2&&window.__DM_LOOK===undefined&&LOOK_DAY&&todayKey()>=LOOK_FROM){location.reload();return}buildWorld(dayKey);
-  ghostData=myGhost[dayKey]||store.get('dm-ghost-'+dayKey,null);ghostRate=30;ghostWho=null;setGhostTag(bestOf(dayKey)!=null?'Your best '+fmt(bestOf(dayKey)):'Your best');loadMyGhost();bestSplits=store.get('dm-splits-'+dayKey,null);placeAt(0);refreshMenu()}
+  ghostData=myGhost[dayKey]||store.get('dm-ghost-'+dayKey,null);ghostRate=30;ghostWho=null;setGhostTag(bestOf(dayKey)!=null?'Your best '+fmt(bestOf(dayKey)):'Your best');chaseKey='';loadMyGhost();bestSplits=store.get('dm-splits-'+dayKey,null);placeAt(0);refreshMenu()}
 function placeAt(i){pos.set(PX[i],RH[i]+R+.2,PZ[i]);yaw=camYaw=Math.atan2(TX[i],TZ[i]);vel.set(TX[i],0,TZ[i]).multiplyScalar(i?10:0);marble.position.copy(pos);resetTrail()}
 function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNext;
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;if(!m.beam.material.uniforms)m.beam.material.opacity=.22})}
@@ -5361,6 +5365,7 @@ function updateCam(dt){
   if(CAMOV){cam.position.set(...CAMOV[0]);cam.lookAt(...CAMOV[1]);return}
   if(BC&&BC.demo){demoCam(dt);return}
   if(BC){bcCam(dt);return}
+  if(state==='menu'&&Math.abs(cam.fov-62)>.1){cam.fov=62;cam.updateProjectionMatrix()}
   if(cosMenuCam(dt))return;
   if(state==='menu'){orbit+=dt*.25;const tall=cam.aspect<.8,fx=Math.sin(yaw),fz=Math.cos(yaw),lx=Math.cos(yaw),lz=-Math.sin(yaw),sw=Math.sin(orbit)*1.5;
     const back=tall?8:9,side=tall?0:-2.5+sw,cx=pos.x-fx*back+lx*side,cz=pos.z-fz*back+lz*side;
@@ -5620,7 +5625,7 @@ async function supaBackend(){
    if(step&&/\S/.test(err)){clean();if(step==='link'&&/already|exists/i.test(err)){store.set('dm-gstep','signin');const r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(!r.error)return new Promise(()=>{})}
      store.set('dm-gstep','');store.set('dm-gmerge','');setTimeout(()=>toast('Google sign-in didn\u2019t finish. Try again in Settings.','#ffb0b0'),2500)}
    else if(step&&session&&!session.user.is_anonymous){clean();const code=store.get('dm-gmerge','');store.set('dm-gstep','');store.set('dm-gmerge','');
-     if(step==='signin'&&code){try{await sb.rpc('restore_save_code',{p_code:code})}catch(e){}store.set('dm-hascode',false)}
+     if(step==='signin'&&code){try{const r=await sb.rpc('restore_save_code',{p_code:code});if(!r.error){FL=null;store.set('dm-flair',null)}}catch(e){}store.set('dm-hascode',false)}
      setTimeout(()=>toast(step==='signin'?'Signed in with Google. Welcome back!':'Saved to your Google account','#7dffa8'),2500)}}
   if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   const uid=session.user.id,today=()=>todayKey(),call=async(fn,args)=>{const{data,error}=await sb.rpc(fn,args||{});if(error)throw error;return data};
@@ -5653,7 +5658,7 @@ async function supaBackend(){
   return[dbx,usrx]}
 let profSeen=false;
 function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(window.DM_SUPABASE&&window.DM_SUPABASE.email);const em=NET.sb&&NET.sb.auth;em.getUser().then(({data})=>{if(data&&data.user&&data.user.email&&!data.user.is_anonymous){$('acctNote').textContent='Saved to '+data.user.email+'.';$('acctEmail').parentElement.hidden=true}})}coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set([...p.owned])];store.set('dm-owned',owned);{const sk=byId(store.get('dm-skin','silver')),tr=byId(store.get('dm-trail','t-none'));if(sk&&has(sk)&&sk.id!==skinId){skinId=sk.id;applySkin()}if(tr&&has(tr)&&tr.id!==trailId){trailId=tr.id;applySkin()}}}
-  if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if((k==='frozen'||k==='played')&&Array.isArray(v)){stats[k]=[...new Set([...(stats[k]||[]),...v.filter(x=>typeof x==='string')])];continue}if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
+  if(p.stats&&typeof p.stats==='object')for(const k in p.stats){const v=p.stats[k];if((k==='frozen'||k==='played'||k==='days')&&Array.isArray(v)){stats[k]=[...new Set([...(stats[k]||[]),...v.filter(x=>typeof x==='string')])];continue}if(typeof v==='number'&&typeof stats[k]==='number')stats[k]=Math.max(stats[k],v);else if(stats[k]==null)stats[k]=v}
   try{ecProfile(p)}catch(e){}
   if(typeof p.pixels==='string'&&p.pixels.length===PXW*PXH*7)pxData=p.pixels.match(/.{7}/g);
   profSeen=true;try{applyFreezes()}catch(e){}
@@ -5718,7 +5723,7 @@ async function makeCode(out){try{const c=await NET.call('make_save_code');store.
   catch(e){out.textContent='Could not make a code right now. Try again later.'}}
 $('bCode').onclick=()=>makeCode($('codeShow'));
 $('bRestore').onclick=async()=>{const c=$('codeIn').value.trim();if(!NET||c.replace(/[^a-z0-9]/gi,'').length<12){$('codeNote').textContent='Enter the 12-character code, like ABCD-EFGH-JKLM.';return}
-  $('bRestore').disabled=true;try{const r=await NET.call('restore_save_code',{p_code:c});track('restore');if(r&&r.name){myName=r.name;store.set('dm-name',r.name)}store.set('dm-hascode',true);
+  $('bRestore').disabled=true;try{const r=await NET.call('restore_save_code',{p_code:c});store.set('dm-flair',null);track('restore');if(r&&r.name){myName=r.name;store.set('dm-name',r.name)}store.set('dm-hascode',true);
     $('codeNote').textContent='Welcome back! Loading your progress...';setTimeout(()=>location.reload(),1200)}
   catch(e){$('codeNote').textContent=(e&&e.message)||'That code didn’t work.';$('bRestore').disabled=false}};
 
@@ -5728,7 +5733,7 @@ async function restoreFromLink(){let c;try{c=new URLSearchParams(location.search
   if(!c||!NET)return;const clean=()=>{try{const u=new URL(location.href);u.searchParams.delete('restore');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}};
   const ban=document.createElement('div');ban.id='beatBan';ban.textContent='Restoring your progress…';document.body.append(ban);
   if(c.replace(/[^a-z0-9]/gi,'').length!==12){clean();ban.textContent='That restore link looks incomplete. Ask for a new one.';return}
-  try{const r=await NET.call('restore_save_code',{p_code:c});track('restore_link');if(r&&r.name){myName=r.name;store.set('dm-name',r.name)}store.set('dm-hascode',true);store.set('dm-intro',true);
+  try{const r=await NET.call('restore_save_code',{p_code:c});store.set('dm-flair',null);track('restore_link');if(r&&r.name){myName=r.name;store.set('dm-name',r.name)}store.set('dm-hascode',true);store.set('dm-intro',true);
     clean();ban.textContent='Welcome back'+(r&&r.name?', '+r.name:'')+'! Your coins, marbles and wins are back.';setTimeout(()=>location.reload(),1800)}
   catch(e){clean();ban.textContent=((e&&e.message)||'That restore link didn’t work.')+' Ask for a new link.';ban.onclick=()=>ban.remove()}}
 
@@ -5804,12 +5809,13 @@ const isMe=id=>id==='me'||(myId!=null&&id===myId);
 function board(k){
   const out=[];
   for(const [id,d] of lbDocs){const e=d&&d.days&&d.days[k];if(e&&typeof e.t==='number'&&e.t>=MIN_T&&e.t<3600)out.push({id,t:e.t,n:Math.max(1,+e.n||1),skin:typeof e.skin==='string'?e.skin:'silver'})}
-  const mine=bestOf(k),meE=out.find(e=>isMe(e.id));if(mine!=null&&meE&&mine<meE.t)meE.t=mine;   /* your new best counts at once, before the server answers */
+  const mine=bestOf(k),meE=out.find(e=>isMe(e.id));if(mine!=null&&meE&&mine<meE.t&&k>=todayKey())meE.t=mine;   /* your new best counts at once, before the server answers */
   if(mine!=null&&!meE)out.push({id:myId||'me',t:mine,n:store.get('dm-hist-'+k,[]).length||1,skin:skinId,local:true});
   out.sort((a,b)=>a.t-b.t);return out}
 const live=()=>lbState==='live'||lbState==='loading'||lbState==='slow';
 function medalTimes(){const b=live()?board(dayKey):[];return[0,1,2].map(i=>b[i]?b[i].t:null)}
 async function connect(){
+  if(window.DM_SB)await window.DM_SB;
   if(window.DM_SUPABASE&&window.supabase){try{[db,usr]=await supaBackend()}catch(e){db=null}}
   else{const C=window.claude;if(!C||typeof C.use!=='function')return;
   try{[db,usr]=await Promise.all([C.use('db'),C.use('user')])}catch(e){db=null}}
@@ -6000,7 +6006,7 @@ function shareText(){const st=streakNow().n,pl=placeText(),bb=bestOf(dayKey),las
   const grid=c&&c.some(x=>x!=='n')?c.map(x=>SQ[x]).join(''):'';
   const place=pl!=='--'&&today?pl+' today':'';
   const md=today&&live()?medalOf(bestOf(dayKey)):-1;
-  return ['Daily Marble #'+mapNo(dayDate())+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
+  return ['Daily Marble #'+mapNo(new Date(dayKey+'T12:00:00'))+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
 /* a friend's challenge link (?beat=0:31.418&d=2026-12-16): show it on the menu if it's for today's track */
 let challengeId=null,challengeDone=false,challengeName='';
 async function loadChallenge(){if(!challengeId||challengeDone||!db||!live()||dayKey!==(challengeDay||todayKey())||isMe(challengeId)||state==='run'||state==='count')return;challengeDone=true;
@@ -6069,7 +6075,7 @@ function finish(){
   if(prev==null)SFX.first();else if(best){SFX.best();burst(pos.x,pos.y+2,pos.z,['#ffd23f','#ff4f8b','#38e1ff','#6dffa8','#ffffff'],120,14)}else SFX.worse();
   if(fresh.length)setTimeout(()=>SFX.unlock(),900);
   const practice=dayKey!==todayKey();
-  $('fDay').textContent='Map #'+mapNo(dayDate())+' · '+biome.name+(practice?' · Practice, not ranked':'');
+  $('fDay').textContent='Map #'+mapNo(new Date(dayKey+'T12:00:00'))+' · '+biome.name+(practice?' · Practice, not ranked':'');
   $('fTime').textContent=fmt(t);$('fTitle').textContent=practice?(best?'Practice best':'Practice run'):prev==null?'First finish':best?'New best':'Finished';$('fRankL').textContent=practice?'Would have placed':'Place today';
   const m=$('fMsg');
   if(prev==null){m.textContent='First finish on this track';m.className='good'}
@@ -6099,7 +6105,7 @@ function pulse(el,green){if(!el)return;el.classList.remove('pulse','g');void el.
   $('bPlay2').onclick=()=>$('bPlay').click()}
 function tickCountdown(){
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){loadDay();return}
-  if(dayOff!==0){$('mCount').textContent='Practice';{const f=$('fNext');if(f)f.textContent=''}return}
+  if(dayOff!==0){const o=Math.round((Date.parse(dayKey+'T12:00:00Z')-Date.parse(todayKey()+'T12:00:00Z'))/864e5);if(o<0)dayOff=o;$('mCount').textContent='Practice';{const f=$('fNext');if(f)f.textContent=''}return}
   const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000),left=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m';$('mCount').textContent=left;{const f=$('fNext');if(f)f.textContent=dayKey===todayKey()?'New track in '+left+'. Same track for everyone.':''}}
 setInterval(tickCountdown,30000);
 function drawThumb(){const c=$('thumb').getContext('2d'),W=c.canvas.width;c.fillStyle='#16213a';c.fillRect(0,0,W,W);
@@ -6149,6 +6155,7 @@ function cosMenuInit(){const m=$('menu');if(!COS||!m||m.querySelector('.cosCard'
   const dn=$('done');if(dn&&!dn.querySelector('.cosBand'))dn.prepend(cosBand('cosDBand',[$('fDay'),$('fTitle'),$('fTime')]))}
 function cosPaint(){if(!COS)return;cosSky=cosSkyOf(biome||{});document.documentElement.classList.toggle('cos-snow',!!(biome&&biome.winter));for(const el of [document.documentElement]){el.style.setProperty('--cb1',cosSky.b1);el.style.setProperty('--cb2',cosSky.b2);el.style.setProperty('--cbg',cosSky.glow);el.style.setProperty('--cbink',cosSky.ink)}}
 function cosMenuFill(){if(!COS)return;cosMenuInit();cosPaint();const d=dayDate();
+  $('mTag').hidden=(stats.fin||0)>0;   /* the tagline explains the game to newcomers; regulars get Race now higher up */
   $('cMap').textContent='Map '+String($('mNo').textContent).replace('#','');$('cDate').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}
 if(COS)cosMenuInit();
 function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;if(COS)cosPaint();
@@ -6165,7 +6172,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;if(COS)cosPa
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
   $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('tiltSRow').hidden=$('tiltRow').hidden||!tiltOn;$('tiltS').value=tiltS;$('tiltSV').textContent=TILT_N[tiltS-1];$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
   refreshBoards();if(COS)cosMenuFill()}
-function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
+function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';awayPause=false;$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(given){
   const v=typeof given==='string'?given:cleanName($('nameIn').value),bad=nameProblem(v);
   if(bad){$('nameIn').value=myName;toast(bad,'#ff8a65');return false}
@@ -6600,7 +6607,7 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
   else if(act==='equip'){equip(id);pvId=null;pvArm=null;shopPulse=true}
   else if(act==='equipNew'){equip(id);sheet=null}
   else if(act==='color'){paintColor=b.dataset.c;store.set('dm-paint',paintColor);applySkin()}
-  else if(act==='buy')sheet={id};
+  else if(act==='buy'){sheet={id};const it=COS&&shopItem(id);if(it)sheet.shown=priceOf(it)}
   else if(act==='info')sheet={info:id};
   else if(act==='close')sheet=null;
   else if(act==='studio'){openStudio();return}
@@ -6609,10 +6616,10 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
     if(COS&&sheet&&sheet.shown!=null){const it=shopItem(sheet.id);if(it&&priceOf(it)!==sheet.shown){sheet={id:sheet.id};renderShop();toastShop('The price just changed (a new day started). Check it and try again.');return}}   /* never charge a price the player wasn't shown */
     if(NET){const id=sheet.id;sheet={wait:1};renderShop();
       const done=r=>{if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
-      const fail=e=>{sheet=null;renderShop();toastShop((e&&e.message)||'That didn’t go through. Try again.');if(/can.t be bought|deal has ended|spotlight has moved/i.test((e&&e.message)||''))ecFetch()};
+      const fail=e=>{NET.profile().then(applyProfile).catch(()=>{});sheet=null;renderShop();toastShop((e&&e.message)||'That didn’t go through. Try again.');if(/can.t be bought|deal has ended|spotlight has moved/i.test((e&&e.message)||''))ecFetch()};
       if(id.startsWith('pack-')){track('pack_click');store.set('dm-paybase',coins);const tab=EMBED?window.open('','_blank'):null;NET.checkout(id).then(r=>{if(r&&r.url){if(tab){tab.location.href=r.url;sheet=null;renderShop();toastShop('Checkout opened in a new tab. Your coins arrive when you come back.')}else location.href=r.url}else{if(tab)tab.close();fail()}}).catch(e=>{if(tab)tab.close();fail(e)})}
-      else if(id.startsWith('box-'))NET.openBox(id.slice(4)).then(r=>{done(r);track('box_open');stats.boxes=(stats.boxes||0)+1;sheet={reveal:r.item,spinning:true,dup:r.dup};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.reveal===r.item){sheet.spinning=false;SFX.reveal(byId(r.item).myst);if(r.dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}).catch(fail);
-      else if(id.startsWith('box5-'))buyBoxBundle(id.slice(5)).then(r=>{done(r);track('box_open');track('box5_open');stats.boxes=(stats.boxes||0)+5;const l=(r&&r.items||[]).map((x,k)=>({id:x,dup:!!(r.dups&&r.dups[k])})).filter(x=>byId(x.id));revealMany(l)}).catch(e=>{fetchOffers();fail(e)});
+      else if(id.startsWith('box-'))NET.openBox(id.slice(4)).then(r=>{done(r);track('box_open');stats.boxes=(stats.boxes||0)+1;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});sheet={reveal:r.item,spinning:true,dup:r.dup};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.reveal===r.item){sheet.spinning=false;SFX.reveal(byId(r.item).myst);if(r.dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}).catch(fail);
+      else if(id.startsWith('box5-'))buyBoxBundle(id.slice(5)).then(r=>{done(r);track('box_open');track('box5_open');stats.boxes=(stats.boxes||0)+5;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});const l=(r&&r.items||[]).map((x,k)=>({id:x,dup:!!(r.dups&&r.dups[k])})).filter(x=>byId(x.id));revealMany(l)}).catch(e=>{fetchOffers();fail(e)});
       else{const it=shopItem(id),dl=isDeal(it),sp=!dl&&isSpot(it);(dl?buyDeal(id):sp?buySpotlight(id):NET.buy(id)).then(r=>{done(r);track('buy_item');if(dl)track('buy_deal');if(sp)track('buy_spotlight');equipAny(id);sheet=null;SFX.buy();renderShop()}).catch(e=>{if(dl||sp)fetchOffers();fail(e)})}
       return}
     if(sheet.id.startsWith('pack-')){const p=PACKS.find(q=>q.id===sheet.id),fo=COS&&packOffer(),bo=fo?Math.min(p.n,fo.cap):0;addCoins(p.n+bo);if(bo){store.set('dm-fpb-used',true);if(typeof EC==='object'&&EC)EC.first=null}sheet=null;SFX.buy();toastShop('+'+(COS?fmtN(p.n+bo):p.n)+' coins'+(bo?' (first-pack bonus)':''))}
@@ -6667,7 +6674,7 @@ $('bBack').onclick=toMenu;$('bMenu').onclick=toMenu;$('bRestart').onclick=startR
 $('pCoins').onclick=()=>{tab='c';$('bShop').onclick()};
 $('bShop').onclick=$('bShop2').onclick=e=>{ensureAudio();track('shop_open');sheet=null;if(COS){if(e)tab=shopOpenTab();fetchOffers()}renderShop();show('shop');$('shop').scrollTop=0};$('bShopBack').onclick=()=>{sheet=null;show(state==='done'?'done':'menu')};$('bShopX').onclick=()=>{sheet=null;if(state==='done')toMenu();else show('menu')};
 $('lbQ').addEventListener('input',()=>{lbQ=$('lbQ').value;refreshBoards()});
-$('bBoard').onclick=()=>{lbAll=false;lbQ='';$('lbQ').value='';show('board');renderLeagues();$('bdDay').textContent=(dayOff===0?'Today · ':'')+$('mDate').textContent+' · Map '+$('mNo').textContent;refreshBoards()};
+$('bBoard').onclick=()=>{lbAll=false;lbQ='';$('lbQ').value='';show('board');renderLeagues();$('bdDay').textContent=(dayKey===todayKey()?'Today · ':'')+$('mDate').textContent+' · Map '+$('mNo').textContent;refreshBoards()};
 $('bBoard2').onclick=$('bBoard').onclick;$('bBoardBack').onclick=()=>{show(state==='done'?'done':'menu')};
 for(const id of ['lbList'])$(id).addEventListener('click',e=>{if(e.target.closest('[data-more]')){lbAll=!lbAll;refreshBoards();return}const b=e.target.closest('[data-gid]');if(b)raceGhost(b.dataset.gid,b)});
 const k0=()=>todayKey();
@@ -6723,7 +6730,7 @@ $('pxUndo').onclick=()=>{if(pxUndo.length){pxWork=pxUndo.pop();drawStudio()}};
 $('pxClear').onclick=()=>{pxUndo.push(pxWork.slice());pxWork=pxWork.map(()=>pxCol);drawStudio()};
 $('pxRand').onclick=()=>{pxUndo.push(pxWork.slice());const cs=[...PXPAL].sort(()=>Math.random()-.5).slice(0,3),mode=Math.floor(Math.random()*3);
   pxWork=pxWork.map((_,i)=>{const x=i%PXW,y=Math.floor(i/PXW);return mode===0?cs[(x+y)%2?0:1]:mode===1?cs[Math.floor(y/3)%3]:cs[(Math.floor(x/4)+Math.floor(y/4))%3]});drawStudio()};
-$('bPixSave').onclick=()=>{const n=pxChanged();if(!n&&!owned.includes('pixel'))return;if(coins<n){tab='c';renderShop();show('shop');return}if(NET){NET.pixels(n,pxWork).then(r=>{coins=r.coins;owned=r.owned;store.set('dm-owned',owned);renderCoins()}).catch(()=>{})}if(n)addCoins(-n);pxData=pxWork.slice();store.set('dm-pixel',pxData);if(!owned.includes('pixel')){owned.push('pixel');store.set('dm-owned',owned)}equip('pixel');SFX.buy();renderShop();show('shop')};
+$('bPixSave').onclick=()=>{const n=pxChanged();if(!n&&!owned.includes('pixel'))return;if(coins<n){tab='c';renderShop();show('shop');return}if(NET){const w=pxWork.slice();NET.pixels(n,w).then(r=>{coins=r.coins;store.set('dm-coins',coins);owned=r.owned;store.set('dm-owned',owned);renderCoins();pxData=w;store.set('dm-pixel',pxData);equip('pixel');SFX.buy();renderShop();show('shop')}).catch(e=>{renderShop();show('shop');toastShop((e&&e.message)||'Your picture was not saved. Try again.');NET.profile().then(applyProfile).catch(()=>{})});return}if(n)addCoins(-n);pxData=pxWork.slice();store.set('dm-pixel',pxData);if(!owned.includes('pixel')){owned.push('pixel');store.set('dm-owned',owned)}equip('pixel');SFX.buy();renderShop();show('shop')};
 $('bPixBack').onclick=$('bPixX').onclick=()=>{renderShop();show('shop')};
 
 /* ---------- input ----------
@@ -6739,14 +6746,15 @@ function stuckWatch(dt){const b=$('bCp');if(state!=='run'||auto.on){stuckT=0;stu
   else if(sp>4){stuckT=0;if(stuckSaid){stuckSaid=false;if(b)b.classList.remove('nudge')}}}
 function backToCp(){if(state!=='run')return;evAdd('recover');const back=cpNext?CPS[cpNext-1]:0;placeAt(back);wetT=0;snapCam();toast('Back to checkpoint','#ffd23f')}
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.code]=true;
-  if((e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Backspace')&&state!=='menu')e.preventDefault();
+  const onBtn=!!(e.target&&e.target.closest&&e.target.closest('button,a,[role=button],[role=switch]')),racing=state==='run'||state==='count',res=state==='done'&&!$('done').hidden;
+  if((e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Backspace')&&(racing||res&&e.code==='Space'&&!onBtn))e.preventDefault();
   if(e.repeat)return;
-  if(e.code==='Space'){if(state==='done')startRun();else jumpBuf=.15}
-  if(e.code==='KeyR'){if(state==='run')backToCp();else if(state==='done')startRun()}
-  if((e.code==='KeyF'||e.code==='Backspace')&&state!=='menu')startRun();
+  if(e.code==='Space'){if(state==='done'){if(res&&!onBtn)startRun()}else jumpBuf=.15}
+  if(e.code==='KeyR'){if(state==='run')backToCp();else if(res)startRun()}
+  if((e.code==='KeyF'||e.code==='Backspace')&&(racing||res))startRun();
   if(e.code==='KeyG'){ghostOn=!ghostOn;store.set('dm-ghostOn',ghostOn);refreshMenu()}
   if(e.code==='Escape'&&state!=='menu')toMenu();
-  if(e.code==='Enter'&&!(SET2&&e.target&&e.target.closest&&e.target.closest('button,a,[role=button],[role=switch]'))&&(state==='menu'&&!$('menu').hidden||state==='done'))startRun()});   /* SET2: Enter on a focused button presses that button, not Race */
+  if(e.code==='Enter'&&!(SET2&&e.target&&e.target.closest&&e.target.closest('button,a,[role=button],[role=switch]'))&&(state==='menu'&&!$('menu').hidden&&$('mapBig').hidden||res))startRun()});   /* SET2: Enter on a focused button presses that button, not Race */
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const touch={L:0,R:0,back:0,gas:0,used:false};

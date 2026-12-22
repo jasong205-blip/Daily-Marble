@@ -22,7 +22,8 @@ if sys.argv[1:2] == ['check']:
 URL, KEY = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY']
 # 5 Shorts a day on YouTube (Jason, Dec 18). Dec 19 stats: the nightly top-runs chase got 2-3 views and the red-vs-blue
 # photo finish repeats other slots, so those two stay on the review page for TikTok only; the noon slot (now picked by
-# plan.py from what works) goes to YouTube instead.
+# plan.py from what works) goes to YouTube instead. Dec 21: the story slot posts when it is a real story (the crown or the
+# glow-up); its photo-finish fallback still doesn't.
 YT_SKIP = {'chase', 'original'}
 SLOT_TIME = {'creative-am': '07:00', 'recap': '09:00', 'creative-noon': '12:00', 'chase': '13:00', 'creative-pm': '16:00', 'original': '18:00', 'creative-eve': '20:00', 'creative-reply': None}
 
@@ -86,7 +87,7 @@ def upload(path, meta, post_day, mode, tok):
 
 def run(items, post_day):
     done = get(f'{post_day}/yt.json', {})
-    todo = [(p, m, mode) for p, m, mode in items if m and not m.get('skip') and mode not in YT_SKIP and os.path.exists(p) and mode not in done]
+    todo = [(p, m, mode) for p, m, mode in items if m and not m.get('skip') and (mode not in YT_SKIP or mode == 'original' and m.get('format') in ('crown', 'glowup')) and os.path.exists(p) and mode not in done]
     if not todo: print('nothing new for YouTube'); return
     tok, failed = token(), 0
     for p, m, mode in todo:
@@ -114,7 +115,7 @@ if sys.argv[1:2] == ['nightly']:
     run([('out/daily.mp4', recap, 'recap'), ('out/chase.mp4', chase, 'chase'), ('out/original.mp4', original, 'original')], post)
 elif sys.argv[1:2] == ['creative'] and len(sys.argv) > 2:
     if sys.argv[2] == 'reply': print('comment replies stay on TikTok'); raise SystemExit(0)
-    today = datetime.datetime.now(NY).date().isoformat()
+    today = os.environ.get('DAY') or datetime.datetime.now(NY).date().isoformat()   # the day it was made for, even when the render ends after midnight
     run([('out/original.mp4', load('out/original.json'), 'creative-' + sys.argv[2])], today)
 elif sys.argv[1:2] == ['repost'] and len(sys.argv) > 3:
     # re-send a video that's already on the review page (e.g. after a failed upload): python3 youtube.py repost DAY MODE

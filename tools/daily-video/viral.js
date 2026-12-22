@@ -94,7 +94,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
       const c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 100 }); if (c.error) throw c.error; rows = c.data }
     G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map(r => ({
-      d: r.ghost.d.slice(), rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: ((n) => /[a-z0-9]/i.test(n) ? n : 'Racer')(cleanName(r.name || 'Racer').slice(0, 14)), real: r.best_t, uid: r.user_id }));
+      d: r.ghost.d.slice(), rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: ((n) => /[a-z0-9]/i.test(n) ? n : 'Racer')([...cleanName(r.name || 'Racer')].slice(0, 14).join('')), real: r.best_t, uid: r.user_id }));
     G.sort((a, b) => a.real - b.real);
     /* "Racer" twice reads as a bug: number the unnamed ones */
     { let n = 0; const dup = G.filter(g => /^racer$/i.test(g.name)).length > 1; if (dup) G.forEach(g => { if (/^racer$/i.test(g.name)) g.name = 'Racer ' + (++n) }) }
@@ -105,6 +105,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     if (G.length < (FORMAT === 'reply' ? 1 : 2)) skip('not enough runs');
   }
 
+  /* no caster voice (the download failed): make the silent colour race instead of promising a call nobody can hear */
+  if (FORMAT === 'call' && !makeVoice('caster', OUT, 'probe').line('Ready.')) { console.log('call: no voice; making the silent colour race'); FORMAT = 'pick' }
   /* glowup and crown tell a story from the day's single attempts (who finished when, and how fast), not only each
      player's best: they read the attempts table (the nightly recap already does), in order, finished runs only */
   let ATT = [];
@@ -125,8 +127,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   if (FORMAT === 'glowup') {
     const cands = [];
     for (const g of G.slice(0, 5)) { const mine = ATT.filter(a => a.user_id === g.uid), fins = mine.filter(a => a.done);
-      if (fins.length < 2) continue; const first = fins[0], bestI = mine.reduce((bi, a, i) => a.done && (bi < 0 || +a.t < +mine[bi].t) ? i : bi, -1);
-      const gain = +first.t - g.real; if (gain < 0.8 || first === mine[bestI]) continue;
+      if (fins.length < 2 || !mine[0].done) continue; const first = fins[0], bestI = mine.reduce((bi, a, i) => a.done && (bi < 0 || +a.t < +mine[bi].t) ? i : bi, -1);
+      const gain = +first.t - g.real; if (gain < 0.8 || first === mine[bestI] || Math.abs(+mine[bestI].t - g.real) > 0.01) continue;
       cands.push({ g, first, tries: bestI + 1, gain, score: gain + (g === G[0] ? 3 : 0) }) }
     cands.sort((a, c) => c.score - a.score); GLOW = cands[0] || null;
     /* no glow-up today: tell the crown story instead (or, failing that, the photo finish this slot used to make) */
@@ -134,12 +136,13 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     else { await ATT.fetchPaths([GLOW.first.id]); if (!Array.isArray(GLOW.first.d) || GLOW.first.d.length < 30) { GLOW = null; FORMAT = 'crown' } }
   }
   /* crown: every time first place changed hands, in the order it happened (one run per spell on top: its fastest) */
-  let CROWN = null;
+  let CROWN = null, HANDS = 0;
   if (FORMAT === 'crown') {
     let best = 1e9; const spells = [];
     for (const a of ATT) { if (!a.done || !(+a.t > 0) || +a.t >= best - 1e-6) continue; best = +a.t;
-      const last = spells[spells.length - 1]; if (last && last.user_id === a.user_id) spells[spells.length - 1] = a; else spells.push(a) }
-    CROWN = spells.slice(-5);
+      const last = spells[spells.length - 1]; if (last && last.user_id === a.user_id) spells[spells.length - 1] = Object.assign(a, { took: last.took || last.created_at, tookT: last.tookT || last.t }); else spells.push(a) }
+    /* only when the last leader really is the day's #1; HANDS counts every change even when more than 5 leaders */
+    const top = spells[spells.length - 1]; CROWN = top && G[0] && top.user_id === G[0].uid && Math.abs(+top.t - G[0].real) < 0.01 ? spells.slice(-5) : []; HANDS = spells.length - 1;
     await ATT.fetchPaths(CROWN.map(a => a.id));
     CROWN = CROWN.filter(a => Array.isArray(a.d) && a.d.length >= 30);
     if (CROWN.length < 2) { console.log('crown: first place never changed hands; making the photo finish instead'); CROWN = null; FORMAT = 'finish'; if (G.length < 2) skip('not enough runs') }
@@ -246,7 +249,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     STORY = cupStory();
     title = (SIM ? `New track! ${STORY.title}` : STORY.title) + ` ${emo} Marble Race${payoff}` + (FORMAT === 'call' ? ' 🎙️' : '');
     caption = SIM ? `First race on today's brand new Daily Marble track (${trk.km} km${trk.shortcuts ? ', ' + trk.shortcuts + '+ shortcuts' : ''}). Pick a color before the gate drops 🏁 then race it yourself, free in your browser. #marblerace #pickacolor #satisfying #marblerun #dailymarble`
-      : `Pick a color before the gate drops 🏁 6 real players' runs from ${when}'s Daily Marble track${gp < 0.3 ? ', decided by ' + list.gap + 's' : ''}. Comment your color 👇 #marblerace #pickacolor #satisfying #marblerun #dailymarble`;
+      : `Pick a color before the gate drops 🏁 ${list.length} real players' runs from ${when}'s Daily Marble track${gp < 0.3 ? ', decided by ' + list.gap + 's' : ''}. Comment your color 👇 #marblerace #pickacolor #satisfying #marblerun #dailymarble`;
     if (FORMAT === 'call') caption = caption.replace('Pick a color before the gate drops 🏁', 'Pick a color, then listen to the call 🎙️🏁');
   } else if (FORMAT === 'glowup') {
     /* the same player twice: their first finished try (cool grey) against their best (gold) */
@@ -255,17 +258,17 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     [A, B].forEach(x => { x.gold = false; x.tagAlways = true });
     list = [B, A]; gridOut(list); tags = ['TRY ' + tries, 'TRY 1']; list.tries = tries; list.gain = (A.real - B.real).toFixed(2); list.who = g.name;
     title = `Try 1 vs try ${tries}: ${list.gain} seconds faster`;
-    caption = `${g.name}'s first finished run on ${when}'s Daily Marble track vs their best, ${tries} tries later: ${list.gain} seconds faster. Real runs, same player. Your try 1 starts today, free in your browser. #dailymarble #glowup #progress #marblerace #satisfying`;
+    caption = `${g.name}'s first finished run on ${when}'s Daily Marble track vs their best, ${tries - 1} ${tries === 2 ? 'try' : 'tries'} later: ${list.gain} seconds faster. Real runs, same player. Your try 1 starts today, free in your browser. #dailymarble #glowup #progress #marblerace #satisfying`;
   } else if (FORMAT === 'crown') {
     /* every run that took first place, in the order it happened, each with the time of day it was set; the last one won the day */
     const pal = [COLORS[4], COLORS[3], COLORS[5], COLORS[1], COLORS[0]];
     list = CROWN.map((a, k) => { const c = pal[(k + pal.length - CROWN.length) % pal.length], r = runOf(a);
-      return Object.assign(r, { cname: clockOf(a.created_at), clock: clockOf(a.created_at), paint: c[1], tagCol: c[1], tagInk: c[3], gold: false, tagAlways: true }) });
+      return Object.assign(r, { cname: clockOf(a.took || a.created_at), clock: clockOf(a.took || a.created_at), tookT: +(a.tookT || a.t), paint: c[1], tagCol: c[1], tagInk: c[3], gold: false, tagAlways: true }) });
     gridOut(list); tags = list.map(g => g.name);
-    const hands = list.length - 1, champ = list[list.length - 1];
+    const hands = HANDS, champ = list[list.length - 1];
     list.hands = hands; list.champ = champ;
     title = hands >= 2 ? `First place changed hands ${hands} times ${when}` : `${champ.name} took first place at ${champ.clock}`;
-    caption = `Every run that took first place on ${when}'s Daily Marble track, in the order it happened, racing each other: ${list.map(g => g.clock + ' ' + g.name).join(', ')}. ${champ.name} held on with ${fmt(champ.real)}s. Same track for everyone, a new one every day. Where would yours land? #dailymarble #leaderboard #marblerace #satisfying #gaming`;
+    caption = `${hands > list.length - 1 ? 'The last ' + list.length + ' leaders' : 'Everyone who led'} on ${when}'s Daily Marble track, in the order they took over, racing each other: ${list.map(g => g.clock + ' ' + g.name).join(', ')}. ${champ.name} held on with ${fmt(champ.real)}s. Same track for everyone, a new one every day. Where would yours land? #dailymarble #leaderboard #marblerace #satisfying #gaming`;
   } else if (FORMAT === 'finish') {
     /* the closest finish in the top 10 */
     /* #1 vs #2; only if first place was won by more than a second, the closest pair in the top 10 instead */
@@ -371,7 +374,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const ranking = (T) => {
     racers.forEach((g, k) => { const [x, z] = posAt(g, T); let best = prog[k], bd = 1e18;
       for (let i = Math.max(0, prog[k] - 8); i < Math.min(road.length, prog[k] + 70); i++) { const dd = (road[i][0] - x) ** 2 + (road[i][1] - z) ** 2; if (dd < bd) { bd = dd; best = i } } prog[k] = best });
-    return racers.map((g, k) => k).sort((a, c) => { const da = T >= racers[a].t, dc = T >= racers[c].t; if (da && dc) return racers[a].t - racers[c].t; if (da !== dc) return da ? -1 : 1; return prog[c] - prog[a] || a - c }) };
+    return racers.map((g, k) => k).sort((a, c) => { const da = T >= racers[a].t, dc = T >= racers[c].t; if (da && dc) return racers[a].t - racers[c].t || racers[a].real - racers[c].real; if (da !== dc) return da ? -1 : 1; return prog[c] - prog[a] || racers[a].real - racers[c].real || a - c }) };
 
   /* ---------- cameras ---------- */
   const CH = { mode: null, focus: 1, back: 9, up: 3.8, look: 8 }, LOW = { mode: null, focus: 1, back: 8, up: 3, look: 11 }, SIDE = { mode: 'side', focus: 1, back: 8, up: 2.8, look: 3 },
@@ -510,7 +513,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     speak(pickOne([`Here we observe ${who}, on their very first try.`, `This is ${who}. First try. Full of hope.`, `${who}, attempt number one. Cautious. Curious.`]), { must: true });
     let said = 0;
     const lines2 = [pickOne([`Notice the racing line. The confidence.`, `A remarkable adaptation. Braking before the corner, not after.`, `It has learned where the road goes.`]),
-      pickOne([`Try one, meanwhile, is still finding its way.`, `Somewhere behind, try one presses on.`, `Try one has not yet seen this part of the track.`])];
+      pickOne([`Try one, meanwhile, is still finding its way.`, `Somewhere behind, try one presses on.`, `Try one is taking the scenic route.`])];
     await race({ speed: 1.4, steady: false, views: [CH, WIDE, SIDE, CH, MAP, LOW, CH], rows: 2, leadCalls: false, capHold: 2.4, fin: [B.t], after: 2.0, cam: CH,
       onTick: async ({ T, sec, slowA }) => {
         if (said === 0 && sec > voUntil + 0.3) { if (speak(`And here is the same marble, ${n1} ${n1 === 1 ? 'try' : 'tries'} later.`)) { said++; say(`*${n1} ${n1 === 1 ? 'try' : 'tries'} later`, { sub: who }); flash = 0.2 } }
@@ -518,7 +521,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
         else if (said < 4 && T > slowA - 2.2 && sec > voUntil) { said = 4; speak(pickOne([`And there it is.`, `The moment arrives.`])) } },
       onDone: async () => { cutVoice(); say(`*${list.gain}s faster`, { sub: `try ${list.tries} vs try 1` }); flash = 0.3; snd.cueNext = 'win';
         speak(`${secs(+list.gain)} faster than try one.`, { must: true, delay: 0.2 }) } });
-    speak(pickOne([`Practice. Paying off. Nature is beautiful.`, `Truly, one of nature's great glow-ups.`, `From hopeful beginner to the top of the board. Nature is healing.`]), { must: true, gap: 0.4 });
+    speak(pickOne([`Practice. Paying off. Nature is beautiful.`, `Truly, one of nature's great glow-ups.`, ...(GLOW.g === G[0] ? [`From hopeful beginner to the top of the board. Nature is healing.`] : [])]), { must: true, gap: 0.4 });
     speak(`Your try one is today.`, { must: true });
     say('your *try 1 is today', { sub: SITE }); await hold(Math.max(1.6, left() + 0.3));
   } else if (FORMAT === 'crown') {
@@ -527,15 +530,15 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const champ = list.champ, hands = list.hands, order = racers.map((g, k) => k);   /* racers are in the order they took first */
     await startRace(WIDE); await ffwd(1.2);
     snd.cueNext = 'braam';
-    say(hands >= 2 ? `first place changed hands *${hands} *times` : `*${champ.clock}: the run that won it`, { sub: `${when} · one track · real runs` });
-    speak(hands >= 2 ? pickOne([`${When}, first place changed hands ${hands} times.`, `In a world where everyone races the same track... first place changed hands ${hands} times.`]) : `${When}, it came down to one run.`, { must: true, gap: 0.35 });
+    say(hands >= 2 ? `first place changed hands *${hands} *times` : `*${champ.clock}: the move that won it`, { sub: `${when} · one track · real runs` });
+    speak(hands >= 2 ? pickOne([`${When}, first place changed hands ${hands} times.`, `In a world where everyone races the same track... first place changed hands ${hands} times.`]) : `${When}, it came down to one move.`, { must: true, gap: 0.35 });
     let li = 0, ticks = 0;
     await race({ speed: 1.35, steady: false, views: [CH, WIDE, LOW, SIDE, CH, MAP, LOW], rows: Math.min(4, racers.length), leadCalls: false, capHold: 2.6, fin: [champ.t], after: 2.0, cam: CH,
       onTick: async ({ T, sec, slowA }) => {
         if (++ticks % 15 === 0 && !snd.x) snd.x = 'tick';   /* a clock ticking under the whole story */
         if (li < order.length && sec > voUntil + 0.15 && T < slowA - 1.0) { const g = racers[order[li]], last = li === order.length - 1;
-          const t = li === 0 ? pickOne([`${g.clock}. ${g.name} sets the time to beat.`, `${g.clock}. ${g.name} takes first.`]) : last ? `And at ${g.clock}... ${g.name}.` : pickOne([`${g.clock}. ${g.name} takes the crown.`, `${g.clock}. ${g.name} goes faster.`, `${g.clock}. Now it's ${g.name}.`]);
-          if (speak(t)) { say(`*${g.clock}`, { sub: `${g.name} takes #1 · ${fmt(g.real)}s`, col: g.paint }); if (last) snd.x = 'braam'; else snd.cueNext = 'hit'; li++ } } },
+          const t = li === 0 ? pickOne([hands > order.length - 1 ? `${g.clock}. ${g.name} is in front.` : `${g.clock}. ${g.name} sets the time to beat.`, `${g.clock}. ${g.name} takes first.`]) : last ? `And at ${g.clock}... ${g.name}.` : pickOne([`${g.clock}. ${g.name} takes the crown.`, `${g.clock}. ${g.name} goes faster.`, `${g.clock}. Now it's ${g.name}.`]);
+          if (speak(t)) { say(`*${g.clock}`, { sub: `${g.name} takes #1 · ${fmt(g.tookT)}s`, col: g.paint }); if (last) snd.x = 'braam'; else snd.cueNext = 'hit'; li++ } } },
       onDone: async () => { cutVoice(); say(`*${champ.name} holds on`, { sub: `${fmt(champ.real)}s · first place`, col: champ.paint }); flash = 0.35; snd.cueNext = 'win';
         speak(`${champ.name}. ${secs(champ.real)}. First place.`, { must: true, delay: 0.15 }) } });
     speak(pickOne([`Tonight, the crown is up for grabs again.`, `A new track. A new day. Who takes it next?`]), { must: true, gap: 0.3 });

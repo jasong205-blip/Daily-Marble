@@ -1,3 +1,4 @@
+-- Daily Marble, Dec 22: everything to run before the next release. Safe to run twice.
 -- Dec 21 cosmetics wave (swarm2 "trails"): 12 animated contrails and 4 gem marbles, previewed in the game with ?cos=1.
 -- Additive and safe to run more than once: it only adds rows to the price list and never changes an existing one.
 -- Run it before COS is switched on for everyone, so the shop can sell these and the leaderboard can show them.
@@ -24,3 +25,12 @@ insert into public.items(id,kind,cost,myst,season) values
 ('t-peacock','t',null,null,null),
 ('t-fireflies','t',null,null,null)
 on conflict (id) do nothing;
+
+-- Keep a player's name style and winner mark when they restore their account with a save code (safe to run twice).
+do $$ declare d text := pg_get_functiondef('public.restore_save_code(text)'::regprocedure); begin
+  if position('flair = coalesce' in d) > 0 then return; end if;
+  if position('pixels = coalesce(o.pixels, p.pixels),' in d) = 0 then raise exception 'restore_save_code: expected text not found, nothing changed'; end if;
+  execute replace(d, 'pixels = coalesce(o.pixels, p.pixels),', 'pixels = coalesce(o.pixels, p.pixels), flair = coalesce(o.flair, p.flair),');
+end $$;
+select (select count(*) from public.items where id in ('blackopal','borealis','moonstone','blackpearl','t-rosegold','t-holo','t-koi','t-lantern','t-sparkler','t-ink','t-sakura','t-hoarfrost','t-mach','t-warp','t-peacock','t-fireflies')) as new_items_should_be_16,
+       position('flair = coalesce' in pg_get_functiondef('public.restore_save_code(text)'::regprocedure)) > 0 as restore_fixed_should_be_true;

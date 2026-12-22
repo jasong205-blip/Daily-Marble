@@ -5,7 +5,7 @@ cut=src.index('<canvas id="c">')
 head,body=src[:cut],src[cut:]
 body=body.replace('<button class="lnk" id="fPast">Past races</button></nav>','<button class="lnk" id="fPast">Past races</button><a class="lnk" href="terms.html">Terms</a><a class="lnk" href="privacy.html">Privacy</a><a class="lnk" href="refunds.html">Refunds</a></nav>',1)
 i=body.index('<script>\n{')
-body=body[:i]+'<script src="config.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>\n'+body[i:]
+body=body[:i]+'<script src="config.js"></script>\n<script>window.DM_SB=new Promise(r=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";s.onload=s.onerror=r;document.head.append(s)})</script>\n'+body[i:]
 fav="data:image/svg+xml,"+"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.8'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23c9d1da'/%3E%3Cstop offset='1' stop-color='%23363c45'/%3E%3C/radialGradient%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3C/svg%3E"
 out=f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">

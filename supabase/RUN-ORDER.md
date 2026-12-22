@@ -67,3 +67,7 @@ Running it twice does nothing new. The last line should show `{"v": 2, "since": 
 select what, count(*), sum(price) from public.econ_log group by 1;    -- deals, spotlight buys, 5-box bundles
 select pack, count(*), sum(amount_cents)/100.0 as usd, sum(bonus) as bonus_coins from public.purchases group by 1;
 ```
+
+## Dec 22 release
+
+Run `migrations-2026-12-22.sql` (12 contrails, 4 gem marbles, save-code restore keeps name styles) BEFORE releasing the game. Re-run it if `schema.sql` is ever run again.
