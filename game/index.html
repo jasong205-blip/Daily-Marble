@@ -1757,13 +1757,13 @@ function evPack(){const e={...runEv};let best=null;for(const h of runHits.values
   e.top=Math.round(runTop);e.air=Math.round(airT*10)/10;e.grass=Math.round(grassT*10)/10;return e}
 let awayPause=false;
 function propClock(){return state==='run'||awayPause?runT:state==='count'?0:performance.now()/1000}
-function resetProps(){for(const b of BRK){b.done=0;b.show()}if(CANES){CANES.mats.forEach(([a,b],k)=>{CANES.IP.setMatrixAt(k,a);CANES.IH.setMatrixAt(k,b)});CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;for(const L of trees.values())for(const t of L)if(t.cane!==undefined)t.broken=0}
-  for(const p of PROPS){p.hit=0;for(const q of p.parts){q.o.position.copy(q.p);q.o.quaternion.copy(q.q);q.o.visible=true}}for(const d of DEER){d.hit=0;d.m.rotation.set(0,0,0)}if(BIGJ)BIGJ.fly=0;for(const b of BOOSTS)b.cd=0;for(const o of ROLLERS)o.cd=0}
+function resetProps(){dbReset();for(const b of BRK){b.done=0;b.show()}if(CANES){CANES.mats.forEach(([a,b],k)=>{CANES.IP.setMatrixAt(k,a);CANES.IH.setMatrixAt(k,b)});CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;for(const L of trees.values())for(const t of L)if(t.cane!==undefined)t.broken=0}
+  for(const p of PROPS){p.hit=0;p.db=0;for(const q of p.parts){q.o.position.copy(q.p);q.o.quaternion.copy(q.q);q.o.visible=true}}for(const d of DEER){d.hit=0;d.m.rotation.set(0,0,0)}if(BIGJ)BIGJ.fly=0;for(const b of BOOSTS)b.cd=0;for(const o of ROLLERS)o.cd=0}
 function hitProps(){for(const p of PROPS){if(p.hit)continue;const dx=pos.x-p.x,dz=pos.z-p.z;if(dx*dx+dz*dz>(p.r+R)**2||pos.y>p.grp.position.y+3)continue;p.hit=1;
     const sp=Math.hypot(vel.x,vel.z);for(const q of p.parts){q.v.set(vel.x*(.5+Math.random()*.6)+(Math.random()-.5)*4,4+Math.random()*6,vel.z*(.5+Math.random()*.6)+(Math.random()-.5)*4);q.w.set(Math.random()*8-4,Math.random()*8-4,Math.random()*8-4)}
     if(p.kind==='snowman')stats.snowmen=(stats.snowmen||0)+1;else if(p.kind==='gift')stats.gifts=(stats.gifts||0)+1;evAdd(p.kind);
-    if(p.kind==='snowman')burst(p.x,p.grp.position.y+1.2,p.z,['#ffffff','#e8f2ff'],40,6);else burst(p.x,p.grp.position.y+.5,p.z,['#ffd23f','#e0122a','#5dff8a'],24,5);
-    vel.multiplyScalar(sp>14?.9:.95);SFX.thud();toast(p.kind==='snowman'?'Snowman down!':p.kind==='gift'?'Special delivery!':GUEST_NAME[p.kind]||'Bonk!','#ffffff')}
+    if(DB)smashProp(p);else if(p.kind==='snowman')burst(p.x,p.grp.position.y+1.2,p.z,['#ffffff','#e8f2ff'],40,6);else burst(p.x,p.grp.position.y+.5,p.z,['#ffd23f','#e0122a','#5dff8a'],24,5);
+    vel.multiplyScalar(sp>14?.9:.95);if(!DB)SFX.thud();toast(p.kind==='snowman'?'Snowman down!':p.kind==='gift'?'Special delivery!':GUEST_NAME[p.kind]||'Bonk!','#ffffff')}
   for(const d of DEER){if(d.hit)continue;const dp=deerAt(d,runT,_dp),dx=pos.x-dp.x,dz=pos.z-dp.z;if(dx*dx+dz*dz>(R+.85)**2)continue;const gy=H(dp.x,dp.z);if(pos.y>gy+3)continue;
     d.hit=1;d.m.position.set(dp.x,gy,dp.z);d.v.set(vel.x*.8,8+Math.hypot(vel.x,vel.z)*.25,vel.z*.8);d.w.set(Math.random()*10-5,Math.random()*6-3,Math.random()*10-5);
     vel.multiplyScalar(d.kind==='moose'?.6:.78);if(d.kind==='deer')stats.deer=(stats.deer||0)+1;evAdd(d.kind||'deer');SFX.thud();burst(dp.x,gy+1,dp.z,['#ffffff',d.kind==='sheep'?'#f4f1ea':'#c9a27a'],18,4);toast(d.kind==='moose'?'Moose on the loose!':d.kind==='sheep'?'Baa!':'Oh deer!','#ffd23f')}
@@ -1789,6 +1789,194 @@ function brkInst(list){const saved=list.map(([im,k])=>{const m=new THREE.Matrix4
   hide(){for(const [im,k] of list){im.setMatrixAt(k,BRKZ);im.instanceMatrix.needsUpdate=true}},show(){list.forEach(([im,k],q)=>{im.setMatrixAt(k,saved[q]);im.instanceMatrix.needsUpdate=true})}};BRK.push(b);return b}
 function brkObj(o){const b={done:0,hide(){o.visible=false},show(){o.visible=true}};BRK.push(b);return b}
 function brkAdd(b,x,z,y,r,h){const key=Math.floor(x/10)+','+Math.floor(z/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x,z,y,h,r,kind:'sign',brk:b})}
+/* ---------- things that break like the real thing ----------
+   A small rigid-body system for broken pieces: every piece is a box (or a ball) with its own weight distribution that tumbles, hits the
+   ground corner first, slides, settles and stays there until the run restarts. Banners are real cloth. Each material breaks its own
+   way and has its own sound (SFX.crack, clang, candy, rip, lampDown...).
+   The pieces are for the eyes only: they never touch the marble's speed or path, so they can't change a time. Pieces are drawn
+   instanced (one draw per kind) and the oldest ones make room when there are too many. */
+const BREAK_FROM='2026-12-22',RAWW='#e0b981';
+const breakFx=()=>LOOK2&&(window.__DM_BRK===1||todayKey()>=BREAK_FROM),breakFence=()=>breakFx()&&(window.__DM_BRK===1||dayKey>=BREAK_FROM);
+let DB=null;const _dm=new THREE.Matrix4(),_dm2=new THREE.Matrix4(),_dq=new THREE.Quaternion(),_dq2=new THREE.Quaternion(),_de=new THREE.Euler(),_dn=new THREE.Vector3(),_dr=new THREE.Vector3(),_da=new THREE.Vector3(),_db=new THREE.Vector3(),_dc=new THREE.Vector3(),_dt=new THREE.Vector3(),_d1=new THREE.Vector3(1,1,1),_dcol=new THREE.Color();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function dbInit(shadows){DB=null;if(!breakFx())return;const hi=quality==='high',K={};
+  const mk=(name,geo,mat,n,col,cast)=>{const im=new THREE.InstancedMesh(geo,mat,n);if(col)im.setColorAt(0,_dcol.set('#ffffff'));im.count=0;im.frustumCulled=false;im.castShadow=!!(cast&&shadows);world.add(im);K[name]={im,free:[],n:0,cap:n}};
+  const vc=()=>new THREE.MeshLambertMaterial({vertexColors:true});
+  mk('box',part(new THREE.BoxGeometry(1,1,1)),vc(),hi?640:320,1,1);
+  /* the broken end of a piece of wood: long uneven splinters (x 0..1, darker in the cracks between them) */
+  {const P=[],C=[],pr=[0,.62,.18,1,.34,.8,.1,.55,0],m=pr.length-1,v=(x,y,z,s)=>{P.push(x,y,z);C.push(s,s,s)};
+    for(let i=0;i<m;i++){const y0=-.5+i/m,y1=-.5+(i+1)/m,a=pr[i],b=pr[i+1],sa=.72+.34*a,sb=.72+.34*b;
+      for(const z of [.5,-.5]){const q=[[0,y0,.8],[0,y1,.8],[b,y1,sb],[a,y0,sa]],o=z>0?[0,3,2,0,2,1]:[0,2,3,0,1,2];for(const k of o)v(q[k][0],q[k][1],z*(k>1?.55:1),q[k][2])}
+      const e=[[a,y0,.28,sa],[a,y0,-.28,sa],[b,y1,.28,sb],[b,y1,-.28,sb]];for(const k of [0,1,2,2,1,3])v(e[k][0],e[k][1],e[k][2],e[k][3])}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();
+    mk('spl',g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),hi?220:110,1,0)}
+  /* packed snow: a rough lump */
+  {const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.2*Math.sin(x*5+y*3)*Math.cos(z*4+x);p.setXYZ(i,x*k,y*k*.8,z*k)}g.computeVertexNormals();
+    mk('snow',part(g,{keepN:true}),vc(),hi?90:45,1,1)}
+  if(CANES){/* boiled sugar: a striped shaft with rough white breaks, and the crook with its tip */
+    const cm=CANES.IP.material,TL=4.17,W=[.0139,.995],g=new THREE.CylinderGeometry(.15,.15,1,12,1),p=g.attributes.position,u=g.attributes.uv,side=13*2;
+    for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),r0=Math.hypot(p.getX(i),p.getZ(i));if(i<side)u.setXY(i,u.getY(i)/TL,u.getX(i));else u.setXY(i,W[0],W[1]);
+      p.setY(i,p.getY(i)+(r0>.05?.07*Math.sin(a*2+(p.getY(i)>0?1:4))+.04*Math.sin(a*5):-.03*Math.sign(p.getY(i))))}
+    g.computeVertexNormals();mk('caneS',g,cm,hi?90:45,0,1);
+    const cv=new THREE.CurvePath();cv.add(new THREE.LineCurve3(new THREE.Vector3(0,.6,0),new THREE.Vector3(0,1.25,0)));
+    cv.add(new THREE.CatmullRomCurve3([...Array(13)].map((_,k)=>{const a=Math.PI*k/12;return new THREE.Vector3(.42-.42*Math.cos(a),1.25+.42*Math.sin(a),0)})));cv.add(new THREE.LineCurve3(new THREE.Vector3(.84,1.25,0),new THREE.Vector3(.84,.95,0)));
+    const tb=new THREE.TubeGeometry(cv,hi?34:18,.15,hi?12:8,false),tu=tb.attributes.uv;for(let i=0;i<tu.count;i++)tu.setX(i,(1.9+tu.getX(i)*2.27)/TL);
+    const flat=o=>{const uv=o.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,W[0],W[1]);return o};
+    const cg=pkMergeUV([pkS(tb,{}),flat(pkS(new THREE.SphereGeometry(.15,10,6,0,Math.PI*2,Math.PI/2,Math.PI/2),{p:[.84,.95,0]})),flat(pkS(new THREE.ConeGeometry(.15,.09,10),{p:[0,.565,0],rx:Math.PI}))]);
+    cg.translate(-.36,-1.18,0);mk('caneC',cg,cm,hi?30:15,0,1)}
+  if(typeof fogify==='function')for(const k in K){const m=K[k].im.material;if(!CANES||m!==CANES.IP.material)fogify(m)}   /* the same haze and colour grade as everything around them */
+  DB={K,b:[],cl:[],tk:[],snd:0,hi}}
+function dbReset(){if(!DB)return;for(const b of DB.b.slice())dbDrop(b,true);DB.b=[];DB.tk=[];for(const c of DB.cl){if(c.undo)c.undo();else{world.remove(c.mesh);c.mesh.geometry.dispose()}}DB.cl=[];DB.pb=null}
+const dbLater=(at,f)=>DB.tk.push({at,f});
+/* the drawn ground: terrain, plus the road surface or the snow bank lying on it */
+const DBK=[[.9,0],[1.8,.15],[2.4,.22],[3,.24],[3.7,.17],[4.5,.08],[5.4,0]];
+function dbLift(x,z,b){let l=roadLift(x,z);if(b)b.rd=l>.01;const q=roadQ(x,z);if(q.ok&&biome.winter&&q.d>HW+.9&&q.d<HW+5.4&&!(RO.length&&RO[q.i])){const o=q.d-HW;for(let k=1;k<DBK.length;k++)if(o<=DBK[k][0]){const [a,h0]=DBK[k-1],[b,h1]=DBK[k];l+=h0+(h1-h0)*(o-a)/(b-a);break}}return l}
+/* height of the ground as it is DRAWN: the snow is a grid of flat triangles that can sit a little above or below the exact surface the
+   marble rolls on, and thin pieces lying flat would sink out of sight. On the road (rd) the exact surface counts too. */
+function dbH(x,z,rd){let y=-1e9;if(GROUNDG&&GROUNDSEG){const P=GROUNDG.attributes.position,st=HALF*2/GROUNDSEG,N1=GROUNDSEG+1,fx=(x+HALF)/st,fz=(z+HALF)/st,ix=Math.floor(fx),iz=Math.floor(fz);
+    if(ix>=0&&iz>=0&&ix<GROUNDSEG&&iz<GROUNDSEG){const u=fx-ix,v=fz-iz,i=iz*N1+ix;y=u+v<=1?P.getY(i)*(1-u-v)+P.getY(i+1)*u+P.getY(i+N1)*v:P.getY(i+N1+1)*(u+v-1)+P.getY(i+N1)*(1-u)+P.getY(i+1)*(1-v)}}
+  if(rd||y<-1e8)y=Math.max(y,H(x,z));return biome.winter?Math.max(y,waterY):y}
+function dbDrop(b,quiet){for(const v of b.viz){if(v.K){v.im.setMatrixAt(v.k,BRKZ);v.im.instanceMatrix.needsUpdate=true;v.K.free.push(v.k)}else if(v.im){v.im.setMatrixAt(v.k,BRKZ);v.im.instanceMatrix.needsUpdate=true}else if(v.o&&!quiet)v.o.visible=false}
+  b.viz=[];const i=DB.b.indexOf(b);if(i>=0)DB.b.splice(i,1)}
+/* h: half sizes; o: {st fixed in place, r ball radius, e bounce, mu grip, drag air drag, snd landing sound} */
+function dbBody(p,q,h,o={}){const b={p:p.clone(),q:q.clone(),v:new THREE.Vector3(),w:new THREE.Vector3(),h,r:o.r||0,R:o.r||Math.hypot(h[0],h[1],h[2]),viz:[],t:0,sl:0,kd:.45,zz:!!o.st,st:!!o.st,e:o.e??.24,mu:o.mu??.55,drag:o.drag||0,snd:o.snd||null,on:o.on||null,lift:0,I:null};
+  const a=Math.max(h[0],.07),c=Math.max(h[1],.07),d=Math.max(h[2],.07);b.I=b.r?[2.5/(b.r*b.r),2.5/(b.r*b.r),2.5/(b.r*b.r)]:[3/(c*c+d*d),3/(a*a+d*d),3/(a*a+c*c)];DB.b.push(b);return b}
+/* add a picture to a body: kind, where it sits on the body, its size, colour, turn (rz, ry) */
+function dbAdd(b,kind,x,y,z,sx,sy,sz,col,rz=0,ry=0){const K=DB.K[kind];if(!K)return;let k;
+  if(K.free.length)k=K.free.pop();else if(K.n<K.cap){k=K.n++;K.im.count=K.n}else{const old=DB.b.find(q=>q!==b&&q.viz.some(v=>v.K===K));if(!old)return;dbDrop(old);k=K.free.pop();if(k===undefined)return}
+  const m=new THREE.Matrix4().compose(_da.set(x,y,z),_dq.setFromEuler(_de.set(0,ry,rz)),_db.set(sx,sy,sz));b.viz.push({K,im:K.im,k,m});if(col&&K.im.instanceColor){K.im.setColorAt(k,_dcol.set(col));K.im.instanceColor.needsUpdate=true}}
+function dbPut(b){_dm.compose(b.p,b.q,_d1);for(const v of b.viz){if(v.im){v.im.setMatrixAt(v.k,_dm2.multiplyMatrices(_dm,v.m));v.im.instanceMatrix.needsUpdate=true}
+    else if(v.o){_da.copy(v.c).applyQuaternion(b.q);v.o.position.copy(b.p).sub(_da).sub(v.g.position).applyQuaternion(v.gi).divide(v.g.scale);v.o.quaternion.copy(v.gi).multiply(b.q)}}}
+const dbInv=(b,v)=>{_dq2.copy(b.q).conjugate();v.applyQuaternion(_dq2);v.x*=b.I[0];v.y*=b.I[1];v.z*=b.I[2];return v.applyQuaternion(b.q)};
+/* one contact at _dr (from the centre), ground normal _dn: bounce, then grip */
+function dbHit(b){_da.crossVectors(b.w,_dr).add(b.v);const vn=_da.dot(_dn);if(vn>=0)return 0;
+  _db.crossVectors(_dr,_dn);dbInv(b,_db);_dc.crossVectors(_db,_dr);const j=-(1+(vn<-1.5?b.e:0))*vn/(1+_dc.dot(_dn));b.v.addScaledVector(_dn,j);b.w.addScaledVector(_db,j);
+  _da.crossVectors(b.w,_dr).add(b.v);_dt.copy(_da).addScaledVector(_dn,-_da.dot(_dn));const s=_dt.length();if(s>1e-3){_dt.divideScalar(s);_db.crossVectors(_dr,_dt);dbInv(b,_db);_dc.crossVectors(_db,_dr);const jt=Math.min(b.mu*j,s/(1+_dc.dot(_dt)));b.v.addScaledVector(_dt,-jt);b.w.addScaledVector(_db,-jt)}return vn}
+function dbSub(b,h){b.v.y-=22*h;if(b.drag)b.v.multiplyScalar(Math.exp(-b.drag*h));const wl=b.w.length();if(wl>22)b.w.multiplyScalar(22/wl);b.p.addScaledVector(b.v,h);
+  _dq.set(b.w.x*h*.5,b.w.y*h*.5,b.w.z*h*.5,0).multiply(b.q);b.q.set(b.q.x+_dq.x,b.q.y+_dq.y,b.q.z+_dq.z,b.q.w+_dq.w).normalize();
+  if(b.p.y-b.R*2>dbH(b.p.x,b.p.z)+.6)return;let hit=0,pen=0,vn=0;normalAt(b.p.x,b.p.z,_dn);
+  if(b.r){const d=dbH(b.p.x,b.p.z,b.rd)+b.lift+b.r-b.p.y;if(d>0){hit=1;pen=d;_dr.copy(_dn).multiplyScalar(-b.r);vn=dbHit(b)}}
+  else for(let c=0;c<8;c++){_dr.set(c&1?b.h[0]:-b.h[0],c&2?b.h[1]:-b.h[1],c&4?b.h[2]:-b.h[2]).applyQuaternion(b.q);const d=dbH(b.p.x+_dr.x,b.p.z+_dr.z,b.rd)+b.lift-b.p.y-_dr.y;if(d>0){hit++;if(d>pen)pen=d;vn=Math.min(vn,dbHit(b))}}
+  if(!hit)return;b.p.y+=pen*.45;b.w.multiplyScalar(1-Math.min(.5,(b.r?1.1:2.2)*h));b.v.multiplyScalar(1-Math.min(.5,(b.r?.7:.5)*h));
+  if(vn<-2.6){if(b.on){const f=b.on;b.on=null;f(b)}if(b.snd&&state==='run'){const n=now();if(n-DB.snd>.055){DB.snd=n;SFX[b.snd](Math.min(1,-vn/12)*(.45+.55*Math.min(1,b.R)))}}}
+  if(b.v.lengthSq()<.16&&b.w.lengthSq()<.3){b.sl+=h;if(b.sl>.3)b.zz=true}else b.sl=0}
+function dbStep(dt){const D=DB;if(!D||!(dt>0)||!D.b.length&&!D.cl.length&&!D.tk.length)return;
+  if(D.tk.length){const q=D.tk;D.tk=[];for(const t of q){t.at-=dt;if(t.at<=0)t.f();else D.tk.push(t)}}
+  const n=Math.max(1,Math.min(4,Math.ceil(dt/.0085))),h=dt/n,run=state==='run',ms=Math.hypot(vel.x,vel.z);
+  for(const b of D.b.slice()){if(b.st)continue;b.kd-=dt;
+    /* rolling through pieces that already lie there knocks them about (the marble itself feels nothing) */
+    if(run&&ms>4&&b.kd<=0){const rr=R+Math.min(.45,b.R);if(b.p.distanceToSquared(pos)<rr*rr){b.zz=false;b.sl=0;b.t=Math.min(b.t,5);b.kd=.3;b.v.set(vel.x*rnd(.35,.6),rnd(1.5,4),vel.z*rnd(.35,.6));b.w.set(rnd(-7,7),rnd(-5,5),rnd(-7,7))}}
+    if(b.zz)continue;b.lift=dbLift(b.p.x,b.p.z,b);for(let s=0;s<n&&!b.zz;s++)dbSub(b,h);b.t+=dt;if(b.t>12)b.zz=true;dbPut(b)}
+  for(const c of D.cl)if(!c.zz)clStep(c,dt)}
+/* a throw in the direction the marble was going */
+function dbThrow(b,k,up,spin){const s=Math.min(30,Math.hypot(vel.x,vel.z)),l=Math.hypot(vel.x,vel.z)||1,dx=vel.x/l,dz=vel.z/l,f=s*k*rnd(.8,1.2);b.v.set(dx*f-dz*rnd(-.18,.18)*s,up*rnd(.75,1.25),dz*f+dx*rnd(-.18,.18)*s);b.w.set(rnd(-1,1)*spin,rnd(-1,1)*spin,rnd(-1,1)*spin)}
+const dbFrame=(x,y,z,a)=>{const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,a,0)),o=new THREE.Vector3(x,y,z);return{q,at:(lx,ly,lz)=>new THREE.Vector3(lx,ly,lz).applyQuaternion(q).add(o),inv:v=>v.clone().sub(o).applyQuaternion(q.clone().conjugate())}};
+/* a snapped post left in the ground, leaning the way it was hit, with a splintered top */
+function dbStub(F,x,z,hh,w,col,raw=RAWW){const lean=new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(-.12,.12),0,rnd(-.14,.14))),b=dbBody(F.at(x,hh/2-.04,z),F.q.clone().multiply(lean),[w/2,hh/2,w/2],{st:1});dbAdd(b,'box',0,0,0,w,hh,w,col);dbAdd(b,'spl',0,hh/2,0,rnd(.1,.2),w*.96,w*.96,raw,Math.PI/2);dbPut(b);return b}
+
+/* small real bits instead of soft dots: slivers of wood, shards of candy, crumbs of snow */
+function dbChips(p,n,cols,len,k=.5,up=5,o={}){n=Math.round(n*(DB.hi?1:.5));for(let i=0;i<n;i++){const l=len*rnd(.5,1.35),b=dbBody(_dt.set(p.x+rnd(-.3,.3),p.y+rnd(-.35,.35),p.z+rnd(-.3,.3)),new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(0,6),rnd(0,6),rnd(0,6))),[l/2,len*.11,len*.07],Object.assign({e:.25,mu:.6},o));
+    dbAdd(b,'box',0,0,0,l,len*rnd(.14,.3),len*rnd(.08,.2),cols[i%cols.length]);dbThrow(b,k*rnd(.5,1.4),up,16);dbPut(b)}}
+function dbSnow(p,n,r0,sx=.3,k=.2,up=2.5){n=Math.round(n*(DB.hi?1:.5));for(let i=0;i<n;i++){const r=r0*rnd(.5,1.3),b=dbBody(_dt.set(p.x+rnd(-sx,sx),p.y+rnd(-.1,.15),p.z+rnd(-sx,sx)),new THREE.Quaternion(),[r,r,r],{r:r*.8,e:.05,mu:.9});dbAdd(b,'snow',0,0,0,r,r*.8,r,'#f5f8fb');dbThrow(b,k,up,6);dbPut(b)}}
+/* 50 / 100 / 150 boards: the post snaps low, the number panel spins off, bounces and lands flat */
+/* how far the drawn snow (bank included) stands above the spot a post is planted on, so its stump always shows */
+const dbUp=(x,y,z)=>clamp(dbH(x,z)+dbLift(x,z)-y,0,.6);
+function smashBoard(x,y,z,a,IF,ki){const F=dbFrame(x,y,z,a),g='#9aa2aa',cut=Math.min(.78,rnd(.24,.36)+dbUp(x,y,z));dbStub(F,0,0,cut,.1,g);
+  const p=dbBody(F.at(0,1.45,.02),F.q,[.57,.57,.05],{snd:'tin',e:.34,mu:.42});dbAdd(p,'box',0,0,0,1.14,1.14,.04,g);dbAdd(p,'box',0,-.12,-.06,.1,.86,.08,g);dbAdd(p,'spl',0,-.55,-.06,.14,.095,.075,RAWW,-Math.PI/2);if(IF)p.viz.push({im:IF,k:ki,m:new THREE.Matrix4().makeTranslation(0,0,.03)});
+  dbThrow(p,.42,7.5,7);p.w.y+=rnd(4,9)*(Math.random()<.5?-1:1);dbPut(p);
+  const l=.86-cut,m=dbBody(F.at(0,cut+l/2+.08,0),F.q,[.05,l/2,.05],{snd:'clack',e:.3});dbAdd(m,'box',0,0,0,.1,l,.1,g);dbAdd(m,'spl',0,l/2,0,.12,.095,.095,RAWW,Math.PI/2);dbAdd(m,'spl',0,-l/2,0,.14,.095,.095,RAWW,-Math.PI/2);dbThrow(m,.62,5,12);dbPut(m);
+  dbChips(F.at(0,cut+.1,0),7,[RAWW,'#c9a06a',g],.17);dbSnow(F.at(0,cut-.1,0),4,.08);puffAt(x,y+.4,z,6);SFX.clang();SFX.crack(.55)}
+
+/* wooden snow fence, 4 m panels: it breaks where you hit it. The rails snap, the slats there fly in halves, and the two sides sag over */
+function smashFence(x,y,z,a){const F=dbFrame(x,y-.05,z,a),L=F.inv(pos),ix=clamp(L.x,-1.75,1.75),dir=_da.set(vel.x,0,vel.z).applyQuaternion(F.q.clone().conjugate()).z>=0?1:-1,W=['#6e5139','#5f4631','#79593e'],rail='#6b4f38',sp=Math.min(30,Math.hypot(vel.x,vel.z));
+  const gl=ix-rnd(.28,.42),gr=ix+rnd(.28,.42),slat=q=>[-1.8+q*.4,1.2+((q*7)%3)*.06,W[q%3]];
+  if(ix<-1.35){{const w=F.at(-2,0,0);dbStub(F,-2,0,rnd(.3,.45)+dbUp(w.x,w.y,w.z),.14,'#5b4330')}const t=dbBody(F.at(-2,1.1,0),F.q,[.07,.5,.07],{snd:'clack'});dbAdd(t,'box',0,0,0,.14,1,.14,'#5b4330');dbAdd(t,'spl',0,-.5,0,.2,.13,.13,RAWW,-Math.PI/2);dbThrow(t,.4,4,8);dbPut(t)}
+  else{const t=dbBody(F.at(-2,.8,0),F.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dir*rnd(.05,.16),0,0))),[.07,.8,.07],{st:1});dbAdd(t,'box',0,0,0,.14,1.6,.14,'#5b4330');dbPut(t)}
+  for(const [x0,x1,sd] of [[-1.95,gl,1],[gr,2.05,-1]]){const len=x1-x0;if(len<.35)continue;const cx=(x0+x1)/2,b=dbBody(F.at(cx,.85,.02*dir),F.q,[len/2,.6,.06],{snd:'clack',e:.12,mu:.7});
+    for(const yy of [.45,1.25]){const e=rnd(-.12,.12),xe=sd>0?x1+e:x0+e,xo=sd>0?x0:x1,c=(xe+xo)/2-cx,l=Math.abs(xe-xo);dbAdd(b,'box',c,yy-.85,0,l,.12,.06,rail);dbAdd(b,'spl',xe-cx,yy-.85,0,rnd(.16,.3),.115,.056,RAWW,0,sd>0?0:Math.PI)}
+    dbAdd(b,'box',0,.49,0,len*.92,.07,.13,'#f1f4f8');
+    for(let q=0;q<10;q++){const [sx,sh,col]=slat(q);if(sx>x0-.05&&sx<x1+.05)dbAdd(b,'box',sx-cx,-.03,.05,.16,sh,.03,col,rnd(-.05,.05))}
+    /* swings away from the break and falls over: pushed most where it was hit */
+    b.v.set(vel.x*.2,rnd(1.2,2.4),vel.z*.2);b.w.copy(_db.set(dir*(1.6+sp*.09)*rnd(.85,1.2),-sd*dir*Math.min(5,sp*.14),rnd(-.4,.4)).applyQuaternion(F.q));dbPut(b)}
+  for(let q=0;q<10;q++){const [sx,sh,col]=slat(q);if(sx<gl+.05||sx>gr-.05)continue;const cut=rnd(.4,.7);
+    for(const up of DB.hi?[0,1]:[1]){const l=up?sh-cut:cut,yy=.82-sh/2+(up?cut+l/2:l/2),b=dbBody(F.at(sx,yy,.05),F.q,[.08,l/2,.02],{snd:'clack',e:.3,drag:.15});dbAdd(b,'box',0,0,0,.16,l,.03,col);dbAdd(b,'spl',0,(up?-l:l)/2,0,rnd(.12,.24),.155,.028,RAWW,up?-Math.PI/2:Math.PI/2);dbThrow(b,up?.7:.5,up?6.5:4,13);dbPut(b)}}
+  for(const yy of [.45,1.25]){const l=rnd(.3,.5),b=dbBody(F.at(ix,yy,0),F.q,[l/2,.06,.03],{snd:'clack',e:.3});dbAdd(b,'box',0,0,0,l,.12,.06,rail);dbAdd(b,'spl',l/2,0,0,.16,.115,.056,RAWW);dbAdd(b,'spl',-l/2,0,0,.2,.115,.056,RAWW,0,Math.PI);dbThrow(b,.8,5.5,14);dbPut(b)}
+  const c=F.at(ix,1,0);dbChips(c,12,[RAWW,'#c9a06a','#6b4f38'],.22,.55,5.5);for(let q=0;q<(DB.hi?8:4);q++)dbSnow(F.at(ix+rnd(-1.7,1.7),1.36,0),1,rnd(.07,.13),.05,.1,1.6);puffAt(c.x,c.y,c.z,9);
+  SFX.crack(1);toast('Crack!','#f0cf9b')}
+
+/* trackside banner: the cloth rips where you go through it. Each half hangs from its own post; a post you hit snaps too */
+function smashBanner(g,mat){const a=g.rotation.y,F=dbFrame(g.position.x,g.position.y,g.position.z,a),L=F.inv(pos),ix=clamp(L.x,-3.3,3.3),jag=[0,.22,-.12,.17,-.05,.12].map(v=>v*rnd(.7,1.3)),col='#9aa2aa',rows=5;
+  for(const sd of [-1,1]){const px=sd*3.9,snap=Math.abs(L.x-px)<1.15;let post=null;
+    if(snap){const w=F.at(px,0,-.06);dbStub(F,px,-.06,rnd(.25,.38)+dbUp(w.x,w.y,w.z),.1,col);post=dbBody(F.at(px,.92,-.06),F.q,[.05,.5,.05],{snd:'tin',e:.25});dbAdd(post,'box',0,0,0,.1,1,.1,col);dbAdd(post,'spl',0,-.5,0,.14,.095,.095,RAWW,-Math.PI/2);dbThrow(post,.35,3.5,5);dbPut(post)}
+    else{const s=dbBody(F.at(px,.7,-.06),F.q.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(-.06,.06),0,-sd*rnd(.03,.09)))),[.05,.72,.05],{st:1});dbAdd(s,'box',0,0,0,.1,1.44,.1,col);dbPut(s)}
+    const x0=sd<0?-4:ix,x1=sd<0?ix:4,len=x1-x0,cols=Math.max(3,Math.min(DB.hi?13:8,Math.round(len/.38)+1)),n=cols*rows,P=new Float32Array(n*3),O=new Float32Array(n*3),U=[],I=[],pin=[],dt0=1/60;
+    for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c,e=sd<0?c/(cols-1):1-c/(cols-1);let lx=x0+len*c/(cols-1);if(e>.999)lx+=jag[r]-(sd>0?.03:-.03);const ly=.35+r/(rows-1),w=F.at(lx,ly,.01);P.set([w.x,w.y,w.z],i*3);
+        /* cloth near the rip is dragged along with the marble */
+        const k=Math.max(0,1-Math.abs(lx-ix)/2.2),f=.62*k*k;O.set([w.x-vel.x*f*dt0,w.y-(1.5*k)*dt0,w.z-vel.z*f*dt0],i*3);U.push((lx+4)/8,r/(rows-1));
+        if(e<.001){const o=post?w.clone().sub(post.p).applyQuaternion(post.q.clone().conjugate()):null;pin.push([i,post,o||w.clone()])}
+        if(r<rows-1&&c<cols-1)I.push(i,i+1,i+cols,i+1,i+cols+1,i+cols)}
+    const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(P,3));ge.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));ge.setIndex(I);ge.computeVertexNormals();
+    const mesh=new THREE.Mesh(ge,mat);mesh.frustumCulled=false;mesh.castShadow=g.children[0].castShadow;world.add(mesh);
+    const S=[],ln=(i,j)=>S.push(i,j,Math.hypot(P[i*3]-P[j*3],P[i*3+1]-P[j*3+1],P[i*3+2]-P[j*3+2]));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;if(c<cols-1)ln(i,i+1);if(r<rows-1)ln(i,i+cols);if(r<rows-1&&c<cols-1){ln(i,i+cols+1);ln(i+1,i+cols)}}
+    DB.cl.push({P,O,S,pin,mesh,n,t:0,zz:false,ph:Math.random()*6})}
+  const c=F.at(ix,.9,0);for(let q=0;q<8;q++)emit(c.x+rnd(-.4,.4),c.y+rnd(-.4,.4),c.z+rnd(-.4,.4),vel.x*.3+rnd(-2,2),rnd(1,4),vel.z*.3+rnd(-2,2),['#ffffff','#e8e2d6'][q%2],rnd(.6,1));SFX.rip()}
+/* string-light post: it snaps near the ground and topples, and the strands it held come down as ropes, their bulbs stuttering out */
+function smashPost(posts,pts,IB,IPs,k){const [x,y,z]=posts[k],F=dbFrame(x,y,z,Math.random()*6),cut=rnd(.3,.5)+dbUp(x,y,z),col='#3a2a22',l=Math.hypot(vel.x,vel.z)||1,L=4.4-cut;dbStub(F,0,0,cut,.16,col);
+  const b=dbBody(F.at(0,cut+L/2,0),F.q,[.08,L/2,.08],{snd:'clack',e:.15,mu:.6});dbAdd(b,'box',0,0,0,.14,L,.14,col);dbAdd(b,'spl',0,-L/2,0,.3,.14,.14,RAWW,-Math.PI/2);b.v.set(vel.x*.16,1.4,vel.z*.16);b.w.set(vel.z/l*1.5,rnd(-.6,.6),-vel.x/l*1.5);dbPut(b);DB.pb=DB.pb||new Map();DB.pb.set(k,b);
+  const g=k-k%4;for(const q of [k-1,k]){if(q<g||q>=g+3)continue;const i0=((q-(q%4))/4*3+q%4)*11,end=q===k?0:10,top=new THREE.Vector3(pts[i0+end][0],pts[i0+end][1],pts[i0+end][2]),loc=top.clone().sub(b.p).applyQuaternion(b.q.clone().conjugate());
+    const had=DB.cl.find(c=>c.rope===i0&&c.IB===IB);if(had){const pn=had.pin.find(p=>p[0]===end);pn[1]=b;pn[2]=loc;had.zz=false;had.t=Math.min(had.t,1);continue}
+    const P=new Float32Array(33),S=[];for(let i=0;i<11;i++)P.set(pts[i0+i],i*3);for(let i=0;i<10;i++)S.push(i,i+1,Math.hypot(P[i*3+3]-P[i*3],P[i*3+4]-P[i*3+1],P[i*3+5]-P[i*3+2]));
+    const o=10-end,far=new THREE.Vector3(pts[i0+o][0],pts[i0+o][1],pts[i0+o][2]),cols=[],m=new THREE.Matrix4(),dark=new THREE.Color('#4a4238');for(let i=0;i<11;i++){const c=new THREE.Color();IB.getColorAt(i0+i,c);cols.push(c)}
+    const lit=on=>{for(let i=0;i<11;i++)IB.setColorAt(i0+i,on?cols[i]:dark);IB.instanceColor.needsUpdate=true};
+    DB.cl.push({P,O:P.slice(),S,pin:[[end,b,loc],[o,null,far]],n:11,t:0,zz:false,ph:Math.random()*6,rope:i0,IB,out:c=>{for(let i=0;i<11;i++)IB.setMatrixAt(i0+i,m.makeTranslation(c.P[i*3],c.P[i*3+1]+.04,c.P[i*3+2]));IB.instanceMatrix.needsUpdate=true},
+      undo:()=>{for(let i=0;i<11;i++)IB.setMatrixAt(i0+i,m.makeTranslation(...pts[i0+i]));IB.instanceMatrix.needsUpdate=true;lit(true)}});
+    for(const [t,on] of [[.12,0],[.2,1],[.3,0],[.42,1],[.5,0],[.85,1],[.92,0]])dbLater(t+(q===k?0:.07),()=>lit(on))}
+  dbChips(F.at(0,cut+.1,0),7,[RAWW,'#c9a06a',col],.18);puffAt(x,y+.4,z,6);SFX.crack(.8);dbLater(.35,()=>SFX.glass(.45))}
+function clStep(c,dt){const {P,O,S,n}=c,sub=2,h=Math.min(.033,dt)/sub,run=state==='run';c.t+=dt;let mv=0;
+  for(let s=0;s<sub;s++){const dr=1-Math.min(.2,(c.t>2.5?3.2:1.3)*h),T=c.t*5+c.ph,wind=Math.max(0,1-c.t/7);
+    for(let i=0;i<n;i++){const k=i*3;for(let a=0;a<3;a++){const v=(P[k+a]-O[k+a])*dr;O[k+a]=P[k+a];P[k+a]+=v+(a===1?-13*h*h:wind*Math.sin(T+i*.7+a)*3.2*h*h);if(!s)mv+=Math.abs(v)}}
+    for(let it=0;it<5;it++){for(let q=0;q<S.length;q+=3){const i=S[q]*3,j=S[q+1]*3,dx=P[j]-P[i],dy=P[j+1]-P[i+1],dz=P[j+2]-P[i+2],l=Math.hypot(dx,dy,dz)||1e-6,f=(l-S[q+2])/l*.5;P[i]+=dx*f;P[i+1]+=dy*f;P[i+2]+=dz*f;P[j]-=dx*f;P[j+1]-=dy*f;P[j+2]-=dz*f}
+      for(const [i,b,o] of c.pin){if(b)_da.copy(o).applyQuaternion(b.q).add(b.p);else _da.copy(o);P[i*3]=_da.x;P[i*3+1]=_da.y;P[i*3+2]=_da.z}}
+    for(let i=0;i<n;i++){const k=i*3,gy=dbH(P[k],P[k+2],c.rd)+(c.lift||0)+.05;if(P[k+1]<gy){P[k+1]=gy;O[k]+=(P[k]-O[k])*.6;O[k+2]+=(P[k+2]-O[k+2])*.6;O[k+1]=gy}
+      if(run){const dx=P[k]-pos.x,dy=P[k+1]-pos.y,dz=P[k+2]-pos.z,d=Math.hypot(dx,dy,dz);if(d<R+.06&&d>1e-4){const f=(R+.06)/d;P[k]=pos.x+dx*f;P[k+1]=Math.max(gy,pos.y+dy*f);P[k+2]=pos.z+dz*f}}}}
+  if(c.lift===undefined||c.t<1)c.lift=dbLift(P[0],P[2],c);if(c.out)c.out(c);else{const g=c.mesh.geometry;g.attributes.position.needsUpdate=true;g.computeVertexNormals()}if(c.t>4&&mv/n<.0015&&c.pin.every(p=>!p[1]||p[1].zz)||c.t>11)c.zz=true}
+
+/* iron street lamp: it shears off at the base, the light stutters, the whole lamp topples and the lantern smashes when it lands */
+function smashLamp(x,y,z,IPo,IHd,k,m0,light){const F=dbFrame(x,y,z,0),q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3();m0.decompose(p,q,s);const l=Math.hypot(vel.x,vel.z)||1,rq=roadQ(x,z),sg=Math.sign((x-PX[rq.i])*TZ[rq.i]-(z-PZ[rq.i])*TX[rq.i])||1;
+  let fx=vel.x/l*.6+TZ[rq.i]*sg,fz=vel.z/l*.6-TX[rq.i]*sg;const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;   /* it falls forwards and away from the road */
+  const base=dbBody(F.at(0,.06,0),F.q,[.27,.07,.27],{st:1});dbAdd(base,'box',0,0,0,.52,.13,.52,'#1d2127');for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])dbAdd(base,'box',a*.19,.1,b*.19,.06,.1,.06,'#6d747c');dbPut(base);
+  const C=2.75,b=dbBody(new THREE.Vector3(x,y+C+.12,z),q,[.17,C,.17],{snd:'iron',e:.12,mu:.6,on:o=>{if(o.lit===0)return;o.lit=0;IHd.setMatrixAt(k,BRKZ);IHd.instanceMatrix.needsUpdate=true;o.viz=o.viz.filter(v=>v.im!==IHd);light(false);
+      const t=new THREE.Vector3(0,2.5,0).applyQuaternion(o.q).add(o.p);burst(t.x,t.y,t.z,['#ffe4ad','#ffffff','#bfe0ff'],20,4);SFX.glass();
+      for(let i=0;i<(DB.hi?9:4);i++){const g=dbBody(t,new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(0,6),rnd(0,6),rnd(0,6))),[rnd(.05,.12),.01,rnd(.05,.1)],{e:.3,mu:.35});dbAdd(g,'box',0,0,0,g.h[0]*2,.012,g.h[2]*2,'#ffe9c4');g.v.set(rnd(-3,3),rnd(1.5,4.5),rnd(-3,3));g.w.set(rnd(-12,12),rnd(-12,12),rnd(-12,12));dbPut(g)}}});
+  b.viz.push({im:IPo,k,m:new THREE.Matrix4().makeTranslation(0,-C,0)},{im:IHd,k,m:new THREE.Matrix4().makeTranslation(0,-C,0)});b.v.set(fx*1.6,1.2,fz*1.6);b.w.set(fz*1.5,rnd(-.5,.5),-fx*1.5);dbPut(b);
+  for(const [t,on] of [[.05,0],[.13,1],[.2,0],[.31,1],[.36,0],[.62,1],[.68,0]])dbLater(t,()=>{if(b.lit!==0)light(!!on)});
+  burst(x,y+.5,z,['#ffd98a','#ffffff'],16,6);SFX.lampDown()}
+
+/* candy cane: boiled sugar snaps clean, into a stump, a length of shaft and the crook */
+function smashCane(t){const k=t.cane,M=CANES.mats[k][0],p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();M.decompose(p,q,s);const c=s.x,at=(x,y)=>new THREE.Vector3(x*c,y*c,0).applyQuaternion(q).add(p),y1=rnd(-.86,-.66),y2=rnd(.02,.2);
+  CANES.IP.setMatrixAt(k,BRKZ);CANES.IP.instanceMatrix.needsUpdate=true;
+  const st=dbBody(at(0,(y1-1.3)/2),q,[.15*c,.3,.15*c],{st:1});dbAdd(st,'caneS',0,0,0,c,(y1+1.3)*c,c);dbPut(st);
+  const l1=y2-y1,a=dbBody(at(0,(y1+y2)/2),q,[.13*c,l1*c/2,.13*c],{snd:'tick',e:.36,mu:.35});dbAdd(a,'caneS',0,0,0,c,l1*c,c);dbThrow(a,.55,5,11);dbPut(a);
+  if(DB.hi){const l2=.56-y2,m=dbBody(at(0,(y2+.56)/2),q,[.13*c,l2*c/2,.13*c],{snd:'tick',e:.36,mu:.35});dbAdd(m,'caneS',0,0,0,c,l2*c,c);dbThrow(m,.75,6.5,13);dbPut(m)}
+  const h=dbBody(at(.36,1.18),q,[.52*c,.46*c,.14*c],{snd:'tick',e:.32,mu:.4});dbAdd(h,'caneC',0,0,0,c,c,c);dbThrow(h,.42,8,8);dbPut(h);
+  dbChips(at(0,(y1+y2)/2),12,['#d9142b','#fff6ee','#fff6ee'],.12,.6,5.5,{e:.4,mu:.3});puffAt(t.x,t.y+.5,t.z,4);SFX.candy()}
+
+/* snowmen, presents and the day's guests: each part gets real weight. The snowman's bottom ball falls to lumps; the presents shed paper */
+function smashProp(p){const g=p.grp,gi=g.quaternion.clone().conjugate(),bx=new THREE.Box3(),c=new THREE.Vector3(),sz=new THREE.Vector3(),sn=p.kind==='snowman',ball=sn||p.kind==='beachball',snd=sn?'snowLand':p.kind==='gift'?'boxLand':p.kind==='beachball'?'boing':p.kind==='barrel'||p.kind==='hay'?'clack':'boxLand';p.db=1;g.updateMatrixWorld(true);
+  p.parts.forEach((q,i)=>{const o=q.o;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bx.copy(o.geometry.boundingBox);
+    if(sn&&i===0){o.visible=false;const w=g.localToWorld(o.position.clone());for(let j=0;j<(DB.hi?9:5);j++){const r=rnd(.13,.34),b=dbBody(w.clone().add(_da.set(rnd(-.5,.5),rnd(-.35,.4),rnd(-.5,.5))),new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(0,6),rnd(0,6),0)),[r,r,r],{r:r*.86,e:.08,mu:.8});dbAdd(b,'snow',0,0,0,r,r,r,'#f5f8fb');dbThrow(b,.5,4,6);dbPut(b)}return}
+    const wq=g.quaternion.clone().multiply(o.quaternion);if(ball)c.set(0,0,0);else bx.getCenter(c);bx.getSize(sz).multiply(o.scale).multiply(g.scale).multiplyScalar(.5);c.multiply(o.scale).multiply(g.scale);
+    const w=g.localToWorld(o.position.clone()).add(_da.copy(c).applyQuaternion(wq)),r=sn?(i===1?.54:.38):p.kind==='beachball'?sz.x:0,b=dbBody(w,wq,[sz.x,sz.y,sz.z],{r,e:p.kind==='beachball'?.72:sn?.12:.3,mu:sn?.7:.5,snd});
+    b.viz.push({o,g,gi,c:c.clone()});dbThrow(b,rnd(.45,.75),rnd(4,7),sn?5:8);dbPut(b)});
+  const x=p.x,y=g.position.y,z=p.z;
+  if(sn){puffAt(x,y+1,z,26,3.4);SFX.snowHit()}
+  else if(p.kind==='gift'){const cs=['#d61f3a','#f2c14a','#2e8b57','#ffffff','#2f6fd0'];for(let i=0;i<(DB.hi?12:6);i++){const a=rnd(.08,.2),b=dbBody(new THREE.Vector3(x+rnd(-.5,.5),y+rnd(.4,1),z+rnd(-.5,.5)),new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(0,6),rnd(0,6),rnd(0,6))),[a,.01,a*rnd(.6,1.3)],{e:0,mu:.9,drag:2.6});dbAdd(b,'box',0,0,0,b.h[0]*2,.012,b.h[2]*2,cs[i%5]);dbThrow(b,.75,9,9);dbPut(b)}puffAt(x,y+.3,z,6);SFX.paper()}
+  else{burst(x,y+.5,z,['#ffd23f','#ffffff'],12,4);SFX.thud()}}
+/* a breath of powder snow (dust where there's no snow) */
+function puffAt(x,y,z,n,sp=2.2){const c=biome.winter?['#ffffff','#e8f2ff']:['#d9cdb8','#c9bda6'];for(let i=0;i<n;i++)emit(x+rnd(-.5,.5),y+rnd(-.4,.4),z+rnd(-.5,.5),vel.x*rnd(.05,.3)+rnd(-1,1)*sp,rnd(.3,1.5)*sp,vel.z*rnd(.05,.3)+rnd(-1,1)*sp,c[i%2],rnd(.4,.95))}
+/* things that don't break still answer in their own voice: trees drop their snow, rock knocks, signs ring */
+function solidFx(t,vn){const k=clamp(-vn/16,.25,1),kd=t.kind||'tree';if(kd==='tree'||kd==='xmastree'){SFX.thud(-vn);SFX.rustle(k);if(biome.winter){const n=Math.round(10+18*k),h=Math.min(t.h||7,9);for(let i=0;i<n;i++)emit(t.x+rnd(-1.8,1.8),t.y+rnd(.35,.85)*h,t.z+rnd(-1.8,1.8),rnd(-.5,.5),rnd(-1,.4),rnd(-.5,.5),'#ffffff',rnd(.8,1.7))}}
+  else if(kd==='boulder'){SFX.rock(k);puffAt(pos.x-(pos.x-t.x)*.5,pos.y-.2,pos.z-(pos.z-t.z)*.5,5)}else if(kd==='sign')SFX.clang(k);else if(kd==='cabin')SFX.knock(k);else SFX.thud(-vn)}
 let START_LAMPS=[];const LAMPC={off:new THREE.Color('#3a0f0d'),offH:new THREE.Color('#5a2622'),red:new THREE.Color('#ff2a22'),redH:new THREE.Color('#ffc0b4'),grn:new THREE.Color('#2bff6e'),grnH:new THREE.Color('#d8ffe6')};
 function lampTick(){if(!START_LAMPS.length)return;let n=0,on='red';
   if(state==='count'&&!awayPause){const c=Math.ceil(countT);n=c>=3?2:c===2?4:5}else if(state==='run'||state==='count'||state==='done'){n=5;on='grn'}
@@ -1797,7 +1985,8 @@ function stepProps(dt){const t=propClock();lampTick();
   for(const o of ROLLERS){const s=Math.sin(t*o.w+o.ph)*o.amp,nx=TZ[o.i],nz=-TX[o.i],x=PX[o.i]+nx*s,z=PZ[o.i]+nz*s;o.vx=dt>0?(x-o.x)/dt:0;o.vz=dt>0?(z-o.z)/dt:0;if(Math.abs(o.vx)>30||Math.abs(o.vz)>30)o.vx=o.vz=0;
     o.x=x;o.z=z;o.m.position.set(x,o.y,z);o.m.rotation.set(0,Math.atan2(TX[o.i],TZ[o.i]),-s/1.5);o.cd-=dt}
   {const T=performance.now()/1000;for(const c of COINS){if(c.done)continue;c.m.rotation.z=T*2.4+c.idx;c.m.position.y=c.y+Math.sin(T*2+c.idx)*.18}}
-  for(const p of PROPS)if(p.hit)for(const q of p.parts){if(!q.o.visible)continue;q.v.y-=20*dt;q.o.position.addScaledVector(q.v,dt);q.o.rotation.x+=q.w.x*dt;q.o.rotation.z+=q.w.z*dt;const gy=H(p.x+q.o.position.x,p.z+q.o.position.z)-p.grp.position.y;if(q.o.position.y<gy+.2){q.o.position.y=gy+.2;q.v.multiplyScalar(.4);q.v.y=Math.abs(q.v.y)*.3;q.w.multiplyScalar(.6)}}
+  dbStep(dt);
+  for(const p of PROPS)if(p.hit&&!p.db)for(const q of p.parts){if(!q.o.visible)continue;q.v.y-=20*dt;q.o.position.addScaledVector(q.v,dt);q.o.rotation.x+=q.w.x*dt;q.o.rotation.z+=q.w.z*dt;const gy=H(p.x+q.o.position.x,p.z+q.o.position.z)-p.grp.position.y;if(q.o.position.y<gy+.2){q.o.position.y=gy+.2;q.v.multiplyScalar(.4);q.v.y=Math.abs(q.v.y)*.3;q.w.multiplyScalar(.6)}}
   for(const d of DEER){const m=d.m;if(d.hit){if(d.hit===1){d.v.y-=20*dt;m.position.addScaledVector(d.v,dt);m.rotation.x+=d.w.x*dt;m.rotation.z+=d.w.z*dt;const gy=H(m.position.x,m.position.z);if(m.position.y<gy&&d.v.y<0){m.position.y=gy;d.hit=2;m.rotation.set(0,m.rotation.y,Math.PI/2)}}continue}
     const dp=deerAt(d,t,_dp);m.position.set(dp.x,H(dp.x,dp.z),dp.z);m.rotation.y=dp.yaw;const sw=dp.dir?Math.sin(t*9+d.lag*3)*.55:0;const L=m.userData.legs;L[0].rotation.x=sw;L[3].rotation.x=sw;L[1].rotation.x=-sw;L[2].rotation.x=-sw}
   if(FWX)fwStep(dt);
@@ -2236,7 +2425,7 @@ function buildWorld(key){
   /* jump shortcuts: where the road doubles back, a low rock slab sits at the edge pointing at a later
      stretch. Hit it fast and you fly over the grass instead of rolling through it. Trees are kept out of
      the flight line, and nothing marks it on the map: you have to spot it. */
-  JUMPS=[];CLEARG=new Map();CLEARL=new Map();BRK=[];{const rj=rng(seed^0x68e31da4),cand=[];
+  JUMPS=[];CLEARG=new Map();CLEARL=new Map();BRK=[];DB=null;{const rj=rng(seed^0x68e31da4),cand=[];
     /* candidates: tight bends, where flying across the inside beats braking for the corner */
     for(let i=25;i<NS-30;i+=3)for(let j=i+12;j<Math.min(NS-8,i+60);j+=2){const dx=PX[j]-PX[i],dz=PZ[j]-PZ[i],d=Math.hypot(dx,dz),arc=(j-i)*2;if(d<20||d>50||arc-d<10)continue;
       const turn=Math.acos(clamp(TX[i]*TX[j]+TZ[i]*TZ[j],-1,1));if(turn<1.1)continue;
@@ -2523,8 +2712,9 @@ function buildWorld(key){
     lp.forEach(([x,y,z,i,sd],k)=>{Mx.compose(Vx.set(x,y,z),Qx.setFromAxisAngle(Y0,Math.atan2(PX[i]-x,PZ[i]-z)),S1);IPo.setMatrixAt(k,Mx);IHd.setMatrixAt(k,Mx);const px=PX[i]+TZ[i]*sd*(HW*.4),pz=PZ[i]-TX[i]*sd*(HW*.4);Mx.compose(Vx.set(px,RH[i]+.2,pz),Qx.set(0,0,0,1),new THREE.Vector3(17,1,17));IPl.setMatrixAt(k,Mx)});
     IPo.castShadow=shadows;const HL=pkHalo(lp.map(([x,y,z])=>[x,y+5.25,z]),'#ffcf8a',2.6);world.add(IPo,IHd,IPl,HL);
     /* a lamp you hit is knocked down: post, lantern, its pool of light and its glow go out */
-    lp.forEach(([x,y,z],k)=>{const b=brkInst([[IPo,k],[IHd,k],[IPl,k]]),hp=HL.geometry&&HL.geometry.attributes.position,h0=hp?hp.getY(k):0,hd=b.hide,sh=b.show;
-      b.hide=()=>{hd();if(hp){hp.setY(k,-1e4);hp.needsUpdate=true}};b.show=()=>{sh();if(hp){hp.setY(k,h0);hp.needsUpdate=true}};brkAdd(b,x,z,y,.25,5.4)})}
+    lp.forEach(([x,y,z],k)=>{const m0=new THREE.Matrix4();IPo.getMatrixAt(k,m0);const mp=new THREE.Matrix4();IPl.getMatrixAt(k,mp);const b=brkInst([[IPo,k],[IHd,k],[IPl,k]]),hp=HL.geometry&&HL.geometry.attributes.position,h0=hp?hp.getY(k):0,hd=b.hide,sh=b.show;
+      b.hide=()=>{hd();if(hp){hp.setY(k,-1e4);hp.needsUpdate=true}};b.show=()=>{sh();if(hp){hp.setY(k,h0);hp.needsUpdate=true}};
+      b.smash=()=>smashLamp(x,y,z,IPo,IHd,k,m0,on=>{IPl.setMatrixAt(k,on?mp:BRKZ);IPl.instanceMatrix.needsUpdate=true;if(hp){hp.setY(k,on?h0:-1e4);hp.needsUpdate=true}});brkAdd(b,x,z,y,.25,5.4)})}
   for(const i of ramps){const t=new THREE.CanvasTexture(hazCv);t.wrapS=t.wrapT=THREE.RepeatWrapping;world.add(ribbon(i-9,i,HW*.7,.2,t,4))}
   const startCv=canvasTex(64,16,(x)=>{for(let i=0;i<8;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#111':'#fff';x.fillRect(i*8,j*8,8,8)}});
   const sT1=new THREE.CanvasTexture(startCv),sT2=new THREE.CanvasTexture(startCv);sT1.magFilter=sT2.magFilter=THREE.NearestFilter;
@@ -2891,7 +3081,10 @@ function buildWorld(key){
     /* light strings swagged between posts along the road (night looks) */
     if(biome.night||tid==='dawn'){const pts=[],posts=[];for(let i=30;i<NS-30;i+=60){const sd=(i/60|0)%2?1:-1;for(let q=0;q<4;q++){const j=i+q*6;if(j>=NS)break;const ro=RO.length&&RO[j]&&Math.sign(RO[j])===sd?Math.abs(RO[j])*TRAPF:0,o=HW+3+ro,x=PX[j]+TZ[j]*sd*o,z=PZ[j]-TX[j]*sd*o;posts.push([x,H(x,z),z])}
         for(let q=posts.length-4;q<posts.length-1;q++){if(q<0)continue;const[a,b]=[posts[q],posts[q+1]];for(let u=0;u<=10;u++){const f=u/10;pts.push([a[0]+(b[0]-a[0])*f,a[1]+4.2+(b[1]-a[1])*f-Math.sin(Math.PI*f)*.9,a[2]+(b[2]-a[2])*f])}}}
-      if(posts.length){world.add(bulbsOn(pts,.12));const pg=merge(posts.map(([x,y,z])=>part(new THREE.CylinderGeometry(.07,.09,4.4,6),{p:[x,y+2.2,z],col:'#3a2a22'})));world.add(new THREE.Mesh(pg,VC))}}
+      if(posts.length&&breakFx()){/* each post can be knocked over; the lights hanging from it come down with it */
+        const IB=bulbsOn(pts,.12),IPs=new THREE.InstancedMesh(part(new THREE.CylinderGeometry(.07,.09,4.4,6),{p:[0,2.2,0]}),new THREE.MeshLambertMaterial({color:'#3a2a22'}),posts.length),Ms=new THREE.Matrix4();posts.forEach(([x,y,z],k)=>IPs.setMatrixAt(k,Ms.makeTranslation(x,y,z)));IPs.castShadow=shadows;world.add(IB,IPs);
+        posts.forEach(([x,y,z],k)=>{const b=brkInst([[IPs,k]]);b.k=.92;b.ev='post';b.smash=()=>smashPost(posts,pts,IB,IPs,k);if(breakFence())brkAdd(b,x,z,y,.12,4.4)})}
+      else if(posts.length){world.add(bulbsOn(pts,.12));const pg=merge(posts.map(([x,y,z])=>part(new THREE.CylinderGeometry(.07,.09,4.4,6),{p:[x,y+2.2,z],col:'#3a2a22'})));world.add(new THREE.Mesh(pg,VC))}}
   /* ---------- LOOK2 trackside detail: ground scatter, corner distance boards, banners, start grid and grandstand ---------- */
     {const rd2=rng(seed^0x7a11),VCd=new THREE.MeshLambertMaterial({vertexColors:true}),Md=new THREE.Matrix4(),Qd=new THREE.Quaternion(),Ed=new THREE.Euler(),Vd=new THREE.Vector3(),Sd=new THREE.Vector3();
     const near=(n,dmin,dmax,fn)=>{let k=0,t=0;while(k<n&&t<n*6){t++;const i=Math.floor(rd2()*NS),sd=rd2()<.5?-1:1,o=dmin+Math.pow(rd2(),1.6)*(dmax-dmin),x=PX[i]+TZ[i]*sd*o+(rd2()-.5)*3,z=PZ[i]-TX[i]*sd*o+(rd2()-.5)*3;
@@ -2923,13 +3116,13 @@ function buildWorld(key){
       BRD.forEach(([x,y,z,a],k)=>{Md.compose(Vd.set(x,y,z),Qd.setFromEuler(Ed.set(0,a,0)),Sd.set(1,1,1));IBp.setMatrixAt(k,Md)});world.add(IBp);
       for(const lab of ['150','100','50']){const L2=BRD.filter(b=>b[4]===lab);if(!L2.length)continue;const IF=new THREE.InstancedMesh(bG,nb(lab),L2.length),Mo=new THREE.Matrix4().makeTranslation(0,1.45,.05);
         L2.forEach(([x,y,z,a],k)=>{Md.compose(Vd.set(x,y,z),Qd.setFromEuler(Ed.set(0,a,0)),Sd.set(1,1,1)).multiply(Mo);IF.setMatrixAt(k,Md);L2[k].push(IF,k)});world.add(IF)}
-      BRD.forEach(([x,y,z,a,lab,IF,ki],k)=>{const b=brkInst(IF?[[IBp,k],[IF,ki]]:[[IBp,k]]);brkAdd(b,x,z,y,.2,1.6)})}
+      BRD.forEach(([x,y,z,a,lab,IF,ki],k)=>{const b=brkInst(IF?[[IBp,k],[IF,ki]]:[[IBp,k]]);b.smash=()=>smashBoard(x,y,z,a,IF,ki);brkAdd(b,x,z,y,.2,1.6)})}
     /* trackside banners on the outside of the long straights, set back past any run-off */
     const banT=['DAILY MARBLE','dailymarble.net','NEW TRACK EVERY DAY','SNOWBALL SODA','FROST & FINCH','ROLL ON'].map((txt,q)=>{const t=new THREE.CanvasTexture(canvasTex(512,64,(x,w,h)=>{const cs=[[rib[0],'#ffffff'],['#14181d','#ffffff'],['#f4f1ea','#14181d'],[metal,'#14181d']][q%4];x.fillStyle=cs[0];x.fillRect(0,0,w,h);x.fillStyle=cs[1];x.font=(q===1?'800 ':'italic 900 ')+'40px Archivo, Arial Black, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,h-5,w,5)}));t.anisotropy=8;return new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide})});
     {let n=0;for(let i=30;i<NS-40&&n<8;i+=6){let ok=true;for(let j=i;j<i+10;j++)if(Math.abs(angDiff(Math.atan2(TX[j+1],TZ[j+1]),Math.atan2(TX[j],TZ[j])))>.03){ok=false;break}if(!ok)continue;const sd=n%2?1:-1;
       const ro=RO.length&&RO[i+5]&&Math.sign(RO[i+5])===sd?Math.abs(RO[i+5])*TRAPF:0,o=HW+4.5+ro,x=PX[i+5]+TZ[i+5]*sd*o,z=PZ[i+5]-TX[i+5]*sd*o,y=H(x,z);if(fdAt(x,z)<HW+2||blockedAt(x,z,4))continue;
       const g=new THREE.Group(),b=new THREE.Mesh(new THREE.PlaneGeometry(8,1),banT[(n+seed)%banT.length]);b.position.y=.85;g.add(b);for(const px of [-3.9,3.9]){const po=new THREE.Mesh(pG,pM);po.position.set(px,.7,-.06);po.scale.y=.9;g.add(po)}
-      g.position.set(x,y,z);g.rotation.y=Math.atan2(PX[i+5]-x,PZ[i+5]-z);world.add(g);{const b=brkObj(g);for(const px of [-3.9,-2.6,-1.3,0,1.3,2.6,3.9])brkAdd(b,x+TX[i+5]*px,z+TZ[i+5]*px,y,.35,1.4)}n++;i+=30}}
+      g.position.set(x,y,z);g.rotation.y=Math.atan2(PX[i+5]-x,PZ[i+5]-z);world.add(g);{const b=brkObj(g);b.smash=()=>smashBanner(g,g.children[0].material);for(const px of [-3.9,-2.6,-1.3,0,1.3,2.6,3.9])brkAdd(b,x+TX[i+5]*px,z+TZ[i+5]*px,y,.35,1.4)}n++;i+=30}}
     /* ---------- surroundings v2: juniper shrubs, rock outcrops, road delineators, wooden snow fences ---------- */
     {const rs=rng(seed^0x5eed),hi=quality==='high',Mz=new THREE.Matrix4(),Qz=new THREE.Quaternion(),Ez=new THREE.Euler(),Vz=new THREE.Vector3(),Sz=new THREE.Vector3();
       const spot=(dmin,dmax,tries=40)=>{for(let t=0;t<tries;t++){const i=Math.floor(rs()*NS),sd=rs()<.5?-1:1,o=dmin+rs()*(dmax-dmin),x=PX[i]+TZ[i]*sd*o,z=PZ[i]-TX[i]*sd*o;
@@ -2959,7 +3152,9 @@ function buildWorld(key){
       for(let q=0;q<10;q++)fP.push(part(new THREE.BoxGeometry(.16,1.2+((q*7)%3)*.06,.03),{p:[-1.8+q*.4,.82,.05],col:['#6e5139','#5f4631','#79593e'][q%3]}));
       const fG=merge(fP),fl=[];for(let i=20;i<NS-30&&fl.length<(hi?70:36);i+=3){let ok=true;for(let j=i;j<i+8;j++)if(Math.abs(angDiff(Math.atan2(TX[j+1],TZ[j+1]),Math.atan2(TX[j],TZ[j])))>.035){ok=false;break}if(!ok||rs()<.55)continue;
         const sd=rs()<.5?-1:1;if(RO.length&&RO[i]&&Math.sign(RO[i])===sd)continue;for(let q=0;q<6;q++){const j=i+q*2;const o=HW+17.5,x=PX[j]+TZ[j]*sd*o,z=PZ[j]-TX[j]*sd*o;if(fdAt(x,z)<HW+16.5||blockedAt(x,z,2))continue;fl.push([x,H(x,z),z,Math.atan2(TX[j],TZ[j])+Math.PI/2])}i+=14}
-      const IF=new THREE.InstancedMesh(fG,new THREE.MeshLambertMaterial({vertexColors:true}),fl.length);fl.forEach(([x,y,z,a],k)=>{Mz.compose(Vz.set(x,y-.05,z),Qz.setFromEuler(Ez.set(0,a,0)),Sz.set(1,1,1));IF.setMatrixAt(k,Mz);solid(x,z,.5,1.4,'sign')});IF.castShadow=shadows;world.add(IF)}
+      const IF=new THREE.InstancedMesh(fG,new THREE.MeshLambertMaterial({vertexColors:true}),fl.length);fl.forEach(([x,y,z,a],k)=>{Mz.compose(Vz.set(x,y-.05,z),Qz.setFromEuler(Ez.set(0,a,0)),Sz.set(1,1,1));IF.setMatrixAt(k,Mz)});IF.castShadow=shadows;world.add(IF);
+      /* from the Dec 22 track the fences break (they were a single solid spot in the middle of each panel before) */
+      fl.forEach(([x,y,z,a],k)=>{if(!breakFence()){solid(x,z,.5,1.4,'sign');return}const b=brkInst([[IF,k]]);b.k=.82;b.ev='fence';b.smash=()=>smashFence(x,y,z,a);for(const q of [-1.8,-1.2,-.6,0,.6,1.2,1.8])brkAdd(b,x+Math.cos(a)*q,z-Math.sin(a)*q,y,.3,1.4)})}
     /* start grid: painted boxes and a pole line on the road, and a small grandstand with a crowd */
     {const gt=new THREE.CanvasTexture(canvasTex(256,512,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(240,240,236,.88)';x.lineWidth=7;for(const [bx,by] of [[30,40],[140,150],[30,260],[140,370]]){x.beginPath();x.moveTo(bx,by+70);x.lineTo(bx,by);x.lineTo(bx+86,by);x.lineTo(bx+86,by+70);x.stroke()}
         for(let q=0;q<16;q++){x.fillStyle=q%2?'rgba(240,240,236,.9)':'rgba(20,20,22,.9)';x.fillRect(q*16,0,16,14);x.fillStyle=q%2?'rgba(20,20,22,.9)':'rgba(240,240,236,.9)';x.fillRect(q*16,14,16,14)}}));
@@ -3319,6 +3514,7 @@ function buildWorld(key){
     const old=envTex;envTex=pmrem.fromScene(es,0).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;for(const m of bcMats.values()){m.envMap=envTex;m.needsUpdate=true}
     world.traverse(o=>{for(const m of [].concat(o.material||[]))if(m&&m.userData.menv){m.envMap=envTex;m.needsUpdate=true}});if(old)old.dispose();
     em.geometry.dispose();em.material.map.dispose();em.material.dispose();envLayers()}else{if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;envAge=99;}
+  dbInit(shadows);
   envMesh.geometry.dispose();envMesh.material.map.dispose();envMesh.material.dispose();
 
   /* minimap base */
@@ -5330,9 +5526,9 @@ function physics(dt){
   const ix=Math.floor(pos.x/10),iz=Math.floor(pos.z/10);
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=trees.get((ix+a)+','+(iz+b));if(!L)continue;
     for(const t of L){if(pos.y>t.y+t.h||t.broken)continue;const dx=pos.x-t.x,dz=pos.z-t.z,d=Math.hypot(dx,dz),m=t.r+R;
-      if(t.brk){if(t.brk.done||d>=m)continue;t.brk.done=1;t.brk.hide();vel.x*=.72;vel.z*=.72;SFX.thud();burst(t.x,t.y+1.2,t.z,['#ffffff','#c9d1d9','#ffd23f'],22,6);evAdd('sign');continue}
-      if(t.cane!==undefined&&d<m){t.broken=1;const z0=new THREE.Matrix4().makeScale(0,0,0);CANES.IP.setMatrixAt(t.cane,z0);CANES.IH.setMatrixAt(t.cane,z0);CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;vel.x*=.45;vel.z*=.45;SFX.thud();burst(t.x,t.y+1.4,t.z,['#e0122a','#ffffff'],30,6);toast('Snap!','#ff8fa0');stats.canes=(stats.canes||0)+1;evAdd('cane');continue}
-      if(d<m&&d>1e-4){const nx=dx/d,nz=dz/d;pos.x=t.x+nx*m;pos.z=t.z+nz*m;const vn=vel.x*nx+vel.z*nz;if(vn<0){if(vn<-2){bump(t,t.kind||'tree');SFX.thud(-vn)}vel.x-=nx*vn*1.5;vel.z-=nz*vn*1.5;vel.multiplyScalar(.75)}}}}
+      if(t.brk){if(t.brk.done||d>=m)continue;t.brk.done=1;if(DB&&t.brk.smash){t.brk.hide();t.brk.smash();const k=t.brk.k||.72;vel.x*=k;vel.z*=k;SFX.thud(9);evAdd(t.brk.ev||'sign');continue}t.brk.hide();vel.x*=.72;vel.z*=.72;SFX.thud();burst(t.x,t.y+1.2,t.z,['#ffffff','#c9d1d9','#ffd23f'],22,6);evAdd('sign');continue}
+      if(t.cane!==undefined&&d<m){t.broken=1;if(DB){smashCane(t);vel.x*=.45;vel.z*=.45;SFX.thud(7);toast('Snap!','#ff8fa0');stats.canes=(stats.canes||0)+1;evAdd('cane');continue}const z0=new THREE.Matrix4().makeScale(0,0,0);CANES.IP.setMatrixAt(t.cane,z0);CANES.IH.setMatrixAt(t.cane,z0);CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;vel.x*=.45;vel.z*=.45;SFX.thud();burst(t.x,t.y+1.4,t.z,['#e0122a','#ffffff'],30,6);toast('Snap!','#ff8fa0');stats.canes=(stats.canes||0)+1;evAdd('cane');continue}
+      if(d<m&&d>1e-4){const nx=dx/d,nz=dz/d;pos.x=t.x+nx*m;pos.z=t.z+nz*m;const vn=vel.x*nx+vel.z*nz;if(vn<0){if(vn<-2){bump(t,t.kind||'tree');if(DB)solidFx(t,vn);else SFX.thud(-vn)}vel.x-=nx*vn*1.5;vel.z-=nz*vn*1.5;vel.multiplyScalar(.75)}}}}
   const vh=Math.hypot(vel.x,vel.z);if(state==='run'){stats.km=(stats.km||0)+vh*dt/1000;if(vh*3.6>(stats.top||0))stats.top=vh*3.6;if(vh*3.6>runTop)runTop=vh*3.6}
   if(vh>.01){tmp.set(vel.z,0,-vel.x).normalize();marble.quaternion.premultiply(qtmp.setFromAxisAngle(tmp,vh*dt/R))}
   wetT=inWater?wetT+dt:0;if(inWater&&!wasWet){SFX.splash();puff(16,'#ffffff');evAdd('splash')}wasWet=inWater;
@@ -5402,8 +5598,31 @@ function hiss(t0,d,o={}){if(!audio)return;const{vol=.2,freq=900,q=1,type='bandpa
   const g=audio.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0006,t0+d);s.connect(f).connect(g).connect(master);s.start(t0);s.stop(t0+d+.05)}
 const N=(n)=>440*2**((n-69)/12);
 function arp(notes,t0,step,o){notes.forEach((n,i)=>tone(N(n),t0+i*step,o.d||.35,o))}
+/* a short slice of noise from a random place, for cracks, rips and rattles */
+function grain(t0,d,o={}){if(!audio)return;const{vol=.1,freq=900,q=1,type='bandpass'}=o;const s=audio.createBufferSource();s.buffer=noiseBuf;const f=audio.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  const g=audio.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0006,t0+d);s.connect(f).connect(g).connect(master);s.start(t0,Math.random()*1.7);s.stop(t0+d+.03)}
 let thudAt=-1;
 const SFX={
+  /* breaking and landing: one voice per material, never quite the same twice */
+  crack(k=1){const t=now(),r=rnd(.88,1.14);grain(t,.03,{type:'highpass',freq:2100*r,vol:.34*k});tone(235*r,t,.1,{type:'triangle',vol:.2*k,slide:.62,attack:.002});tone(118*r,t,.17,{vol:.2*k,slide:.6,attack:.003});
+    for(let i=0;i<7;i++){const d=.02+Math.pow(Math.random(),1.4)*.26*k;grain(t+d,rnd(.012,.04),{freq:rnd(900,3000),q:rnd(1.5,4),vol:.24*k*(1-d*2.4)})}tone(rnd(300,420),t+.07,.06,{type:'triangle',vol:.08*k,slide:.7})},
+  clack(k=1){const t=now(),f=rnd(420,760);tone(f,t,.06,{type:'triangle',vol:.11*k,slide:.86,attack:.002});tone(f*2.43,t,.03,{vol:.05*k,attack:.001});grain(t,.018,{freq:1900,q:1.2,vol:.1*k})},
+  clang(k=1){const t=now(),f=rnd(405,470);[[1,.5,.1],[2.27,.42,.075],[3.61,.3,.055],[5.13,.2,.035],[6.9,.12,.025]].forEach(([m,d,v])=>tone(f*m*rnd(.995,1.005),t,d*(.7+.5*k),{type:m<3?'triangle':'sine',vol:v*k,attack:.002,slide:.985}));grain(t,.025,{type:'highpass',freq:2600,vol:.16*k})},
+  tin(k=1){const t=now(),f=rnd(620,900);tone(f,t,.16,{type:'triangle',vol:.06*k,attack:.002});tone(f*2.71,t,.1,{vol:.04*k,attack:.001});tone(f*4.2,t,.05,{vol:.025*k,attack:.001});grain(t,.03,{freq:2400,q:.8,vol:.07*k})},
+  candy(){const t=now();grain(t,.022,{type:'highpass',freq:3600,vol:.24});tone(rnd(1500,1800),t,.05,{type:'triangle',vol:.1,slide:.8,attack:.001});for(let i=0;i<8;i++)tone(rnd(2400,6200),t+.012+Math.random()*.2,rnd(.03,.1),{vol:rnd(.014,.045),attack:.001});tone(150,t,.09,{vol:.14,slide:.6,attack:.003})},
+  tick(k=1){const t=now(),f=rnd(1700,2900);tone(f,t,.045,{type:'triangle',vol:.06*k,attack:.001});tone(f*1.9,t+.003,.03,{vol:.03*k,attack:.001})},
+  rip(){const t=now();for(let i=0;i<24;i++){const f=i/24;grain(t+f*.3+Math.random()*.008,.02,{freq:800+1900*f+rnd(-150,150),q:1.3,vol:.42*(1-.45*f)})}for(let i=0;i<4;i++)grain(t+.36+i*.13,.09,{type:'lowpass',freq:520,q:.7,vol:.2-.04*i});tone(95,t,.12,{vol:.14,slide:.6})},
+  iron(k=1){const t=now(),f=rnd(92,112);tone(f,t,.32,{type:'triangle',vol:.24*k,slide:.92,attack:.003});[2.76,5.4,8.93].forEach((m,i)=>tone(f*m,t,.5-.12*i,{vol:(.09-.024*i)*k,attack:.002}));grain(t,.05,{type:'lowpass',freq:700,vol:.2*k})},
+  lampDown(){this.iron(.9);const t=now();for(const d of [.05,.2,.36,.68])grain(t+d,rnd(.03,.06),{type:'highpass',freq:rnd(3800,5200),vol:.07});for(let i=0;i<3;i++)tone(rnd(150,190)+i*22,t+.22+i*.2,.22,{type:'sawtooth',vol:.014,slide:1.12,attack:.05})},
+  glass(k=1){const t=now();grain(t,.05,{type:'highpass',freq:4200,vol:.22*k});for(let i=0;i<14*k;i++)tone(rnd(2600,7600),t+Math.pow(Math.random(),1.6)*.42,rnd(.04,.16),{vol:rnd(.012,.04)*k,attack:.001})},
+  paper(){const t=now();tone(170,t,.09,{vol:.16,slide:.6,attack:.003});for(let i=0;i<12;i++)grain(t+Math.random()*.3,rnd(.015,.05),{type:'highpass',freq:rnd(1700,4200),vol:rnd(.05,.13)})},
+  boxLand(k=1){const t=now();tone(rnd(150,200),t,.08,{type:'triangle',vol:.13*k,slide:.75,attack:.003});grain(t,.04,{type:'lowpass',freq:900,vol:.12*k})},
+  snowHit(){const t=now();grain(t,.2,{type:'lowpass',freq:640,vol:.38});tone(88,t,.18,{vol:.24,slide:.55,attack:.004});for(let i=0;i<9;i++)grain(t+.02+Math.random()*.24,rnd(.015,.035),{freq:rnd(1100,2300),q:.9,vol:.075})},
+  snowLand(k=1){const t=now();grain(t,.1,{type:'lowpass',freq:480,vol:.24*k});tone(80,t,.1,{vol:.11*k,slide:.7})},
+  boing(k=1){tone(rnd(190,240),now(),.18,{vol:.12*k,slide:1.5})},
+  rustle(k=1){const t=now();for(let i=0;i<7;i++)grain(t+.04+Math.random()*.34,rnd(.05,.11),{type:'highpass',freq:rnd(2400,4600),vol:rnd(.02,.055)*k})},
+  rock(k=1){const t=now();tone(rnd(190,240),t,.07,{type:'triangle',vol:.24*k,slide:.7,attack:.002});tone(78,t,.16,{vol:.2*k,slide:.7});grain(t,.03,{freq:1300,q:1,vol:.24*k});for(let i=0;i<3;i++)grain(t+.06+Math.random()*.16,.02,{freq:rnd(1500,2600),q:2,vol:.05*k})},
+  knock(k=1){const t=now();tone(rnd(165,190),t,.13,{type:'triangle',vol:.24*k,slide:.8,attack:.003});tone(390,t,.05,{vol:.08*k});grain(t,.03,{type:'lowpass',freq:1100,vol:.16*k})},
   count(){tone(N(69),now(),.16,{type:'square',vol:.06})},
   go(){const t=now();tone(N(81),t,.4,{type:'square',vol:.07});tone(N(88),t,.4,{type:'triangle',vol:.08})},
   cp(){arp([76,83],now(),.07,{type:'triangle',vol:.1,d:.3})},
