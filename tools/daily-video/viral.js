@@ -45,7 +45,7 @@ const OUTN = process.env.OUTN || FORMAT;
 const SITE = process.env.SITE_DOMAIN || 'dailymarble.net';
 /* pick-a-colour races: one marble per colour, the same six every day (the Jelle's Marble Runs format): [name, colour, emoji, text on it] */
 const COLORS = [['RED', '#E53935', '\u{1F534}', '#fff'], ['ORANGE', '#FB8C00', '\u{1F7E0}', '#111'], ['YELLOW', '#FDD835', '\u{1F7E1}', '#111'], ['GREEN', '#43A047', '\u{1F7E2}', '#fff'], ['BLUE', '#1E88E5', '\u{1F535}', '#fff'], ['PURPLE', '#8E24AA', '\u{1F7E3}', '#fff']];
-const FPS = 30, MAX = +process.env.MAX_FRAMES || 1e9;
+const FPS = 30, MAX = +process.env.MAX_FRAMES || 1e9, DRY = +process.env.DRY || 0;   /* DRY=20: draw only every 20th frame, as pictures, to check the framing without filming */
 const fmt = (t) => t < 60 ? t.toFixed(2) : Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(2);
 const esc = (x) => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const skip = (why) => { console.log('skip', FORMAT, why); fs.writeFileSync(path.join(OUT, OUTN + '.json'), JSON.stringify({ mode: OUTN, date: DAY, skip: why })); process.exit(0) };
@@ -159,11 +159,12 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   if (FAKE_NOW) await p.addInitScript((day) => { const off = Date.parse(day + 'T17:00:00Z') - Date.now(), D = Date;
     class FD extends D { constructor(...a) { if (a.length === 0) super(D.now() + off); else super(...a) } static now() { return D.now() + off } } window.Date = FD }, FAKE_NOW);
   if (process.env.COS === '1') await p.addInitScript(() => { window.__DM_COS = 1 });
-  await p.addInitScript(() => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
+  await p.addInitScript((DRYQ) => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
+    if (DRYQ) { const G0 = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { const g = G0.call(this, t, ...a); if (g && /webgl/.test(t) && !g.__dry) { g.__dry = 1; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear']) { const o = g[k]; if (o) g[k] = function (...x) { if (!window.__blind) return o.apply(g, x) } } } return g } }
     window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) };
     /* the game caps a frame at 1/30 s, so a faster clip steps it several times */
     window.__step = s => { let r = s * 1000; while (r > 33.34) { window.__adv(33.333); r -= 33.333 } if (r > 0.01) window.__adv(r) };
-    try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-q', '"high"'); localStorage.setItem('dm-consent', '"all"') } catch (e) { } });
+    try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-q', '"high"'); localStorage.setItem('dm-consent', '"all"') } catch (e) { } }, !!DRY);
   if (process.env.LOCAL_THREE) { await p.route(/cdnjs/, r => r.fulfill({ body: fs.readFileSync(process.env.LOCAL_THREE), contentType: 'application/javascript' })); await p.route(/jsdelivr|fonts\.g/, r => r.fulfill({ body: '', contentType: 'text/plain' })) }
   await p.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.DM_SUPABASE=null;' }));
   await p.goto('file://' + path.join(ROOT, 'site', 'index.html'));
@@ -217,7 +218,8 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await p.evaluate(src => { const draw = (0, eval)(src), Old = THREE.MeshPhysicalMaterial, tex = {};
       window.__flag = (code, px) => { const c = document.createElement('canvas'); c.width = c.height = px; draw(c.getContext('2d'), px, px, code); return c };
       /* the game paints a video marble with one colour; "flag:XXX" is answered with that flag on both sides of the ball */
-      THREE.MeshPhysicalMaterial = function (o) { if (o && typeof o.color === 'string' && o.color.startsWith('flag:')) { const code = o.color.slice(5);
+      THREE.MeshPhysicalMaterial = function (o) { if (o && o.color === 'flag:-') return new Old({ visible: false });   /* the marble the camera rides on */
+        if (o && typeof o.color === 'string' && o.color.startsWith('flag:')) { const code = o.color.slice(5);
           if (!tex[code]) { const c = document.createElement('canvas'), f = window.__flag(code, 512), g = c.getContext('2d'); c.width = 1024; c.height = 512; g.drawImage(f, 0, 0); g.drawImage(f, 512, 0); tex[code] = new THREE.CanvasTexture(c); tex[code].anisotropy = 8 }
           o = Object.assign({}, o, { color: '#ffffff', map: tex[code], envMapIntensity: .45, roughness: .22 }) }
         return new Old(o) };
@@ -422,7 +424,20 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     WIDE = { mode: null, focus: 1, back: 24, up: 13, look: 12 }, MAP = { mode: 'map' }, FINV = { mode: 'side', focus: 1, back: 14, up: 4.5, look: 4 }, PACK = { mode: null, focus: 40, back: 12, up: 6, look: 8 };
   const PACKCAM = { mode: null, focus: 1, back: 13, up: 6, look: 10 };
   const setView = (idx, v) => p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i, focus: 1, noTags: false }, v)), [idx, v]);
-  const startRace = async (v) => { await p.evaluate(([g, v]) => window.__dm.broadcast(g, { view: Object.assign({ noTags: false }, v) }), [racers, v]); racers.forEach((g, k) => prog[k] = 0) };
+  /* the start is filmed by a camera that rides down the middle of the road at the pack's pace: a marble that is still waiting on the
+     grid has no direction, so a camera that asks it where to look can end up facing a hillside. It rides on an unseen marble,
+     which is number racers.length in the cast. */
+  const RIDE = racers.length;
+  const rideCam = () => { const cum = [0]; for (let i = 1; i < road.length; i++) cum.push(cum[i - 1] + Math.hypot(road[i][0] - road[i - 1][0], road[i][1] - road[i - 1][1]));
+    const L = cum[cum.length - 1], at = racers.map(() => 0), d = []; let i0 = 0, last = -1;
+    for (let k = 0; k / 30 < W.t + 4; k++) { let sum = 0, n = 0;
+      racers.forEach((g, q) => { const [x, z] = posAt(g, k / 30); let b = at[q], bd = 1e18; for (let i = Math.max(0, b - 4); i < Math.min(road.length, b + 40); i++) { const dd = (road[i][0] - x) ** 2 + (road[i][1] - z) ** 2; if (dd < bd) { bd = dd; b = i } } at[q] = b;
+        const a = road[Math.max(0, b - 1)], c = road[Math.min(road.length - 1, b + 1)], tl = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; sum += cum[b] + ((x - road[b][0]) * (c[0] - a[0]) + (z - road[b][1]) * (c[1] - a[1])) / tl; n++ });
+      let s = sum / Math.max(1, n); s = last < 0 ? s : last + Math.max(0.012, (s - last) * 0.5); s = Math.min(s, L + k * 0.001); last = s;
+      while (i0 < road.length - 2 && cum[i0 + 1] < s) i0++; const u = (s - cum[i0]) / Math.max(1e-6, cum[i0 + 1] - cum[i0]), a = road[i0], c = road[i0 + 1]; d.push(a[0] + (c[0] - a[0]) * u, (a[2] || 0) + ((c[2] || 0) - (a[2] || 0)) * u + 1, a[1] + (c[1] - a[1]) * u) }
+    return { d, rate: 30, skin: 'silver', gold: false, tag: null, paint: 'flag:-' } };
+  const startRace = async (v, ride) => { if (ride) await p.evaluate(() => { if (window.__hid) return; window.__hid = 1; const Old = THREE.MeshPhysicalMaterial; THREE.MeshPhysicalMaterial = function (o) { return new Old(o && o.color === 'flag:-' ? { visible: false } : o) }; THREE.MeshPhysicalMaterial.prototype = Old.prototype });
+    await p.evaluate(([g, v, ride]) => { window.__dm.broadcast(g, { view: Object.assign({ noTags: false }, v) }); if (ride && window.__dm.bcSeek) window.__dm.bcSeek(-1.2) }, [ride ? racers.concat([rideCam()]) : racers, ride ? Object.assign({}, v, { idx: RIDE, focus: 1 }) : v, !!ride]); racers.forEach((g, k) => prog[k] = 0) };
 
   /* ---------- filming ---------- */
   const tmp = path.join(OUT, OUTN + '.part.mp4');
@@ -434,12 +449,14 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const hush = () => { cap = null; sub = '' };
   const frame = async (simDt, extra = {}) => {
     if (f >= MAX) return false;
-    await p.evaluate(s => window.__step(s), simDt);
+    const skipDraw = DRY && f % DRY;
+    await p.evaluate(([s, b]) => { window.__blind = b; window.__step(s) }, [simDt, !!skipDraw]);
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return s ? { t: s.t, ls: s.ls || 0, ev: s.ev || 0, fin: s.fin || 0, done: s.done } : { t: 0, ls: 0, ev: 0, fin: 0, done: [] } });
     const st2 = extra.st || null;
     await p.evaluate(s => window.__vf(s), { ck: cap ? cap.ck : null, words: cap ? cap.words : [], big: cap && cap.big, col: cap ? cap.col : '', sub, ca: cap ? (f - capAt) / FPS : 0, st: st2, clk: extra.clk || '', line: !!extra.line, fl: flash, url: extra.url, bub: !!extra.bub, ko: extra.ko || null });
     flash = Math.max(0, flash - 0.25);
-    ffm.stdin.write(await p.screenshot({ type: 'jpeg', quality: 90 }));
+    if (!DRY) ffm.stdin.write(await p.screenshot({ type: 'jpeg', quality: 90 }));
+    else if (!skipDraw) fs.writeFileSync(path.join(OUT, OUTN + '-dry' + String(f).padStart(4, '0') + '.jpg'), await p.screenshot({ type: 'jpeg', quality: 80 }));
     snd.push({ v: extra.v != null ? extra.v : (st.t > 0 && !st.done[0] ? st.ls : 0), ev: st.ev - (snd.ev || 0), fin: st.fin - (snd.fin || 0), cue: extra.cue || snd.cueNext || null, ...(snd.x ? { xcue: snd.x } : {}) }); snd.cueNext = null; snd.x = null; snd.ev = st.ev; snd.fin = st.fin;
     if (process.env.SHOTS && process.env.SHOTS.split(',').map(Number).includes(f)) fs.writeFileSync(path.join(OUT, OUTN + '-shot' + f + '.jpg'), await p.screenshot({ type: 'jpeg', quality: 82 }));
     f++; if (f % 150 === 0) console.log(FORMAT, 'frame', f, 'race t', st.t.toFixed(1));
@@ -468,7 +485,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
         if (racers[lead].cname) say(pickOne([`*${racers[lead].cname} takes the lead`, `*${racers[lead].cname} in front`, `here comes *${racers[lead].cname}`]), { col: racers[lead].paint }); else say(pickOne(['*lead change', '*new leader', 'and *' + racers[lead].name.split(' ')[0] + ' takes it']), { sub: racers[lead].name + ' in front' }); cue = 'whoosh'; leadCd = sec + 3; flash = 0.3;
         if (o.follow == null) { await setView(lead, o.cam || LOW); camOn = lead; camAt = sec } nextCut = sec + 2.2; if (o.onLead) await o.onLead(lead, r) }
       if (lastLead < 0 || held) lastLead = lead;
-      if (o.steady !== false) { if (!called) { called = true; camOn = o.follow != null ? o.follow : lead; camAt = sec; await setView(camOn, o.cam || LOW) }
+      if (o.steady !== false) { if (!called) { called = true; camOn = o.follow != null ? o.follow : o.ride ? RIDE : lead; camAt = sec; await setView(camOn, o.cam || LOW) }
         /* the camera must never sit on a marble that has dropped back, or on one rolling alone: it goes to the leader when
            someone is close to it, and otherwise to the closest fight on the track (seen from behind, so both are in shot) */
         else if (o.follow == null && !(o._fs) && T > 1.5 && T < slowA - 1.0 && sec - camAt > 2.4) { const P = r.map(k2 => posAt(racers[k2], T)), dist = (a, c) => Math.hypot(P[a][0] - P[c][0], P[a][1] - P[c][1]);
@@ -514,7 +531,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const lineV = Object.assign({}, PACK, { back: 19, up: 14, look: 2, noTags: true }), PW = racers.slice().sort((a, c) => a.t - c.t), CUPLINE = cupLine();
     const HOOK = STORY.hook, HSUB = (SIM ? 'new track · ' : '') + STORY.sub;
     const opening = async (sec) => { say(HOOK, { sub: HSUB, col: STORY.c ? hexOf(STORY.c) : '' }); return hold(sec, { line: true, st: null }) };
-    await startRace(lineV); await p.evaluate(() => window.__adv(16));
+    await startRace(lineV, true); await p.evaluate(() => window.__adv(16));
     /* call: the caster sets up the story over the start gate (the Color Cup storyline as one spoken line) */
     if (CALL) { const c = STORY.c ? cap1(STORY.c) : '', c2 = STORY.c2 ? cap1(STORY.c2) : '', nW = (CUP && CUP.wins && STORY.c) ? CUP.wins[STORY.c] || 0 : 0, races = ((CUP && CUP.races) || 0) + 1;
       const intro = { streak: [`${c} has won ${STORY.k} in a row. Can anyone stop them?`, `${STORY.k} straight wins for ${c}. Who's got an answer?`],
@@ -524,12 +541,12 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       speak(pickOne(intro), { must: true }) }
     if (!(await opening(CALL ? Math.min(2.6, Math.max(0.6, left() - 0.7)) : 0.6))) return finish();
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
-    await ffwd(1.15); say('*go', { big: true }); await setView(0, Object.assign({}, lineV, { noTags: false }));
+    await ffwd(1.15); say('*go', { big: true }); await setView(RIDE, Object.assign({}, lineV, { focus: 1, noTags: false }));
     snd.cueNext = 'go';
     if (CALL) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`, `And we're racing!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
     const [A, B] = PW, close = B && B.t - A.t < 0.6;
     let stretch = false, chatter = 0, stab = -1, stabAt = 0; const saidAlready = new Set();
-    const ro = { cam: PACKCAM, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
+    const ro = { cam: PACKCAM, ride: true, finishSide: close, finCam: { mode: null, back: 9, up: 4.5, look: 9 }, fin: [A.t, ...(close ? [B.t] : [])], rows: 3, slowMul: 0.55, capHold: 1.2, onDone: async () => {
       say(`*${A.cname} wins`, { big: true, col: A.paint, sub: storyEnd(STORY, A.cname, CUP && CUP.wins) + ` · by ${list.gap}s` }); flash = 0.3; snd.cueNext = 'win';
       if (CALL) { const w = cap1(A.cname), by = margin(+list.gap), n = ((CUP && CUP.wins && CUP.wins[A.cname]) || 0) + 1;
         snd.x = 'cheer'; cutVoice();   /* the finish call cuts in over any chatter */
@@ -550,12 +567,14 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
           if (opts.length) { const t = pickOne(opts); if (speak(t)) { saidAlready.add(t); chatter++ } } } } });
     const ok = await race(ro);
     result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(g => g.name), story: STORY.kind };
-    if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
+    if (ok) { await startRace(lineV, true); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'country') {
     /* already rolling on the very first frame; the strip on top is the running order, and the red bar is the time left
        before last place goes; a cut after every knockout keeps it moving; the last two race to the line in slow motion */
-    const camG = { d: KO.cam, rate: 30, skin: 'silver', gold: false, tag: null }, cast = racers.concat([camG]), CI = racers.length, up1 = x => x.toUpperCase();
-    const BEHIND = { mode: null, focus: 1, back: 17, up: 9.5, look: 5 }, HIGH = { mode: null, focus: 1, back: 13, up: 15, look: 5 }, NEAR = { mode: null, focus: 1, back: 13.5, up: 6.6, look: 7 }, SIDEV = { mode: 'side', focus: 1, back: 13, up: 7.5, look: 5 };
+    const camG = { d: KO.cam, rate: 30, skin: 'silver', gold: false, tag: null, paint: 'flag:-' }, cast = racers.concat([camG]), CI = racers.length, up1 = x => x.toUpperCase();
+    /* the pack is followed without lag (countries.js), so it sits just above the middle of the picture, clear of the captions, and the
+       camera moves in as countries drop out; it stays low enough to pass under the arches */
+    const BEHIND = { mode: null, focus: 1, back: 17, up: 7.6, look: 4 }, HIGH = { mode: null, focus: 1, back: 14.5, up: 8.4, look: 3 }, NEAR = { mode: null, focus: 1, back: 13.5, up: 5.8, look: 4 }, SIDEV = { mode: 'side', focus: 1, back: 12, up: 6.4, look: 2 }, DUEL = { mode: null, focus: 1, back: 8.5, up: 4.3, look: 4 };
     const go = async (v) => { await p.evaluate(([g, v]) => window.__dm.broadcast(g, { view: v }), [cast, v]) }, view = v => setView(CI, v);
     const speed = Math.max(1.25, Math.min(2.1, KO.t / 25)), ordAt = T => KO.order[Math.max(0, Math.min(KO.order.length - 1, Math.round(T * 30)))], gone = [];
     const strip = (T) => { const i = KO.log.findIndex(l => l.t > T), nx = i < 0 ? null : KO.log[i].t, pv = i > 0 ? KO.log[i - 1].t : 0; return { o: ordAt(T), x: gone, w: nx == null ? null : (nx - T) / (nx - pv), left: nx == null ? 0 : (nx - T) / speed } };
@@ -572,10 +591,10 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       while (ki < KO.log.length && T >= KO.log[ki].t) { const L = KO.log[ki++], g = racers[L.k]; gone.unshift(L.k); warn = false; flash = 0.35; snd.cueNext = 'hit';
         say(`*${up1(g.name)} *IS *OUT`, { sub: L.left > 2 ? `${L.left} left` : 'final two!', col: '#ff4b3e' });
         speak(pickOne(names(g).map(cap2 => cap2.charAt(0).toUpperCase() + cap2.slice(1)))); koView = f + Math.round(0.75 * FPS) }
-      if (koView && f >= koView) { koView = 0; vi++; await view(views[vi % views.length]) }
-      if (ki === KO.log.length && !fin2 && f / FPS - capAt / FPS > 1.3) { fin2 = true; say(`*${up1(A.name < B.name ? A.name : B.name)} vs *${up1(A.name < B.name ? B.name : A.name)}`, { sub: 'first to the line' }); speak(`${A.name < B.name ? A.say : B.say} against ${A.name < B.name ? B.say : A.say}! Who wants it?`, { must: true }); snd.x = 'crowd'; await view(NEAR) }
+      if (koView && f >= koView) { koView = 0; vi++; const c = views[vi % views.length], z = [1, 1, 1, 1, .98, .95, .91, .87, .82][Math.min(8, ki)]; await view(Object.assign({}, c, { back: c.back * z, up: c.up * z })) }
+      if (ki === KO.log.length && !fin2 && f / FPS - capAt / FPS > 1.3) { fin2 = true; say(`*${up1(A.name < B.name ? A.name : B.name)} vs *${up1(A.name < B.name ? B.name : A.name)}`, { sub: 'first to the line' }); speak(`${A.name < B.name ? A.say : B.say} against ${A.name < B.name ? B.say : A.say}! Who wants it?`, { must: true }); snd.x = 'crowd'; await view(DUEL) }
       if (cap && f / FPS - capAt / FPS > 1.25 && won < 0) hush();
-      if (won < 0 && T >= KO.t2) { won = f; const n = ((CC.wins || {})[A.code] || 0) + 1; flash = 0.35; snd.cueNext = 'win'; snd.x = 'cheer'; cutVoice();
+      if (won < 0 && T >= KO.t2) { won = f; await view(Object.assign({}, DUEL, { noTags: true })); const n = ((CC.wins || {})[A.code] || 0) + 1; flash = 0.35; snd.cueNext = 'win'; snd.x = 'cheer'; cutVoice();
         say(`*${up1(A.name)} *wins`, { big: up1(A.name).length < 8, sub: `by ${KO.by.toFixed(2)}s · ${n === 1 ? 'first Country Cup win' : n + ' Country Cup wins'}`, col: '#ffd23f' });
         speak(`${A.say.charAt(0).toUpperCase() + A.say.slice(1)} ${A.code === 'USA' || A.code === 'GBR' ? 'wins' : 'wins'} it, by ${margin(KO.by)}!`, { must: true }); speak(pickOne(['Did yours survive?', 'Which country next?']), { must: true }) }
       if (won >= 0 && f - won >= FPS * Math.max(1.7, 0)) { if (left() <= 0.1 || f - won > FPS * 4.5) break }
@@ -648,18 +667,18 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const lineV = Object.assign({}, PACK, { back: 19, up: 14, look: 2, noTags: true }), PW = racers.slice().sort((a, c) => a.t - c.t);
     const hook = TEASE ? ['*something *new is rolling in', 'coming soon'] : LAUNCH ? ['*the update is *live', `${racers.length} new marbles · first race ever`] : [`*day ${dayN} of building a game`, 'until it goes viral'];
     const opening = async (sec) => { say(hook[0], { sub: hook[1] }); return hold(sec, { line: true, st: null }) };
-    await startRace(lineV); await p.evaluate(() => window.__adv(16));
+    await startRace(lineV, true); await p.evaluate(() => window.__adv(16));
     if (TEASE) speak(pickOne([`Something new is rolling in.`, `Shh. Nobody's seen these yet.`]), { must: true });
     if (LAUNCH) speak(`The update is live. ${racers.length} new marbles, racing for the very first time. Pick one.`, { must: true });
     if (!(await opening(VOX ? Math.min(3.2, Math.max(1.0, left() - 0.7)) : 1.0))) return finish();
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
-    await ffwd(1.15); say(TEASE ? `*${DEV.text}` : `today: *${DEV.text}`); await setView(0, lineV);
+    await ffwd(1.15); say(TEASE ? `*${DEV.text}` : `today: *${DEV.text}`); await setView(RIDE, Object.assign({}, lineV, { focus: 1 }));
     snd.cueNext = 'go';
     if (LAUNCH) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
     if (TEASE) speak(`Which one would you pick?`, { must: true, delay: 0.6 });
     const [A, B] = PW;
     let stab = -1, stabAt = 0, chatter = 0; const saidAlready = new Set();
-    const dro = { cam: Object.assign({}, PACKCAM, { noTags: true }), finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9, noTags: true }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2,
+    const dro = { cam: Object.assign({}, PACKCAM, { noTags: true }), ride: true, finishSide: true, finCam: { mode: null, back: 9, up: 4.5, look: 9, noTags: true }, fin: [A.t, B.t], rows: 3, slowMul: 0.55, capHold: 3.2,
       ...(LAUNCH ? { onLead: async (lead) => { if (speak(pickOne([`${racers[lead].name} takes the lead!`, `Here comes ${racers[lead].name}!`, `${racers[lead].name} goes to the front!`]))) snd.x = 'crowd' },
         /* between lead changes the caster keeps talking about the marbles by name (only what the standings on screen show) */
         onTick: async ({ T, sec, r, slowA, lead }) => { if (r[0] !== stab) { stab = r[0]; stabAt = sec }
@@ -672,7 +691,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       if (TEASE) { cutVoice(); speak(pickOne([`Coming soon.`, `Soon.`]), { must: true }) }
       if (VOX) dro.after = Math.max(1.6, left() + 0.3) }, after: 1.6 };   /* stay on the finish until the last word is said */
     const ok = await race(dro);
-    if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
+    if (ok) { await startRace(lineV, true); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'reply') {
     await startRace(LOW); await ffwd(1.2);
     await hold(2.6, { bub: true, st: null });
@@ -707,6 +726,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   return finish();
 
   async function finish() {
+    if (DRY) { ffm.stdin.destroy(); ffm.kill(); await b.close(); console.log('contact sheet pictures are in out/'); process.exit(0) }
     ffm.stdin.end(); await new Promise(r => ffm.on('close', r)); await b.close();
     const dur = f / FPS;
     /* sound: game sounds + music. The -nomusic copy is for adding a trending sound inside TikTok. */

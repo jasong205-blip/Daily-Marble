@@ -73,7 +73,7 @@ function knockout(road, ids, rnd) {
     const alive = M.filter(m => !m.out), sorted = alive.slice().sort((a, b) => b.s - a.s);
     if (t >= next - 1e-9) {
       for (const m of M) if (!m.out && m.fin == null || !m.out && m.s < total) { const w = at(m.s), nx = -w.tz, nz = w.tx; m.d.push(w.x + nx * m.u, w.y + 1, w.z + nz * m.u) }
-      const w = at(cs); camd.push(w.x - w.tz * cu, w.y - 2.2, w.z + w.tx * cu); order.push(sorted.map(m => m.k)); next += 1 / 30 }
+      const w = at(cs); camd.push(w.x - w.tz * cu, w.y - 0.3, w.z + w.tx * cu); order.push(sorted.map(m => m.k)); next += 1 / 30 }
     if (no < outs && t >= when[no]) {   /* whoever is last right now is out: thrown off the track */
       const m = sorted[sorted.length - 1], w = at(m.s), nx = -w.tz, nz = w.tx, sd = m.u >= 0 ? 1 : -1; m.out = t; log.push({ t, k: m.k, left: alive.length - 1 }); no++;
       let x = w.x + nx * m.u, y = w.y + 1, z = w.z + nz * m.u, vx = w.tx * V * 0.62 + nx * sd * 15, vz = w.tz * V * 0.62 + nz * sd * 15, vy = 17;
@@ -86,12 +86,17 @@ function knockout(road, ids, rnd) {
       const ex = dx / q, ey = dy / q, p = (RAD * 2 - q) / 2; a.s -= ex * p; a.u -= ey * p; b.s += ex * p; b.u += ey * p; const rv = (b.vs - a.vs) * ex + (b.vu - a.vu) * ey; if (rv < 0) { const J = -rv * 0.85; a.vs -= ex * J; a.vu -= ey * J; b.vs += ex * J; b.vu += ey * J } }
     for (const m of alive) { const s0 = m.s; m.s += m.vs * dt; m.u = Math.max(-HW - 0.7, Math.min(HW + 0.7, m.u + m.vu * dt)); if (m.fin == null && m.s >= total) m.fin = t + (total - s0) / Math.max(1, m.vs) }
     /* the camera rides just behind the middle of the pack, a little toward the back, where the next one goes out */
-    const ss = alive.map(m => m.s), mean = ss.reduce((a, c) => a + c, 0) / ss.length, tgt = mean * 0.6 + Math.min(...ss) * 0.4; cs += (tgt - cs) * Math.min(1, dt * 4) + V * go * dt * 0; cs = Math.max(cs, tgt - 9); cu += (alive.reduce((a, m) => a + m.u, 0) / alive.length * 0.5 - cu) * Math.min(1, dt * 1.5);
+    const ss = alive.map(m => m.s), mean = ss.reduce((a, c) => a + c, 0) / ss.length, mv = alive.reduce((a, m) => a + m.vs, 0) / alive.length, LEAD = 3.4 * Math.min(1, mv / V), tgt = mean * 0.65 + Math.min(...ss) * 0.35 + LEAD;
+    /* LEAD answers the game camera's own easing, which trails a rolling marble by about five metres at this speed */
+    cs += Math.max(0, mv) * dt + (tgt - cs) * Math.min(1, dt * 3); cs = Math.min(cs, total - 0.4); cu += (alive.reduce((a, m) => a + m.u, 0) / alive.length * 0.92 - cu) * Math.min(1, dt * 3);
     if (alive.every(m => m.fin != null)) break }
   const fin = M.filter(m => m.fin != null).sort((a, b) => a.fin - b.fin);
-  for (const m of fin) { const w = at(total); m.d.push(w.x - w.tz * m.u, w.y + 1, w.z + w.tx * m.u) }
-  /* the camera's path creeps on past the end, so it keeps looking down the road while the winner is shown */
-  { const e = at(total - 0.5), L = camd.slice(-3); for (let q = 1; q <= 300; q++) camd.push(L[0] + e.tx * q * 0.03, L[1], L[2] + e.tz * q * 0.03) }
+  /* the winner rolls on to rest in the middle of the picture, just past the line; the other one stops beside it, just short of it */
+  const fw = at(total), uw = Math.max(-3, Math.min(3, fin[0].u)), sd = fin[1] && fin[1].u < fin[0].u ? -1 : 1;
+  fin.forEach((m, i) => { const [ea, eu] = i ? [-0.9, uw + sd * 2.7] : [1.6, uw], n = m.d.length / 3, x0 = m.d[n * 3 - 3], z0 = m.d[n * 3 - 1], x1 = fw.x - fw.tz * eu + fw.tx * ea, z1 = fw.z + fw.tx * eu + fw.tz * ea;
+    for (let q = 1; q <= 10; q++) { const w = Math.sin(q / 10 * Math.PI / 2); m.d.push(x0 + (x1 - x0) * w, fw.y + 1, z0 + (z1 - z0) * w) } });
+  /* the camera's path eases over to the winner and creeps on, so it keeps looking down the road while the winner is shown */
+  { const L = camd.slice(-3), x1 = fw.x - fw.tz * (uw + sd * 0.6), z1 = fw.z + fw.tx * (uw + sd * 0.6); for (let q = 1; q <= 300; q++) { const w = Math.min(1, q / 20), c = w * w * (3 - 2 * w); camd.push(L[0] + (x1 - L[0]) * c + fw.tx * q * 0.004, L[1], L[2] + (z1 - L[2]) * c + fw.tz * q * 0.004) } }
   return { M, log, when, order, cam: camd, win: fin[0].k, second: fin[1].k, by: fin[1].fin - fin[0].fin, t: fin[0].fin, t2: fin[1].fin, total };
 }
 module.exports = { CODES, DRAW, emoji, knockout };
