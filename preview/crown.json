@@ -1,14 +1,14 @@
 {
   "mode": "original",
-  "format": "finish",
+  "format": "crown",
   "date": "2026-12-21",
   "live": true,
-  "title": "0.10 seconds for P3",
-  "caption": "Racer vs haley: 0.10 seconds apart for P3 on today's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
+  "title": "MarbleIst took first place at 6:26 PM",
+  "caption": "Everyone who led on today's Daily Marble track, in the order they took over, racing each other: 12:01 AM ball, 6:26 PM MarbleIst. MarbleIst held on with 26.15s. Same track for everyone, a new one every day. Where would yours land? Top 3 every day get a shoutout in our videos. #dailymarble #leaderboard #marblerace #satisfying #gaming",
   "result": null,
   "pin": "Play free in your browser: dailymarble.net · a new track every day at midnight ET · top 3 every day get a shoutout",
-  "music": "glide",
-  "seconds": 25.3,
+  "music": "drive",
+  "seconds": 29,
   "track": {
     "name": "Alpenglow Dawn",
     "km": 1.5,
@@ -26,6 +26,32 @@
       "guest": null,
       "herd": "deer"
     }
+  },
+  "voice": {
+    "character": "trailer",
+    "kokoro": "am_onyx",
+    "lines": [
+      {
+        "at": 0,
+        "text": "Today, it came down to one move."
+      },
+      {
+        "at": 3.33,
+        "text": "12:01 AM. ball sets the time to beat."
+      },
+      {
+        "at": 7.77,
+        "text": "And at 6:26 PM... MarbleIst."
+      },
+      {
+        "at": 20.95,
+        "text": "MarbleIst. 26.1 seconds. First place."
+      },
+      {
+        "at": 25.17,
+        "text": "A new track. A new day. Who takes it next?"
+      }
+    ]
   },
   "top": [
     {
