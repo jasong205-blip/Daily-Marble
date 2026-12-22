@@ -1,14 +1,14 @@
 {
   "mode": "original",
-  "format": "finish",
+  "format": "glowup",
   "date": "2026-12-21",
   "live": true,
-  "title": "0.10 seconds for P3",
-  "caption": "Racer vs haley: 0.10 seconds apart for P3 on today's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
+  "title": "Try 1 vs try 42: 13.59 seconds faster",
+  "caption": "MarbleIst's first finished run on today's Daily Marble track vs their best, 41 tries later: 13.59 seconds faster. Real runs, same player. Your try 1 starts today, free in your browser. Top 3 every day get a shoutout in our videos. #dailymarble #glowup #progress #marblerace #satisfying",
   "result": null,
   "pin": "Play free in your browser: dailymarble.net · a new track every day at midnight ET · top 3 every day get a shoutout",
-  "music": "drive",
-  "seconds": 25.3,
+  "music": "glide",
+  "seconds": 30.6,
   "track": {
     "name": "Alpenglow Dawn",
     "km": 1.5,
@@ -26,6 +26,44 @@
       "guest": null,
       "herd": "deer"
     }
+  },
+  "voice": {
+    "character": "nature",
+    "kokoro": "bm_fable",
+    "lines": [
+      {
+        "at": 0,
+        "text": "This is MarbleIst. First try. Full of hope."
+      },
+      {
+        "at": 4.13,
+        "text": "And here is the same marble, 41 tries later."
+      },
+      {
+        "at": 8.9,
+        "text": "Notice the racing line. The confidence."
+      },
+      {
+        "at": 13.13,
+        "text": "Try one is taking the scenic route."
+      },
+      {
+        "at": 16.57,
+        "text": "The moment arrives."
+      },
+      {
+        "at": 20.23,
+        "text": "13.6 seconds faster than try one."
+      },
+      {
+        "at": 24.32,
+        "text": "Practice. Paying off. Nature is beautiful."
+      },
+      {
+        "at": 28.2,
+        "text": "Your try one is today."
+      }
+    ]
   },
   "top": [
     {
