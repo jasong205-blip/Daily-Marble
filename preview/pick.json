@@ -1,35 +1,33 @@
 {
   "mode": "original",
   "format": "pick",
-  "date": "2026-12-18",
+  "date": "2026-12-22",
   "live": true,
-  "title": "YELLOW leads the Color Cup with 2 wins 🟡🔵🟣🟠🟢🔴 Marble Race",
-  "caption": "Pick a color before the gate drops 🏁 6 real players' runs from today's Daily Marble track. Comment your color 👇 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
+  "title": "Can anyone stop BLUE? 2 wins in a row 🔴🟣🟢🔵🟠🟡 Marble Race",
+  "caption": "Pick a color before the gate drops 🏁 4 real players' runs from today's Daily Marble track. Comment your color 👇 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
   "result": {
-    "color": "RED",
-    "by": 0.58,
-    "track": "2026-12-18",
+    "color": "PURPLE",
+    "by": 4.61,
+    "track": "2026-12-22",
     "ids": [
-      "ball",
       "Racer",
-      "haley",
-      "mdog",
-      "Jasons hotgf(m",
-      "Jolly Bison 45"
+      "ball",
+      "t malone",
+      "haley"
     ],
-    "story": "leader"
+    "story": "streak"
   },
   "pin": "Which color did you pick? 👇 Race today's track free in your browser: dailymarble.net",
   "music": "drive",
-  "seconds": 31.9,
+  "seconds": 30.1,
   "track": {
-    "name": "Winter Wonderland",
+    "name": "Alpenglow Dawn",
     "km": 1.5,
     "cps": 5,
-    "shortcuts": 2,
-    "hidden": 1,
+    "shortcuts": 4,
+    "hidden": 3,
     "secret": false,
-    "map": 352,
+    "map": 356,
     "winter": true,
     "feat": {
       "theme": null,
@@ -42,16 +40,16 @@
   },
   "top": [
     {
-      "name": "ball",
-      "time": "31.61"
-    },
-    {
       "name": "Racer",
-      "time": "32.18"
+      "time": "31.88"
     },
     {
-      "name": "haley",
-      "time": "35.41"
+      "name": "ball",
+      "time": "36.50"
+    },
+    {
+      "name": "t malone",
+      "time": "38.84"
     }
   ]
 }
