@@ -1,84 +1,91 @@
 {
- "updated": "2026-12-21T19:25Z",
+ "updated": "2026-12-22T01:44Z",
  "kinds": {
   "recap": {
    "n": 4,
    "median_24h": 514.5,
    "median_72h": 857,
    "median_now": 552.0,
-   "score": 5.842
+   "score": 5.92
   },
   "chase": {
    "n": 2,
    "median_24h": 588.5,
    "median_72h": 418,
-   "median_now": 803.0,
+   "median_now": 804.0,
    "score": 4.228
   },
   "color": {
    "n": 10,
    "median_24h": 1036.5,
    "median_72h": 1174.0,
-   "median_now": 1121.5,
-   "score": 6.312
+   "median_now": 1122.0,
+   "score": 6.91
   },
   "devlog": {
    "n": 2,
    "median_24h": 243.5,
-   "median_72h": null,
-   "median_now": 399.5,
+   "median_72h": 242,
+   "median_now": 407.0,
    "score": 3.896
   },
   "finish": {
    "n": 3,
-   "median_24h": 6.0,
-   "median_72h": 144,
+   "median_24h": 6,
+   "median_72h": 247.5,
    "median_now": 351,
    "score": 3.576
+  },
+  "pov": {
+   "n": 1,
+   "median_24h": null,
+   "median_72h": null,
+   "median_now": 755,
+   "score": 6.628
   }
  },
  "stories": {
-  "streak": {
-   "n": 1,
-   "median_now": 809
+  "leader": {
+   "n": 2,
+   "median_now": 1144.0
   },
   "drought": {
    "n": 2,
-   "median_now": 488.5
+   "median_now": 848.5
   },
-  "leader": {
-   "n": 2,
-   "median_now": 1123.0
+  "streak": {
+   "n": 1,
+   "median_now": 864
   }
  },
  "top": [
   {
-   "title": "Which color wins? \ud83d\udfe1\ud83d\udfe2\ud83d\udd34\ud83d\udd35\ud83d\udfe3\ud83d\udfe0 Today's real runs Close Finish!",
-   "views": 1239,
-   "day": "2026-12-17",
-   "id": "e3CGgjLxsfc"
-  },
-  {
    "title": "RED leads the Color Cup with 5 wins \ud83d\udd35\ud83d\udd34\ud83d\udfe2\ud83d\udfe1\ud83d\udfe0\ud83d\udfe3 Marble Race",
-   "views": 1218,
+   "views": 1254,
    "day": "2026-12-20",
    "id": "-E4gkswiD-0"
   },
   {
+   "title": "Which color wins? \ud83d\udfe1\ud83d\udfe2\ud83d\udd34\ud83d\udd35\ud83d\udfe3\ud83d\udfe0 Today's real runs Close Finish!",
+   "views": 1240,
+   "day": "2026-12-17",
+   "id": "e3CGgjLxsfc"
+  },
+  {
    "title": "Can anyone stop RED? 3 wins in a row \ud83d\udd35\ud83d\udfe2\ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34 Marble Race",
-   "views": 1198,
+   "views": 1199,
    "day": "2026-12-19",
    "id": "VbHnc4Nxliw"
   },
   {
    "title": "RED and YELLOW are tied at the top \ud83d\udfe0\ud83d\udfe2\ud83d\udfe1\ud83d\udd34\ud83d\udfe3\ud83d\udd35 Marble Race Photo Finish!",
-   "views": 1188,
+   "views": 1190,
    "day": "2026-12-19",
    "id": "Ul808e0hGBM"
   },
   {
    "title": "YELLOW leads the Color Cup with 2 wins \ud83d\udfe1\ud83d\udd35\ud83d\udfe3\ud83d\udfe0\ud83d\udfe2\ud83d\udd34 Marble Race",
-   "views": 1160,
+   "views": 1158,
    "day": "2026-12-18",
    "id": "Klfp-xjUips"
   },
@@ -90,34 +97,35 @@
   },
   {
    "title": "Day 352 New Track Marble Race \ud83d\udd35\ud83d\udfe0\ud83d\udfe3\ud83d\udd34\ud83d\udfe1\ud83d\udfe2 Photo Finish!",
-   "views": 1110,
+   "views": 1111,
    "day": "2026-12-18",
    "id": "uQjEt4SGdLo"
   },
   {
    "title": "New track! RED leads the Color Cup with 4 wins \ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34\ud83d\udfe2\ud83d\udd35 Marble Race Photo Finish!",
-   "views": 1028,
+   "views": 1034,
    "day": "2026-12-20",
    "id": "77vPslgSamc"
   },
   {
    "title": "Every attempt at once, then the best (with voice)",
-   "views": 986,
+   "views": 987,
    "day": "2026-12-20",
    "id": "CR3VkpDZQr8"
   },
   {
    "title": "BLUE has never won a Color Cup race. Today? \ud83d\udfe0\ud83d\udfe2\ud83d\udd34\ud83d\udfe3\ud83d\udd35\ud83d\udfe1 Marble Race",
-   "views": 976,
+   "views": 980,
    "day": "2026-12-20",
    "id": "kVqqUkfpFGE"
   }
  ],
  "weights": {
-  "recap": 0.857,
-  "chase": 0.449,
+  "recap": 0.734,
+  "chase": 0.374,
   "color": 1.0,
-  "devlog": 0.381,
-  "finish": 0.321
+  "devlog": 0.318,
+  "finish": 0.268,
+  "pov": 0.92
  }
 }
