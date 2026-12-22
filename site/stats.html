@@ -2,19 +2,19 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Daily Marble stats</title>
+<meta name="theme-color" content="#1c5fcf"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="site.css">
 <style>
-:root{--ink:#1b2350;--soft:#5d6585;--line:#e3e0d8;--bg:#fbf7f0;--orange:#ff5a3c;--green:#17a560;--bar:#7b5cff}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:22px max(16px,4vw) 8px}h1{margin:0;font:900 30px/1.1 system-ui;letter-spacing:-.02em}header p{margin:6px 0 0;color:var(--soft);font-size:14px}
-main{padding:8px max(16px,4vw) 40px;display:grid;gap:22px;max-width:1100px}
+:root{--bar:linear-gradient(90deg,#2a6be0,#6aa6f5)}body{line-height:1.45}
+main{padding:14px max(16px,4vw) 48px;display:grid;gap:22px;max-width:calc(1100px + 2*max(16px,4vw));margin:0 auto}
 h2{margin:0 0 10px;font-size:18px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.kpi b{display:block;font:900 30px/1.1 system-ui;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--soft);font-weight:700}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 2px 0 var(--line)}
+.kpi b{display:block;font:400 34px/1.1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--soft);font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 2px 0 var(--line)}
 .fun{display:grid;gap:8px}
 .frow{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px;font-weight:700}
-.track{height:22px;background:#efeae0;border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:var(--bar);border-radius:6px}
+.track{height:22px;background:#e6edf7;border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:var(--bar);border-radius:6px}
 .frow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
@@ -22,13 +22,14 @@ th{font-size:12px;color:var(--soft)}
 .note{color:var(--soft);font-size:13px}
 @media(max-width:560px){.frow{grid-template-columns:110px minmax(0,1fr) 54px;font-size:13px}}
 </style></head><body>
-<header><h1>Daily Marble stats</h1><p id="sub">How many people play, where they come from, and where they stop. Updated every morning. This page isn't linked anywhere.</p></header>
-<main>
+<header class="band"><nav><a class="home" href="./"><img src="icon-192.png" alt="" width="30" height="30">Play<span>&nbsp;the game</span></a><a href="videos.html">Videos</a></nav>
+<h1>Daily Marble stats</h1><p id="sub">How many people play, where they come from, and where they stop. Updated every morning. This page isn't linked anywhere.</p></header>
+<div class="snow"><main>
   <section><h2 id="kTitle">Yesterday</h2><div class="kpis" id="kpis"></div></section>
   <section class="card"><h2>Where players drop off (last 7 days)</h2><div class="fun" id="funnel"></div><p class="note">Each bar counts different players. Of everyone who opened the game, how many started a race, finished one, and so on.</p></section>
   <section class="card"><h2>Where visitors came from (last 7 days)</h2><div class="fun" id="src"></div></section>
   <section class="card"><h2>Day by day</h2><div class="scroll"><table id="days"></table></div></section>
-</main>
+</main></div>
 <script src="config.js"></script>
 <script>
 {

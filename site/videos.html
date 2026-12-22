@@ -2,29 +2,30 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Daily Marble videos</title>
+<meta name="theme-color" content="#1c5fcf"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="site.css">
 <style>
-:root{--ink:#1b2350;--soft:#5d6585;--line:#e3e0d8;--bg:#fbf7f0;--card:#fff;--orange:#ff5a3c;--green:#17a560;--blue:#1e6fe0;--yest:#8a5a00;--yestbg:#fff1d6;--today:#0b6b3a;--todaybg:#dcf5e6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{padding:22px max(16px,4vw) 6px;max-width:1100px;margin:0 auto}h1{margin:0;font:900 30px/1.1 system-ui;letter-spacing:-.02em}
-.sub{margin:6px 0 0;color:var(--soft);font-size:14px;max-width:70ch}
-main{padding:10px max(16px,4vw) 48px;max-width:1100px;margin:0 auto;display:grid;gap:22px}
+:root{--field:#f1f5fb;--green:#17a560;--blue:#1e6fe0;--yest:#8a5a00;--yestbg:#fff1d6;--today:#0b6b3a;--todaybg:#dcf5e6}
+body{line-height:1.45}
+.band .sub{max-width:1100px}.band .sub b{font-weight:800}
+main{padding:14px max(16px,4vw) 48px;max-width:calc(1100px + 2*max(16px,4vw));margin:0 auto;display:grid;gap:22px}
 h2{margin:0;font-size:20px}h2 small{font-weight:600;color:var(--soft);font-size:14px;margin-left:6px}
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--soft);align-items:center}
 .pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .pill.y{background:var(--yestbg);color:var(--yest)}.pill.t{background:var(--todaybg);color:var(--today)}
 .plan{display:grid;gap:12px}
-.slot{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.slot{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 0 var(--line)}
 .slot.next{border:2px solid var(--blue);box-shadow:0 6px 20px rgba(30,111,224,.12)}.slot.done{opacity:.55}
-.time{font:900 22px/1 system-ui;letter-spacing:-.02em}.time small{display:block;font-size:12px;font-weight:700;color:var(--soft);margin-top:4px}
-.flag{display:inline-block;margin-top:8px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:var(--blue);padding:3px 7px;border-radius:6px}
+.time{font:400 26px/1 Anton,Impact,sans-serif}.time small{display:block;font:700 12px/1.2 Archivo,system-ui,sans-serif;color:var(--soft);margin-top:4px}
+.flag{display:inline-block;margin-top:8px;font-size:11px;font-weight:900;color:#fff;background:var(--blue);padding:3px 7px;border-radius:6px}
 .body{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;align-items:start}
 .body video{width:100%;aspect-ratio:9/16;background:#111;border-radius:10px;display:block}
 .wait{aspect-ratio:9/16;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;color:var(--soft);font-size:13px;padding:10px}
 .info{display:grid;gap:8px;min-width:0}.info h3{margin:0;font-size:17px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .cap{font-size:13px;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;margin:0;max-height:7.5em;overflow:auto}
-.btns{display:flex;gap:8px;flex-wrap:wrap}.btns a,.btns button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:800 13px system-ui;color:var(--ink);text-decoration:none;display:inline-grid;place-items:center;cursor:pointer;padding:0 12px}
-.btns .dl{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns a,.btns button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);font:800 13px Archivo,system-ui,sans-serif;color:var(--ink);text-decoration:none;display:inline-grid;place-items:center;cursor:pointer;padding:0 12px}
+.btns .dl{background:linear-gradient(180deg,#f0364a,#d81f35);color:#fff;border-color:transparent}
 .tip{font-size:12.5px;color:#5a6470;margin:8px 0 0}
 .posted{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;cursor:pointer;user-select:none}.posted input{width:20px;height:20px}
 details.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}details.day summary{cursor:pointer;font-weight:800}
@@ -35,9 +36,10 @@ details.day .plan{margin-top:12px}
 .none{color:var(--soft);font-size:14px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px}
 @media(max-width:640px){.slot{grid-template-columns:1fr}.body{grid-template-columns:1fr}.body video,.wait{max-width:260px}}
 </style></head><body>
-<header><h1>Daily Marble videos</h1>
+<header class="band"><nav><a class="home" href="./"><img src="icon-192.png" alt="" width="30" height="30">Play<span>&nbsp;the game</span></a><a href="stats.html">Stats</a></nav>
+<h1>Daily Marble videos</h1>
 <p class="sub">Post them top to bottom at the times shown (New York time). Each video says which track it shows: <span class="pill y">Yesterday's track</span> videos are recaps of the race that just ended; <span class="pill t">Today's track</span> videos show the race that's live right now. Tick <b>Posted</b> as you go (saved on this device). <b>No music</b> is the same video with game sounds only, for adding a trending sound in TikTok.</p></header>
-<main id="list"><p class="none">Loading&hellip;</p></main>
+<div class="snow"><main id="list"><p class="none">Loading&hellip;</p></main></div>
 <script src="config.js"></script>
 <script>
 {

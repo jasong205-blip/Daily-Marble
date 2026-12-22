@@ -1,14 +1,13 @@
 import html
 EMAIL='jasongentile205@gmail.com'
-CSS="""<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#fbf9f5;color:#16213a;font:16px/1.6 Archivo,system-ui,-apple-system,sans-serif}
-main{max-width:760px;margin:0 auto;padding:40px max(5vw,16px) 64px}h1{font:400 44px/1 Anton,Impact,sans-serif;text-transform:uppercase;color:#16213a;margin:0 0 6px}
-h2{font-size:19px;margin:28px 0 6px}a{color:#16213a;text-decoration-color:#ff4a2b;text-decoration-thickness:2px;text-underline-offset:3px}::selection{background:#ffd2c7}.top{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px;font-weight:800}.top a{text-decoration:none}
-.date{color:#5d6474;font-size:14px;margin-bottom:20px}li{margin:4px 0}</style>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;700;800&display=swap" rel="stylesheet">"""
+CSS="""<link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1c5fcf">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="site.css">"""
 def page(fn,title,body):
-  open('site/'+fn,'w').write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Daily Marble</title>{CSS}</head>
-<body><main><nav class="top"><a href="./">&larr; Back to the game</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refunds.html">Refunds</a></nav>
-<h1>{title}</h1><p class="date">Last updated December 16, 2026</p>{body}</main></body></html>""")
+  nav=''.join(f'<a href="{f}"{" aria-current=page" if f==fn else ""}>{n}</a>' for f,n in [('terms.html','Terms'),('privacy.html','Privacy'),('refunds.html','Refunds')])
+  open('site/'+fn,'w').write(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{title} · Daily Marble</title>{CSS}</head>
+<body><header class="band" style="--w:720px"><nav><a class="home" href="./"><img src="icon-192.png" alt="" width="30" height="30">Play<span>&nbsp;the game</span></a>{nav}</nav>
+<h1>{title}</h1><p>Last updated December 16, 2026</p></header>
+<div class="snow"><main class="doc">{body}</main></div></body></html>""")
 page('terms.html','Terms of Use',f"""
 <p>These terms cover your use of Daily Marble ("the game"), a free-to-play browser racing game. By playing, you agree to them. If you don't agree, please don't use the game.</p>
 <h2>Who can play</h2><p>You must be at least 13 years old to play. If you are under 18, you need a parent or guardian's permission to make any purchase.</p>
