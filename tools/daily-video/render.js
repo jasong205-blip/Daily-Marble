@@ -272,7 +272,9 @@ function funFacts(E, day, max) {
   execFileSync('ffmpeg', [...args, '-filter_complex', parts.join(';'), '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, 'daily.mp4')]);
   fs.unlinkSync(tmp);
   const caption = `Every attempt on yesterday's Daily Marble track at once, then only the best runs: ${n2(racers)} players, ${n2(races)} races, one track. ${W.name} won with ${fmt(W.real)}. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.`;
-  fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, title: 'Every attempt at once, then the best (with voice)', pin: `Play free in your browser: ${SITE} · a new track every day at midnight ET · top 3 every day get a shoutout`, races, racers, winner: W.name, time: fmt(W.real), caption,
+  /* a different title every day, made from that day's numbers (the same line every day got skipped) */
+  const RT = [`${n2(races)} tries. Only one wins \u{1F3C1}`, `${n2(races)} marbles, one track, one winner`, `Watch ${n2(races)} marbles race at the same time`, `${n2(racers)} players. ${n2(races)} tries. This run won`, `Every single try from yesterday, all at once (${n2(races)})`], RTITLE = (races >= 30 ? RT[hday % RT.length] : `Every try from yesterday at once, then the winner in ${fmt(W.real)}`) + ' Marble Race';
+  fs.writeFileSync(path.join(OUT, 'daily.json'), JSON.stringify({ date: DAY, title: RTITLE, pin: `Play free in your browser: ${SITE} · a new track every day at midnight ET · top 3 every day get a shoutout`, races, racers, winner: W.name, time: fmt(W.real), caption,
     voice: cues.map(([v, at]) => ({ at: +at.toFixed(2), text: v.text })) }, null, 2));
   console.log('done', DAY, f, 'frames', cues.length, 'voice lines');
 })().catch(e => { console.error(e); process.exit(1) });

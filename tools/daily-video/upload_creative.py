@@ -31,6 +31,17 @@ def color_cup(meta, day, mode):
     if res.get('story'): cup['lastStory'] = res['story']
     put('color-cup.json', json.dumps(cup, indent=1).encode(), 'application/json')
     print('color cup', res['color'], cup['wins'])
+def country_cup(meta, day, mode):
+    """Country Cup: one win for the last country standing in every country knockout (each race counted once)."""
+    res = (meta or {}).get('result')
+    if not res or not res.get('country'): return
+    cup = get('country-cup.json', {'races': 0, 'wins': {}, 'hist': []})
+    if any(h.get('key') == f'{day}/{mode}' for h in cup.get('hist', [])): return
+    cup['races'] = cup.get('races', 0) + 1
+    cup.setdefault('wins', {})[res['country']] = cup['wins'].get(res['country'], 0) + 1
+    cup['hist'] = (cup.get('hist', []) + [{'key': f'{day}/{mode}', 'day': day, 'country': res['country'], 'by': res.get('by'), 'ids': res.get('ids') or []}])[-60:]
+    put('country-cup.json', json.dumps(cup, indent=1).encode(), 'application/json')
+    print('country cup', res['country'], cup['wins'])
 mode, out = 'creative-' + SLOT, 'out/original'
 try: meta = json.load(open(out + '.json'))
 except Exception: meta = None
@@ -52,4 +63,5 @@ put(f'{today}/videos.json', json.dumps(man, indent=2).encode(), 'application/jso
 idx = get('index.json', [])
 if today not in idx: put('index.json', json.dumps(([today] + idx)[:60]).encode(), 'application/json')
 color_cup(meta, today, mode)
+country_cup(meta, today, mode)
 print('uploaded', mode, 'for', today)
