@@ -10,6 +10,8 @@
      pov     "POV: you're 0.05 s from first": low camera on #2 chasing #1
      secret  "the map says 3 shortcuts. there are more": the new track, for maps that hide extra shortcuts (else drop)
      devlog  "Day X of building a game until it goes viral": that day's line from data/devlog.json, showing off new marbles
+     country ten flag marbles, one tight pack: every few seconds last place is OUT, the last two race for the line (countries.js;
+             an animation on today's track, called by the sportscaster when there is a voice; wins kept in country-cup.json)
      reply   a reply to a viewer's comment (REPLY_USER, REPLY_TEXT): today's fastest run, "prove it"
    New formats that talk (not on any schedule yet; voice lines from voice.js, made as each moment happens):
      call    the colour race, called live by a British sportscaster (lead changes, the finish, the Color Cup story)
@@ -29,6 +31,7 @@ const { clean: cleanName } = require('./names');
 let createClient; try { ({ createClient } = require('@supabase/supabase-js')) } catch (e) { }
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const { makeVoice, margin, secs } = require('./voice');
+const CTRY = require('./countries');
 
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -88,7 +91,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   const TEASE = FORMAT === 'devlog' && process.env.TEASE === '1', LAUNCH = FORMAT === 'devlog' && process.env.LAUNCH === '1' && !TEASE;
   const REPLY = { user: (process.env.REPLY_USER || '').replace(/^@/, '').replace(/[^\w.]/g, '').slice(0, 24), text: (process.env.REPLY_TEXT || '').replace(/\s+/g, ' ').trim().slice(0, 90) };
   if (FORMAT === 'reply' && !REPLY.text) FORMAT = 'pov';
-  if (!['drop', 'secret', 'devlog'].includes(FORMAT)) {
+  if (!['drop', 'secret', 'devlog', 'country'].includes(FORMAT)) {
     let rows;
     if (process.env.FAKE_GHOSTS) rows = JSON.parse(fs.readFileSync(process.env.FAKE_GHOSTS, 'utf8')).rows;
     else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
@@ -197,6 +200,28 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       const w = at(total); d.push(w[0], w[2] + 1, w[1]);
       return { d, rate: 30, t: (d.length / 3 - 1) / 30, skin: 'silver', name: '', real: tf || t } }) };
   if (SIM) G = simRace().sort((a, c) => a.t - c.t);
+  /* country knockout: who is in it (the biggest marble-race audiences most days, the rest take turns), and the race */
+  let KO = null, CC = null;
+  if (FORMAT === 'country') {
+    try { if (process.env.SUPABASE_URL) { const r = await fetch(process.env.SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/object/public/daily/country-cup.json?t=' + Date.now()); if (r.ok) CC = await r.json() } } catch (e) { }
+    CC = CC || { races: 0, wins: {}, hist: [] };
+    const seen = new Map(); (CC.hist || []).slice(-6).forEach((h, i) => (h.ids || []).forEach(c => seen.set(c, i + 1)));
+    const lastWin = CC.hist && CC.hist.length ? CC.hist[CC.hist.length - 1].country : null, ids = ['USA'];
+    if (lastWin && lastWin !== 'USA') ids.push(lastWin);   /* the champion always defends */
+    const big = ['IND', 'BRA', 'IDN', 'PHL'].filter(c => !ids.includes(c)).sort(() => rnd() - 0.5).slice(0, 2); ids.push(...big);
+    const rest = CTRY.CODES.map(c => c[0]).filter(c => !ids.includes(c)).map(c => [c, (seen.get(c) || 0) + rnd() * 2.5]).sort((a, c) => a[1] - c[1]);
+    while (ids.length < 10) ids.push(rest.shift()[0]);
+    KO = CTRY.knockout(road, ids, rnd); KO.ids = ids; KO.champ = lastWin;
+    const info = c => CTRY.CODES.find(x => x[0] === c);
+    G = KO.M.map((m, k) => { const c = info(m.id); return { d: m.d, rate: 30, t: (m.d.length / 3 - 1) / 30, skin: 'silver', name: c[1], say: c[3] || c[1], code: c[0], flag: true, gold: false, tagAlways: true, paint: 'flag:' + c[0], tagCol: 'rgba(12,18,26,.9)', tagInk: '#fff', real: m.fin || 999 } });
+    await p.evaluate(src => { const draw = (0, eval)(src), Old = THREE.MeshPhysicalMaterial, tex = {};
+      window.__flag = (code, px) => { const c = document.createElement('canvas'); c.width = c.height = px; draw(c.getContext('2d'), px, px, code); return c };
+      /* the game paints a video marble with one colour; "flag:XXX" is answered with that flag on both sides of the ball */
+      THREE.MeshPhysicalMaterial = function (o) { if (o && typeof o.color === 'string' && o.color.startsWith('flag:')) { const code = o.color.slice(5);
+          if (!tex[code]) { const c = document.createElement('canvas'), f = window.__flag(code, 512), g = c.getContext('2d'); c.width = 1024; c.height = 512; g.drawImage(f, 0, 0); g.drawImage(f, 512, 0); tex[code] = new THREE.CanvasTexture(c); tex[code].anisotropy = 8 }
+          o = Object.assign({}, o, { color: '#ffffff', map: tex[code], envMapIntensity: .45, roughness: .22 }) }
+        return new Old(o) };
+      THREE.MeshPhysicalMaterial.prototype = Old.prototype }, CTRY.DRAW) }
   const shuffledEmoji = () => { const o = COLORS.map(c => c[2]); for (let k = o.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [o[k], o[j]] = [o[j], o[k]] } return o.join('') };
   const CAT = await p.evaluate(() => window.__dm.catalog());
   if (FORMAT === 'devlog') { const ids = (DEV.skins && DEV.skins.length ? DEV.skins : ['cosmos', 'heartbeat', 'storm', 'fishbowl']).filter(id => CAT.some(c => c.id === id)).slice(0, 7);
@@ -251,6 +276,13 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     caption = SIM ? `First race on today's brand new Daily Marble track (${trk.km} km${trk.shortcuts ? ', ' + trk.shortcuts + '+ shortcuts' : ''}). Pick a color before the gate drops 🏁 then race it yourself, free in your browser. #marblerace #pickacolor #satisfying #marblerun #dailymarble`
       : `Pick a color before the gate drops 🏁 ${list.length} real players' runs from ${when}'s Daily Marble track${gp < 0.3 ? ', decided by ' + list.gap + 's' : ''}. Comment your color 👇 #marblerace #pickacolor #satisfying #marblerun #dailymarble`;
     if (FORMAT === 'call') caption = caption.replace('Pick a color before the gate drops 🏁', 'Pick a color, then listen to the call 🎙️🏁');
+  } else if (FORMAT === 'country') {
+    list = G.slice(); tags = G.map(g => g.code);
+    const n = list.length, fl = KO.ids.slice().sort(() => rnd() - 0.5).map(CTRY.emoji), ch = KO.champ ? CTRY.CODES.find(c => c[0] === KO.champ) : null, raceNo = (CC.races || 0) + 1;
+    const opts = [`${n} countries. Last place is OUT ${fl.slice(0, 7).join('')}`, `Will your country survive? ${fl.slice(0, 8).join('')}`, `Every few seconds a country is OUT ${fl.slice(0, 7).join('')}`, `Which country is the last one left? ${fl.slice(0, 7).join('')}`];
+    if (ch) opts.push(`Can anyone knock out ${ch[3] || ch[1]}? ${fl.slice(0, 7).join('')}`, `Can ${ch[3] || ch[1]} win again? ${fl.slice(0, 7).join('')}`);
+    title = pickOne(opts) + ` Country Marble Race #${raceNo}`;
+    caption = `${n} countries, one marble track, and last place gets knocked out until two are left. Country Cup race ${raceNo}: ${KO.ids.map(c => CTRY.emoji(c)).join(' ')} Did yours survive? 👇 Which country should race next? The marbles are simulated; the track is real, and you can race it yourself, free in your browser. #marblerace #countries #elimination #satisfying #dailymarble`;
   } else if (FORMAT === 'glowup') {
     /* the same player twice: their first finished try (cool grey) against their best (gold) */
     const { g, first, tries } = GLOW, A = runOf(first, { name: g.name, skin: g.skin }), B = Object.assign({}, g);
@@ -335,14 +367,20 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 #line b{display:block;font:400 16px/1 AN,Impact;color:#ffd23f;letter-spacing:.02em}#line i{display:block;width:34px;height:34px;border-radius:50%;margin:2px auto 5px;background-size:cover}#line small{display:block;font:400 11px AB,'Arial Black';color:#ffd23f;margin-top:3px}
 #line div.one b{font:400 15px/1.05 AN,Impact;min-height:32px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0 2px}
 #line span{display:block;font:400 11px AB,'Arial Black';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ko{position:absolute;left:-7%;right:-7%;top:12.5%;display:none;justify-content:center;gap:4px}
+#ko i{position:relative;display:block;width:41px;height:41px;border-radius:50%;background-size:cover;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.5);box-sizing:border-box}
+#ko i.last{border-color:#ff2a2a;box-shadow:0 0 0 3px #ff2a2a,0 0 14px #ff2a2a}#ko i.out{filter:grayscale(1) brightness(.55);border-color:#666;opacity:.85}
+#ko i.out::after{content:'\\2715';position:absolute;inset:-5px 0 0 0;text-align:center;font:400 34px/41px AN,Impact;color:#ff3b30;-webkit-text-stroke:3px #000;paint-order:stroke fill}
+#kob{position:absolute;left:4%;right:4%;top:calc(12.5% + 52px);height:24px;border-radius:12px;background:rgba(10,12,20,.78);overflow:hidden;display:none}
+#kob u{position:absolute;left:0;top:0;bottom:0;background:#ff2a2a;border-radius:12px}#kob b{position:absolute;inset:0;text-align:center;font:400 14px/24px AB,'Arial Black';letter-spacing:.03em}
 #fl{position:absolute;top:0;bottom:0;left:-20%;right:-20%;background:#fff;opacity:0}
 #bub{position:absolute;left:0;right:0;top:21%;background:#fff;color:#111;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;font:400 15px/1.3 AB,'Arial Black',sans-serif}
 #bub b{display:block;font:400 13px AB,'Arial Black';color:#8a8f98;margin-bottom:5px}#bub span{display:block;font:400 22px/1.2 AB,'Arial Black'}` });
   if (FORMAT === 'reply') await p.evaluate(r => { window.__reply = r }, REPLY);
   await p.evaluate(([racers, site, lineup]) => {
-    const th = s => window.__dm.thumb(s) || '', thg = g => g.paint ? `background:radial-gradient(circle at 34% 30%,#ffffffd0 0 9%,${g.paint} 36%,${g.paint} 62%,#00000070 100%)` : th(g.skin), LU = racers.map((g, k) => Object.assign({ num: k + 1 }, g)).sort((a, c) => a.num - c.num);
+    const th = s => window.__dm.thumb(s) || '', thg = g => g.flag ? `background-image:url(${window.__flag(g.code, 96).toDataURL()})` : g.paint ? `background:radial-gradient(circle at 34% 30%,#ffffffd0 0 9%,${g.paint} 36%,${g.paint} 62%,#00000070 100%)` : th(g.skin), LU = racers.map((g, k) => Object.assign({ num: k + 1 }, g)).sort((a, c) => a.num - c.num);
     const d = document.createElement('div'); d.id = 'v';
-    d.innerHTML = `<div id="url">${site}</div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line" style="${LU.length < 6 ? `grid-template-columns:repeat(${LU.length},minmax(0,1fr));left:${(6 - LU.length) * 50 / 6}%;right:${(6 - LU.length) * 50 / 6}%` : ''}">${lineup ? LU.map(g => `<div style="border-color:${g.col || 'rgba(255,255,255,.18)'};background:${g.col ? g.col + '30' : ''}"><i style="${thg(g)}"></i><b style="${g.col ? 'color:' + g.col : ''}">${g.cname || g.num || ''}</b><span></span>${g.wins ? `<small>&#9733; ${g.wins}</small>` : ''}</div>`).join('') : ''}</div><div id="fl"></div><div id="bub"><b></b><span></span></div>`;
+    d.innerHTML = `<div id="url">${site}</div><div id="ko"></div><div id="kob"><u></u><b></b></div><div id="st"></div><div id="clk"></div><div id="cap"></div><div id="sub"></div><div id="line" style="${LU.length < 6 ? `grid-template-columns:repeat(${LU.length},minmax(0,1fr));left:${(6 - LU.length) * 50 / 6}%;right:${(6 - LU.length) * 50 / 6}%` : ''}">${lineup ? LU.map(g => `<div style="border-color:${g.col || 'rgba(255,255,255,.18)'};background:${g.col ? g.col + '30' : ''}"><i style="${thg(g)}"></i><b style="${g.col ? 'color:' + g.col : ''}">${g.cname || g.num || ''}</b><span></span>${g.wins ? `<small>&#9733; ${g.wins}</small>` : ''}</div>`).join('') : ''}</div><div id="fl"></div><div id="bub"><b></b><span></span></div>`;
     document.body.append(d);
     if (lineup) d.querySelectorAll('#line div').forEach((el, k) => { const g = LU[k], same = g.cname && (g.name || '').toUpperCase().startsWith(g.cname); if (same) { el.classList.add('one'); el.querySelector('b').textContent = g.name } else el.querySelector('span').textContent = g.name });
     if (window.__reply) { d.querySelector('#bub b').textContent = window.__reply.user ? 'Reply to @' + window.__reply.user + '\'s comment' : 'Reply to a comment'; d.querySelector('#bub span').textContent = window.__reply.text }
@@ -360,13 +398,16 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       const capTop = !s.big && s.st && s.st.length && cap.childNodes.length ? Math.max(innerHeight * .22, st.getBoundingClientRect().bottom + 14) : innerHeight * .22;
       cap.style.top = capTop + 'px'; sub.style.opacity = s.sub && s.ca > 0.25 ? 1 : 0; sub.style.top = (capTop + cap.offsetHeight + 8) + 'px';
       document.getElementById('clk').textContent = s.clk || '';
+      if (s.ko) { const ko = document.getElementById('ko'), kb = document.getElementById('kob'); ko.style.display = 'flex'; kb.style.display = s.ko.w == null ? 'none' : 'block';
+        const kk = s.ko.o.join() + '|' + s.ko.x.join() + '|' + (s.ko.w != null); if (kk !== window.__kk) { window.__kk = kk; ko.innerHTML = s.ko.o.map((k, i) => `<i class="${s.ko.w != null && i === s.ko.o.length - 1 ? 'last' : ''}" style="${TH[k]}"></i>`).join('') + s.ko.x.map(k => `<i class="out" style="${TH[k]}"></i>`).join('') }
+        if (s.ko.w != null) { kb.firstChild.style.width = Math.max(0, Math.min(1, s.ko.w)) * 100 + '%'; kb.lastChild.textContent = 'LAST PLACE OUT IN ' + Math.max(1, Math.ceil(s.ko.left)) } }
       document.getElementById('line').style.opacity = s.line ? 1 : 0;
       /* long marble names shrink to fit their card instead of breaking mid-word */
       if (s.line && !window.__fit && document.fonts.status === 'loaded') { window.__fit = 1; document.querySelectorAll('#line div.one b').forEach(b => { for (let fs = 15; fs > 9 && b.scrollWidth > b.clientWidth + 1; fs--) b.style.fontSize = fs + 'px' }) }
       document.getElementById('fl').style.opacity = s.fl || 0;
       document.getElementById('url').style.opacity = s.url === false ? 0 : .85;
       document.getElementById('bub').style.opacity = s.bub ? 1 : 0;
-    } }, [racers.map(g => ({ skin: g.skin, name: g.name, num: g.num, col: g.tagCol, cname: g.cname, paint: g.paint, wins: g.cname && CUP && CUP.wins ? CUP.wins[g.cname] || 0 : 0 })), esc(SITE.toUpperCase()), FORMAT === 'pick' || FORMAT === 'call' || SIM || FORMAT === 'devlog']);
+    } }, [racers.map(g => ({ skin: g.skin, name: g.name, num: g.num, col: g.tagCol, cname: g.cname, paint: g.paint, flag: g.flag, code: g.code, wins: g.cname && CUP && CUP.wins ? CUP.wins[g.cname] || 0 : 0 })), esc(SITE.toUpperCase()), FORMAT === 'pick' || FORMAT === 'call' || SIM || FORMAT === 'devlog']);
 
   /* ---------- live standings from where each marble is on the road ---------- */
   const prog = racers.map(() => 0);
@@ -396,7 +437,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     await p.evaluate(s => window.__step(s), simDt);
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return s ? { t: s.t, ls: s.ls || 0, ev: s.ev || 0, fin: s.fin || 0, done: s.done } : { t: 0, ls: 0, ev: 0, fin: 0, done: [] } });
     const st2 = extra.st || null;
-    await p.evaluate(s => window.__vf(s), { ck: cap ? cap.ck : null, words: cap ? cap.words : [], big: cap && cap.big, col: cap ? cap.col : '', sub, ca: cap ? (f - capAt) / FPS : 0, st: st2, clk: extra.clk || '', line: !!extra.line, fl: flash, url: extra.url, bub: !!extra.bub });
+    await p.evaluate(s => window.__vf(s), { ck: cap ? cap.ck : null, words: cap ? cap.words : [], big: cap && cap.big, col: cap ? cap.col : '', sub, ca: cap ? (f - capAt) / FPS : 0, st: st2, clk: extra.clk || '', line: !!extra.line, fl: flash, url: extra.url, bub: !!extra.bub, ko: extra.ko || null });
     flash = Math.max(0, flash - 0.25);
     ffm.stdin.write(await p.screenshot({ type: 'jpeg', quality: 90 }));
     snd.push({ v: extra.v != null ? extra.v : (st.t > 0 && !st.done[0] ? st.ls : 0), ev: st.ev - (snd.ev || 0), fin: st.fin - (snd.fin || 0), cue: extra.cue || snd.cueNext || null, ...(snd.x ? { xcue: snd.x } : {}) }); snd.cueNext = null; snd.x = null; snd.ev = st.ev; snd.fin = st.fin;
@@ -411,7 +452,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   /* the race itself: sped up, a cut every ~2 s, lead changes called out, slow-motion finish */
   const race = async (o) => {
     const speed = o.speed || 1.35, fin = o.fin || [W.t], slowA = Math.min(...fin) - 0.9, slowB = Math.max(...fin) + 0.35;
-    let T = -9, nextCut = 0, lastLead = -1, leadCd = 0, k = 0, doneAt = -1, called = false, cand = -1, candF = 0;
+    let camOn = -1, camAt = 0, T = -9, nextCut = 0, lastLead = -1, leadCd = 0, k = 0, doneAt = -1, called = false, cand = -1, candF = 0;
     /* a steady shot order (rotated by day): the overview shots only early in the race, so the end always stays close on the action */
     const views = o.views || [CH, SIDE, MAP, LOW, WIDE, CH, SIDE, LOW, WIDE, CH]; k = Math.floor(rnd() * 3);
     const okView = (v, T) => !((v === MAP && T > W.t * 0.45) || (v === PACK && T > W.t * 0.3));
@@ -425,9 +466,15 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       const held = f - candF >= 15 && (r.length < 2 || prog[r[0]] - prog[r[1]] >= 2 || T >= racers[r[0]].t);
       if (o.leadCalls !== false && T > 1.5 && T < slowA - 0.5 && lastLead >= 0 && held && lead !== lastLead && sec > leadCd) {
         if (racers[lead].cname) say(pickOne([`*${racers[lead].cname} takes the lead`, `*${racers[lead].cname} in front`, `here comes *${racers[lead].cname}`]), { col: racers[lead].paint }); else say(pickOne(['*lead change', '*new leader', 'and *' + racers[lead].name.split(' ')[0] + ' takes it']), { sub: racers[lead].name + ' in front' }); cue = 'whoosh'; leadCd = sec + 3; flash = 0.3;
-        if (o.follow == null) await setView(lead, o.cam || LOW); nextCut = sec + 2.2; if (o.onLead) await o.onLead(lead, r) }
+        if (o.follow == null) { await setView(lead, o.cam || LOW); camOn = lead; camAt = sec } nextCut = sec + 2.2; if (o.onLead) await o.onLead(lead, r) }
       if (lastLead < 0 || held) lastLead = lead;
-      if (o.steady !== false) { if (!called) { called = true; await setView(o.follow != null ? o.follow : lead, o.cam || LOW) } }
+      if (o.steady !== false) { if (!called) { called = true; camOn = o.follow != null ? o.follow : lead; camAt = sec; await setView(camOn, o.cam || LOW) }
+        /* the camera must never sit on a marble that has dropped back, or on one rolling alone: it goes to the leader when
+           someone is close to it, and otherwise to the closest fight on the track (seen from behind, so both are in shot) */
+        else if (o.follow == null && !(o._fs) && T > 1.5 && T < slowA - 1.0 && sec - camAt > 2.4) { const P = r.map(k2 => posAt(racers[k2], T)), dist = (a, c) => Math.hypot(P[a][0] - P[c][0], P[a][1] - P[c][1]);
+          let tgt = r[0]; if (r.length > 1 && dist(0, 1) > 11) { let bi = -1, bd = 26; for (let a = 0; a < Math.min(r.length - 1, 5); a++) { const d = dist(a, a + 1) + a * 1.5; if (d < bd) { bd = d; bi = a } } if (bi >= 0) tgt = r[bi + 1] }
+          if (tgt !== camOn) { camOn = tgt; camAt = sec; await setView(tgt, o.cam || LOW) } }
+        else if (o.follow == null && !o._fs && !o.finishSide && T >= slowA - 1.0 && camOn !== r[0] && sec - camAt > .5) { camOn = r[0]; camAt = sec; await setView(r[0], o.cam || LOW) } }
       else if (!slow && sec >= nextCut && T < slowA - 1.2) {
         let v = views[k++ % views.length]; for (let g = 0; g < views.length && !okView(v, T); g++) v = views[k++ % views.length];
         const tgt = v === MAP || v === PACK ? 0 : (rnd() < 0.75 || r.length < 2 ? lead : r[1]);
@@ -445,9 +492,9 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     } };
 
   /* ---------- voice: the talking formats each have their own character (voice.js) ---------- */
-  const CHAR = { call: 'caster', glowup: 'nature', crown: 'trailer' }[FORMAT] || (TEASE ? 'whisper' : LAUNCH ? 'caster' : null);
+  const CHAR = { call: 'caster', country: 'caster', glowup: 'nature', crown: 'trailer' }[FORMAT] || (TEASE ? 'whisper' : LAUNCH ? 'caster' : null);
   const VOX = CHAR ? makeVoice(process.env.VOICE_CHAR || CHAR, OUT, OUTN) : null, VO = [];
-  let voUntil = 0;
+  let voUntil = 0, koView = 0;
   /* say a line now; one that would talk over another is dropped, unless it must be heard (then it waits its turn) */
   const speak = (text, o = {}) => { if (!VOX) return null; const now = f / FPS + (o.delay || 0);
     if (!o.must && now < voUntil) return null;
@@ -504,6 +551,37 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const ok = await race(ro);
     result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(g => g.name), story: STORY.kind };
     if (ok) { await startRace(lineV); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
+  } else if (FORMAT === 'country') {
+    /* already rolling on the very first frame; the strip on top is the running order, and the red bar is the time left
+       before last place goes; a cut after every knockout keeps it moving; the last two race to the line in slow motion */
+    const camG = { d: KO.cam, rate: 30, skin: 'silver', gold: false, tag: null }, cast = racers.concat([camG]), CI = racers.length, up1 = x => x.toUpperCase();
+    const BEHIND = { mode: null, focus: 1, back: 17, up: 9.5, look: 5 }, HIGH = { mode: null, focus: 1, back: 13, up: 15, look: 5 }, NEAR = { mode: null, focus: 1, back: 13.5, up: 6.6, look: 7 }, SIDEV = { mode: 'side', focus: 1, back: 13, up: 7.5, look: 5 };
+    const go = async (v) => { await p.evaluate(([g, v]) => window.__dm.broadcast(g, { view: v }), [cast, v]) }, view = v => setView(CI, v);
+    const speed = Math.max(1.25, Math.min(2.1, KO.t / 25)), ordAt = T => KO.order[Math.max(0, Math.min(KO.order.length - 1, Math.round(T * 30)))], gone = [];
+    const strip = (T) => { const i = KO.log.findIndex(l => l.t > T), nx = i < 0 ? null : KO.log[i].t, pv = i > 0 ? KO.log[i - 1].t : 0; return { o: ordAt(T), x: gone, w: nx == null ? null : (nx - T) / (nx - pv), left: nx == null ? 0 : (nx - T) / speed } };
+    await go(BEHIND); await ffwd(1.25);
+    const HOOKS = [[`last place is *OUT`, `${racers.length} countries · who survives?`], [`pick a *country`, `last place gets knocked out`], [`will *your *country survive?`, `last place is out every few seconds`]], hk = pickOne(HOOKS);
+    say(hk[0], { sub: hk[1], col: '#ff4b3e' });
+    speak(pickOne([`Ten countries. Last place is out!`, `Pick a country. Last place gets knocked out!`]), { must: true }); snd.cueNext = 'go';
+    const views = [NEAR, BEHIND, SIDEV, HIGH]; let vi = Math.floor(rnd() * 4), T = 0, ki = 0, warn = false, fin2 = false, won = -1;
+    const A = racers[KO.win], B = racers[KO.second], names = o => { const m = [`${o.say} is out!`, `Goodbye, ${o.say}!`, `${o.say}, you're out!`, `That's it for ${o.say}!`]; return m };
+    while (true) {
+      const slow = T > KO.t - 0.7 && T < KO.t2 + 0.25, S = strip(T); let cue = null;
+      if (S.w != null && S.left < 0.75 && !warn) { warn = true; cue = 'beep' }
+      const s2 = await frame(slow ? speed / FPS / 3 : speed / FPS, { st: null, ko: S, cue }); if (s2 === false) return finish(); T = s2.t;
+      while (ki < KO.log.length && T >= KO.log[ki].t) { const L = KO.log[ki++], g = racers[L.k]; gone.unshift(L.k); warn = false; flash = 0.35; snd.cueNext = 'hit';
+        say(`*${up1(g.name)} *IS *OUT`, { sub: L.left > 2 ? `${L.left} left` : 'final two!', col: '#ff4b3e' });
+        speak(pickOne(names(g).map(cap2 => cap2.charAt(0).toUpperCase() + cap2.slice(1)))); koView = f + Math.round(0.75 * FPS) }
+      if (koView && f >= koView) { koView = 0; vi++; await view(views[vi % views.length]) }
+      if (ki === KO.log.length && !fin2 && f / FPS - capAt / FPS > 1.3) { fin2 = true; say(`*${up1(A.name < B.name ? A.name : B.name)} vs *${up1(A.name < B.name ? B.name : A.name)}`, { sub: 'first to the line' }); speak(`${A.name < B.name ? A.say : B.say} against ${A.name < B.name ? B.say : A.say}! Who wants it?`, { must: true }); snd.x = 'crowd'; await view(NEAR) }
+      if (cap && f / FPS - capAt / FPS > 1.25 && won < 0) hush();
+      if (won < 0 && T >= KO.t2) { won = f; const n = ((CC.wins || {})[A.code] || 0) + 1; flash = 0.35; snd.cueNext = 'win'; snd.x = 'cheer'; cutVoice();
+        say(`*${up1(A.name)} *wins`, { big: up1(A.name).length < 8, sub: `by ${KO.by.toFixed(2)}s · ${n === 1 ? 'first Country Cup win' : n + ' Country Cup wins'}`, col: '#ffd23f' });
+        speak(`${A.say.charAt(0).toUpperCase() + A.say.slice(1)} ${A.code === 'USA' || A.code === 'GBR' ? 'wins' : 'wins'} it, by ${margin(KO.by)}!`, { must: true }); speak(pickOne(['Did yours survive?', 'Which country next?']), { must: true }) }
+      if (won >= 0 && f - won >= FPS * Math.max(1.7, 0)) { if (left() <= 0.1 || f - won > FPS * 4.5) break }
+      if (f > FPS * 58) break }
+    result = { country: A.code, ids: KO.ids, by: +KO.by.toFixed(2), track: DAY };
+    gone.length = 0; await go(BEHIND); await ffwd(1.25); say(hk[0], { sub: hk[1], col: '#ff4b3e' }); await hold(0.3, { st: null, ko: strip(0) });
   } else if (FORMAT === 'glowup') {
     /* a nature documentary about one player getting good: try 1 and try N set off together; the narrator follows the
        story (first try, N tries later, the gap opening, the finish), the camera cuts between the two */
@@ -648,14 +726,14 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       /* talking formats: the voice on top, music lower under it, a limiter so nothing clips; the -nomusic copy keeps the voice */
       const ins = vo.flatMap(e => ['-i', e[0].file]), vp = vo.map((e, i) => { const ms = Math.round(e[1] * 1000), tr = e[2] != null ? `atrim=0:${e[2].toFixed(2)},afade=t=out:st=${Math.max(0, e[2] - 0.08).toFixed(2)}:d=0.08,` : '';
         return `[${i + 3}:a]aresample=44100,${tr}volume=1.55,adelay=${ms}|${ms}[v${i}]` }).join(';'), vl = vo.map((e, i) => `[v${i}]`).join('');
-      const mg = { call: 0.32, glowup: 0.42, crown: 0.3 }[FORMAT] || 0.35;
+      const mg = { call: 0.32, country: 0.34, glowup: 0.42, crown: 0.3 }[FORMAT] || 0.35;
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, ...ins, '-filter_complex', `[1:a]volume=0.85[s];[2:a]volume=${(real ? mg * 1.4 : mg).toFixed(2)}[m];${vp};[s][m]${vl}amix=inputs=${vo.length + 2}:normalize=0:duration=first,alimiter=limit=0.89,${fade}[a]`,
         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '.mp4')]);
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-i', sfx, '-i', mus, ...ins, '-filter_complex', `[1:a]volume=0.85[s];${vp};[s]${vl}amix=inputs=${vo.length + 1}:normalize=0:duration=first,alimiter=limit=0.89,${fade}[a]`,
         '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', path.join(OUT, OUTN + '-nomusic.mp4')]);
     }
     fs.unlinkSync(tmp);
-    fs.writeFileSync(path.join(OUT, OUTN + '.json'), JSON.stringify({ mode: OUTN, format: FORMAT, date: DAY, live: LIVE, title, caption, result, pin: result ? `Which color did you pick? 👇 Race today's track free in your browser: ${SITE}` : `Play free in your browser: ${SITE} · a new track every day at midnight ET · top 3 every day get a shoutout`, music: style, seconds: +dur.toFixed(1), track: trk,
+    fs.writeFileSync(path.join(OUT, OUTN + '.json'), JSON.stringify({ mode: OUTN, format: FORMAT, date: DAY, live: LIVE, title, caption, result, pin: result && result.country ? `Did your country survive? 👇 Tell me which one should race next. Race this track yourself, free: ${SITE}` : result ? `Which color did you pick? 👇 Race today's track free in your browser: ${SITE}` : `Play free in your browser: ${SITE} · a new track every day at midnight ET · top 3 every day get a shoutout`, music: style, seconds: +dur.toFixed(1), track: trk,
       ...(VO.length ? { voice: { character: CHAR, kokoro: VOX.voice, lines: VO.filter(e => e[2] == null || e[2] > 0.05).map(e => ({ at: +e[1].toFixed(2), text: e[0].text })) } } : {}),
       top: G.slice(0, 3).map(g => ({ name: g.name, time: fmt(g.real) })) }, null, 2));
     console.log('done', FORMAT, f, 'frames', dur.toFixed(1) + 's');

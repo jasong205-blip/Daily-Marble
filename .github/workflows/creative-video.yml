@@ -27,7 +27,7 @@ on:
         required: false
         default: ""
       format:
-        description: "optional: force a format (pick, call, glowup, crown, finish, drop, secret, devlog, pov, swarm)"
+        description: "optional: force a format (country, pick, call, glowup, crown, finish, drop, secret, devlog, pov, swarm)"
         required: false
         default: ""
       preview:
@@ -67,7 +67,7 @@ jobs:
           npm i --no-save playwright@1.48.2 @supabase/supabase-js@2.45.4 @fontsource/anton@5.0.8 @fontsource/archivo-black@5.0.8
           npx playwright install --with-deps chromium
       - name: Narrator voice (talking formats only)
-        if: env.FORMAT == 'call' || env.FORMAT == 'glowup' || env.FORMAT == 'crown'
+        if: env.FORMAT == 'call' || env.FORMAT == 'glowup' || env.FORMAT == 'crown' || env.FORMAT == 'country'
         continue-on-error: true
         run: |
           pip install --quiet kokoro-onnx==0.6.1 soundfile
