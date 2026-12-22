@@ -1,0 +1,114 @@
+{
+  "mode": "original",
+  "format": "country",
+  "date": "2026-12-22",
+  "live": true,
+  "title": "Which country is the last one left? 🇳🇱🇵🇭🇧🇷🇩🇪🇨🇦🇺🇸🇦🇹 Country Marble Race #1",
+  "caption": "10 countries, one marble track, and last place gets knocked out until two are left. Country Cup race 1: 🇺🇸 🇮🇳 🇵🇭 🇳🇱 🇩🇰 🇨🇦 🇲🇦 🇧🇷 🇦🇹 🇩🇪 Did yours survive? 👇 Which country should race next? The marbles are simulated; the track is real, and you can race it yourself, free in your browser. #marblerace #countries #elimination #satisfying #dailymarble",
+  "result": {
+    "country": "USA",
+    "ids": [
+      "USA",
+      "IND",
+      "PHL",
+      "NLD",
+      "DNK",
+      "CAN",
+      "MAR",
+      "BRA",
+      "AUT",
+      "DEU"
+    ],
+    "by": 0.07,
+    "track": "2026-12-22"
+  },
+  "pin": "Did your country survive? 👇 Tell me which one should race next. Race this track yourself, free: dailymarble.net",
+  "music": "glide",
+  "seconds": 30.9,
+  "track": {
+    "name": "Alpenglow Dawn",
+    "km": 1.5,
+    "cps": 5,
+    "shortcuts": 4,
+    "hidden": 3,
+    "secret": false,
+    "map": 356,
+    "winter": true,
+    "feat": {
+      "theme": null,
+      "boost": 6,
+      "big": false,
+      "rollers": 0,
+      "guest": null,
+      "herd": "deer"
+    }
+  },
+  "voice": {
+    "character": "caster",
+    "kokoro": "bm_george",
+    "lines": [
+      {
+        "at": 0,
+        "text": "Ten countries. Last place is out!"
+      },
+      {
+        "at": 3.07,
+        "text": "That's it for Brazil!"
+      },
+      {
+        "at": 5.67,
+        "text": "That's it for Canada!"
+      },
+      {
+        "at": 8.27,
+        "text": "Austria, you're out!"
+      },
+      {
+        "at": 10.87,
+        "text": "That's it for Denmark!"
+      },
+      {
+        "at": 13.47,
+        "text": "Goodbye, India!"
+      },
+      {
+        "at": 16.07,
+        "text": "Goodbye, the Netherlands!"
+      },
+      {
+        "at": 18.67,
+        "text": "Germany is out!"
+      },
+      {
+        "at": 21.27,
+        "text": "The Philippines is out!"
+      },
+      {
+        "at": 23.07,
+        "text": "Morocco against the USA! Who wants it?"
+      },
+      {
+        "at": 26.3,
+        "text": "The USA wins it, by seven hundredths!"
+      },
+      {
+        "at": 29,
+        "text": "Did yours survive?"
+      }
+    ]
+  },
+  "top": [
+    {
+      "name": "USA",
+      "time": "34.12"
+    },
+    {
+      "name": "India",
+      "time": "16:39.00"
+    },
+    {
+      "name": "Philippines",
+      "time": "16:39.00"
+    }
+  ]
+}
