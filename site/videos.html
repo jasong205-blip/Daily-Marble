@@ -20,6 +20,7 @@ h2{margin:0;font-size:20px}h2 small{font-weight:600;color:var(--soft);font-size:
 .flag{display:inline-block;margin-top:8px;font-size:11px;font-weight:900;color:#fff;background:var(--blue);padding:3px 7px;border-radius:6px}
 .body{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;align-items:start}
 .body video{width:100%;aspect-ratio:9/16;background:#111;border-radius:10px;display:block}
+.play{width:100%;aspect-ratio:9/16;border:0;border-radius:10px;background:linear-gradient(165deg,#2b4a7d,#6d4290 70%,#a24a86);color:#fff;display:grid;place-content:center;justify-items:center;gap:10px;font:800 14px Archivo,system-ui,sans-serif;cursor:pointer;padding:10px}.play i{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.94);display:block;position:relative}.play i::after{content:'';position:absolute;left:24px;top:18px;border:13px solid transparent;border-left:20px solid #d81f35;border-right:0}.play:focus-visible{outline:3px solid #13232b;outline-offset:3px}
 .wait{aspect-ratio:9/16;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;color:var(--soft);font-size:13px;padding:10px}
 .info{display:grid;gap:8px;min-width:0}.info h3{margin:0;font-size:17px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -34,7 +35,7 @@ details.day .plan{margin-top:12px}
 .glance a{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 14px;color:inherit;text-decoration:none;border-top:1px solid var(--line)}.glance a:first-child{border-top:0}
 .glance b{font-weight:900}.glance .st{font-size:12px;font-weight:800;color:var(--soft);white-space:nowrap}.glance .st.ok{color:var(--green)}.glance .st.nx{color:var(--blue)}.glance .nm{min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .none{color:var(--soft);font-size:14px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px}
-@media(max-width:640px){.slot{grid-template-columns:1fr}.body{grid-template-columns:1fr}.body video,.wait{max-width:260px}}
+@media(max-width:640px){.slot{grid-template-columns:1fr}.body{grid-template-columns:1fr}.body video,.wait,.play{max-width:260px}}
 </style></head><body>
 <header class="band"><nav><a class="home" href="./"><img src="icon-192.png" alt="" width="30" height="30">Play<span>&nbsp;the game</span></a><a href="stats.html">Stats</a></nav>
 <h1>Daily Marble videos</h1>
@@ -66,10 +67,19 @@ const copyBtn=(label,text)=>{const b=el('button',null,label);b.onclick=async()=>
 
 function trackPill(post,track){const d=track==='y'?shift(post,-1):post;return el('span','pill '+track,(track==='y'?"Yesterday's track":"Today's track")+' · #'+mapNo(d))}
 
+/* A video is only downloaded when someone presses play. Until then there is just a button: no <video>, no address, nothing for a browser to fetch ahead.
+   Starting one stops any other, so two never download at once. */
+let playing=null;
+function player(url,name){const b=el('button','play');b.type='button';b.setAttribute('aria-label','Play: '+name);b.append(el('i'),el('span',null,'Play'));
+  b.onclick=()=>{if(playing)playing();const vid=document.createElement('video');vid.controls=true;vid.playsInline=true;vid.preload='auto';vid.src=url;
+    const stop=()=>{vid.onerror=null;vid.pause();vid.removeAttribute('src');vid.load();vid.replaceWith(b);if(playing===stop)playing=null};playing=stop;
+    vid.onerror=()=>{if(playing!==stop)return;stop();b.querySelector('span').textContent='Could not play. Try again'};b.querySelector('span').textContent='Play';b.replaceWith(vid);const p=vid.play();if(p)p.catch(()=>{})};
+  return b}
+
 function slot(post,p,v,isToday){
   const s=el('div','slot');const t=el('div','time');t.append(document.createTextNode(p.time));t.append(el('small',null,'ET'));s.append(t);
   const body=el('div','body');s.append(body);
-  if(v){const url=base+post+'/'+p.mode+'.mp4';const vid=document.createElement('video');vid.controls=true;vid.preload='metadata';vid.playsInline=true;vid.src=url;body.append(vid);
+  if(v){const url=base+post+'/'+p.mode+'.mp4';body.append(player(url,p.name));
     const info=el('div','info');body.append(info);
     const meta=el('div','meta');meta.append(trackPill(post,p.track));info.append(meta);
     info.append(el('h3',null,p.name+(v.title?' — '+v.title:'')));
