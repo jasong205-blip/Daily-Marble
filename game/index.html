@@ -2094,7 +2094,7 @@ const CHAIN_FROM='2026-12-17';
 /* from this day on, tight bends get a kerb and extra run-off room on the outside, with no wall (see buildWorld) */
 /* LOOK2-only cleared areas (landmarks, grandstand) are kept apart, so trees within reach of the road are placed exactly as in the classic look */
 let CLEARL=new Map();
-const TURNSAFE_FROM='2026-12-19';let SAFE=new Int8Array(0),SAFE_ON=false,RO=new Float32Array(0);const TRAPF=1.7;
+const SMOOTH_FROM='2026-12-22';const TURNSAFE_FROM='2026-12-19';let SAFE=new Int8Array(0),SAFE_ON=false,RO=new Float32Array(0);const TRAPF=1.7;
 let FE=null,BIGJ=null,BOOSTS=[],ROLLERS=[],CANES=null,XMASB=null,CHIMNEYS=[],SLEIGH=null,COINS=[],SECRETS=[],PROPS=[],DEER=[],SNOW=null,JUMPS=[],CLEARG=new Map(),WATERN=null,BEES=[],BIRDS=[],BUTTERFLIES=[],CLOUDS=[],TRAILS=[],TRAILG=new Map(),H=()=>0,rockAt=()=>0,ROCKS=new Map(),RAMPS=[],waterY=-12,biome=BIOMES[0],world=null,trees=new Map(),ELEV='Rolling';
 let GLT=null,GLTC=null,GLTCT=null,LMCH=[],LMS=[],GROUNDG=null,GROUNDSEG=0,PX,PZ,TX,TZ,RH,NS=0,TLEN=0,CPS=[],FD,FI,cpMeshes=[],miniBase=null,miniB=null;
 const Q={d:0,h:0,i:0,t:0,ok:false};
@@ -2578,7 +2578,21 @@ function buildWorld(key){
     for(let k=0;k<GN*GN;k++)if(FI[k]<0)FD[k]=999;const lo=(k,q,d)=>{if(FD[q]+d<FD[k])FD[k]=FD[q]+d};
     for(let ps=0;ps<2;ps++){for(let z=1;z<GN;z++)for(let x=1;x<GN-1;x++){const k=z*GN+x;if(FI[k]<0){lo(k,k-1,4);lo(k,k-GN,4);lo(k,k-GN-1,5.66);lo(k,k-GN+1,5.66)}}for(let z=GN-2;z>=0;z--)for(let x=GN-2;x>0;x--){const k=z*GN+x;if(FI[k]<0){lo(k,k+1,4);lo(k,k+GN,4);lo(k,k+GN+1,5.66);lo(k,k+GN-1,5.66)}}}
     for(let z=0;z<GN;z++){lo(z*GN,z*GN+1,4);lo(z*GN+GN-1,z*GN+GN-2,4)}for(let x=0;x<GN;x++){lo(x,x+GN,4);lo((GN-1)*GN+x,(GN-2)*GN+x,4)}}
-  RO=new Float32Array(0);const Hb=(x,z,lv)=>{let h=natural(x,z,fdAt(x,z),lv);const q=roadQ(x,z);if(q.ok){let e=0;if(RO.length){const ro=RO[q.i];if(ro&&((x-PX[q.i])*TZ[q.i]-(z-PZ[q.i])*TX[q.i])*ro>0)e=Math.abs(ro)*TRAPF}if(q.d<HW+26+e)h=q.h+(h-q.h)*sstep(HW+1.5+e,HW+26+e,q.d)}
+  /* smooth ground between roads (from Dec 22). The banks beside a road follow that road's height; where two stretches at different heights came near each
+     other, the ground used to switch from one to the other along a line: a hidden wall you hit and got thrown up by. Now, away from the road edge, the
+     height (and the width of any run-off) is a distance-weighted mix of every stretch nearby, so one side flows into the other. */
+  const SM=key>=SMOOTH_FROM&&!(window.__DM_SM===0),S2=HALF+1;let SMH=null,SME=null;
+  const buildSM=()=>{SMH=new Float32Array(S2*S2);SME=new Float32Array(S2*S2);for(let c=0;c<S2;c++)for(let a=0;a<S2;a++){const x=a*2-HALF,z=c*2-HALF;if(fdAt(x,z)>50)continue;const cx=Math.floor((x+HALF)/16),cz=Math.floor((z+HALF)/16);let w=0,h=0,e=0;
+      for(let A=-4;A<=4;A++)for(let B=-4;B<=4;B++){const L=cell.get(ck(cx+A,cz+B));if(!L)continue;for(const i of L){const dx=x-PX[i],dz=z-PZ[i],d2=dx*dx+dz*dz;if(d2>3600)continue;const f=1-d2/3600,k=f*f/Math.pow(d2+14,1.6);w+=k;h+=k*RH[i];if(RO.length&&RO[i]&&(dx*TZ[i]-dz*TX[i])*RO[i]>0)e+=k*Math.abs(RO[i])*TRAPF}}
+      const k=c*S2+a;if(w){SMH[k]=h/w;SME[k]=e/w}}};
+  const s2At=(A,x,z)=>{const fx=clamp((x+HALF)/2,0,S2-1.001),fz=clamp((z+HALF)/2,0,S2-1.001),ix=fx|0,iz=fz|0,u=fx-ix,v=fz-iz,k=iz*S2+ix;return A[k]*(1-u)*(1-v)+A[k+1]*u*(1-v)+A[k+S2]*(1-u)*v+A[k+S2+1]*u*v};
+  /* the finished ground, off the road, is one continuous sheet of points 2 m apart, rounded where it is free to move, so a sudden step cannot exist */
+  let BH=null;const buildBH=()=>{const A=new Float32Array(S2*S2),F=new Uint8Array(S2*S2);for(let c=0;c<S2;c++)for(let a=0;a<S2;a++){const x=a*2-HALF,z=c*2-HALF,k=c*S2+a;A[k]=Hg(x,z);const q=roadQ(x,z);if(q.ok&&q.d<HW+13){let e=0;if(RO.length&&RO[q.i]&&((x-PX[q.i])*TZ[q.i]-(z-PZ[q.i])*TX[q.i])*RO[q.i]>0)e=Math.abs(RO[q.i]);if(q.d<HW+2.4+e)F[k]=1}}
+      for(let ps=0;ps<4;ps++){const B=A.slice();for(let c=1;c<S2-1;c++)for(let a=1;a<S2-1;a++){const k=c*S2+a;if(F[k])continue;const m=(B[k-1]+B[k+1]+B[k-S2]+B[k+S2])*.15+(B[k-S2-1]+B[k-S2+1]+B[k+S2-1]+B[k+S2+1])*.1;A[k]=B[k]*.35+m*.65}}BH=A};
+  RO=new Float32Array(0);const Hb=(x,z,lv)=>{if(!BH||lv)return Hg(x,z,lv);const q=roadQ(x,z);let h;if(q.ok&&q.d<HW+1.9){h=q.h;if(q.d>HW+.7)h+=(s2At(BH,x,z)-h)*sstep(HW+.7,HW+1.9,q.d)}else h=s2At(BH,x,z);return h};
+  const Hg=(x,z,lv)=>{const fd0=fdAt(x,z);let h=natural(x,z,fd0,lv);const q=roadQ(x,z);if(SMH&&!lv){let e=0;if(q.ok&&RO.length){const ro=RO[q.i];if(ro&&((x-PX[q.i])*TZ[q.i]-(z-PZ[q.i])*TX[q.i])*ro>0)e=Math.abs(ro)*TRAPF}
+      if(q.ok&&q.d<=HW+1.5+e)h=q.h;else if(fd0<48){const t=q.ok?sstep(HW+1.5+e,HW+9.5+e,q.d):1,rh=t<1?q.h+(s2At(SMH,x,z)-q.h)*t:s2At(SMH,x,z),d=t<1?q.d+(fd0-q.d)*t:fd0,ee=e+(s2At(SME,x,z)-e)*t;h=rh+(h-rh)*sstep(HW+1.5+ee,HW+26+ee,d)}
+      return h}if(q.ok){let e=0;if(RO.length){const ro=RO[q.i];if(ro&&((x-PX[q.i])*TZ[q.i]-(z-PZ[q.i])*TX[q.i])*ro>0)e=Math.abs(ro)*TRAPF}if(q.d<HW+26+e)h=q.h+(h-q.h)*sstep(HW+1.5+e,HW+26+e,q.d)}
     if(RTG){const d=rtAt(RTG.D,x,z);if(d<34){const w=q.ok?sstep(HW+1.5,HW+10,q.d):1;if(w>0){const f=rtAt(RTG.F,x,z),b=rtAt(RTG.B,x,z),g=f+(h-f)*sstep(4.6,25,d)+b*4.2*sstep(6.5,13.5,d)*sstep(31,17,d);h+=(g-h)*w}}}return h};
   if(TL){planRoutes(seed,(x,z)=>natural(x,z,fdAt(x,z)));CPS=gates2()}
   /* dirt trails: worn paths across the grass where two parts of the road pass close together.
@@ -2682,6 +2696,7 @@ function buildWorld(key){
       i=j+1}
     /* keep trees, rocks and props off the run-off */
     for(let i=0;i<NS;i+=2)if(Math.abs(RO[i])>.5){const sd=Math.sign(RO[i]);for(const o of [HW+2.5,HW+Math.abs(RO[i])*TRAPF]){const x=PX[i]+TZ[i]*sd*o,z=PZ[i]-TX[i]*sd*o,key=Math.floor(x/8)+','+Math.floor(z/8);(CLEARG.get(key)||CLEARG.set(key,[]).get(key)).push([x,z])}}}
+  if(SM){buildSM();buildBH()}
   /* rocks: smooth light "launch" rocks are part of the ground, so rolling over one fast throws
      you into the air (great for clearing a corner, bad if you land in trees or water);
      dark jagged boulders are solid and stop you dead */
@@ -2883,7 +2898,7 @@ function buildWorld(key){
       const P=[],C=[],U=[],I=[],GNn=[];let prev=-1;
       for(let i=0;i<NS;i++){if(!ok[i]){prev=-1;continue}const nx=TZ[i]*sd,nz=-TX[i]*sd,base=P.length/3,swell=.72+.42*nb(i*.045,sd*9)+.2*nb(i*.16,sd*5+3);
         for(let k=0;k<R;k++){const [o0,h]=prof[k],o=o0*(k>2?1+.22*nb(i*.07+k,sd*3):1),x=PX[i]+nx*(HW+o),z=PZ[i]+nz*(HW+o),G=gAt(x,z),lump=1+.22*nb(x*.55,z*.55)+.14*nb(x*1.5+5,z*1.5);
-          const y0=Math.max(G[0],k<3?H(x,z):-1e9),y=y0+(k===R-1?h:.02*wt[i]+h*wt[i]*clamp(swell*lump,.35,1.35)-(1-wt[i])*.1);
+          const y0=Math.max(G[0],k<(SM?R-1:3)?H(x,z):-1e9),y=y0+(k===R-1?h:.02*wt[i]+h*wt[i]*clamp(swell*lump,.35,1.35)-(1-wt[i])*.1);
           P.push(x,y,z);C.push(G[1],G[2],G[3]);U.push((x+HALF)/(HALF*2),1-(z+HALF)/(HALF*2));GNn.push(G[4],G[5],G[6])}
         if(prev>=0)for(let k=0;k<R-1;k++){const a=prev+k,b=base+k;if(sd>0)I.push(a,b,a+1,a+1,b,b+1);else I.push(a,a+1,b,a+1,b+1,b)}prev=base}
       const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(C,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));bg.setIndex(I);bg.computeVertexNormals();
@@ -3424,7 +3439,7 @@ function buildWorld(key){
     m.tr.setMatrixAt(m.n,M);m.cn.setMatrixAt(m.n,M);
     if(biome.winter){if(LOOK2){const v=.94+rd()*.12,h=rd();tc.setRGB(v*(h<.3?.95:1),v,v*(h>.7?1.05:.98))}else tc.setRGB(1,1,1)}else if(conifer)tc.set(biome.pine).lerp(new THREE.Color(biome.g2),rd()*.25);else if(type==='birch')tc.set(biome.leaf[Math.floor(rd()*biome.leaf.length)]).lerp(new THREE.Color('#d8f08a'),.3);else tc.set(biome.leaf[Math.floor(rd()*biome.leaf.length)]);
     m.cn.setColorAt(m.n,tc.multiplyScalar(shade));tc.setRGB(1,1,1).multiplyScalar(.85+rd()*.2);m.tr.setColorAt(m.n++,tc);
-    const key=Math.floor(x/10)+','+Math.floor(z/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x,z,y:fx?H(x,z,true):y,h:9*s,r:(type==='oak'?1.2:1.05)*s,kind:'tree'});tn++}
+    const key=Math.floor(x/10)+','+Math.floor(z/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x,z,y:fx&&!SM?H(x,z,true):y,h:9*s,r:(type==='oak'?1.2:1.05)*s,kind:'tree'});tn++}
   if(LOOK2&&GLTC){/* contact shadows: a soft blob under every tree, nudged and stretched away from the sun */
     const cx=GLTC.getContext('2d'),CN=GLTC.width,s2p=CN/(HALF*2),hz=Math.hypot(SUNDIR.x,SUNDIR.z)||1,ox=-SUNDIR.x/hz,oz=-SUNDIR.z/hz,len=clamp(1/Math.max(.25,SUNDIR.y/hz),1,3.2);
     cx.fillStyle='#ffffff';cx.fillRect(0,0,CN,CN);cx.globalCompositeOperation='multiply';
@@ -3475,6 +3490,10 @@ function buildWorld(key){
     const st=[];for(const jp of JUMPS){const nS=hi2?44:22,nT=hi2?16:10,b0=P.length/3,w=jp.w*1.18;for(let a=0;a<=nS;a++)for(let c=0;c<=nT;c++){const f=a/nS,sa=f<.8?-jp.L+jp.L*(f/.8):.98*(f-.8)/.2,ta=-w+2*w*c/nT,x=jp.x+jp.ux*sa-jp.uz*ta,z=jp.z+jp.uz*sa+jp.ux*ta,e=Math.max(Math.abs(ta)/w,a===0||a===nS?1:0);put(x,z,e,sa>.02?.95*(1-sstep(.75,1,Math.abs(ta)/w)):0)}
       for(let a=0;a<nS;a++)for(let c=0;c<nT;c++){const q=b0+a*(nT+1)+c;I.push(q,q+1,q+nT+1,q+1,q+nT+2,q+nT+1)}
       const r=rng(Math.round(jp.x*13+jp.z*7));for(let q=0;q<5;q++){const ta=(-.62+.31*q)*jp.w,sc=.55+r()*.35,lat=.5*(1+Math.cos(Math.PI*ta/jp.w)),x=jp.x+jp.ux*.35-jp.uz*ta,z=jp.z+jp.uz*.35+jp.ux*ta;st.push([x,jp.y+jp.h*lat*.42-.1,z,sc,Math.max(.3,jp.h*lat*.5),sc*.8,r()*6.28])}}
+    /* the snow on both sides of a jump ramp, drawn as finely as the ramp itself: the coarse ground cannot follow the lip, which left a hollow there */
+    if(SM)for(const i of RAMPS)for(const sd of [-1,1]){const b0=P.length/3,A=54,B=9;for(let a=0;a<=A;a++){const f=clamp(i-11+a*.25,0,NS-1.001),k=f|0,t=f-k,cx=PX[k]+(PX[k+1]-PX[k])*t,cz=PZ[k]+(PZ[k+1]-PZ[k])*t,tx=TX[k]*(1-t)+TX[k+1]*t,tz=TZ[k]*(1-t)+TZ[k+1]*t;
+          for(let c=0;c<=B;c++){const o=(HW-.35+Math.pow(c/B,1.3)*9.5)*sd,ed=Math.max(sstep(.62,1,c/B),sstep(3,0,a),sstep(A-3,A,a));put(cx+tz*o,cz-tx*o,ed>=1?1:ed*.98,0)}}
+        for(let a=0;a<A;a++)for(let c=0;c<B;c++){const q=b0+a*(B+1)+c;if(sd<0)I.push(q,q+1,q+B+1,q+1,q+B+2,q+B+1);else I.push(q,q+B+1,q+1,q+1,q+B+1,q+B+2)}}
     if(!I.length)return;const m=new THREE.BufferGeometry();m.setAttribute('position',new THREE.Float32BufferAttribute(P,3));m.setAttribute('color',new THREE.Float32BufferAttribute(C,3));m.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));m.setIndex(I);m.computeVertexNormals();
     const bn=m.attributes.normal;for(let q=0;q<bn.count;q++){const k=W[q];if(!k)continue;const x=bn.getX(q)*(1-k)+GN2[q*3]*k,y=bn.getY(q)*(1-k)+GN2[q*3+1]*k,z=bn.getZ(q)*(1-k)+GN2[q*3+2]*k,l=Math.hypot(x,y,z)||1;bn.setXYZ(q,x/l,y/l,z/l)}
     const me=new THREE.Mesh(m,groundMat);me.receiveShadow=shadows;world.add(me);
@@ -5764,7 +5783,10 @@ function physics(dt){
   jumpCD=Math.max(0,jumpCD-dt);boostT=Math.max(0,boostT-dt);for(const b of BOOSTS)if(b.cd>0)b.cd-=dt;
   if(jumpBuf>0&&(grounded||inWater)&&jumpCD<=0){if(vel.y<JUMP_V)vel.y=JUMP_V;jumpBuf=0;jumpCD=.45;grounded=false;SFX.jump();evAdd('jump')}
   const sp=vel.length(),cap=CAP*(grounded&&!onRoad&&!onIce?(onDirt?.95:GRASS_CAP):1)*(boostT>0?(boostBig?1.45:1.35):1);if(grounded&&sp>cap)vel.multiplyScalar(1-(1-cap/sp)*Math.min(1,2*dt));
-  pos.addScaledVector(vel,dt);
+  const ox_=pos.x,oz_=pos.z;pos.addScaledVector(vel,dt);
+  /* a wall is a wall (from Dec 22): ground that rises more than half a metre in one step stops the marble and bounces it back, it never lifts it on top */
+  if(dayKey>=SMOOTH_FROM&&H(pos.x,pos.z)+R-pos.y>.5){const e=.35,gx_=H(pos.x+e,pos.z)-H(pos.x-e,pos.z),gz_=H(pos.x,pos.z+e)-H(pos.x,pos.z-e),l_=Math.hypot(gx_,gz_)||1,nx_=gx_/l_,nz_=gz_/l_,vn_=vel.x*nx_+vel.z*nz_,hit_=Math.max(0,vn_);
+    pos.x=ox_;pos.z=oz_;if(vn_>0){vel.x-=nx_*vn_*1.35;vel.z-=nz_*vn_*1.35}else{vel.x*=-.3;vel.z*=-.3}if(hit_>4)SFX.thud(Math.min(12,hit_*.5));}
   const gh=biome.winter?Math.max(H(pos.x,pos.z),waterY):H(pos.x,pos.z),was=grounded;
   if(pos.y<gh+R){pos.y=gh+R;normalAt(pos.x,pos.z,nrm);if(biome.winter&&gh===waterY)nrm.set(0,1,0);const vn=vel.dot(nrm);
     if(vn<0){vel.addScaledVector(nrm,-vn*(vn<-14?1.25:1));if(vn<-6&&!was){SFX.land(-vn);puff(-vn>14?14:6)}}grounded=true}
