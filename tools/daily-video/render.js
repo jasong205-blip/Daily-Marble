@@ -157,14 +157,15 @@ function funFacts(E, day, max) {
   const ctx = await b.newContext({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2, timezoneId: 'America/New_York' });
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('page error:', e.message));
+  await p.addInitScript(require('./fastdraw'));
   await p.addInitScript(() => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
     window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) }; try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-consent', '"all"') } catch (e) { } });
   if (process.env.LOCAL_THREE) { await p.route(/cdnjs/, r => r.fulfill({ body: fs.readFileSync(process.env.LOCAL_THREE), contentType: 'application/javascript' })); await p.route(/jsdelivr|fonts\.g/, r => r.fulfill({ body: '', contentType: 'text/plain' })) }
   await p.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.DM_SUPABASE=null;' }));
   await p.goto('file://' + path.join(ROOT, 'site', 'index.html'));
-  for (let i = 0; i < 60; i++) { await p.evaluate(() => window.__adv(33.33)); await p.waitForTimeout(40) }
+  for (let i = 0; i < 60; i++) { await p.evaluate(b => { window.__blind = b; window.__adv(33.33) }, i < 56); await p.waitForTimeout(40) }
   const off = Math.round((new Date(key(nyDate(0)) + 'T12:00:00') - new Date(DAY + 'T12:00:00')) / 864e5);
-  if (off) { await p.evaluate(o => window.__dm.setDay(-o), off); for (let i = 0; i < 90; i++) { await p.evaluate(() => window.__adv(33.33)); await p.waitForTimeout(30) } }
+  if (off) { await p.evaluate(o => window.__dm.setDay(-o), off); for (let i = 0; i < 90; i++) { await p.evaluate(b => { window.__blind = b; window.__adv(33.33) }, i < 86); await p.waitForTimeout(30) } }
   await p.addStyleTag({ content: css });
   const card = (x, label) => `<div class="cd"><div class="im"><i class="ball" style="__SKIN_${esc(x.skin || 'silver')}__"></i></div><b>${esc(x.name)}</b><span>${label}</span></div>`;
   let html = `<div id="tTitle"><b>Every player's best run<br>on yesterday's track</b><span>${n2(racers)} players &middot; ${n2(races)} races</span></div><div id="tTimer">0:00.000</div>
@@ -209,7 +210,7 @@ function funFacts(E, day, max) {
     callout[idx] = tts([`Now following ${nm}, who finishes ${ORD[idx]}.`, `Here's ${nm}. ${ORD[idx][0].toUpperCase() + ORD[idx].slice(1)} place, by the end.`][idx % 2]) }
   const backToLead = tts(`Back to ${W.name}, still out front.`);
   let voiceUntil = 0, callouts = 0, leadCalled = false;
-  const lead = W.t, FPS = 30, cues = [];   /* cues: [voice, start seconds] */
+  const lead = W.t, FPS = 30, RATE = Math.max(1, Math.min(1.6, lead / 35)) /* a longer track plays a little faster, so the recap stays about as long */, cues = [];   /* cues: [voice, start seconds] */
   if (V.open) { cues.push([V.open, 0.3]); voiceUntil = 0.3 + V.open.d + 0.5 }
   if (V.swarm) { cues.push([V.swarm, TITLE_S + 0.6]); voiceUntil = TITLE_S + 0.6 + V.swarm.d + 0.5 }
   if (V.clear) { const at = Math.max(voiceUntil, tClear); cues.push([V.clear, at]); voiceUntil = at + V.clear.d + 0.6 }
@@ -226,12 +227,12 @@ function funFacts(E, day, max) {
   const sfxTrack = [];   /* per frame: leader speed, gate ticks, finishes, crashes (for rolling and crash sounds) */
   while (true) {
     const slow = lastT > lead - 0.9 && lastT < lead + 0.35;   /* photo finish in slow motion: a third of real speed */
-    await p.evaluate(ms => window.__adv(ms), slow ? 11.111 : 33.333); if (slow) slowF++;
+    await p.evaluate(s => window.__step(s), slow ? 0.011111 : 0.033333 * RATE); if (slow) slowF++;
     const st = await p.evaluate(() => { const s = window.__dm.bc(); return { t: s.t, done: s.done.slice(0, 5), ls: s.ls || 0, ev: s.ev || 0, fin: s.fin || 0 } });
     const T = Math.max(0, st.t), sec = f / FPS; lastT = st.t;
-    const decel = (prevLs - st.ls) * (slow ? 90 : 30); prevLs = st.ls;
+    const decel = (prevLs - st.ls) * (slow ? 90 : 30 / RATE); prevLs = st.ls;
     sfxTrack.push({ v: st.t > 0 && !st.done[0] ? st.ls : 0, ev: st.ev - (sfxTrack.ev || 0), fin: st.fin - (sfxTrack.fin || 0), t: st.t, crash: st.t > 0.5 && decel > 28 ? Math.round(decel) : 0 }); sfxTrack.ev = st.ev; sfxTrack.fin = st.fin;
-    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt && sec >= voiceUntil) { const v = V.fill[fi]; if (sec + v.d + 0.4 < lead - T0 + slowF / FPS) { cues.push([v, sec]); fillAt = sec + v.d + 1.4; voiceUntil = sec + v.d + 0.6 } fi++ }
+    if (leadAt < 0 && fi < V.fill.length && sec >= fillAt && sec >= voiceUntil) { const v = V.fill[fi]; if (sec + v.d + 0.4 < (lead - T0) / RATE + slowF / FPS) { cues.push([v, sec]); fillAt = sec + v.d + 1.4; voiceUntil = sec + v.d + 0.6 } fi++ }
     while (shots.length && sec >= shots[0][0]) { const [, idx, v] = shots.shift(); await p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i }, v)), [idx, v]);
       const cv = idx ? callout[idx] : (!leadCalled && callouts ? backToLead : null);
       if (cv && leadAt < 0 && callouts < 3 && sec >= voiceUntil && T + cv.d < lead - 2) { cues.push([cv, sec + 0.15]); voiceUntil = sec + cv.d + 0.8; fillAt = Math.max(fillAt, voiceUntil); if (idx) callouts++; else leadCalled = true } }

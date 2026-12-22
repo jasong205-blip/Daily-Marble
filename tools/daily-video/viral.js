@@ -31,7 +31,7 @@ const { clean: cleanName } = require('./names');
 let createClient; try { ({ createClient } = require('@supabase/supabase-js')) } catch (e) { }
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const { makeVoice, margin, secs } = require('./voice');
-const CTRY = require('./countries');
+const CTRY = require('./countries'), FASTDRAW = require('./fastdraw');
 
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'out');
 fs.mkdirSync(OUT, { recursive: true });
@@ -159,18 +159,16 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   if (FAKE_NOW) await p.addInitScript((day) => { const off = Date.parse(day + 'T17:00:00Z') - Date.now(), D = Date;
     class FD extends D { constructor(...a) { if (a.length === 0) super(D.now() + off); else super(...a) } static now() { return D.now() + off } } window.Date = FD }, FAKE_NOW);
   if (process.env.COS === '1') await p.addInitScript(() => { window.__DM_COS = 1 });
-  await p.addInitScript((DRYQ) => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
-    if (DRYQ) { const G0 = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { const g = G0.call(this, t, ...a); if (g && /webgl/.test(t) && !g.__dry) { g.__dry = 1; for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear']) { const o = g[k]; if (o) g[k] = function (...x) { if (!window.__blind) return o.apply(g, x) } } } return g } }
+  await p.addInitScript(FASTDRAW);
+  await p.addInitScript(() => { let vt = 1000; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; performance.now = () => vt;
     window.__adv = ms => { vt += ms; const fs = q.splice(0); for (const f of fs) f(vt) };
-    /* the game caps a frame at 1/30 s, so a faster clip steps it several times */
-    window.__step = s => { let r = s * 1000; while (r > 33.34) { window.__adv(33.333); r -= 33.333 } if (r > 0.01) window.__adv(r) };
-    try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-q', '"high"'); localStorage.setItem('dm-consent', '"all"') } catch (e) { } }, !!DRY);
+    try { localStorage.setItem('dm-mus', 'false'); localStorage.setItem('dm-intro', 'true'); localStorage.setItem('dm-q', '"high"'); localStorage.setItem('dm-consent', '"all"') } catch (e) { } });
   if (process.env.LOCAL_THREE) { await p.route(/cdnjs/, r => r.fulfill({ body: fs.readFileSync(process.env.LOCAL_THREE), contentType: 'application/javascript' })); await p.route(/jsdelivr|fonts\.g/, r => r.fulfill({ body: '', contentType: 'text/plain' })) }
   await p.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.DM_SUPABASE=null;' }));
   await p.goto('file://' + path.join(ROOT, 'site', 'index.html'));
-  for (let i = 0; i < 60; i++) { await p.evaluate(() => window.__adv(33.33)); await p.waitForTimeout(30) }
+  for (let i = 0; i < 60; i++) { await p.evaluate(b => { window.__blind = b; window.__adv(33.33) }, i < 56); await p.waitForTimeout(30) }
   const off = Math.round((new Date(key(nyDate(0)) + 'T12:00:00') - new Date(DAY + 'T12:00:00')) / 864e5);
-  if (off) { await p.evaluate(o => window.__dm.setDay(-o), off); for (let i = 0; i < 90; i++) { await p.evaluate(() => window.__adv(33.33)); await p.waitForTimeout(25) } }
+  if (off) { await p.evaluate(o => window.__dm.setDay(-o), off); for (let i = 0; i < 90; i++) { await p.evaluate(b => { window.__blind = b; window.__adv(33.33) }, i < 86); await p.waitForTimeout(25) } }
   const trk = await p.evaluate(() => window.__dm.track());
   const road = await p.evaluate(() => { const r = []; for (let i = 0; i < 20000; i++) { const q = window.__dm.road(i); if (q[0] === undefined || q[0] === null) break; r.push(q) } return r });
 
@@ -422,7 +420,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   /* ---------- cameras ---------- */
   const CH = { mode: null, focus: 1, back: 9, up: 3.8, look: 8 }, LOW = { mode: null, focus: 1, back: 8, up: 3, look: 11 }, SIDE = { mode: 'side', focus: 1, back: 8, up: 2.8, look: 3 },
     WIDE = { mode: null, focus: 1, back: 24, up: 13, look: 12 }, MAP = { mode: 'map' }, FINV = { mode: 'side', focus: 1, back: 14, up: 4.5, look: 4 }, PACK = { mode: null, focus: 40, back: 12, up: 6, look: 8 };
-  const PACKCAM = { mode: null, focus: 1, back: 13, up: 6, look: 10 };
+  const PACKCAM = { mode: null, focus: 1, back: 13, up: 6, look: 10 }, GATE = { mode: null, focus: 1, back: 11, up: 3, look: 9, noTags: false };   /* GATE: low enough to roll under the start gate */
   const setView = (idx, v) => p.evaluate(([i, v]) => window.__dm.bcView(Object.assign({ idx: i, focus: 1, noTags: false }, v)), [idx, v]);
   /* the start is filmed by a camera that rides down the middle of the road at the pack's pace: a marble that is still waiting on the
      grid has no direction, so a camera that asks it where to look can end up facing a hillside. It rides on an unseen marble,
@@ -468,7 +466,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
 
   /* the race itself: sped up, a cut every ~2 s, lead changes called out, slow-motion finish */
   const race = async (o) => {
-    const speed = o.speed || 1.35, fin = o.fin || [W.t], slowA = Math.min(...fin) - 0.9, slowB = Math.max(...fin) + 0.35;
+    const speed = (o.speed || 1.35) * Math.max(1, Math.min(1.5, W.t / 36)) /* longer tracks play a little faster, so every video stays about half a minute */, fin = o.fin || [W.t], slowA = Math.min(...fin) - 0.9, slowB = Math.max(...fin) + 0.35;
     let camOn = -1, camAt = 0, T = -9, nextCut = 0, lastLead = -1, leadCd = 0, k = 0, doneAt = -1, called = false, cand = -1, candF = 0;
     /* a steady shot order (rotated by day): the overview shots only early in the race, so the end always stays close on the action */
     const views = o.views || [CH, SIDE, MAP, LOW, WIDE, CH, SIDE, LOW, WIDE, CH]; k = Math.floor(rnd() * 3);
@@ -485,7 +483,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
         if (racers[lead].cname) say(pickOne([`*${racers[lead].cname} takes the lead`, `*${racers[lead].cname} in front`, `here comes *${racers[lead].cname}`]), { col: racers[lead].paint }); else say(pickOne(['*lead change', '*new leader', 'and *' + racers[lead].name.split(' ')[0] + ' takes it']), { sub: racers[lead].name + ' in front' }); cue = 'whoosh'; leadCd = sec + 3; flash = 0.3;
         if (o.follow == null) { await setView(lead, o.cam || LOW); camOn = lead; camAt = sec } nextCut = sec + 2.2; if (o.onLead) await o.onLead(lead, r) }
       if (lastLead < 0 || held) lastLead = lead;
-      if (o.steady !== false) { if (!called) { called = true; camOn = o.follow != null ? o.follow : o.ride ? RIDE : lead; camAt = sec; await setView(camOn, o.cam || LOW) }
+      if (o.steady !== false) { if (!called) { called = true; camOn = o.follow != null ? o.follow : o.ride ? RIDE : lead; camAt = sec; await setView(camOn, camOn === RIDE ? Object.assign({}, GATE, { noTags: !!(o.cam || {}).noTags }) : o.cam || LOW) }
         /* the camera must never sit on a marble that has dropped back, or on one rolling alone: it goes to the leader when
            someone is close to it, and otherwise to the closest fight on the track (seen from behind, so both are in shot) */
         else if (o.follow == null && !(o._fs) && T > 1.5 && T < slowA - 1.0 && sec - camAt > 2.4) { const P = r.map(k2 => posAt(racers[k2], T)), dist = (a, c) => Math.hypot(P[a][0] - P[c][0], P[a][1] - P[c][1]);
@@ -541,7 +539,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       speak(pickOne(intro), { must: true }) }
     if (!(await opening(CALL ? Math.min(2.6, Math.max(0.6, left() - 0.7)) : 0.6))) return finish();
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
-    await ffwd(1.15); say('*go', { big: true }); await setView(RIDE, Object.assign({}, lineV, { focus: 1, noTags: false }));
+    await ffwd(1.15); say('*go', { big: true }); await setView(RIDE, GATE);
     snd.cueNext = 'go';
     if (CALL) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`, `And we're racing!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
     const [A, B] = PW, close = B && B.t - A.t < 0.6;
@@ -578,7 +576,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     const go = async (v) => { await p.evaluate(([g, v]) => window.__dm.broadcast(g, { view: v }), [cast, v]) }, view = v => setView(CI, v);
     const speed = Math.max(1.25, Math.min(2.1, KO.t / 25)), ordAt = T => KO.order[Math.max(0, Math.min(KO.order.length - 1, Math.round(T * 30)))], gone = [];
     const strip = (T) => { const i = KO.log.findIndex(l => l.t > T), nx = i < 0 ? null : KO.log[i].t, pv = i > 0 ? KO.log[i - 1].t : 0; return { o: ordAt(T), x: gone, w: nx == null ? null : (nx - T) / (nx - pv), left: nx == null ? 0 : (nx - T) / speed } };
-    await go(BEHIND); await ffwd(1.25);
+    await go(Object.assign({}, BEHIND, { up: 3.4, back: 18, look: 5 })); await ffwd(1.25);   /* low: the camera has to fit under the start gate; the first cut takes it up */
     const HOOKS = [[`last place is *OUT`, `${racers.length} countries · who survives?`], [`pick a *country`, `last place gets knocked out`], [`will *your *country survive?`, `last place is out every few seconds`]], hk = pickOne(HOOKS);
     say(hk[0], { sub: hk[1], col: '#ff4b3e' });
     speak(pickOne([`Ten countries. Last place is out!`, `Pick a country. Last place gets knocked out!`]), { must: true }); snd.cueNext = 'go';
@@ -600,7 +598,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
       if (won >= 0 && f - won >= FPS * Math.max(1.7, 0)) { if (left() <= 0.1 || f - won > FPS * 4.5) break }
       if (f > FPS * 58) break }
     result = { country: A.code, ids: KO.ids, by: +KO.by.toFixed(2), track: DAY };
-    gone.length = 0; await go(BEHIND); await ffwd(1.25); say(hk[0], { sub: hk[1], col: '#ff4b3e' }); await hold(0.3, { st: null, ko: strip(0) });
+    gone.length = 0; await go(Object.assign({}, BEHIND, { up: 3.4, back: 18, look: 5 })); await ffwd(1.25); say(hk[0], { sub: hk[1], col: '#ff4b3e' }); await hold(0.3, { st: null, ko: strip(0) });
   } else if (FORMAT === 'glowup') {
     /* a nature documentary about one player getting good: try 1 and try N set off together; the narrator follows the
        story (first try, N tries later, the gap opening, the finish), the camera cuts between the two */
@@ -672,7 +670,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     if (LAUNCH) speak(`The update is live. ${racers.length} new marbles, racing for the very first time. Pick one.`, { must: true });
     if (!(await opening(VOX ? Math.min(3.2, Math.max(1.0, left() - 0.7)) : 1.0))) return finish();
     for (const n of ['3', '2', '1']) { say('*' + n, { big: true }); if (!(await hold(0.3, { line: true, cue: 'beep' }))) return finish() }
-    await ffwd(1.15); say(TEASE ? `*${DEV.text}` : `today: *${DEV.text}`); await setView(RIDE, Object.assign({}, lineV, { focus: 1 }));
+    await ffwd(1.15); say(TEASE ? `*${DEV.text}` : `today: *${DEV.text}`); await setView(RIDE, Object.assign({}, GATE, { noTags: true }));
     snd.cueNext = 'go';
     if (LAUNCH) { speak(pickOne([`And they're away!`, `Gates down! Here we go!`]), { must: true, delay: 0.1 }); snd.x = 'crowd' }
     if (TEASE) speak(`Which one would you pick?`, { must: true, delay: 0.6 });
