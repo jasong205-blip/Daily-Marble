@@ -1,0 +1,44 @@
+# Checking a change
+
+All checks are in `tools/test`. They open the **built** page (`site/index.html`), so run `python3 build.py` first. They have no internet and an empty `config.js`, so they can't touch real players.
+
+First time on a computer: `cd tools/test && npm run setup`. If a browser can't be downloaded, set `CHROME_PATH` to an installed Chrome.
+
+| Command | Proves | Time |
+|---|---|---|
+| `npm run fingerprint` | No track in `baseline.json` changed | about 30 seconds per day |
+| `npm run race` | Both drivers finish today and the next 9 days | a few minutes |
+| `npm run drive` | Every hidden route, snow jump and leap works | a few minutes |
+| `npm run midnight` | The new day appears by itself in an open page | 2 to 3 min |
+| `npm run screens` | Photos of every menu, race and finish | a few minutes |
+| `npm run pages` | Terms, privacy, refunds, videos and stats pages | 1 min |
+| `node shot.mjs DAY jumps` | Photos in the race, from the player's camera | 1 min |
+| `node speed.mjs /tmp/live.html DAY` | Drawing isn't slower than live | 5 min or more |
+| `node preview.mjs` | One private page of the next 10 days to play | seconds |
+
+You can pass days to most of them: `node race.mjs 2026-12-24,2026-12-25`. Each file starts with its own instructions.
+
+## Fingerprints
+A fingerprint is a short code for everything that decides a run: road, ground, solid objects, coins, boosts, jumps.
+- If a day that has **started** changed, the change is wrong. Fix the code. Don't save a new baseline.
+- If a **future** day changed on purpose and the owner approved it, save it: `node fingerprint.mjs --save 2027-01-05`. The tool refuses to overwrite a day that has started.
+- Save new days before they start, so there's always something to compare with.
+
+## Look at pictures
+The numbers miss things. Earlier problems that every number check passed: ice that looked fake, a jump like a flat block, two snow tracks joined by a line, stretched iPhone screens. Check phone and computer, High and Low, one bright day and one night.
+
+## What this can't tell you
+- **Real speed on a phone.** The drawing here is done in software. `speed.mjs` only compares two builds.
+- **Real Safari behaviour.** Ask the owner to try big changes on a phone, using a preview.
+- **Payments.** Use Stripe test mode, never a real player's account.
+- Racing thousands of frames in one go can log false shader errors. If you see one, check the same thing in a normal page before believing it.
+
+## Videos
+After changing anything the videos film, make a short sample and look at the frames. It needs ffmpeg, ffprobe and numpy, and no secrets:
+
+```bash
+export NODE_PATH=tools/test/node_modules LOCAL_THREE=tools/test/node_modules/three/build/three.min.js
+FORMAT=drop LIVE=1 MAX_FRAMES=75 SHOTS=20,45,70 SCALE=1 node tools/daily-video/viral.js      # writes to out/
+```
+
+Most other formats need finished runs. `node tools/daily-video/botruns.js /tmp/bots.json 2026-12-24` makes practice ones, then add `FAKE_GHOSTS=/tmp/bots.json DAY=2026-12-24 FAKE_NOW=2026-12-24`.

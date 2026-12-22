@@ -1,5 +1,9 @@
 # Daily Marble: going live
 
+> **This is the original first-time setup guide, kept for reference.** Everything in it is done. Two things have changed since:
+> the website is on **GitHub Pages**, not Netlify, and **Buffer isn't used** (YouTube posts by itself, TikTok is posted by hand).
+> For how things run today, see `docs/OPERATIONS.md` and `docs/VIDEOS.md`.
+
 Everything in this repo is ready. These are the account steps only you can do (they involve your
 logins, passwords and payment keys). **Never paste a password or secret key into a chat.** The only
 values to send Claude are the two marked "safe to share".

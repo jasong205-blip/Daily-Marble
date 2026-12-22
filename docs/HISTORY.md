@@ -1,0 +1,24 @@
+# What was built, and when
+
+The full detail is in `git log`. Dates are 2026.
+
+| Date | What |
+|---|---|
+| Dec 11 | First version: game, website, database, checkout and nightly video |
+| Dec 14 | New phone controls. Coins on every track. Every finished time counts |
+| Dec 15 | Racer names required. Website moved to GitHub Pages |
+| Dec 16 | Domain is now **dailymarble.net**. Animated legendary marbles. Boost pads. Snow Glide music |
+| Dec 17 | YouTube Shorts post by themselves. Save with Google. Ghost races |
+| Dec 18 | More hidden shortcuts. Medals and streak freezes. Challenge links carry your ghost. Steering help and tilt steering. itch.io page |
+| Dec 19 | Safer bends: kerb and run-off instead of walls |
+| Dec 20 | The race clock steps at a fixed rate, so times are fair on every device |
+| Dec 21 | New look: skies, firs, mountains, winter props, shiny marble. New shop, name styles, winner marks and contrails |
+| Dec 22 | Signs, fences, banners and lamps break realistically. Hills made smooth and solid. Then larger winter maps with tunnels, bridges and hidden routes, a more detailed snow look, new jumps and boost pads, tracks in the snow, and one style for every menu and page |
+
+## Bugs worth remembering
+
+- **A hill popped the marble up like a wall.** The drawn ground and the real ground disagreed, and a steep step could lift the marble. Now anything rising more than half a metre in one step stops it (`SMOOTH_FROM`), and hills are part of testing.
+- **iPhone stretched the picture.** The 3D view was sized from the window. It's now sized from the canvas.
+- **Two snow tracks joined up with a straight line** after a restart. The new system draws into a texture and never joins separate runs.
+- **Videos opened on an empty hillside**, because the camera took its direction from a marble that wasn't moving yet.
+- **A false alarm in testing**: racing thousands of frames in one go overloads the test browser's software graphics and logs shader errors. `race.mjs` turns drawing off for that reason.

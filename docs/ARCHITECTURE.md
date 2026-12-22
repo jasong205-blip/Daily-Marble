@@ -1,0 +1,57 @@
+# How it works
+
+```
+player's browser                     Supabase                               Stripe
+  game (one HTML file)  ── functions ──▶  database, sign-in, storage  ◀── webhook ── payments
+        ▲                                        ▲
+        │ GitHub Pages                           │ service key (GitHub secret)
+   GitHub repo ── GitHub Actions: deploy, videos, reminders, site check
+```
+
+There is no server of our own. The website is static files, and everything that must be trusted happens inside database functions.
+
+## The game (`game/index.html`)
+
+- One file: CSS, then the page's HTML, then one large script. three.js r128 comes from a CDN. No framework, no bundler.
+- `build.py` wraps it with page titles, share pictures, `config.js` and the Supabase library, and writes `site/index.html`.
+- With `config.js` empty the game still runs and keeps everything in the browser. The tests use that, so they can't reach real data.
+
+### A day's track
+1. `nyNow()` and `keyOf()` give the New York date, for example `2026-12-23`. That text is the seed.
+2. `loadDay()` calls `buildWorld(key)`, which builds the same world on every device: route, hills, road, checkpoints, hidden routes, jumps, scenery, coins.
+3. `DAY_EDITS` can override the shape for chosen days (`layout`, seed and so on). `biomeFor` picks the theme. Dec 1 to Jan 6 is winter.
+4. `ROLLOUT` lists the date each new kind of extra first appears, so new players meet one thing at a time.
+
+Main pieces, all found by name: `H(x,z)` ground height, `PX PZ RH TX TZ` the road's middle line (one point every 2 m), `roadQ()` nearest road point, `CPS` checkpoints, `ROUTES` tunnels, bridges and lanes, `TRAILS` dirt shortcuts, `SECRETS` launch pads, `KJ` snow jumps, `BIGJ` the leap, `BOOSTS` boost pads, `COINS`, `trees` solid objects.
+
+### A frame
+- From the Dec 20 track on, the race runs `physics` in fixed steps of 1/240 s (`SIM_DT`), so a slow phone and a fast computer get the same time for the same driving.
+- Quality is High or Low ("Smooth mode"). `qAuto` picks one, `resWatch` lowers the resolution under 45 fps, `perfWatch` drops to Low if High can't hold about 40 fps.
+- `DET()` is the detail level: 2 computer, 1 strong phone, 0 Low.
+- Snow tracks (`track3`, `trkSeg`, `trkClear`, `trkLift`) paint the marble's path into a texture that the snow shader reads.
+- Breakable things: `dbInit` and the code around it.
+
+### Saved in the browser
+`localStorage` keys start with `dm-` (stats, owned items, name, settings, best times, ghosts). **Never rename or clear one**: for players who haven't synced, it's their only copy.
+
+### Hooks other tools rely on
+`window.__dm` is used by the video makers to drive the camera, race ghosts and dress marbles. `__DM_PREVIEW`, `__DM_V3`, `__DM_DET`, `__DM_COS` are preview and test overrides. Changing these breaks the videos.
+
+## Database (`supabase/`)
+
+Everyone gets an anonymous account on their first visit. "Save with Google" links it, and save codes move it to another device.
+
+- Tables: `profiles` (name, coins, owned items, stats), `runs` (best time and ghost per player per day), `attempts` (every try, for the videos), `items` and `seasons` (what the server will sell), `purchases`, `box_opens`, `coin_pickups`, `daily_rewards`, `leagues`, `league_members`, `save_codes`, `tips`, `events` (anonymous visit counts), `push_subs`, `app_secrets`, and from the economy update `econ_settings`, `coin_packs`.
+- **Browsers can't write to any table.** They call functions (`submit_run`, `submit_ghost`, `claim_daily`, `collect_coin`, `buy_item`, `open_box`, `set_flair` and so on) that check everything themselves. Keep it that way for anything new.
+- New item? It must be in the game's `ITEMS` list **and** in the database's `items` table (a new dated migration), or the server won't sell or record it.
+
+### A finished run
+`submit_run` checks that it's today's track, then `submit_ghost` stores the time and the recording. The game only finishes a run after every checkpoint.
+
+### Money
+1. The game asks the `checkout` function for a Stripe page. **The server sets the price** (`coin_packs`), never the browser.
+2. Stripe calls `stripe-webhook`, which checks Stripe's signature, confirms the payment and adds the coins once per payment (`purchases.stripe_session` is unique).
+3. Tips go through a separate Stripe payment link. The webhook records them for the supporters board, and they add no coins.
+
+## Pages outside the game
+`terms.html`, `privacy.html`, `refunds.html` (from `legal.py`), `videos.html` (review page for the videos) and `stats.html` (visitor numbers). They share `site.css` and `hills.svg`.

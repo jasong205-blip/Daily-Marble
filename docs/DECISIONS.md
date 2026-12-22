@@ -1,0 +1,55 @@
+# Design rules
+
+What has been settled about how the game looks and plays. If a new instruction from the owner conflicts with something here, the new one wins: update this file.
+
+## The game
+- A daily marble racer. Add new things slowly, one at a time, so new players aren't overwhelmed.
+- Phone first, and just as good on a computer.
+- **Any run that passes every checkpoint counts**, however fast. Shortcuts are allowed.
+- **A racer name is required** before the first race.
+- **A win only counts on a day with at least 5 players.**
+- Phone controls: hold GAS on the right, arrows on the left, JUMP above them. GAS can be turned off in Settings and is on by default.
+- Every control can be moved, resized or hidden.
+
+## Tracks
+- Creative layouts with secret tunnels, jumps onto another part of the track and bridges. No plain zigzags or C shapes.
+- Hills are smooth, rounded and solid. Nothing may stop the marble like a wall.
+- Never change a track on its day.
+- The hand-picked layouts in `DAY_EDITS` stay as they are.
+
+## Look
+- Professional, colourful, clear air, very detailed, everything blended together. Never blocky.
+- The marble is shiny. Shadows look natural.
+- The **big checkpoint circle** shows the whole zone that counts, so players know clipping its edge is enough.
+- Start lights follow the 3-2-1 countdown.
+- **Arrow signs never break. Distance boards, fences, banners and lamps do**, realistically.
+- Menus: snowy blue header, white card, red button on every screen.
+
+## Boosts, jumps and snow
+| Style | Use it? |
+|---|---|
+| Lit blue pad with arrows, side lights and snow on its edges | **Yes. This is the boost** |
+| **Big jump**: groomed ramp across the whole road between snowbanks, red lines, no boost | **Yes** |
+| **Side jump**: carved out of the roadside bank, blue lines and arrows, gives the boost | **Yes** |
+| Marble tracks in the snow, wiped on a restart | **Yes, in winter only** |
+| Orange and black ramps or pads | No |
+| Ice strips or painted snow strips on the road | No |
+| Flat white block across the road | No |
+| Marble tracks on the road itself | No |
+
+## Items
+- Players start with **only the silver marble**. Everything else is earned or bought.
+- Unlocks are hard, never low-effort. Winner marks can't be bought.
+- Mystery box odds are always shown before buying.
+- Common marbles are plain. Legendaries are creative and animated.
+- Character marbles use only the **original public-domain versions**, never a later film's design.
+- Every existing player keeps every item, always.
+
+## Videos
+- Every video has its own story with a beginning, middle and end.
+- Keep the AI narrator on the recap.
+- No clicking and no rolling hum in the sound.
+- Music is calm, like "Snow Glide".
+
+## How to work
+- Everything shown as a preview must be exactly what goes live.

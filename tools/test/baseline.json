@@ -1,0 +1,192 @@
+{
+ "2026-12-14": {
+  "road": "8426ae79",
+  "terrain": "4bea608a",
+  "roadside": "29600ce9",
+  "solid": "e10aa9f8",
+  "trails": "7dda7f45",
+  "extras": "4be08e81",
+  "coins": "d117bd8b",
+  "solids": 1387
+ },
+ "2026-12-15": {
+  "road": "db3293a3",
+  "terrain": "f021b3fb",
+  "roadside": "22d63541",
+  "solid": "d202817b",
+  "trails": "4b817ef5",
+  "extras": "e5f55a31",
+  "coins": "9c4c51d2",
+  "solids": 1408
+ },
+ "2026-12-16": {
+  "road": "d3f76072",
+  "terrain": "a404f0fd",
+  "roadside": "87443999",
+  "solid": "4a23018d",
+  "trails": "5373280d",
+  "extras": "158caa82",
+  "coins": "30359378",
+  "solids": 1374
+ },
+ "2026-12-17": {
+  "road": "3721dcd4",
+  "terrain": "2eeb8952",
+  "roadside": "e841242",
+  "solid": "f8cde3c6",
+  "trails": "cde8ce5",
+  "extras": "3a65ee8",
+  "coins": "dff6c303",
+  "solids": 1387
+ },
+ "2026-12-18": {
+  "road": "56855acc",
+  "terrain": "878688e2",
+  "roadside": "f211b810",
+  "solid": "61c198d2",
+  "trails": "6358f9ed",
+  "extras": "9a281ec6",
+  "coins": "8c2e3c1c",
+  "solids": 1387
+ },
+ "2026-12-19": {
+  "road": "300e31c9",
+  "terrain": "19ed25cf",
+  "roadside": "abd5f10",
+  "solid": "63695812",
+  "trails": "4f809ecd",
+  "extras": "16a6356f",
+  "coins": "93baadd8",
+  "solids": 1399
+ },
+ "2026-12-20": {
+  "road": "a93a538a",
+  "terrain": "6f4aa205",
+  "roadside": "483751b5",
+  "solid": "d09ed59e",
+  "trails": "73fa4a05",
+  "extras": "af743a3b",
+  "coins": "5f868240",
+  "solids": 1435
+ },
+ "2026-12-21": {
+  "road": "f40459b3",
+  "terrain": "899b777",
+  "roadside": "8c9d2212",
+  "solid": "7cd0f66a",
+  "trails": "d8cc6bd",
+  "extras": "e3631885",
+  "coins": "53d125fc",
+  "solids": 1588
+ },
+ "2026-12-22": {
+  "road": "fefdb5a9",
+  "terrain": "404f41a8",
+  "roadside": "943911a1",
+  "solid": "5725047d",
+  "trails": "7c7195dd",
+  "extras": "d94b3cab",
+  "coins": "fd490403",
+  "solids": 2089
+ },
+ "2026-12-23": {
+  "road": "b738ebea",
+  "terrain": "523ed3b8",
+  "roadside": "d7cf09ad",
+  "solid": "ee00b39d",
+  "trails": "65572055",
+  "extras": "11e8d51f",
+  "coins": "3434ceaf",
+  "solids": 2115
+ },
+ "2026-12-24": {
+  "road": "135147f8",
+  "terrain": "79d1c379",
+  "roadside": "f3ecce1c",
+  "solid": "5ac8841d",
+  "trails": "62a69cad",
+  "extras": "686643cf",
+  "coins": "956f129e",
+  "solids": 2255
+ },
+ "2026-12-25": {
+  "road": "4d79f08b",
+  "terrain": "f51b9b1",
+  "roadside": "3e701f06",
+  "solid": "e210c5ae",
+  "trails": "bbabb19d",
+  "extras": "d8bb202c",
+  "coins": "f2894ce",
+  "solids": 2159
+ },
+ "2026-12-26": {
+  "road": "72ba2ad2",
+  "terrain": "220ded3b",
+  "roadside": "cc391207",
+  "solid": "a6471523",
+  "trails": "4ce8ba0d",
+  "extras": "9cac51ca",
+  "coins": "d218c1c4",
+  "solids": 2172
+ },
+ "2026-12-27": {
+  "road": "d01f59",
+  "terrain": "c83bf30a",
+  "roadside": "c238366f",
+  "solid": "8b31737b",
+  "trails": "d3f4c94d",
+  "extras": "5533e2fe",
+  "coins": "7ed53b8b",
+  "solids": 2159
+ },
+ "2026-12-28": {
+  "road": "9573ec26",
+  "terrain": "1f200058",
+  "roadside": "c4076c16",
+  "solid": "a4ebfc9f",
+  "trails": "6c60c665",
+  "extras": "1589360f",
+  "coins": "515f73b0",
+  "solids": 2300
+ },
+ "2026-12-29": {
+  "road": "55a8735e",
+  "terrain": "5bf31582",
+  "roadside": "a7a418e4",
+  "solid": "f277cc9b",
+  "trails": "1bbb7a25",
+  "extras": "dd164687",
+  "coins": "5763f3ae",
+  "solids": 2284
+ },
+ "2026-12-30": {
+  "road": "74b2972c",
+  "terrain": "886290d7",
+  "roadside": "323876bf",
+  "solid": "e83c397e",
+  "trails": "ee721e3d",
+  "extras": "bcfc016c",
+  "coins": "484938c9",
+  "solids": 2196
+ },
+ "2026-12-31": {
+  "road": "b0d28d3e",
+  "terrain": "d17efb88",
+  "roadside": "207ca60b",
+  "solid": "d886ee5e",
+  "trails": "674f4afd",
+  "extras": "f8e4f10f",
+  "coins": "70cb535e",
+  "solids": 2231
+ },
+ "2027-01-01": {
+  "road": "6141f650",
+  "terrain": "18e84256",
+  "roadside": "c51cf7fb",
+  "solid": "6d55fb26",
+  "trails": "ffbd123d",
+  "extras": "4057fa42",
+  "coins": "b870fc37",
+  "solids": 2168
+ }
+}

@@ -1,0 +1,67 @@
+# Running it
+
+## Where everything lives
+
+| What | Where |
+|---|---|
+| Code | GitHub, `jasong205-blip/Daily-Marble`. **The repository is public.** `main` is live |
+| Website | GitHub Pages, published by `.github/workflows/deploy.yml` |
+| Domain | dailymarble.net, DNS points to GitHub |
+| Database, sign-in, video storage | Supabase |
+| Payments | Stripe |
+| Videos and other jobs | GitHub Actions |
+| itch.io page | `brand/Daily Marble itch upload.zip`, a frame around the live site, so it never needs updating |
+
+**Don't switch the repository to private without a plan.** On GitHub's free plan that takes the website offline, and the video jobs would use far more than the free minutes.
+
+Netlify and Buffer are no longer used. `netlify.toml` is a leftover and does nothing.
+
+## Secrets: names only, never values
+
+| Where | Names |
+|---|---|
+| GitHub → Settings → Secrets → Actions | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, `YT_API_KEY`, `VAPID_PRIVATE`, `UPLOAD_POST_API_KEY`, `UPLOAD_POST_USER` |
+| Supabase → Edge Functions → Secrets | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL` |
+
+In the code on purpose, because they're public by design: the Supabase address and publishable key (`site/config.js`) and the public half of the reminders key.
+
+## Releasing
+See "Before anything goes to main" in `CLAUDE.md`. "Deploy website" runs only when `game/`, `site/`, `build.py`, `legal.py` or the deploy file change. Changing `docs/`, `tools/`, `supabase/` or `CLAUDE.md` doesn't touch the live site.
+
+The best time to release something that starts "tomorrow" is the afternoon or evening before, with its date switch set to tomorrow.
+
+### Undoing a release
+`git revert <commit>`, build, check and push. Careful: if players have already raced the day, reverting must not change **that day's** track. Switching off a date-gated feature from tomorrow is often safer.
+
+## Branches on GitHub
+- `main` is live.
+- **Never delete `analytics`.** The video planner reads it.
+- `video-sheets` is scratch space, and the workflows need it to exist.
+- Ask the owner before using or deleting any other branch.
+- Every branch is public.
+
+## Changing the database
+1. Write a new file `supabase/migrations-YYYY-MM-DD-name.sql`. It should be safe to run twice, only add things, and keep today's live game working.
+2. Make the same change in `schema.sql` so a fresh setup matches.
+3. The owner pastes it into Supabase → SQL Editor and presses Run. Say what should appear afterwards.
+4. **Run it before the game release that needs it.**
+
+All files here were run by Dec 22, 2026, and both payment functions are deployed. `RUN-ORDER.md` has the order and the undo switches. If `schema.sql` or `seed.sql` is ever run again, the files after them must be run again too.
+
+## Jobs that run by themselves (New York winter time)
+
+| Job | When | What |
+|---|---|---|
+| Daily video | 12:20 AM | Last night's three videos |
+| Creative video | 6:05 AM, 12:05, 3:05 and 8:05 PM | One Short each |
+| Daily push | 8:41 AM | "Today's track is live" to players who asked, plus visitor stats |
+| Site check | hourly | Fails, and GitHub emails the owner, if the site is down |
+| YouTube stats | every 6 hours | View counts, saved on the `analytics` branch |
+
+Times are set in UTC, so in summer everything runs an hour later by the clock. GitHub can also start jobs late.
+
+## When something breaks
+- **Site down:** GitHub → Actions → Deploy website, then Pages settings, then the domain at Namecheap.
+- **Leaderboard or shop down, game fine:** check the Supabase project isn't paused.
+- **Coins missing after paying:** Stripe → Webhooks shows whether the call arrived. Stripe can resend it safely: coins are added once.
+- **No YouTube videos:** open the failed run in Actions. If it says the token was refused, the owner has to renew `YT_REFRESH_TOKEN`.
