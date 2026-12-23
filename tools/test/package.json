@@ -14,6 +14,7 @@
     "guest": "node guest.mjs",
     "teams": "node teams.mjs",
     "adapt": "node adapt.mjs",
+    "sound": "node sound.mjs",
     "midnight": "node midnight.mjs",
     "screens": "node screens.mjs",
     "pages": "node pages.mjs",

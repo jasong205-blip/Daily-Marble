@@ -16,6 +16,7 @@ The full detail is in `git log`. Dates are 2026.
 | Dec 22 | Signs, fences, banners and lamps break realistically. Hills made smooth and solid. Then larger winter maps with tunnels, bridges and hidden routes, a more detailed snow look, new jumps and boost pads, tracks in the snow, and one style for every menu and page |
 | Dec 23 | Same track on every graphics setting (from Dec 26), nine snow-free places (from Jan 7), a leaderboard that only downloads changes, race first and name after and a videos page that downloads nothing until play is pressed |
 | Dec 23 | High graphics draw a third to two thirds less for the same picture, and the sharpness follows the device |
+| Dec 23 | Seven songs of our own that follow the race: the drop lands on GO, the hook comes in with speed. Quieter by default, volume sliders, song picker, fuller race sounds |
 
 ## Bugs worth remembering
 

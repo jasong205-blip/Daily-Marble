@@ -59,6 +59,7 @@ cd tools/test && npm run setup       # once per machine (Playwright, a browser, 
 npm run fingerprint          # no track that has started may change
 npm run race                 # today and the next 9 days can be finished
 npm run fair                 # every graphics setting has the same track
+npm run sound                # songs, the drop on GO, volume sliders, saved choices
 npm run adapt                # sharpness follows the device on High
 npm run drive                # every hidden route, snow jump and the leap
 node shot.mjs 2026-12-24 jumps       # photos from the player's view. Look at them
@@ -87,6 +88,7 @@ node preview.mjs             # one private page with a day picker, to try upcomi
 | `supabase/` | Database (`schema.sql`, `seed.sql`, dated `migrations-*.sql`, `RUN-ORDER.md`) and the two payment functions |
 | `tools/daily-video/` | Makes, uploads and posts the videos |
 | `tools/push/` | Morning "track is live" reminder and visitor stats |
+| `tools/music/` | Writes the game's songs (see its README). The songs themselves are in `site/music/` |
 | `tools/test/` | The checks above |
 | `.github/workflows/` | Deploy, videos, reminders, hourly site check |
 | `brand/` | YouTube and itch.io artwork |

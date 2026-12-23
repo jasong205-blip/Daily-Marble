@@ -328,6 +328,23 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #settings.cs .cs-r>.btn{width:auto;min-height:44px;padding:0 16px;font-size:14px;white-space:nowrap}
 #settings.cs .tsr{grid-column:1/-1;margin-top:0}
 #settings.cs .tsr input{height:44px}
+#songList{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;width:100%}
+#songList button{display:flex;align-items:center;gap:9px;min-height:50px;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:800;line-height:1.2;text-align:left;cursor:pointer}
+#songList button small{display:block;margin-top:1px;font-size:12px;font-weight:600;color:var(--soft)}
+#songList button i{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:2px;width:16px;height:14px}
+#songList button i::before{content:'';border-left:9px solid #7a8191;border-top:6px solid transparent;border-bottom:6px solid transparent}
+#songList button[aria-pressed=true]{border-color:var(--ink);background:var(--paper2)}
+#songList button[aria-pressed=true] i::before{display:none}
+#songList button i b{display:none;width:3px;height:100%;border-radius:2px;background:var(--orange);transform-origin:bottom;animation:songbar 1s ease-in-out infinite alternate}
+#songList button i b:nth-child(2){animation-delay:-.45s}#songList button i b:nth-child(3){animation-delay:-.8s}
+#songList button[aria-pressed=true] i b{display:block}
+#songList button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+#songList button:disabled{opacity:.45}
+@media(hover:hover){#songList button:hover{border-color:var(--ink)}}
+@keyframes songbar{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#songList button i b{animation:none}}
+#settings.cs .cs-r#songMRow{grid-template-columns:minmax(0,1fr)}#songMRow .cs-seg{display:flex;flex-wrap:nowrap}#songMRow .cs-seg button{flex:1;padding-left:6px;padding-right:6px;white-space:nowrap}
+#settings.cs .cs-r#songLRow{display:block;padding:12px 14px 14px}
 #settings.cs .tsv{min-width:0;font-size:14px;font-weight:800;color:var(--ink)}
 /* switch: a real on/off control. Off is an outlined track with a small knob, on is a filled track with a check (so it never relies on colour alone) */
 .csw{position:relative;flex:none;width:60px;height:44px;margin:-4px -4px -4px 0;padding:0;border:0;border-radius:22px;background:none;font-size:0;color:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1314,7 +1331,12 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
   <div class="setrow" id="tiltRow" hidden><div>Tilt to steer<small id="tiltNote">Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.</small></div><button class="btn sm" id="bTilt" style="width:auto">Off</button></div>
   <div class="setrow" id="tiltSRow" hidden><div style="flex:1">Tilt sensitivity<small>How far you tilt the phone for a full turn. Lower is calmer.</small><div class="tsr"><span>Calm</span><input type="range" id="tiltS" min="1" max="5" step="1" value="2" aria-label="Tilt sensitivity"><span>Quick</span></div></div><b id="tiltSV" class="tsv">Low</b></div>
   <div class="setrow"><div>Sound<small>Impacts, checkpoints and rewards</small></div><button class="btn sm" id="bSnd" style="width:auto">On</button></div>
+  <div class="setrow" id="sfxVRow"><div style="flex:1">Effects volume<div class="tsr"><input type="range" id="sfxV" min="5" max="100" step="5" aria-label="Effects volume"></div></div><b id="sfxVV" class="tsv"></b></div>
   <div class="setrow"><div>Music<small>Calm music while you race</small></div><button class="btn sm" id="bMus" style="width:auto">On</button></div>
+  <div class="setrow" id="musVRow"><div style="flex:1">Music volume<div class="tsr"><input type="range" id="musV" min="5" max="100" step="5" aria-label="Music volume"></div></div><b id="musVV" class="tsv"></b></div>
+  <div class="setrow" id="songRow"><div>Now playing<small id="songNow"></small></div><button class="btn sm" id="bSkip" style="width:auto">Next song</button></div>
+  <div class="setrow" id="songMRow"><div>Song order<small>What plays when a song ends</small></div><button class="btn sm" id="bSongM" style="width:auto">Shuffle</button></div>
+  <div class="setrow" id="songLRow"><div id="songList" role="group" aria-label="Pick a song"></div></div>
   <div class="setrow" id="remRow" hidden><div>New track reminder<small id="remNote">A notification when tomorrow's track is live</small></div><button class="btn sm" id="bRem" style="width:auto">Off</button></div>
   <div class="setrow" id="gRow" hidden><div style="flex:1">Save with Google<small id="gNote">Sign in once and your coins, marbles and times follow you to any phone or computer.</small><div class="nr"><button class="btn sm dark" id="bGoogle" style="width:auto">Sign in with Google</button></div></div></div>
   <div class="setrow" id="codeRow" hidden><div style="flex:1">Save your progress<small id="codeNote">Get a save code. Enter it on any phone or computer to get your coins, marbles and times back.</small><div id="codeShow"></div><div class="nr"><button class="btn sm dark" id="bCode" style="width:auto">Get my save code</button></div><div class="nr"><input id="codeIn" placeholder="Have a code? XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" maxlength="16"><button class="btn sm" id="bRestore" style="width:auto">Restore</button></div></div></div>
@@ -6643,6 +6665,7 @@ function physics(dt){
     for(const t of L){if(pos.y>t.y+t.h||t.broken||RTG&&pos.y<t.y-4)continue;const dx=pos.x-t.x,dz=pos.z-t.z,d=Math.hypot(dx,dz),m=t.r+R;
       if(t.brk){if(t.brk.done||d>=m)continue;t.brk.done=1;if(DB&&t.brk.smash){t.brk.hide();t.brk.smash();const k=t.brk.k||.72;vel.x*=k;vel.z*=k;SFX.thud(9);evAdd(t.brk.ev||'sign');continue}t.brk.hide();vel.x*=.72;vel.z*=.72;SFX.thud();burst(t.x,t.y+1.2,t.z,['#ffffff','#c9d1d9','#ffd23f'],22,6);evAdd('sign');continue}
       if(t.cane!==undefined&&d<m){t.broken=1;if(DB){smashCane(t);vel.x*=.45;vel.z*=.45;SFX.thud(7);toast('Snap!','#ff8fa0');stats.canes=(stats.canes||0)+1;evAdd('cane');continue}const z0=new THREE.Matrix4().makeScale(0,0,0);CANES.IP.setMatrixAt(t.cane,z0);CANES.IH.setMatrixAt(t.cane,z0);CANES.IP.instanceMatrix.needsUpdate=CANES.IH.instanceMatrix.needsUpdate=true;vel.x*=.45;vel.z*=.45;SFX.thud();burst(t.x,t.y+1.4,t.z,['#e0122a','#ffffff'],30,6);toast('Snap!','#ff8fa0');stats.canes=(stats.canes||0)+1;evAdd('cane');continue}
+      if(audio&&d>=m&&d<m+1.9&&state==='run'&&vel.x*vel.x+vel.z*vel.z>480&&!(performance.now()-t.nm<2500)){t.nm=performance.now();SFX.pass(Math.sign(vel.x*dz-vel.z*dx)||1,clamp((m+1.9-d)/1.9+.25,.3,1))}
       if(d<m&&d>1e-4){const nx=dx/d,nz=dz/d;pos.x=t.x+nx*m;pos.z=t.z+nz*m;const vn=vel.x*nx+vel.z*nz;if(vn<0){if(vn<-2){bump(t,t.kind||'tree');if(DB)solidFx(t,vn);else SFX.thud(-vn)}vel.x-=nx*vn*1.5;vel.z-=nz*vn*1.5;vel.multiplyScalar(.75)}}}}
   const vh=Math.hypot(vel.x,vel.z);if(state==='run'){stats.km=(stats.km||0)+vh*dt/1000;if(vh*3.6>(stats.top||0))stats.top=vh*3.6;if(vh*3.6>runTop)runTop=vh*3.6}
   if(vh>.01){tmp.set(vel.z,0,-vel.x).normalize();marble.quaternion.premultiply(qtmp.setFromAxisAngle(tmp,vh*dt/R))}
@@ -6699,13 +6722,22 @@ function updateCam(dt){
    if(window.boostGlow){boostGlow.visible=fxk>.02&&!LOOK2;boostGlow.material.opacity=Math.min(.85,fxk);boostGlow.material.color.set(boostBig?'#ff4df0':'#38e1ff');boostGlow.position.copy(marble.position);boostGlow.scale.setScalar(R*(5+fxk*2))}}
 }
 
-/* ---------- audio: everything is synthesised, nothing to download ---------- */
-let sndOn=store.get('dm-snd',true),master=null,noiseBuf=null,rollF=null,rollG=null,windG=null,skidG=null;
-function ensureAudio(){try{if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=sndOn?.8:0;master.connect(audio.destination);
+/* ---------- audio: every effect is synthesised, nothing to download ----------
+   effects -> master (their volume) -> a gentle limiter, so ten things breaking at once never hurt; tunnels add an echo. Music has its own way out (see the soundtrack below). */
+let sndOn=store.get('dm-snd',true),sfxV=clamp(+store.get('dm-sfxv',80)||80,5,100),master=null,noiseBuf=null,echoG=null,LP=null;
+const sfxGain=()=>sndOn?sfxV*sfxV/1e4*1.25:0;
+function ensureAudio(){try{if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=sfxGain();
+    const lim=audio.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=10;lim.ratio.value=5;lim.attack.value=.003;lim.release.value=.16;master.connect(lim).connect(audio.destination);
     noiseBuf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    const loop=(type,freq,q)=>{const s=audio.createBufferSource();s.buffer=noiseBuf;s.loop=true;const f=audio.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=audio.createGain();g.gain.value=0;s.connect(f).connect(g).connect(master);s.start();return[f,g]};
-    /* no constant rolling, wind or skid noise: only impacts make sound */}
-  if(audio.state==='suspended')audio.resume();startMusic()}catch(e){}}
+    /* tunnels and covered bridges: short reflections, only turned up while you are inside */
+    echoG=audio.createGain();echoG.gain.value=0;const dl=audio.createDelay(.5),fb=audio.createGain(),ef=audio.createBiquadFilter();dl.delayTime.value=.085;fb.gain.value=.42;ef.type='lowpass';ef.frequency.value=2100;master.connect(echoG).connect(dl).connect(ef).connect(fb).connect(dl);ef.connect(lim);
+    /* the air and the ground you roll over. Silent on the road: no rolling hum (a rule of the house). Snow, grass and gravel are one soft recording-like crunch, played faster the faster you go */
+    const cb=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),c=cb.getChannelData(0),n=c.length;for(let k=0;k<150;k++){const at=Math.floor(Math.random()*n),L=Math.floor(audio.sampleRate*rnd(.03,.09)),v=rnd(.25,1);for(let i=0;i<L;i++){const w=Math.sin(Math.PI*i/L);c[(at+i)%n]+=(Math.random()*2-1)*w*w*v}}
+    const loop=(buf,type,freq,q)=>{const s=audio.createBufferSource();s.buffer=buf;s.loop=true;const f=audio.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=audio.createGain();g.gain.value=0;s.connect(f).connect(g).connect(master);s.start();return{s,f,g}};
+    LP={wind:loop(noiseBuf,'bandpass',420,.5),crunch:loop(cb,'bandpass',900,.45)}}
+  if(audio.state!=='running'&&!document.hidden)audio.resume();startMusic()}catch(e){}}
+/* away from the game: silence, and no battery used */
+document.addEventListener('visibilitychange',()=>{if(!audio)return;try{document.hidden?audio.suspend():audio.resume()}catch(e){}});
 const now=()=>audio?audio.currentTime:0;
 function tone(f,t0,d,o={}){if(!audio)return;const{type='sine',vol=.14,slide=0,attack=.006}=o;const os=audio.createOscillator(),g=audio.createGain();os.type=type;os.frequency.setValueAtTime(f,t0);if(slide)os.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t0+d);
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+attack);g.gain.exponentialRampToValueAtTime(.0006,t0+d);os.connect(g).connect(master);os.start(t0);os.stop(t0+d+.05)}
@@ -6716,7 +6748,7 @@ function arp(notes,t0,step,o){notes.forEach((n,i)=>tone(N(n),t0+i*step,o.d||.35,
 /* a short slice of noise from a random place, for cracks, rips and rattles */
 function grain(t0,d,o={}){if(!audio)return;const{vol=.1,freq=900,q=1,type='bandpass'}=o;const s=audio.createBufferSource();s.buffer=noiseBuf;const f=audio.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
   const g=audio.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0006,t0+d);s.connect(f).connect(g).connect(master);s.start(t0,Math.random()*1.7);s.stop(t0+d+.03)}
-let thudAt=-1;
+let thudAt=-1,passAt=-1,coinN=0,coinAt=-9;
 const SFX={
   /* breaking and landing: one voice per material, never quite the same twice */
   crack(k=1){const t=now(),r=rnd(.88,1.14);grain(t,.03,{type:'highpass',freq:2100*r,vol:.34*k});tone(235*r,t,.1,{type:'triangle',vol:.2*k,slide:.62,attack:.002});tone(118*r,t,.17,{vol:.2*k,slide:.6,attack:.003});
@@ -6738,20 +6770,27 @@ const SFX={
   rustle(k=1){const t=now();for(let i=0;i<7;i++)grain(t+.04+Math.random()*.34,rnd(.05,.11),{type:'highpass',freq:rnd(2400,4600),vol:rnd(.02,.055)*k})},
   rock(k=1){const t=now();tone(rnd(190,240),t,.07,{type:'triangle',vol:.24*k,slide:.7,attack:.002});tone(78,t,.16,{vol:.2*k,slide:.7});grain(t,.03,{freq:1300,q:1,vol:.24*k});for(let i=0;i<3;i++)grain(t+.06+Math.random()*.16,.02,{freq:rnd(1500,2600),q:2,vol:.05*k})},
   knock(k=1){const t=now();tone(rnd(165,190),t,.13,{type:'triangle',vol:.24*k,slide:.8,attack:.003});tone(390,t,.05,{vol:.08*k});grain(t,.03,{type:'lowpass',freq:1100,vol:.16*k})},
-  count(){tone(N(69),now(),.16,{type:'square',vol:.06})},
-  go(){const t=now();tone(N(81),t,.4,{type:'square',vol:.07});tone(N(88),t,.4,{type:'triangle',vol:.08})},
+  count(){const t=now();tone(N(69),t,.22,{type:'triangle',vol:.13,attack:.003});tone(N(57),t,.2,{vol:.1});tone(62,t,.14,{vol:.14,slide:.7})},
+  go(){const t=now();[69,76,81].forEach(n=>tone(N(n),t,.75,{type:'triangle',vol:.085}));tone(58,t,.4,{vol:.24,slide:.6});hiss(t,.7,{freq:900,sweep:4,vol:.07,q:.6})},
   cp(){arp([76,83],now(),.07,{type:'triangle',vol:.1,d:.3})},
   cpAhead(){arp([72,76,79,84],now(),.055,{type:'triangle',vol:.11,d:.35})},
   cpBehind(){arp([74,70],now(),.11,{type:'triangle',vol:.09,d:.35})},
   jump(){tone(260,now(),.2,{vol:.12,slide:2.4})},
   land(v){const t=now(),k=Math.min(1,v/16);tone(2300+Math.random()*500,t,.07,{type:'triangle',vol:.05+.08*k});tone(1500,t+.01,.09,{type:'sine',vol:.04+.05*k});hiss(t,.16,{freq:260,vol:.1+.22*k});tone(75,t,.16,{vol:.08+.18*k,slide:.6})},
-  launch(){const t=now();hiss(t,.5,{freq:600,sweep:5,vol:.12,q:.7});tone(330,t,.4,{type:'sawtooth',vol:.05,slide:2.5})},
+  launch(){const t=now();hiss(t,.8,{freq:420,sweep:7,vol:.15,q:.6});tone(196,t,.55,{type:'triangle',vol:.11,slide:2.6});tone(55,t,.35,{vol:.26,slide:.62});[76,83,88].forEach((n,i)=>tone(N(n),t+.05+i*.045,.4,{vol:.045}))},
+  /* something solid went by close: a quick rush of air on its side */
+  pass(side,k=1){if(!audio||now()-passAt<.16)return;passAt=now();const t=now(),s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noiseBuf;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(1500,t+.07);f.frequency.exponentialRampToValueAtTime(420,t+.26);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2*k,t+.07);g.gain.exponentialRampToValueAtTime(.0006,t+.28);s.connect(f).connect(g);if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=.75*side;g.connect(p).connect(master)}else g.connect(master);s.start(t,Math.random()*1.6);s.stop(t+.3)},
+  /* the crowd at the finish: voices as a warm swell, and hands that never quite clap together */
+  cheer(k=1){if(!audio)return;const t=now();for(const[f0,v]of[[620,.1],[1150,.075],[1900,.035]]){const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.setValueAtTime(f0*.85,t);f.frequency.linearRampToValueAtTime(f0*1.12,t+.7);f.Q.value=3.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+.45);g.gain.setTargetAtTime(0,t+1.1,.75);s.connect(f).connect(g).connect(master);s.start(t,Math.random());s.stop(t+4.5)}
+    for(let i=0;i<46*k;i++){const d=.15+Math.random()*2.6;grain(t+d,rnd(.018,.035),{freq:rnd(900,1900),q:rnd(1,2),vol:.075*k*(1-d/3.2)})}},
   whoosh(){const t=now();hiss(t,.7,{freq:1200,sweep:3,vol:.14,q:.9});tone(520,t,.5,{type:'triangle',vol:.06,slide:2})},
   thud(v){const t=now();if(t-thudAt<.22)return;thudAt=t;const k=v==null?1:Math.max(.25,Math.min(1,v/14));tone(110+Math.random()*20,t,.22,{vol:.26*k,slide:.55,attack:.004});tone(62,t,.3,{vol:.2*k,slide:.7,attack:.008});hiss(t,.09,{freq:420,q:.8,vol:.12*k,type:'lowpass'})},
   splash(){const t=now();hiss(t,.7,{freq:1400,q:.4,vol:.3,sweep:.4});hiss(t+.05,.4,{freq:3000,type:'highpass',vol:.08})},
-  coin(){const t=now();arp([88,93],t,.07,{type:'square',vol:.06,d:.22})},
-  first(){const t=now();arp([60,64,67,72],t,.09,{type:'triangle',vol:.12,d:.5})},
-  best(){const t=now();arp([60,64,67,72,76,79,84],t,.07,{type:'square',vol:.06,d:.4});[72,76,79,84].forEach(n=>tone(N(n),t+.5,1.2,{type:'triangle',vol:.07,attack:.02}));hiss(t+.5,1,{freq:6000,type:'highpass',vol:.05})},
+  /* coins in a row climb a scale */
+  coin(){const t=now();coinN=t-coinAt<2.6?Math.min(coinN+1,9):0;coinAt=t;const b=84+[0,2,4,7,9,12,14,16,19,21][coinN];tone(N(b),t,.12,{type:'triangle',vol:.1,attack:.002});tone(N(b+7),t+.06,.34,{type:'triangle',vol:.095,attack:.002});tone(N(b+19),t+.06,.2,{vol:.03,attack:.002})},
+  first(){const t=now();arp([60,64,67,72],t,.09,{type:'triangle',vol:.12,d:.5});this.cheer(.8)},
+  best(){const t=now();arp([60,64,67,72,76,79,84],t,.07,{type:'square',vol:.06,d:.4});[72,76,79,84].forEach(n=>tone(N(n),t+.5,1.2,{type:'triangle',vol:.07,attack:.02}));hiss(t+.5,1,{freq:6000,type:'highpass',vol:.05});this.cheer(1)},
   worse(){const t=now();arp([67,63,60],t,.16,{type:'triangle',vol:.08,d:.45})},
   unlock(){const t=now();arp([84,88,91,96],t,.06,{type:'sine',vol:.09,d:.4})},
   buy(){const t=now();tone(N(83),t,.09,{type:'square',vol:.06});tone(N(88),t+.08,.35,{type:'square',vol:.06})},
@@ -6769,21 +6808,55 @@ function blip(f,d){tone(f,now(),d+.05,{vol:.1})}
 /* ---------- chill background music: a generative lo-fi loop, all synthesised ----------
    78 bpm, swung, soft electric-piano chords through a warm low-pass, round bass, brushed drums
    and a little vinyl crackle. A new melody is improvised over the same changes every few bars. */
-let musOn=store.get('dm-mus',true),musG=null,musBus=null,musTimer=null,musStep=0,musNext=0;
+let musOn=store.get('dm-mus',true),musV=clamp(+store.get('dm-musv',25)||25,5,100),musG=null,musBus=null,musTimer=null,musStep=0,musNext=0;
 const MBPM=78,M16=60/MBPM/4;
 const PROG=[[53,57,60,64,67],[52,55,59,62,64],[50,53,57,60,64],[48,52,55,59,62]];/* Fmaj9 Em7 Dm9 Cmaj7 */
 const PENTA=[69,72,74,76,79,81,84];
-function setMusic(v){musOn=v;store.set('dm-mus',v);if(musG)musG.gain.setTargetAtTime(v?(musTimer==='file'?.42:.33):0,audio.currentTime,.4);if(v)startMusic()}
-/* the soundtrack: "Snow Glide", an original calm loop (site/music). Its 40 s loop repeats seamlessly between 40 s and 80 s of the file.
-   If the file can't load, the older built-in lo-fi music plays instead. */
-const MUS_FILE='music/snow-glide.mp3',MUS_LOOP=[40,80];let musBufP=null;
+/* the soundtrack: our own songs (site/music, written by tools/music). A race song is one file holding two parts that play together: the base (drums, bass) and the top (the hook).
+   The race plays them: the countdown runs up to the song's drop so it lands on GO, the top comes in with speed, a boost sweeps the low end away and slams it back, and the last stretch
+   picks up the pace. The menu has its own calm songs. One song is loaded at a time, plus the next. If none can load, the built-in lo-fi music plays */
+const SONGS=[["redline","Redline","Drum and bass",0.639,66.20689,[0.0,22.069,44.1379]],["chrome-sunset","Chrome Sunset","Synthwave",0.639,66.20689,[16.5517,33.1034,49.6552]],["grip","Grip","Bass house",0.619,76.19048,[15.2381,30.4762,60.9524]],["extra-credit","Extra Credit","Funk",0.639,71.11111,[0.0,17.7778,35.5556]],["summit","Summit","Cinematic",0.639,65.75342,[13.1507,26.3014,39.4521]],["full-throttle","Full Throttle","Electro rock",0.6,69.56522,[0.0,27.8261,55.6522]],["paddock-lights","Paddock Lights","Menu, chill",0.62,78.36735,null,0.1],["snow-glide","Snow Glide","Menu, calm",0.6,40,null,40]];/* file, name, feel, level, seconds of one loop, where it drops (none: a menu song) */
+const SONG_MODES=['Shuffle','In order','Repeat'],SGPAD=.1,SGTOP=.6,SONGK=f=>{const A=SONGS.map((_,i)=>i),l=A.filter(f);return l.length?l:A},RACEI=SONGK(i=>SONGS[i][5]),MENUI=SONGK(i=>!SONGS[i][5]);
+let songM=clamp(+store.get('dm-songm',0)||0,0,2),songI=-1,songSay=false,SG=null,songWant=0,songBad=0,musLp=null,musHp=null,musDk=null,songHold=false,songRace=-1,songMenu=Math.max(0,SONGS.findIndex(q=>q[0]===store.get('dm-songmenu','paddock-lights'))),songRuns=0,songMenuT=0,songPre=[{},{}],songNx=-1,songCue=-1,songGo=0,songLast=(l=>Array.isArray(l)?l:[])(store.get('dm-songl2',[]));
+const musGain=()=>musOn?musV/100*.9*(musTimer==='file'?1:.75):0;
+function musLevel(k=.4){if(musG)musG.gain.setTargetAtTime(musGain(),audio.currentTime,k)}
+function setMusic(v){musOn=v;store.set('dm-mus',v);musLevel();if(v)startMusic();else songTell()}
+function songMode(m){songM=m;store.set('dm-songm',m);soundUI()}
+/* the next race song: Redline opens every visit (or the song the player keeps on repeat). After that shuffle never brings back one of the last three */
+function songPick(d){const L=RACEI,k=Math.max(0,L.indexOf(songRace));if(songRace<0&&!d){const w=songM===2?store.get('dm-songr','redline'):'redline',i=L.find(i=>SONGS[i][0]===w);return i==null?L[0]:i}if(songM===2&&!d&&songRace>=0)return songRace;if(songM===1&&songRace>=0||d<0)return L[(k+(d||1)+L.length)%L.length];if(L.length<2)return L[0];const F=L.filter(i=>i!==songRace&&!songLast.slice(-Math.min(3,L.length-2)).includes(i));return F[Math.floor(Math.random()*F.length)]}
+/* two are kept ready: the menu's and the race's */
+const songBuf=i=>{const k=SONGS[i][5]?0:1;return songPre[k].i===i?songPre[k].p:(songPre[k]={i,p:fetch('music/'+SONGS[i][0]+'.mp3').then(r=>{if(!r.ok)throw new Error('music');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let c=audio;/* half the memory of a full-rate copy, and nothing you'd hear on a phone */try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,DET()>1?32000:24000)}catch(e){}const p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)}))}).p};
+/* start song i, 'at' seconds into its loop, fading in over 'fade' */
+function songPlay(i,fade,at){const w=++songWant;songI=i;if(SONGS[i][5])songRace=i;songTell();
+  songBuf(i).then(buf=>{if(w!==songWant||!musG||musTimer!=='file')return;songBad=0;const q=SONGS[i],L=q[4],t=audio.currentTime+.02,old=SG,g=audio.createGain(),tg=audio.createGain(),src=[],off=typeof at==='function'?at():at||0,go=(o,to)=>{const n=audio.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=o;n.loopEnd=Math.min(buf.duration,o+L);n.connect(to);n.start(t,o+((off%L)+L)%L);src.push(n)};
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(q[3],t+fade);tg.gain.value=0;tg.connect(g);g.connect(musLp);go(q[5]?SGPAD:q[6]||0,g);if(q[5])go(L+SGTOP,tg);SG={i,src,g,tg,t0:t,off,tv:-1,rv:1};
+    if(old){old.g.gain.cancelScheduledValues(t);old.g.gain.setTargetAtTime(0,t,fade/3);for(const n of old.src)n.stop(t+fade*1.6+.05);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},(fade*1.6+.5)*1000)}
+    if(q[5]){songLast=[...songLast.filter(x=>x!==i),i].slice(-3);store.set('dm-songl2',songLast)}if(songSay){songSay=false;if(state==='run'||state==='count')toast('\u266a '+q[1],'#ffffff')}songTell()})
+    .catch(()=>{for(const e of songPre)if(e.i===i)e.i=-1;if(w!==songWant)return;if(++songBad<3){songPlay(songPick(1),fade);return}/* no songs to be had */try{musG.disconnect()}catch(e){}musG=null;musTimer=null;SG=null;songI=-1;startSynth();songTell()})}
+function songNext(d){if(!audio||!musOn)return;if(musTimer!=='file'){startMusic();return}songRuns=1;songNx=-1;songHold=state==='menu';const i=songPick(d);store.set('dm-songr',SONGS[i][0]);songPlay(i,.5)}
 function startMusic(){if(!audio||musTimer||!musOn)return;
-  musG=audio.createGain();musG.gain.value=0;musG.gain.setTargetAtTime(.42,audio.currentTime,1.5);musG.connect(audio.destination);musTimer='file';
-  (musBufP=musBufP||fetch(MUS_FILE).then(r=>{if(!r.ok)throw new Error('music');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>audio.decodeAudioData(b,ok,no))))
-    .then(buf=>{if(!musG||musTimer!=='file')return;const s=audio.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=MUS_LOOP[0];s.loopEnd=Math.min(MUS_LOOP[1],buf.duration);s.connect(musG);s.start()})
-    .catch(()=>{musBufP=null;try{musG.disconnect()}catch(e){}musG=null;musTimer=null;startSynth()})}
+  musG=audio.createGain();musG.gain.value=0;musDk=audio.createGain();musLp=audio.createBiquadFilter();musLp.type='lowpass';musLp.frequency.value=5000;musLp.Q.value=.4;musHp=audio.createBiquadFilter();musHp.type='highpass';musHp.frequency.value=10;musHp.Q.value=.6;musLp.connect(musHp).connect(musDk).connect(musG).connect(audio.destination);musTimer='file';musF={};musLevel(.5);songMenuT=0;
+  if(state==='menu'&&!songHold){songPlay(songMenu,1.6);/* the first race song is fetched while the menu is open, so a race never waits for it */if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(songNx<0&&songRace<0&&musTimer==='file'){songNx=songPick(0);songBuf(songNx).catch(()=>{})}},1500)}else if(state!=='count')songPlay(songRace>=0?songRace:songPick(1),.8)}
+/* the countdown: the song is started so that its drop comes exactly on GO */
+function songGrid(){if(!SG&&songI<0&&!musG||musTimer!=='file'||!musOn)return;const same=songRace>=0&&(songHold||songM===2||songRuns%3!==0),i=same?songRace:songNx>=0?songNx:songPick(0);songRuns++;songNx=-1;songHold=false;const c=SONGS[i][5];if(!c){if(!SG||SG.i!==i)songPlay(i,.8);return}const cue=c[Math.floor(Math.random()*c.length)];songCue=cue;songPlay(i,.25,()=>cue-Math.max(0,state==='count'?countT:0)+(state==='run'?runT:0)-.02)}
+let musF={},songSt='';const musSet=(k,p,v,c)=>{if(musF[k]!==v){musF[k]=v;p.setTargetAtTime(v,now(),c)}};
+/* called on every picture: what the race does to the music */
+function musicMood(){if(!musLp||musTimer!=='file')return;
+  if(state!==songSt){const was=songSt;songSt=state;if(state==='count'&&!awayPause)songGrid();
+    /* the drop belongs on GO: a phone that stuttered through the countdown gets a clean cut to it */if(state==='run'&&was==='count')songGo=now()-runT;if(state==='run'&&was==='count'&&SG&&songCue>=0&&SONGS[SG.i][5]&&runT<.5){const L=SONGS[SG.i][4],cue=songCue,e=(((SG.off+now()-SG.t0-runT-songCue)%L)+L)%L;if(Math.min(e,L-e)>.07)songPlay(SG.i,.05,()=>cue+runT);songCue=-1}if(state==='menu')songMenuT=now()+1.6;if(state==='done'&&SG&&songRuns%3===0&&songM!==2&&!(navigator.connection&&navigator.connection.saveData)){/* the race is over: get the next song ready while nothing is moving */songNx=songPick(0);songBuf(songNx).catch(()=>{})}}
+  if(state==='menu'&&songMenuT&&now()>songMenuT){songMenuT=0;if(!songHold&&(songI<0||SONGS[songI][5]))songPlay(songMenu,2.2)}
+  const run=state==='run',race=SG&&SONGS[SG.i][5],sp=run?Math.hypot(vel.x,vel.z):0,q=run&&roadQ(pos.x,pos.z),last=run&&q.ok&&q.i/NS>.86&&cpNext>=CPS.length-1,bo=run&&boostT>0,v=clamp((sp-9)/26,0,1),up=v*v*(3-2*v);
+  if(race){const top=run?Math.round((bo?1.2:last?Math.max(.95,up):.12+.88*up)*20)/20:state==='count'?.5:state==='menu'?.9:.25;if(SG.tv!==top){const k=top>SG.tv?.35:.9;SG.tv=top;SG.tg.gain.setTargetAtTime(top,now(),bo?.06:k)}
+    const rate=last?1.035:1;if(SG.rv!==rate){SG.rv=rate;for(const n of SG.src)n.playbackRate.setTargetAtTime(rate,now(),rate>1?1.1:.25)}}
+  musSet('lp',musLp.frequency,run?(wasWet?600:sp<9&&runT>2?4200:18000):state==='count'?Math.round(700+(3-clamp(countT,0,3))*(3-clamp(countT,0,3))*520):state==='menu'?(race?18000:9000):2600,run?.12:.3);
+  musSet('hp',musHp.frequency,bo&&boostFx>.55?330:10,bo&&boostFx>.55?.07:.05);musSet('dk',musDk.gain,state==='done'?.62:1,state==='done'?.2:.5)}
+function songTell(){try{soundUI()}catch(e){}}
+function soundUI(){const pc=v=>v+'%';$('sfxV').value=sfxV;$('sfxVV').textContent=pc(sfxV);$('musV').value=musV;$('musVV').textContent=pc(musV);$('sfxVRow').hidden=!sndOn;for(const r of ['musVRow','songRow','songMRow','songLRow'])$(r).hidden=!musOn||r!=='musVRow'&&SONGS.length<2;
+  $('songNow').textContent=songI<0?'Starts when you race':SONGS[songI][1]+' \u00b7 '+SONGS[songI][2];$('bSongM').textContent=SONG_MODES[songM];const L=$('songList');
+  if(!L.children.length)SONGS.forEach((q,i)=>{const b=document.createElement('button'),ic=document.createElement('i'),t=document.createElement('span'),m=document.createElement('small');b.type='button';ic.setAttribute('aria-hidden','true');ic.append(...[0,1,2].map(()=>document.createElement('b')));t.textContent=q[1];m.textContent=q[2];t.append(m);b.append(ic,t);b.onclick=()=>{ensureAudio();if(musTimer==='file'){songHold=!!SONGS[i][5];songRuns=1;songNx=-1;if(SONGS[i][5])store.set('dm-songr',SONGS[i][0]);else{songMenu=i;store.set('dm-songmenu',SONGS[i][0])}songPlay(i,.5)}};L.append(b)});
+  [...L.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===songI)))}
 function startSynth(){if(!audio||musTimer||!musOn)return;
-  musG=audio.createGain();musG.gain.value=0;musG.gain.setTargetAtTime(.33,audio.currentTime,1.2);
+  musG=audio.createGain();musG.gain.value=0;musG.gain.setTargetAtTime(musGain(),audio.currentTime,1.2);
   const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.Q.value=.4;musBus=audio.createGain();musBus.connect(lp).connect(musG).connect(audio.destination);
   /* vinyl: a quiet hiss bed */
   const vs=audio.createBufferSource();vs.buffer=noiseBuf;vs.loop=true;const vf=audio.createBiquadFilter();vf.type='bandpass';vf.frequency.value=5200;vf.Q.value=.6;const vg=audio.createGain();vg.gain.value=.012;vs.connect(vf).connect(vg).connect(musG);vs.start();
@@ -6820,13 +6893,15 @@ function musTick(){if(!audio||!musG)return;
     if(bar!==melBar&&b16===0){melBar=bar;if(bar%4===0){mel=[];let k=3;for(let i=0;i<16;i++){if(Math.random()<.32){k=clamp(k+Math.round((Math.random()-.5)*3),0,PENTA.length-1);mel.push([i,PENTA[k]])}}}}
     if(bar%8>=4)for(const[i,m] of mel)if(i===b16)mNote(N(m),t,M16*3,.03,'triangle',.02);
     musStep++;musNext+=M16}}
-function setSound(v){sndOn=v;store.set('dm-snd',v);if(master)master.gain.value=v?.8:0}
-/* continuous noises are switched off (rollG stays null), so this returns at once */
-function engineSound(){if(!audio||!rollG)return;const t=now(),sp=Math.hypot(vel.x,vel.z),run=state==='run';
-  const rollV=run&&grounded?Math.min(.32,sp/40*.3)*(onRoad?.8:onDirt?1.1:1.25):0;
-  rollG.gain.setTargetAtTime(rollV,t,.06);rollF.frequency.setTargetAtTime(onRoad?140+sp*9:420+sp*22,t,.08);
-  windG.gain.setTargetAtTime(run?Math.min(.08,sp*sp/40000)+(grounded?0:.04):0,t,.15);
-  skidG.gain.setTargetAtTime(run&&grounded&&onRoad&&slip>3?Math.min(.12,(slip-3)*.02):0,t,.05)}
+function setSound(v){sndOn=v;store.set('dm-snd',v);if(master)master.gain.setTargetAtTime(sfxGain(),now(),.03)}
+/* the air and the ground, following the marble. Nothing at all on the road at an easy pace */
+const LPS={w:-1,c:-1,e:-1};let rfT=0,rfV=false;
+function roofed(){if(now()-rfT<.15)return rfV;rfT=now();rfV=false;for(const p of FEAT){if(!p.tun)continue;const e=nearP(p,pos.x,pos.z);if(e.s>p.tun[0]&&e.s<p.tun[1]&&e.d<TUN.w+.4&&pos.y<lerpY(p,e.s)+TUN.h)return rfV=true}
+  if(GAL){const q=roadQ(pos.x,pos.z);rfV=q.ok&&q.i>=GAL[0]&&q.i<GAL[1]&&pos.y<q.h+2.6}return rfV}
+function engineSound(){if(!audio||!LP)return;musicMood();const t=now(),run=state==='run',sp=Math.hypot(vel.x,vel.z),set=(k,g,v,c)=>{if(Math.abs(LPS[k]-v)>.002||v===0&&LPS[k]!==0){LPS[k]=v;g.gain.setTargetAtTime(v,t,c)}};
+  const a=clamp((sp-16)/34,0,1);set('w',LP.wind.g,run?a*a*.085*(grounded?1:1.7):0,.18);if(run)LP.wind.f.frequency.setTargetAtTime(330+sp*13,t,.2);
+  const off=run&&grounded&&!wasWet&&(!onRoad||onDirt)&&sp>2;set('c',LP.crunch.g,off?Math.min(.26,.06+sp*.007)*(onDirt?.8:1):0,.05);if(off){LP.crunch.s.playbackRate.setTargetAtTime(clamp(.55+sp*.022,.5,1.6),t,.1);LP.crunch.f.frequency.setTargetAtTime(biome.winter&&!onDirt?780:onDirt?1500:1150,t,.1)}
+  set('e',echoG,run&&roofed()?.34:0,.12)}
 let lastBeep=4;
 
 /* ---------- particles: dust, grass bits, splashes, sparkles and confetti ---------- */
@@ -7614,7 +7689,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;if(COS)cosPa
   $('sBest').textContent=fmt(bestOf(dayKey));
   if(document.activeElement!==$('nameIn'))$('nameIn').value=myName;
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
-  $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('tiltSRow').hidden=$('tiltRow').hidden||!tiltOn;$('tiltS').value=tiltS;$('tiltSV').textContent=TILT_N[tiltS-1];$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
+  $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('tiltSRow').hidden=$('tiltRow').hidden||!tiltOn;$('tiltS').value=tiltS;$('tiltSV').textContent=TILT_N[tiltS-1];$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';soundUI();
   refreshBoards();if(COS)cosMenuFill();teamSync()}
 function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';awayPause=false;$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(given){
@@ -8178,6 +8253,8 @@ $('bBoard2').onclick=$('bBoard').onclick;$('bBoardBack').onclick=()=>{show(state
 for(const id of ['lbList'])$(id).addEventListener('click',e=>{if(e.target.closest('[data-more]')){lbAll=!lbAll;refreshBoards();return}const b=e.target.closest('[data-gid]');if(b)raceGhost(b.dataset.gid,b)});
 const k0=()=>todayKey();
 $('bSnd').onclick=()=>{ensureAudio();setSound(!sndOn);refreshMenu()};
+$('sfxV').oninput=e=>{sfxV=+e.target.value;store.set('dm-sfxv',sfxV);ensureAudio();if(master)master.gain.setTargetAtTime(sfxGain(),now(),.02);soundUI()};$('sfxV').onchange=()=>{SFX.coin()};
+$('musV').oninput=e=>{musV=+e.target.value;store.set('dm-musv',musV);ensureAudio();musLevel(.05);soundUI()};$('bSkip').onclick=()=>{ensureAudio();songNext(1)};$('bSongM').onclick=()=>songMode((songM+1)%3);
 $('bMus').onclick=()=>{ensureAudio();setMusic(!musOn);refreshMenu()};
 /* website only: turn the anonymous player into a saved account, or sign back in on another device */
 $('bAcct').onclick=async()=>{const em=$('acctEmail').value.trim();if(!NET||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('acctNote').textContent='Enter a valid email.';return}
@@ -8244,7 +8321,7 @@ function stuckWatch(dt){const b=$('bCp');if(state!=='run'||auto.on){stuckT=0;stu
   if(sp<1.5&&off){stuckT+=dt;if(stuckT>3&&!stuckSaid){stuckSaid=true;if(b)b.classList.add('nudge');toast(isTouch?'Stuck? Tap the flag to go back':'Stuck? Press R to go back','#ffd23f');track('stuck_hint')}}
   else if(sp>4){stuckT=0;if(stuckSaid){stuckSaid=false;if(b)b.classList.remove('nudge')}}}
 function backToCp(){if(state!=='run')return;evAdd('recover');const back=cpNext?CPS[cpNext-1]:0;placeAt(back);wetT=0;snapCam();toast('Back to checkpoint','#ffd23f')}
-addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;keys[e.code]=true;
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;keys[e.code]=true;if(e.code==='KeyN'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&audio&&musOn){songNext(1);songSay=true}
   const onBtn=!!(e.target&&e.target.closest&&e.target.closest('button,a,[role=button],[role=switch]')),racing=state==='run'||state==='count',res=state==='done'&&!$('done').hidden;
   if((e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Backspace')&&(racing||res&&e.code==='Space'&&!onBtn))e.preventDefault();
   if(e.repeat)return;
@@ -8466,8 +8543,12 @@ function cosSettings(){const S=$('settings'),R=id=>$(id).closest('.setrow');S.cl
   const seg=cosMk('div','cs-seg'),qH=cosMk('button',null,'High'),qL=cosMk('button',null,'Low');seg.setAttribute('role','group');seg.append(qH,qL);
   qH.onclick=()=>{if(bQual.textContent.trim()==='Low')bQual.click()};qL.onclick=()=>{if(bQual.textContent.trim()!=='Low')bQual.click()};bQual.hidden=true;
   row(qR,'Graphics','Low runs smoother on older phones. It turns off shadows.',seg,{tail:bQual});seg.setAttribute('aria-labelledby',qR.querySelector('.cs-l').id);
-  row(sndR,'Sound effects','Bumps, checkpoints and coins.',sw('bSnd'));
-  row(musR,'Music','Calm music while you race.',sw('bMus'));
+  row(sndR,'Sound effects','Bumps, checkpoints, coins and the crowd.',sw('bSnd'));
+  const vol=(r,id,label)=>{const el=$(id),v=$(id+'V'),ts=el.parentElement;row(r,label,'',v,{cls:'cs-sub',tail:ts});el.setAttribute('aria-labelledby',r.querySelector('.cs-l').id);el.removeAttribute('aria-label')};
+  const sfxVR=$('sfxVRow'),musVR=$('musVRow');vol(sfxVR,'sfxV','Effects volume');
+  row(musR,'Music','Songs made for Daily Marble.',sw('bMus'));vol(musVR,'musV','Music volume');
+  const songR=$('songRow'),songMR=$('songMRow'),songLR=$('songLRow'),skB=$('bSkip'),snN=$('songNow'),smB=$('bSongM');skB.className='btn sm dark';skB.removeAttribute('style');row(songR,'Now playing',snN,skB);
+  const sg=cosMk('div','cs-seg');sg.setAttribute('role','group');SONG_MODES.forEach((m,i)=>{const b=cosMk('button',null,m);b.onclick=()=>{songMode(i)};sg.append(b)});smB.hidden=true;row(songMR,'When a song ends','',sg,{tail:smB});sg.setAttribute('aria-labelledby',songMR.querySelector('.cs-l').id);songLR.classList.add('cs-r');songLR.dataset.r='1';
   /* Racing */
   const ghD=cosMk('small');row(ghR,'Ghost marble',ghD,sw('bGhost'));
   /* Notifications */
@@ -8493,15 +8574,16 @@ function cosSettings(){const S=$('settings'),R=id=>$(id).closest('.setrow');S.cl
   const grp=(title,card)=>{const g=cosMk('section','cs-g'),hd=cosMk('h3','cs-gh');hd.id='csG'+(++n);hd.textContent=title;g.setAttribute('aria-labelledby',hd.id);g.append(hd,card);return g},
     card=(...rows)=>{const c=cosMk('div','cs-card');c.append(...rows);return c};
   /* anything else someone adds to the panel later is kept, just above Done */
-  const known=[h2,back,ctlR,asR,qR,sndR,musR,ghR,stR,tiltR,tiltSR,remR,gR,codeR,acctR],extra=[...S.children].filter(el=>!known.includes(el));
+  const known=[h2,back,ctlR,asR,qR,sndR,musR,sfxVR,musVR,songR,songMR,songLR,ghR,stR,tiltR,tiltSR,remR,gR,codeR,acctR],extra=[...S.children].filter(el=>!known.includes(el));
   S.textContent='';
-  S.append(head,grp('Controls',card(ctlRows.gas,ctlRows.brake,ctlRows.jump,ctlR,asR,tiltR,tiltSR)),grp('Graphics & sound',card(qR,sndR,musR)),grp('Racing',card(ghR)),grp('Notifications',card(remR)),grp('Your progress',pc),grp('Privacy',card(stR)),...extra,back);
+  S.append(head,grp('Controls',card(ctlRows.gas,ctlRows.brake,ctlRows.jump,ctlR,asR,tiltR,tiltSR)),grp('Graphics',card(qR)),grp('Sound',card(sndR,sfxVR,musR,musVR)),grp('Songs',card(songR,songMR,songLR)),grp('Racing',card(ghR)),grp('Notifications',card(remR)),grp('Your progress',pc),grp('Privacy',card(stR)),...extra,back);
   S.addEventListener('scroll',()=>head.classList.toggle('sc',S.scrollTop>2),{passive:true});
   for(const id of ['fSet','pSet'])$(id).addEventListener('click',()=>{S.scrollTop=0;head.classList.remove('sc')});
   /* tap anywhere on a switch row to flip it, like a phone's own settings */
   S.addEventListener('click',e=>{const r=e.target.closest('.cs-tap');if(!r||e.target.closest('button,input,a,select,textarea'))return;const b=r.querySelector('.csw');if(b&&!b.disabled)b.click()});
   /* mirror the existing text ("On", "Off", "High", "Finish once", notes) into the switches, the choice and the group headings */
   const sync=()=>{for(const b of S.querySelectorAll('.csw')){const v=String(!b.disabled&&b.textContent.trim()==='On');if(b.getAttribute('aria-checked')!==v)b.setAttribute('aria-checked',v)}
+    [...sg.children].forEach((b,i)=>{const v=String(i===songM);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)});
     const hi=bQual.textContent.trim()!=='Low';qH.setAttribute('aria-pressed',String(hi));qL.setAttribute('aria-pressed',String(!hi));
     const gt=$('bGhost').disabled?'Finish today\u2019s track once, then race a see-through copy of your best run.':'Race a see-through copy of your best run. Tap a name on the leaderboard to race theirs.';if(ghD.textContent!==gt)ghD.textContent=gt;
     const tv=tiltSV.textContent;if($('tiltS').getAttribute('aria-valuetext')!==tv)$('tiltS').setAttribute('aria-valuetext',tv);

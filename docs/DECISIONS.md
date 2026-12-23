@@ -55,5 +55,11 @@ What has been settled about how the game looks and plays. If a new instruction f
 - No clicking and no rolling hum in the sound.
 - Music is calm, like "Snow Glide".
 
+## Music and sound in the game
+- Race music has energy; the menu is calm. **Redline** opens the racing, **Paddock Lights** plays in the menu.
+- Every song has its own sound. No repeated bells or whistles, nothing childish.
+- Quiet by default (25%), with separate sliders for music and effects.
+- Still no rolling hum on the road, and no clicking.
+
 ## How to work
 - Everything shown as a preview must be exactly what goes live.
