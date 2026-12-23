@@ -1,0 +1,49 @@
+# The studio, preview only: makes up to three Shorts from a day's real races (tools/daily-video/studio) and keeps them for 3 days as a download.
+# It has no step that posts, uploads or changes anything, and no schedule. It runs only when someone presses the button.
+name: Studio
+on:
+  workflow_dispatch:
+    inputs:
+      day: { description: "Race day to film (YYYY-MM-DD), empty for yesterday", required: false, default: "" }
+      only: { description: "One story only: duel, hunt or pick", required: false, default: "" }
+permissions:
+  contents: read
+concurrency: { group: studio, cancel-in-progress: false }
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet numpy kokoro-onnx==0.6.1 soundfile
+          npm i --no-save playwright@1.48.2 @supabase/supabase-js@2.45.4 @fontsource/anton@5.0.8 @fontsource/archivo-black@5.0.8 @fontsource/jetbrains-mono@5.0.18
+          npx playwright install --with-deps chromium
+      - name: Commentator (free voices, Apache 2.0)
+        continue-on-error: true
+        run: mkdir -p voice && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -fsSL --retry 5 --retry-all-errors -o voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+      - name: What has been learned, and what ran lately
+        run: |
+          echo '{"videos":{}}' > /tmp/hist.json; git fetch -q --depth 1 origin analytics && git show FETCH_HEAD:yt.json > /tmp/hist.json || true
+          python3 tools/daily-video/learn.py /tmp/hist.json --out /tmp/learned.json --report /dev/null || echo '{}' > /tmp/learned.json
+          echo "RECENT=$(python3 -c "import json; v=sorted(json.load(open('/tmp/hist.json'))['videos'].values(), key=lambda e: e.get('day','')); print(','.join([e.get('format') or '' for e in v if str(e.get('mode','')).startswith('studio')][-3:]))")" >> $GITHUB_ENV
+      - name: Build site
+        run: python3 build.py
+      - name: Film
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          KOKORO_DIR: voice
+          LEARNED: /tmp/learned.json
+          DAY: ${{ github.event.inputs.day }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: node tools/daily-video/studio/studio.js ${ONLY:+--only "$ONLY"}
+      - name: Keep the finished videos
+        uses: actions/upload-artifact@v4
+        with: { name: studio, path: "out/*.*", if-no-files-found: ignore, retention-days: 3 }

@@ -1,0 +1,37 @@
+/* Reads a race the way a timing crew would. Everything the videos say about a race comes from here, worked out from the players' own recordings:
+   where each marble was on the road at every moment, who led where, by how much, and where time was won or lost. */
+const fmt = t => t < 60 ? t.toFixed(2) : Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(2);
+/* road: [x, z, height][] every 2 m; cps: road index of each checkpoint, the last one is the finish */
+function timing(road, cps, early = 12) {   /* early: the game stops the clock when a marble is this close to the middle of the finish line (HW + 5 in the game) */
+  const cum = [0]; for (let i = 1; i < road.length; i++) cum.push(cum[i - 1] + Math.hypot(road[i][0] - road[i - 1][0], road[i][1] - road[i - 1][1]));
+  const L = cum[cps[cps.length - 1]] - early;
+  /* one run -> S[k]: metres along the road at sample k (never backwards), off[k]: metres from the middle of the road */
+  const read = r => { /* a recording holds a point every tenth of a second, so its last one is up to a tenth before the finish: roll on at the same speed to the moment the clock stopped. Without this a close finish can be drawn in the wrong order */
+    r.d = r.d.slice(0, Math.min(Math.floor(r.d.length / 3), Math.floor(r.t * 10 + 1e-6) + 1) * 3); { const e = r.d.length, v = [0, 1, 2].map(k => (r.d[e - 3 + k] - r.d[e - 9 + k]) / 2); r.vf = Math.hypot(v[0], v[2]) * 10; while ((r.d.length / 3 - 1) / 10 < r.t) for (let k = 0; k < 3; k++) r.d.push(r.d[r.d.length - 3] + v[k]) }
+    const n = r.d.length / 3, S = [], off = []; let at = 0, best = 0;
+    for (let k = 0; k < n; k++) { const x = r.d[k * 3], z = r.d[k * 3 + 2]; let bi = at, bd = 1e18;
+      for (let i = Math.max(0, at - 12); i < Math.min(road.length, at + 160); i++) { const d = (road[i][0] - x) ** 2 + (road[i][1] - z) ** 2; if (d < bd - 1e-6 && (i - at < 40 || d < 500)) { bd = d; bi = i } }
+      at = bi; const a = road[Math.max(0, bi - 1)], c = road[Math.min(road.length - 1, bi + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, s = cum[bi] + ((x - road[bi][0]) * (c[0] - a[0]) + (z - road[bi][1]) * (c[1] - a[1])) / l;
+      best = Math.max(best, s); S.push(best); off.push(Math.sqrt(bd)) }
+    /* everyone's clock stopped at the same place, so the last second is nudged (a metre or so) to end exactly there */
+    const f = r.t * 10, i = Math.min(n - 2, Math.floor(f)), err = L - (S[i] + (S[i + 1] - S[i]) * (f - i)); r.err = err; for (let k = Math.max(0, n - 12); k < n; k++) S[k] += err * Math.min(1, (k - (n - 12)) / 10); for (let k = 1; k < n; k++) S[k] = Math.max(S[k], S[k - 1]);
+    r.n = n; r.rate = 10; r.S = S; r.off = off; return r };
+  /* when run r reached s metres (seconds, between samples) */
+  const timeAt = (r, s) => { if (s <= 0) return 0; if (s >= L) return r.t; let a = 0, b = r.n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (r.S[m] >= s) b = m; else a = m } const d = r.S[b] - r.S[a]; return (a + (d > 1e-6 ? (s - r.S[a]) / d : 1)) / r.rate };
+  const distAt = (r, t) => { if (t >= r.t) return L; const f = Math.max(0, Math.min(r.n - 1, t * r.rate)), i = Math.min(r.n - 2, Math.floor(f)); return r.S[i] + (r.S[i + 1] - r.S[i]) * (f - i) };
+  /* seconds b is behind a at s metres (negative: ahead) */
+  const gap = (a, b, s) => timeAt(b, s) - timeAt(a, s);
+  const cpS = cps.map(c => cum[c]);
+  const curve = (a, b, step = 10) => { const o = []; for (let s = 40; s < L; s += step) o.push([s, gap(a, b, s)]); o.push([L, b.t - a.t]); return o };
+  /* how often the lead really changed: it only counts once the new leader is 0.04 s clear */
+  const swaps = (a, b) => { let lead = 0; const o = []; for (const [s, g] of curve(a, b)) { const w = g > .04 ? 1 : g < -.04 ? -1 : 0; if (w && w !== lead) { if (lead) o.push({ s, to: w > 0 ? a : b }); lead = w } } return o };
+  const order = (runs, s) => runs.slice().sort((x, y) => timeAt(x, s) - timeAt(y, s) || x.t - y.t);
+  /* places where a run left the road for good and came out ahead: a real shortcut, found by comparing with everybody else */
+  const cuts = (r, others) => { const o = []; let a = -1; for (let k = 0; k <= r.n; k++) { const out = k < r.n && r.off[k] > 13; if (out && a < 0) a = k; if (!out && a >= 0) { if ((k - a) / r.rate > .8) { const s0 = Math.max(0, r.S[a] - 15), s1 = Math.min(L, r.S[Math.min(k, r.n - 1)] + 15); if (s1 - s0 > 50) { const mine = timeAt(r, s1) - timeAt(r, s0), rest = others.map(q => timeAt(q, s1) - timeAt(q, s0)).sort((x, y) => x - y), med = rest[rest.length >> 1]; if (rest.length >= 2 && med - mine > .35) o.push({ s0, s1, t0: timeAt(r, s0), t1: timeAt(r, s1), saved: med - mine }) } } a = -1 } } return o.sort((x, y) => y.saved - x.saved) };
+  return { L, cum, cpS, read, timeAt, distAt, gap, curve, swaps, order, cuts } }
+module.exports = { timing, fmt };
+/* moments worth a sound: hitting a boost pad, taking off and landing. Found in the recording itself (sudden speed, height above the road), so the sound is always on the moment */
+module.exports.moments = (r, road, cum, pads) => { const o = [], sp = k => Math.hypot(r.d[k * 3 + 3] - r.d[k * 3], r.d[k * 3 + 5] - r.d[k * 3 + 2]) * r.rate; let air = -1;
+  for (let k = 2; k < r.n - 4; k++) { const near = pads.some(p => Math.abs(cum[p] - r.S[k]) < 9); if (near && sp(k + 2) - sp(k - 2) > 4 && (!o.length || o[o.length - 1].k !== 'boost' || k / r.rate - o[o.length - 1].T > 1)) o.push({ k: 'boost', T: k / r.rate });
+    let i = 0; while (i < cum.length - 1 && cum[i] < r.S[k]) i++; const up = r.d[k * 3 + 1] - road[i][2] - 1; if (up > 1.1 && r.off[k] < 8) { if (air < 0) air = k } else if (air >= 0) { if (k - air >= 3) o.push({ k: 'land', T: k / r.rate }); air = -1 } }
+  return o };
