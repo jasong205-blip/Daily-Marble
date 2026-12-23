@@ -74,4 +74,8 @@ Run `migrations-2026-12-22.sql` (12 contrails, 4 gem marbles, save-code restore 
 
 ## Dec 23 release
 
-Run `migrations-2026-12-23-board.sql` (the new leaderboard) BEFORE releasing the game. The last line shows `get_board ready` and `true`. The game that is live today keeps working with it. Safe to run twice, only adds. Without it the new game still uses the old leaderboard.
+Run `migrations-2026-12-23-board.sql` (the new leaderboard) BEFORE releasing the game. The last line shows four times `true`. The game that is live today keeps working with it. Safe to run twice, only adds. Without it the new game still uses the old leaderboard.
+
+## Color Teams
+
+Run `migrations-2026-12-24-teams.sql` BEFORE releasing Color Teams. The last line shows `true` and `true`. It includes the leaderboard above, so it is enough on its own. Safe to run twice, only adds.

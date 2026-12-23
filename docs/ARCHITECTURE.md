@@ -45,6 +45,9 @@ Everyone gets an anonymous account on their first visit. "Save with Google" link
 - **Browsers can't write to any table.** They call functions (`submit_run`, `submit_ghost`, `claim_daily`, `collect_coin`, `buy_item`, `open_box`, `set_flair` and so on) that check everything themselves. Keep it that way for anything new.
 - New item? It must be in the game's `ITEMS` list **and** in the database's `items` table (a new dated migration), or the server won't sell or record it.
 
+### Color Teams
+Only the choice is stored (`team_log`). `get_teams` works every point out from `runs`, so nothing can drift. `dailymarble.net/red` (and the other five) are small pages in `site/` that open the game with `?team=red`. A database without the functions shows no cards; `?teams=0` hides them.
+
 ### The leaderboard
 `get_board` sends the last 14 days once, then every 20 seconds only what changed. Days with many racers send the best 300 (today) or 50 (earlier), plus you and your league; `lbMeta` holds the true numbers. If the database doesn't have `get_board` the game uses the older `get_lb`.
 

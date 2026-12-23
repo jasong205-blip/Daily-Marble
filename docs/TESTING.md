@@ -13,6 +13,7 @@ First time on a computer: `cd tools/test && npm run setup`. If a browser can't b
 | `npm run cost` | How much is drawn on High and Low (exact counts) | under a minute |
 | `npm run board` | The leaderboard, against a pretend database | under a minute |
 | `npm run guest` | Race first, name after; nothing is posted without a name | about a minute |
+| `npm run teams` | Color Teams: hidden from newcomers, picking, changing, links from videos | about a minute |
 | `npm run midnight` | The new day appears by itself in an open page | 2 to 3 min |
 | `npm run screens` | Photos of every menu, race and finish | a few minutes |
 | `npm run pages` | Terms, privacy, refunds, videos and stats pages | 1 min |

@@ -206,6 +206,13 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .theme{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;background:#7b5cff;color:#fff;font-weight:900;font-size:11px;letter-spacing:.04em}
 .ask{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#eef4ff;color:#13232b;font-weight:800;font-size:14px;line-height:1.35;text-align:left}
 .ask small{display:block;font-weight:700;color:#4a5560;margin-top:2px}
+/* Color Teams */
+.team{margin:12px 0;padding:14px;border-radius:16px;background:#fff;border:1.5px solid #dfe5ef;color:#13232b;text-align:left}.team[hidden]{display:none!important}
+.team .tmh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.team .tmh b{font-size:17px;line-height:1.2;font-weight:900}.team small{display:block;font-size:13.5px;font-weight:650;color:#52607a;line-height:1.4;margin-top:4px}.team .tmb+small{margin-top:10px}.team .tmc{display:inline-block;padding:6px 11px;border-radius:9px;font-weight:900;font-size:15px;line-height:1.1}
+.team .tmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.team .tmp button{height:54px;border:0;border-radius:14px;font-family:inherit;font-size:16px;font-weight:900;line-height:1;cursor:pointer;padding:0;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);touch-action:manipulation}.team .tmp button:active{transform:translateY(2px)}.team .tmp button:focus-visible{outline:3px solid #13232b;outline-offset:2px}.team .tmp button[aria-pressed=true]{outline:3px solid #13232b;outline-offset:2px}
+.team .tmb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:end;height:92px;margin-top:10px}.team .tmb div{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;text-align:center;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;color:#52607a}.team .tmb i{display:block;border-radius:8px 8px 3px 3px;margin-top:4px;min-height:7px;transition:height .5s cubic-bezier(.2,.8,.2,1)}.team .tmb .me{color:#13232b}.team .tmb .me i{box-shadow:0 0 0 2.5px #fff,0 0 0 5px #13232b}.team .tmb span{display:block;height:16px;font-size:11px;font-weight:800;margin-top:7px;color:#52607a}.team .tmb .me span{color:#13232b}
+.team .tmx{background:none;border:0;color:#52607a;font-family:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:underline;cursor:pointer;padding:12px 0 4px;min-height:32px;margin:0}.tmd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:baseline;box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 0 0 2.5px rgba(19,35,43,.18)}
+@media (prefers-reduced-motion:reduce){.team .tmb i{transition:none}}
 .gsave{margin:10px 0;padding:14px;border-radius:14px;background:#fff7dd;border:2px solid #f2b705;color:#13232b;text-align:left}.gsave b{display:block;font-size:17px;line-height:1.25}.gsave small{display:block;font-weight:700;color:#5b4d1c;margin-top:2px}.gsave .row{display:flex;gap:8px;margin-top:10px}.gsave .gname{flex:1 1 auto;margin:0;min-height:48px}.gsave .btn{width:auto;min-height:48px;padding:0 18px;margin:0}.gsave .gerr{margin:6px 0 0;min-height:0}.gsave.ok{background:#e4f7ea;border-color:#2f9e57}.gsave[hidden]{display:none}
 .kgoal[hidden]{display:none!important}#bAgain{flex-wrap:wrap;align-content:center;margin-top:10px}#done .gsave .btn.go{width:auto;min-height:48px;margin:0;font-size:17px}
 .kgoal{display:block;flex:1 0 100%;text-align:center;font:800 13px/1.2 Archivo,system-ui,sans-serif;opacity:.95;margin-top:3px;text-transform:none;letter-spacing:0}
@@ -1179,6 +1186,7 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
   <p class="mtag" id="mTag">A new track every day. Everyone races the same one. Fastest time wins.</p>
   <button class="btn go" id="bPlay">Race now</button>
   <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
+  <section class="team" id="teamCard" aria-label="Color Teams" hidden></section>
   <div class="trk" id="trkCard" role="button" tabindex="0" aria-label="Open the track map"><span class="trkx" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span><canvas id="thumb" width="256" height="256" aria-hidden="true"></canvas><div><b id="trkName">Track</b><small id="trkSub">--</small><small id="trkCond">--</small></div></div>
   <div class="meta"><div><span class="lab">Date</span><b id="mDate">--</b></div><div><span class="lab" id="mCountL">New map in</span><b id="mCount">--</b></div><div><span class="lab">Map</span><b id="mNo">#1</b></div><div id="mStreakW" class="stk"><span class="lab" id="mStreakL">Streak</span><b id="mStreak">0</b></div></div>
   <div class="live" id="live" hidden><i></i><b id="liveN">0</b><span id="liveL">runs today</span></div>
@@ -1208,6 +1216,7 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
     <div class="row"><input id="fSaveIn" class="gname" maxlength="16" placeholder="Your racer name" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Your racer name"><button class="btn sm go" id="bFSave" type="submit">Save</button></div>
     <p class="gerr" id="fSaveE" aria-live="polite"></p>
   </form>
+  <section class="team" id="teamFin" aria-label="Color Teams" hidden></section>
   <div id="fStreak"></div>
   <div id="saveHint" hidden><b>Don't lose your progress</b><span>Get a save code so you can get your coins and marbles back on any device.</span><button class="btn sm dark" id="bSaveHint" style="width:auto">Get my save code</button></div>
   <div class="medals" id="fMedals"></div>
@@ -6956,9 +6965,9 @@ async function supaBackend(){
     /* the boards: everything once, then every 20 s only what changed (a full look again every 10 minutes, for new names and styles).
        A database without get_board yet (the Dec 23 migration) still works the old way. */
     collection:(name)=>({onSnapshot:(cb,err)=>{let stop=false,at=null,fullAt=0,old=false,M=new Map(),busy=false;
-      const put=(id,day,e,name,fl)=>{const o=M.get(id)||{days:{}},n={days:Object.assign({},o.days,{[day]:e})};if(name||o.name)n.name=name||o.name;if(COS&&(fl||o.flair))n.flair=fl||o.flair;M.set(id,n)};
+      const put=(id,day,e,name,fl,tm)=>{const o=M.get(id)||{days:{}},n={days:Object.assign({},o.days,{[day]:e})};if(name||o.name)n.name=name||o.name;if(COS&&(fl||o.flair))n.flair=fl||o.flair;if(tm||o.team)n.team=tm||o.team;M.set(id,n)};
       const pull=async()=>{const full=!at||Date.now()-fullAt>6e5||lbDay!==todayKey();
-        if(!old)try{const r=await call('get_board',full?{}:{p_since:at});if(r&&Array.isArray(r.runs)){if(full){M=new Map();fullAt=Date.now();lbDay=todayKey();lbMeta={}}at=r.at;Object.assign(lbMeta,r.days||{});for(const[id,day,t,n,skin,trail]of r.runs){const w=(r.who||{})[id]||[];put(id,day,{t,n,skin,trail},w[0],w[1])}return full||r.runs.length>0}old=true}
+        if(!old)try{const r=await call('get_board',full?{}:{p_since:at});if(r&&Array.isArray(r.runs)){if(full){M=new Map();fullAt=Date.now();lbDay=todayKey();lbMeta={}}at=r.at;Object.assign(lbMeta,r.days||{});for(const[id,day,t,n,skin,trail]of r.runs){const w=(r.who||{})[id]||[];put(id,day,{t,n,skin,trail},w[0],w[1],w[2])}return full||r.runs.length>0}old=true}
           catch(e){if(!e||!/PGRST202|42883/.test(e.code||''))throw e;old=true}
         const rows=await call('get_lb',{p_days:14});M=new Map();for(const r of rows||[])put(r.user_id,r.day,{t:r.best_t,n:r.attempts,skin:r.skin,trail:r.trail},r.name,r.flair);return true};
       let lbDay='',first=true;const tick=async()=>{if(stop||busy)return;busy=true;try{if(await pull()||first){first=false;cb({docs:[...M].map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}})}}catch(e){err&&err(e)}busy=false;setTimeout(tick,document.hidden?120000:20000)};tick();return()=>{stop=true}}}),
@@ -6977,7 +6986,7 @@ async function supaBackend(){
     stats:(st)=>call('sync_stats',{p_stats:ecStats(st)}),
     checkout:async(pack)=>{const{data,error}=await sb.functions.invoke('checkout',{body:EC.packs&&PACKS===EC.packs?{pack,v:2}:{pack}});if(error){let m='';try{const b=await error.context.json();m=b&&b.error}catch(e){}throw new Error(m||('Checkout error: '+(error.message||'unknown')))}return data}};
   NET.profile().then(applyProfile).catch(()=>{});
-  netExtras();ecFetch();
+  netExtras();ecFetch();teamSync(true);
   /* back from Stripe: the coins can land a few seconds after the page loads, so check again */
   if(location.search.includes('paid=1'))[3000,7000,15000].forEach(ms=>setTimeout(()=>NET.profile().then(applyProfile).catch(()=>{}),ms));
   /* embedded: checkout ran in another tab, so look for the coins when the player comes back to this one */
@@ -7002,7 +7011,7 @@ function netExtras(){
   {const k=todayKey();NET.call('my_coins',{p_day:k}).then(list=>{if(!Array.isArray(list)||!list.length)return;const got=store.get('dm-cg-'+k,[]);for(const i of list)if(!got.includes(i))got.push(i);store.set('dm-cg-'+k,got);
     if(dayKey===k){for(const c of COINS)if(got.includes(c.idx)&&!c.done){c.done=1;c.m.visible=false}COINS.got=got.length;if(state==='menu')refreshMenu()}}).catch(()=>{})}
   {const u=new URLSearchParams(location.search),src=(u.get('utm_source')||u.get('ref')||'').toLowerCase(),ref=(document.referrer||'').toLowerCase(),a=src+' '+ref;
-    let k='direct';if(/tiktok/.test(a))k='tiktok';else if(/insta/.test(a))k='instagram';else if(/snapchat/.test(a))k='snapchat';else if(/facebook|fb\./.test(a))k='facebook';else if(/youtube/.test(a))k='youtube';else if(/google|bing|duckduckgo/.test(a))k='search';else if(ref&&!ref.startsWith(location.origin))k='other';
+    let k='direct';if(/tiktok/.test(a))k='tiktok';else if(/insta/.test(a))k='instagram';else if(/snapchat/.test(a))k='snapchat';else if(/facebook|fb\./.test(a))k='facebook';else if(/youtube/.test(a))k='youtube';else if(src==='video')k='video';else if(/google|bing|duckduckgo/.test(a))k='search';else if(ref&&!ref.startsWith(location.origin))k='other';
     track('src_'+k)}
   if(standalone())track('from_home_screen');
   NET.call('has_save_code').then(v=>{store.set('dm-hascode',!!v);renderCodeRow()}).catch(()=>{});
@@ -7201,7 +7210,7 @@ function nameScore(q,name){const n=fzN(name);if(!q||!n)return -1;if(n===q)return
 function lbRow(e,i,nm,cid){const row=document.createElement('button');row.className='lbr'+(i<3?' t'+(i+1):'')+(isMe(e.id)?' me':'');row.dataset.gid=e.id;row.title='Race this ghost';
     const rk=document.createElement('b');rk.textContent='#'+(i+1);
     const ball=document.createElement('span');ball.className='ball xs';const it=byId(e.skin)||byId('silver');ball.setAttribute('style',thumb(it,isMe(e.id)?paintColor:'#1e88e5'));
-    const nmEl=document.createElement('span');nmEl.className='nm';if(COS){nmEl.className='nm nmf';nmEl.append(nfNode(nm[e.id],flairOf(e.id)))}else nmEl.textContent=nm[e.id];if(cid&&e.id===cid){const ws=winStreak(e.id),wm=COS?winMark(e.id,ws):null,cr=wm||document.createElement('span');if(!wm){cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner'}nmEl.append(cr)}
+    const nmEl=document.createElement('span');nmEl.className='nm';if(COS){nmEl.className='nm nmf';nmEl.append(nfNode(nm[e.id],flairOf(e.id)))}else nmEl.textContent=nm[e.id];{const tm=TM[(lbDocs.get(e.id)||{}).team];if(tm&&TEAM_ON){const d=document.createElement('i');d.className='tmd';d.style.background=tm[1];d.title='Team '+tm[0];nmEl.append(d)}}if(cid&&e.id===cid){const ws=winStreak(e.id),wm=COS?winMark(e.id,ws):null,cr=wm||document.createElement('span');if(!wm){cr.className='crown';cr.textContent=streakBadge(ws);cr.title=ws>1?ws+' days in a row as the winner':'Yesterday’s winner'}nmEl.append(cr)}
     const tm=document.createElement('span');tm.className='tm';tm.textContent=fmt(e.t);
     const gh=document.createElement('span');gh.className='gh';gh.textContent='Race';row.append(rk,ball,nmEl,tm,gh);return row}
 async function fillBoard(el,k,limit){
@@ -7425,7 +7434,7 @@ function finish(){
   {const lead=medalTimes()[0];if(!assistOn&&(stats.fin||0)<15&&lead!=null&&t>lead*1.7)notes.push('Finding the bends tricky? Turn on Steering help in Settings.')}
   $('fNote').textContent=notes.join(' ');
   $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}${stats.frzNew?' You earned a streak freeze: it covers a day you miss.':''}</div>`:'';stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
-  refSec=null;refKey='';renderSecs();loadRef();renderAsk();saveCard();
+  refSec=null;refKey='';renderSecs();loadRef();renderAsk();saveCard();teamDraw();setTimeout(()=>teamSync(true),2600);
   track('race_finish');if(stats.fin===1)track('first_finish');if(stats.fin===3)track('finish_3');if(stats.fin===10)track('finish_10');
   $('touch').classList.remove('show');$('hud').hidden=true;show('done');refreshBoards();{const D=$('done');D.classList.remove('rv');void D.offsetWidth;D.classList.add('rv');clearTimeout(D._rv);D._rv=setTimeout(()=>D.classList.remove('rv'),1600)}}
 
@@ -7533,7 +7542,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;if(COS)cosPa
   if(document.activeElement!==$('nameIn'))$('nameIn').value=myName;
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
   $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('tiltSRow').hidden=$('tiltRow').hidden||!tiltOn;$('tiltS').value=tiltS;$('tiltSV').textContent=TILT_N[tiltS-1];$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';
-  refreshBoards();if(COS)cosMenuFill()}
+  refreshBoards();if(COS)cosMenuFill();teamSync()}
 function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';awayPause=false;$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(given){
   const v=typeof given==='string'?given:cleanName($('nameIn').value),bad=nameProblem(v);
@@ -8006,7 +8015,7 @@ function guestIntro(){if(!RACE1||named())return;for(const id of ['introNameL','i
   const c=$('consent'),it=$('intro');if(c&&!c.hidden){c.classList.add('inl');it.append(c)}   /* the privacy choice sits under the button, not over the title */
   $('introLead').innerHTML='One track a day, the <b>same for everyone</b>. The <b>fastest time</b> wins.'}
 /* who is racing today, under the title: people are already here */
-function introCrowd(){if(!RACE1||$('intro').hidden||challengeId||challengeT)return;const b=live()?board(dayKey):[];if(b.length<2)return;const n=racersOf(dayKey,b),k=$('introKick');names([b[0].id]).then(nm=>{if(challengeId||challengeT)return;k.textContent=n+' racing today \u00b7 '+(nm[b[0].id]||'Racer')+' leads with '+fmt(b[0].t)})}
+function introCrowd(){if(!RACE1||$('intro').hidden||challengeId||challengeT||teamWant())return;const b=live()?board(dayKey):[];if(b.length<2)return;const n=racersOf(dayKey,b),k=$('introKick');names([b[0].id]).then(nm=>{if(challengeId||challengeT)return;k.textContent=n+' racing today \u00b7 '+(nm[b[0].id]||'Racer')+' leads with '+fmt(b[0].t)})}
 /* somebody to race on the very first try: the slowest time on today's board, so there's a marble beside you and a fair chance to beat it */
 let firstRival='';async function firstChase(){if(!RACE1||firstRival||!db||!live()||dayKey!==todayKey()||challengeId||ghostData||(stats.fin||0)>0||state!=='menu')return;const b=board(dayKey).filter(e=>!isMe(e.id));if(!b.length)return;firstRival='busy';
   try{for(const e of b.slice(-3).reverse()){const sn=await db.doc('gh/'+e.id).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;if(!gd||gd.length<60)continue;const nm=(await names([e.id]))[e.id]||'Racer';if(ghostData||state==='run'||state==='count')return;
@@ -8017,8 +8026,36 @@ function saveCard(){const f=$('fSave');if(!f)return;const show1=RACE1&&!named()&
 function saveGuest(e){if(e)e.preventDefault();const v=cleanName($('fSaveIn').value),bad=nameProblem(v);if(bad){$('fSaveE').textContent=bad;$('fSaveIn').focus();return}
   saveName(v);track('name_set');once('guest_saved');$('fSaveIn').blur();const k=dayKey,t=store.get('dm-best-'+k,null),rec=store.get('dm-ghost-'+k,null);
   if(typeof t==='number'&&k===todayKey())postResult(t,Array.isArray(rec)?rec:null);
-  const f=$('fSave');f.classList.add('ok');f.querySelector('.row').hidden=true;$('fSaveE').textContent='';$('fSaveT').textContent='Saved, '+v+'.';$('fSaveS').textContent=k===todayKey()?'Your best time today goes on the board. Race again to move up.':'You\u2019re in for today\u2019s track.';
+  const f=$('fSave');f.classList.add('ok');f.querySelector('.row').hidden=true;$('fSaveE').textContent='';$('fSaveT').textContent='Saved, '+v+'.';setTimeout(()=>teamSync(true),2600);$('fSaveS').textContent=k===todayKey()?'Your best time today goes on the board. Race again to move up.':'You\u2019re in for today\u2019s track.';
   {const ask=$('fAsk');if(ask&&!ask.firstChild)renderAsk()}}
+/* COLOR TEAMS: pick one of six colours after your first finish; every day you finish today's track you score for it (3 points, and up to 3 more for a medal).
+   All the counting is done by the database (get_teams); a database without it simply never shows the cards. The colours are the ones in the Color Cup videos, and
+   dailymarble.net/red (green, blue...) opens the game on that team. ?teams=0 hides it all. Never touches speed, times, coins or items. */
+const TEAM_ON=(()=>{try{return!/[?&]teams=0/.test(location.search)}catch(e){return true}})();
+const TM={red:['Red','#d8292f','#fff'],orange:['Orange','#f57c00','#13232b'],yellow:['Yellow','#fbc02d','#13232b'],green:['Green','#23843f','#fff'],blue:['Blue','#1b66cf','#fff'],purple:['Purple','#8424a0','#fff']},TMK=Object.keys(TM);
+let tmS=null,tmAt=0,tmOff=false,tmBusy=false,tmEdit=false;
+{let t='';try{t=(new URLSearchParams(location.search).get('team')||'').toLowerCase()}catch(e){}if(TM[t])store.set('dm-team-want',t)}
+function teamWant(){const t=TEAM_ON?store.get('dm-team-want',''):'';return TM[t]&&!(tmS&&tmS.me&&tmS.me.team)?t:''}
+async function teamSync(force){if(!TEAM_ON||tmOff||!NET||!NET.call){teamDraw();return}const now=Date.now();if(!force&&now-tmAt<60000){teamDraw();return}tmAt=now;
+  try{const r=await NET.call('get_teams');if(r&&r.teams&&r.me)tmS=r}catch(e){if(/PGRST202|42883/.test(e&&e.code||''))tmOff=true}
+  const w=teamWant();if(tmS&&w&&named()&&(stats.fin||0)>0)await teamJoin(w);else teamDraw()}
+async function teamJoin(t){if(tmBusy||!NET||!TM[t])return;tmBusy=true;const first=!(tmS&&tmS.me.team);
+  try{const r=await NET.call('join_team',{p_team:t});if(r&&r.teams){tmS=r;store.set('dm-team-want','');if(first){track('team_join');SFX.unlock()}}}catch(e){toast((e&&e.message)||'That did not work. Try again','#ff8a65')}
+  tmBusy=false;tmEdit=false;teamDraw()}
+function teamRank(){const T=tmS.teams,o=TMK.map(k=>[k,T[k][0]]).sort((a,b)=>b[1]-a[1]);return o}
+function teamDraw(){const today=dayKey===todayKey(),ok=TEAM_ON&&tmS&&named()&&(stats.fin||0)>0&&today;for(const id of ['teamCard','teamFin']){const el=$(id);if(el){el.hidden=!ok;if(ok)teamFill(el,id==='teamFin')}}
+  const w=teamWant(),k=$('introKick');if(w&&k&&!$('intro').hidden&&!challengeId)k.textContent='You\u2019re racing for Team '+TM[w][0]}
+function teamFill(el,fin){const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},me=tmS.me,mine=me.team;el.textContent='';
+  if(!mine||tmEdit){const h=mk('div','tmh');h.append(mk('b','',mine?'Change your team':'Pick your color'));el.append(h,mk('small','',mine?'It starts tomorrow, and you can change once a week.':'Finish a race each day and you score for your team. Which color wins the week?'));
+    const p=mk('div','tmp');for(const k of TMK){const b=mk('button','',TM[k][0]);b.type='button';b.style.background=TM[k][1];b.style.color=TM[k][2];b.setAttribute('aria-label','Race for Team '+TM[k][0]);if(k===(me.next||mine))b.setAttribute('aria-pressed','true');b.onclick=()=>teamJoin(k);p.append(b)}el.append(p);
+    if(mine){const x=mk('button','tmx','Keep '+TM[mine][0]);x.type='button';x.onclick=()=>{tmEdit=false;teamDraw()};el.append(x)}return}
+  const o=teamRank(),top=o[0][1],i=o.findIndex(q=>q[1]===tmS.teams[mine][0]),pts=tmS.teams[mine][0],N=TM[mine][0],up=i>0?o[i-1]:null,s=n=>n+(n===1?' point':' points');
+  const h=mk('div','tmh'),c=mk('span','tmc','Team '+N);c.style.background=TM[mine][1];c.style.color=TM[mine][2];
+  h.append(c,mk('b','',fin&&me.today!=null&&me.counts!==false?'+'+me.today+' for '+N:!top?'Nobody has scored yet':pts===top?(o[1][1]===top?'Level at the top':'Leading by '+s(top-o[1][1])):s(up[1]-pts)+' behind '+TM[up[0]][0]));el.append(h);
+  const b=mk('div','tmb');for(const[k,n]of o){const d=mk('div',k===mine?'me':'',String(n)),r=mk('i');r.style.background=TM[k][1];r.style.height=(top?Math.round(6+44*n/top):6)+'px';d.append(r,mk('span','',TM[k][0]));d.setAttribute('aria-label','Team '+TM[k][0]+': '+s(n)+' this week');b.append(d)}el.append(b);
+  const L=[];if(me.today==null)L.push('Finish today\u2019s race for 3 points, up to 6 with a gold medal.');else if(me.counts===false)L.push(N+'\u2019s five best racers count each day. Beat one of them to score today.');else if(fin)L.push(pts===top?(o[1][1]===top?N+' is level at the top this week.':N+' leads the week.'):N+' is '+s(up[1]-pts)+' behind '+TM[up[0]][0]+' this week.');else L.push('You scored '+me.today+' for '+N+' today.'+(me.today<6?' A gold medal makes it 6.':' That\u2019s the most anyone can.'));
+  if(tmS.champ)L.push(tmS.champ===mine?'You\u2019re the champions: '+N+' won last week.':'Last week\u2019s champion: '+TM[tmS.champ][0]+'.');if(me.next)L.push('From tomorrow you race for '+TM[me.next][0]+'.');el.append(mk('small','',L.join(' ')));
+  if(!fin){const x=mk('button','tmx','Change team');x.type='button';x.onclick=()=>{tmEdit=true;teamDraw()};el.append(x)}}
 let gateThen=null;
 function needName(then){if(myName&&nameOk(myName))return false;gateThen=then;$('gateName').value='';$('gateErr').textContent='';$('gateErr').className='gerr';show('nameGate');setTimeout(()=>{try{$('gateName').focus()}catch(e){}},50);return true}
 function playGated(){if(RACE1||!needName(startRun))startRun()}
