@@ -1394,8 +1394,8 @@ const SUMMER_FROM='2027-01-07',SM3=()=>V3&&!!biome&&!biome.winter&&BKEY>=SUMMER_
 /* Smooth mode (Low) from the same day: small things far away aren't drawn, and crowds, canes and fences have fewer triangles. LITE() = false means "keep it light". */
 const LITE=()=>!FAIR()||DET()>0;
 let FARS=[],farT=0;
-function farList(){FARS=[];farT=0;if(LITE()||!world||!LOOK2)return;const c=new THREE.Vector3(),b=new THREE.Box3(),q=new THREE.Vector3(),keep=new Set([...cpMeshes.map(m=>m.arch),...cpMeshes.map(m=>m.beam)]);world.updateMatrixWorld(true);
-  for(const o of world.children){if(keep.has(o)||o.isLight||o.isPoints||o.isInstancedMesh)continue;b.setFromObject(o);if(b.isEmpty())continue;b.getSize(q);const R1=q.length()/2;if(R1>9)continue;const L=[];o.traverse(m=>{if((m.isMesh||m.isSprite)&&!m.isInstancedMesh)L.push(m)});if(L.length)FARS.push([o,L,Math.max(70,R1*38)**2,1])}}
+function farList(){FARS=[];farT=0;if(LITE()&&!SMOOTH||!world||!LOOK2)return;const hi=DET()>0?(DET()>1?2.6:1.9):1;   /* the detailed settings keep small things in sight much longer */const c=new THREE.Vector3(),b=new THREE.Box3(),q=new THREE.Vector3(),keep=new Set([...cpMeshes.map(m=>m.arch),...cpMeshes.map(m=>m.beam)]);world.updateMatrixWorld(true);
+  for(const o of world.children){if(keep.has(o)||o.isLight||o.isPoints||o.isInstancedMesh)continue;b.setFromObject(o);if(b.isEmpty())continue;b.getSize(q);const R1=q.length()/2;if(R1>9)continue;const L=[];o.traverse(m=>{if((m.isMesh||m.isSprite)&&!m.isInstancedMesh)L.push(m)});if(L.length)FARS.push([o,L,(Math.max(70,R1*38)*hi)**2,1])}}
 function farTick(dt){if(!FARS.length||(farT-=dt)>0)return;farT=.2;for(const f of FARS){const p=f[0].position,g=f[0].userData.fc||(f[0].userData.fc=(()=>{const b=new THREE.Box3().setFromObject(f[0]),v=new THREE.Vector3();b.getCenter(v);return v.sub(p)})()),dx=p.x+g.x-cam.position.x,dz=p.z+g.z-cam.position.z,on=dx*dx+dz*dz<f[2]?1:0;if(on!==f[3]){f[3]=on;for(const m of f[1])on?m.layers.enable(0):m.layers.disable(0)}}}
 const FAIR_FROM='2026-12-26',FAIR=()=>window.__DM_FAIR===1||(window.__DM_FAIR===undefined&&BKEY>=FAIR_FROM);
 const COS=(()=>{try{if(window.__DM_COS===0||/[?&]cos=0/.test(location.search))return false;return COS_ON||window.__DM_COS===1||/[?&]cos=1/.test(location.search)}catch(e){return COS_ON}})();
@@ -1602,7 +1602,10 @@ const shadowsOn=()=>quality==='high';
 /* detail level for the new look: 2 = computer, 1 = strong phone on full graphics, 0 = Smooth mode */
 const DET=()=>quality!=='high'?0:window.__DM_DET?window.__DM_DET:matchMedia('(pointer:coarse)').matches?1:2;
 const PRMAX=()=>Math.min(devicePixelRatio||1,quality==='high'?2:(matchMedia('(pointer:coarse)').matches?2:1.5));
-let prNow=(()=>{const v=+store.get('dm-pr',0);return v>=.75&&v<=3?Math.min(v,PRMAX()):PRMAX()})();
+/* how sharp to start: a big sharp screen has up to four times the pixels of a normal one, and drawing them all at once is what made strong-looking computers crawl.
+   Start within a budget, then resWatch goes up only if the device keeps its pace. What it learned is kept for the next visit */
+const PXB=()=>matchMedia('(pointer:coarse)').matches?1.35e6:2.9e6,PRBUD=()=>Math.min(PRMAX(),Math.max(1,Math.sqrt(PXB()/Math.max(1,innerWidth*innerHeight))));
+let prNow=(()=>{const v=+store.get('dm-pr2',0);return v>=.6&&v<=3?Math.min(v,PRMAX()):PRBUD()})();
 const setPR=()=>{prNow=Math.min(prNow,PRMAX());renderer.setPixelRatio(prNow)};
 setPR();
 const scene=new THREE.Scene();
@@ -1696,14 +1699,63 @@ let envTex=null,envAge=99;const cubeRT=new THREE.WebGLCubeRenderTarget(LOOK2&&DE
 /* every so often, photograph the surroundings from the marble so it reflects the real grass, trees and sky */
 /* frame-rate watch: if a device can't keep up on High (under ~40 fps for a few seconds while racing), drop to Smooth mode once */
 let pfT=0,pfN=0,pfDone=false;
-let rsT=0,rsN=0,rsUp=0;
-function resWatch(dt){if(auto.turbo||state!=='run'||document.hidden)return;rsT+=dt;rsN++;if(rsT<2)return;const fps=rsN/rsT;rsT=0;rsN=0;
+let rsT=0,rsN=0,rsUp=0,rsBad=0,rsCap=9,rsTry=0,rsOld=0,rsMs=0,rsSame=0,rsLock=0,rsStart=0;
+/* follows the real pace while racing, three quarters of a second at a time: slower than ~52 pictures a second, draw fewer pixels at once (by as much as it takes);
+   steady for a while, try a little sharper, and if that costs pace go back and leave it there. When the picture can't get any smaller, the extras give way one by one */
+function resWatch2(dt){if(auto.turbo||state!=='run'||document.hidden||dt>.25){rsT=rsN=0;return}rsT+=dt;rsN++;if(rsT<.75)return;const ms=rsT/rsN*1000;rsT=0;rsN=0;const floor=(devicePixelRatio||1)>=2?1:.7,set=v=>{prNow=v;store.set('dm-pr2',+v.toFixed(2));renderer.setPixelRatio(v);resize()};
+  /* a phone saving its battery draws 30 a second whatever we do: if fewer pixels didn't help at all, it isn't us. Give the sharpness back and stop */
+  if(rsLock){if(ms<rsLock*1.12)return;rsLock=0}
+  if(rsMs&&ms>19.2){if(ms>rsMs*.94&&ms>30&&ms<36){if(++rsSame>=3){rsLock=ms;rsSame=0;rsMs=0;TIER.n=0;TIER.env=3;TIER.px=1;if(rsStart>prNow)set(rsStart);return}}else rsSame=0}
+  if(ms>19.2){rsUp=0;if(rsTry>0){rsTry=0;rsCap=rsOld;set(rsOld);return}if(++rsBad<(ms>28?1:2))return;rsBad=0;if(!rsMs)rsStart=prNow;rsMs=ms;if(prNow>floor+.01)set(Math.max(floor,prNow*Math.min(.9,Math.max(.68,Math.sqrt(16.4/ms)))));else if(TIER.n<2){TIER.n++;TIER.env=TIER.n>1?10:6;for(const f of FARS)f[2]*=.4;TIER.px=TIER.n>1?2.6:1.7}return}
+  rsBad=0;if(rsTry>0)rsTry--;if(ms<17.6&&prNow<Math.min(PRMAX(),rsCap)-.01){if(++rsUp>=8){rsUp=0;rsOld=prNow;rsTry=4;set(Math.min(PRMAX(),rsCap,prNow*1.12))}}else rsUp=0}
+function resWatch(dt){if(SMOOTH)return;if(auto.turbo||state!=='run'||document.hidden)return;rsT+=dt;rsN++;if(rsT<2)return;const fps=rsN/rsT;rsT=0;rsN=0;
   let next=prNow;const floor=(devicePixelRatio||1)>=2?1:.85;
   if(fps<45&&prNow>floor){next=Math.max(floor,prNow*.85);rsUp=0}
   else if(fps>57&&prNow<PRMAX()){if(++rsUp>=3){next=Math.min(PRMAX(),prNow*1.12);rsUp=0}}else rsUp=0;
   if(Math.abs(next-prNow)>.01){prNow=next;store.set('dm-pr',+prNow.toFixed(2));renderer.setPixelRatio(prNow);resize()}}
 function perfWatch(dt){resWatch(dt);if(pfDone||quality!=='high'||auto.turbo||state!=='run'||document.hidden)return;pfT+=dt;pfN++;if(pfT<4)return;const fps=pfN/pfT;pfT=0;pfN=0;
-  if(fps<40){pfDone=true;quality='low';store.set('dm-q','low');setPR();resize();renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});toast('Smooth mode on for this device','#ffffff')}}
+  if(fps<40&&!(SMOOTH&&(store.get('dm-qman',false)||prNow>((devicePixelRatio||1)>=2?1:.7)+.02||TIER.n<2))){pfDone=true;quality='low';store.set('dm-q','low');setPR();resize();renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});toast('Smooth mode on for this device','#ffffff')}}
+/* ---------- KEEPING IT SMOOTH ----------
+   Looks only: nothing here touches the track, the solid things or the physics. ?smooth=0 switches it off, to compare.
+   1 cullTick    everything placed many times (saplings, stones, tufts, berries...) used to be drawn everywhere on the map, behind the camera too, and again in the shadow
+                 map. Now only the ones that can be seen, or whose shadow can, are sent to the graphics card.
+   2 shadowTick  the scenery's shadows are redrawn when the marble has moved 5 m (or something near is moving), not every frame. They are fixed to the ground in between.
+   3 TIER, resWatch  sharpness and extras follow what the device can really do, down fast and up carefully */
+const SMOOTH=(()=>{try{return window.__DM_SMOOTH!==0&&!/[?&]smooth=0/.test(location.search)}catch(e){return true}})();
+const TIER={n:0,env:3,px:1};let ICL=[],iclN=0;
+/* the ground is the most expensive thing to colour in, and it used to be painted first, sky included, and then covered up. Painted after whatever stands in front of it,
+   only what stays visible is ever worked out. The picture is the same */
+function drawOrder(){skyDome.renderOrder=.6;for(const o of world.children){if(!o.isMesh||o.isInstancedMesh||o.renderOrder!==0||!o.geometry.attributes.position||Array.isArray(o.material)||o.material.transparent)continue;
+  if(/^dmground/.test(String(o.material.customProgramCacheKey())))o.renderOrder=.5;else if(o.geometry.attributes.position.count>8000)o.renderOrder=.4}}
+function cullInit(){ICL=[];if(!SMOOTH||!world)return;drawOrder();const M=new THREE.Matrix4(),v=new THREE.Vector3(),s=new THREE.Vector3(),balls=new Map(),moves=new Set([...PROPS.map(p=>p.grp),...DEER.map(d=>d.m),SLEIGH]);
+  world.updateMatrixWorld(true);world.traverse(im=>{if(!im.isInstancedMesh||im.userData.pool||im.count<2)return;const tri=(im.geometry.index?im.geometry.index.count:im.geometry.attributes.position.count)/3;if(tri*im.count<240)return;for(const k in im.geometry.attributes)if(im.geometry.attributes[k].isInstancedBufferAttribute)return;
+    im.updateMatrixWorld();for(let p=im.parent;p&&p!==world;p=p.parent)if(moves.has(p))return;const W=im.matrixWorld.clone(),ws=W.getMaxScaleOnAxis();   /* on things that never move */
+    const g=im.geometry,pa=g.attributes.position;let bs=balls.get(pa);if(!bs){const t=new THREE.BufferGeometry();t.setAttribute('position',pa);t.computeBoundingSphere();balls.set(pa,bs=t.boundingSphere)}   /* one tree's own size: a tile's bounds cover the whole tile */
+    const n=im.count,env=im.layers.test(cubeCam.children[0].layers),C={im,n,src:im.instanceMatrix.array.slice(0,n*16),col:im.instanceColor?im.instanceColor.array.slice(0,n*3):null,B:new Float32Array(n*4),sig:-1,dirty:true,cs:0,cm:n,ce:n,env};im.frustumCulled=false;
+    const bound=i=>{M.fromArray(C.src,i*16);v.copy(bs.center).applyMatrix4(M).applyMatrix4(W);s.set(Math.hypot(C.src[i*16],C.src[i*16+1],C.src[i*16+2]),Math.hypot(C.src[i*16+4],C.src[i*16+5],C.src[i*16+6]),Math.hypot(C.src[i*16+8],C.src[i*16+9],C.src[i*16+10]));C.B[i*4]=v.x;C.B[i*4+1]=v.y;C.B[i*4+2]=v.z;C.B[i*4+3]=bs.radius*Math.max(s.x,s.y,s.z)*ws};
+    for(let i=0;i<n;i++)bound(i);
+    /* the game goes on using each thing's own number: hiding a broken lamp, lighting a bauble */
+    im.setMatrixAt=(i,m)=>{if(i>=n)return;m.toArray(C.src,i*16);bound(i);C.dirty=true};im.getMatrixAt=(i,m)=>{m.fromArray(C.src,i*16)};if(C.col){im.setColorAt=(i,c)=>{if(i>=n)return;c.toArray(C.col,i*3);C.dirty=true};im.getColorAt=(i,c)=>{c.fromArray(C.col,i*3)}}
+    ICL.push(C)});iclN=0;cullTick(true)}
+const _cf=new THREE.Frustum(),_cm4=new THREE.Matrix4(),_ca=new Int32Array(20000),_cb=new Int32Array(20000),_cc=new Int32Array(20000);
+/* a third of them each frame, with room to spare at the edges for the frames in between */
+let herdN=0;function herdLod(){if(++herdN%12)return;for(const e of DEER){const L=e.m&&e.m.userData.lod;if(!L)continue;const d=e.m.position.distanceTo(cam.position),far=d>(L[3]?46:52);if(far!==!!L[3]){L[3]=far;L[0].geometry=far?L[2]:L[1]}}}
+function cullTick(all){if(!ICL.length)return;herdLod();cam.updateMatrixWorld();_cf.setFromProjectionMatrix(_cm4.multiplyMatrices(cam.projectionMatrix,_cm4.copy(cam.matrixWorld).invert()));
+  const P=_cf.planes,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,mx=pos.x,mz=pos.z,sh=renderer.shadowMap.enabled,big=1.1*TIER.px*2*Math.tan(cam.fov*Math.PI/360)/Math.max(200,renderer.domElement.height);   /* about one pixel, as an angle */
+  iclN=(iclN+1)%3;for(let q=0;q<ICL.length;q++){if(!all&&q%3!==iclN&&!ICL[q].dirty)continue;const C=ICL[q],B=C.B,cast=sh&&C.im.castShadow;let a=0,b=0,c=0,sig=7;
+    for(let i=0;i<C.n;i++){const r=B[i*4+3];if(!(r>1e-4))continue;const x=B[i*4],y=B[i*4+1],z=B[i*4+2],d=Math.hypot(x-cx,y-cy,z-cz);if(2*r<big*(d-r))continue;let see=true;const dm=(x-mx)*(x-mx)+(z-mz)*(z-mz);const pad=r+2.5+d*.1;for(let k=0;k<5;k++){const p=P[k],n=p.normal;if(n.x*x+n.y*y+n.z*z+p.constant<-pad){see=false;break}}
+      const near=cast&&dm<(see?6400:2500);if(near)_ca[a++]=i;else if(see)_cb[b++]=i;else if(C.env&&dm<12100)_cc[c++]=i;else continue;sig=(sig*31+i*(near?2:see?3:5)+1)|0}
+    if(sig===C.sig&&!C.dirty&&C.cs===a&&C.cm===a+b&&C.ce===a+b+c)continue;C.sig=sig;C.dirty=false;C.cs=a;C.cm=a+b;C.ce=a+b+c;const D=C.im.instanceMatrix.array,E=C.col&&C.im.instanceColor.array;
+    for(let k=0;k<C.ce;k++){const i=k<a?_ca[k]:k<a+b?_cb[k-a]:_cc[k-a-b],s=i*16,t=k*16;for(let w=0;w<16;w++)D[t+w]=C.src[s+w];if(E){E[k*3]=C.col[i*3];E[k*3+1]=C.col[i*3+1];E[k*3+2]=C.col[i*3+2]}}
+    C.im.instanceMatrix.updateRange.count=C.ce*16;C.im.instanceMatrix.needsUpdate=true;if(E){C.im.instanceColor.updateRange.count=C.ce*3;C.im.instanceColor.needsUpdate=true}C.im.count=C.cm;C.im.visible=C.cm>0}}
+/* scenery shadows: a step of the light only ever moves the map by whole texels, so edges don't crawl */
+const SHD={own:false,now:false,x:1e9,y:0,z:1e9,f:0,was:false,q:''},_sx=new THREE.Vector3(),_sy=new THREE.Vector3(),_sp=new THREE.Vector3();
+function nearMove(){for(const d of DEER){const p=d.m.position;if((p.x-pos.x)**2+(p.z-pos.z)**2<4900)return true}for(const o of ROLLERS)if((o.x-pos.x)**2+(o.z-pos.z)**2<4900)return true;return!!(DB&&DB.b&&DB.b.length)}
+function shadowTick(){const sm=renderer.shadowMap;if(!SMOOTH){sm.autoUpdate=true;SHD.now=false;sun.position.set(pos.x+SUNDIR.x*200,pos.y+SUNDIR.y*200,pos.z+SUNDIR.z*200);sun.target.position.copy(pos);sun.target.updateMatrixWorld();return}
+  sm.autoUpdate=false;SHD.f++;marble.castShadow=!SHD.own;const mv=Math.hypot(pos.x-SHD.x,pos.y-SHD.y,pos.z-SHD.z),alive=nearMove()?2:20,q=dayKey+quality;
+  SHD.now=!!BC||!SHD.own||mv>5||SHD.f>=alive||SHD.was!==SHD.own||SHD.q!==q;SHD.was=SHD.own;if(!SHD.now)return;SHD.f=0;SHD.q=q;SHD.x=pos.x;SHD.y=pos.y;SHD.z=pos.z;
+  _sx.crossVectors(Y0,SUNDIR).normalize();_sy.crossVectors(SUNDIR,_sx);const tx=150/sun.shadow.mapSize.x,u=Math.round(pos.dot(_sx)/tx)*tx,w=Math.round(pos.dot(_sy)/tx)*tx,k=pos.dot(SUNDIR);
+  _sp.copy(_sx).multiplyScalar(u).addScaledVector(_sy,w).addScaledVector(SUNDIR,k);sun.target.position.copy(_sp);sun.position.copy(_sp).addScaledVector(SUNDIR,200);sun.target.updateMatrixWorld();sm.needsUpdate=true}
 /* LOOK2 reflections: the marble reflects a live cube photo of the real scene (sky dome and clouds included, out to 2.6 km),
    used directly as a mip-mapped cube map. Instead of re-shooting all six faces at once (a hitch every 0.6 s, each face
    also redrawing the sun's shadow map), one face is re-shot every 2nd frame on a computer, every 3rd on a phone and every
@@ -1726,10 +1778,13 @@ function envFaces(faces,src){cubeCam.position.copy(src);cubeCam.updateMatrixWorl
   const ao=CSH?CSH.u.uAO.value:0;if(CSH)CSH.u.uAO.value=ao*.5;   /* seen from the ball's centre the contact shadow fills the whole bottom: halve it there */
   const sm=renderer.shadowMap,au=sm.autoUpdate,su=scene.autoUpdate,cur=renderer.getRenderTarget(),gm=cubeRT.texture.generateMipmaps;
   if(sun.shadow.map&&!ENV2.full)sm.autoUpdate=false;if(!ENV2.full)scene.autoUpdate=false;
+  /* the ball also shows what is behind the camera: for these few faces the trees around it are in the list too */
+  for(const C of ICL)if(C.env){C.im.count=C.ce;C.im.visible=C.ce>0}
   for(let n=0;n<faces.length;n++){cubeRT.texture.generateMipmaps=n===faces.length-1&&gm;renderer.setRenderTarget(cubeRT,faces[n]);renderer.render(scene,cubeCam.children[faces[n]])}
+  for(const C of ICL)if(C.env){C.im.count=C.cm;C.im.visible=C.cm>0}
   cubeRT.texture.generateMipmaps=gm;sm.autoUpdate=au;scene.autoUpdate=su;renderer.setRenderTarget(cur);for(const o of hid)o.visible=true;if(CSH)CSH.u.uAO.value=ao}
 function updateEnv2(){if(!world)return;const det=DET(),src=BC&&BC.g&&BC.g[0]&&BC.g[0].m?BC.g[0].m.position:marble.position;
-  if(!ENV2.full&&++ENV2.k<(state==='menu'||BC?2:1)*(det>=2?2:det===1?3:6))return;ENV2.k=0;
+  if(!ENV2.full&&++ENV2.k<(state==='menu'||BC?2:1)*(det>=2?(SMOOTH?TIER.env:2):det===1?(SMOOTH?Math.max(3,TIER.env):3):6))return;if(SHD.now&&!ENV2.full)return;ENV2.k=0;
   if(ENV2.full)envFaces([0,1,2,3,4,5],src);else{envFaces([ENV2.order[ENV2.f]],src);ENV2.f=(ENV2.f+1)%ENV2.order.length}ENV2.full=false;
   const t=cubeRT.texture;if(marbleMat.envMap!==t){marbleMat.envMap=t;marbleMat.needsUpdate=true}for(const m of bcMats.values())if(m.envMap!==t){m.envMap=t;m.needsUpdate=true}}
 function updateEnv(dt){if(LOOK2)return;/* LOOK2: a still, made-once reflection (see buildWorld) - shiny, never redrawn while racing */envAge+=dt;if(envAge<(quality==='high'?.6:2.5)||!world||(BC&&envTex))return;envAge=0;
@@ -1740,7 +1795,8 @@ function updateEnv(dt){if(LOOK2)return;/* LOOK2: a still, made-once reflection (
 const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(74,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
 /* size the 3D view from the canvas's own on-screen box, not innerWidth/innerHeight: on iPhone Safari the page runs under the
    floating toolbar, so the canvas is taller than innerHeight and the picture was being stretched tall (egg-shaped marble) */
-function resize(){const r=canvas.getBoundingClientRect(),w=Math.round(r.width)||innerWidth,h=Math.round(r.height)||innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+let drawn=-99;/* when the last picture was drawn. A new size wipes the canvas, so the next one is never skipped */
+function resize(){drawn=-99;const r=canvas.getBoundingClientRect(),w=Math.round(r.width)||innerWidth,h=Math.round(r.height)||innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
 
 /* ---------- nature helpers: merged low-poly parts with baked shading, and wind sway ---------- */
@@ -2211,7 +2267,7 @@ function furMat(tint){const m=new THREE.MeshPhongMaterial({vertexColors:true,mor
       diffuseColor.rgb*=mix(.68,1.34,h1_)*mix(.86,1.14,h2_);`).replace('#include <aomap_fragment>',`#include <aomap_fragment>
       float rm_=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);reflectedLight.indirectDiffuse+=diffuseColor.rgb*rm_*.42;`)};
   m.customProgramCacheKey=()=>'dmfur';return m}
-function deerMesh4(r0,kind='deer'){/* takes exactly one number from the map's own sequence, as the old model did, so herds on existing tracks stay where they were */const r=rng(Math.floor(r0()*1e9)),g=new THREE.Group(),k=.86+r()*.26,b=new THREE.Mesh(deerGeo(kind,DET()),furMat(new THREE.Color(k*(1+r()*.06),k,k*(1-r()*.05))));b.castShadow=true;b.receiveShadow=true;g.add(b);
+function deerMesh4(r0,kind='deer'){/* takes exactly one number from the map's own sequence, as the old model did, so herds on existing tracks stay where they were */const r=rng(Math.floor(r0()*1e9)),g=new THREE.Group(),k=.86+r()*.26,b=new THREE.Mesh(deerGeo(kind,DET()),furMat(new THREE.Color(k*(1+r()*.06),k,k*(1-r()*.05))));b.castShadow=true;b.receiveShadow=true;g.add(b);if(SMOOTH&&DET()>0)g.userData.lod=[b,b.geometry,deerGeo(kind,0)];
   const I=b.morphTargetInfluences,ph=r()*4;g.userData.legs=[0,1,2,3].map(()=>({rotation:{x:0}}));
   /* w = 0 standing, 1 trotting; c = strides so far. Neighbouring poses are blended with an eased step so the feet dwell on the ground */
   g.userData.trot=(c,w)=>{const u=((c+ph)%4+4)%4,i=Math.floor(u),f=u-i;for(let q=0;q<4;q++)I[q]=0;I[i]=(1-f)*w;I[(i+1)%4]=f*w;b.position.y=w*.045*Math.sin(u*Math.PI);b.rotation.x=w*.018*Math.sin(u*Math.PI+.8)};
@@ -2396,7 +2452,7 @@ const breakFx=()=>LOOK2&&(window.__DM_BRK===1||todayKey()>=BREAK_FROM),breakFenc
 let DB=null;const _dm=new THREE.Matrix4(),_dm2=new THREE.Matrix4(),_dq=new THREE.Quaternion(),_dq2=new THREE.Quaternion(),_de=new THREE.Euler(),_dn=new THREE.Vector3(),_dr=new THREE.Vector3(),_da=new THREE.Vector3(),_db=new THREE.Vector3(),_dc=new THREE.Vector3(),_dt=new THREE.Vector3(),_d1=new THREE.Vector3(1,1,1),_dcol=new THREE.Color();
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function dbInit(shadows){DB=null;if(!breakFx())return;const hi=quality==='high',K={};
-  const mk=(name,geo,mat,n,col,cast)=>{const im=new THREE.InstancedMesh(geo,mat,n);if(col)im.setColorAt(0,_dcol.set('#ffffff'));im.count=0;im.frustumCulled=false;im.castShadow=!!(cast&&shadows);world.add(im);K[name]={im,free:[],n:0,cap:n}};
+  const mk=(name,geo,mat,n,col,cast)=>{const im=new THREE.InstancedMesh(geo,mat,n);if(col)im.setColorAt(0,_dcol.set('#ffffff'));im.count=0;im.userData.pool=1;im.frustumCulled=false;im.castShadow=!!(cast&&shadows);world.add(im);K[name]={im,free:[],n:0,cap:n}};
   const vc=()=>new THREE.MeshLambertMaterial({vertexColors:true});
   mk('box',part(new THREE.BoxGeometry(1,1,1)),vc(),hi?640:320,1,1);
   /* the broken end of a piece of wood: long uneven splinters (x 0..1, darker in the cracks between them) */
@@ -4567,7 +4623,7 @@ function buildWorld(key){BKEY=key;
     const old=envTex;envTex=pmrem.fromScene(es,0).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;for(const m of bcMats.values()){m.envMap=envTex;m.needsUpdate=true}
     world.traverse(o=>{for(const m of [].concat(o.material||[]))if(m&&m.userData.menv){m.envMap=envTex;m.needsUpdate=true}});if(old)old.dispose();
     em.geometry.dispose();em.material.map.dispose();em.material.dispose();envLayers()}else{if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;envAge=99;}
-  dbInit(shadows);farList();
+  dbInit(shadows);farList();cullInit();
   envMesh.geometry.dispose();envMesh.material.map.dispose();envMesh.material.dispose();
 
   /* minimap base */
@@ -6430,11 +6486,12 @@ function placeMarble(){marble.position.copy(pos);if(!CSH)return;
   if((state==='menu'||state==='count')&&gap>0&&gap<.3)marble.position.y-=gap;   /* the start holds the ball 20 cm up until GO: draw it sitting on the grid */
   if(V3&&SNT&&state==='run'&&grounded&&lift<.01)marble.position.y-=SNT.sink;
   marble.position.y+=lift;const surf=gh+lift,h=Math.max(0,marble.position.y-R-surf),u=CSH.u;
+  SHD.own=SMOOTH&&renderer.shadowMap.enabled&&!BC&&SUNDIR.y>.16&&h<(SHD.own?1.1:.7);   /* rolling: the ball's own soft shadow is worked out exactly; in the air it is in the shadow map again */
   normalAt(pos.x,pos.z,_cn);if(biome.winter&&gh===waterY)_cn.set(0,1,0);CSH.m.quaternion.setFromUnitVectors(Y0,_cn);
   CSH.m.position.set(pos.x,surf+(lift>.01?.035:.05),pos.z);CSH.m.visible=marble.visible;
   const el=Math.max(.05,SUNDIR.y),cot=Math.sqrt(1-el*el)/el,ax=-SUNDIR.x,az=-SUNDIR.z,al=Math.hypot(ax,az)||1;
   u.uH.value=h;u.uAO.value=wet?0:biome.night?.7:.85;u.uTint.value.copy(CSHT[biome.night?1:0]);
-  u.uSunK.value=!renderer.shadowMap.enabled&&el>.1&&!wet?clamp(sun.intensity/(sun.intensity+hemi.intensity*.9),0,.7)*(biome.night?.35:1)*(1-sstep(4,14,h))*sstep(.1,.25,el):0;
+  u.uSunK.value=(!renderer.shadowMap.enabled||SHD.own)&&el>.1&&!wet?clamp(sun.intensity/(sun.intensity+hemi.intensity*.9),0,.7)*(biome.night?.35:1)*(1-sstep(4,14,h))*sstep(.1,.25,el):0;
   u.uSunA.value.set(ax/al,az/al);u.uSunO.value.set(ax/al*cot,az/al*cot);u.uSunL.value=1/el;
   const S=Math.min(16,Math.max(3.2,u.uSunK.value>0?cot*(1+h)+1/el+1:0)+h*.6);u.uS.value=S;CSH.m.scale.set(S,1,S)}
 
@@ -6893,12 +6950,12 @@ function frame(now){
   gapTick();stuckWatch(dt0);
   if(splitTimer>0){splitTimer-=dt0;if(splitTimer<=0)$('split').classList.remove('show')}
   if(BC)stepBroadcast(dt0);
-  perfWatch(dt0);
+  perfWatch(dt0);if(SMOOTH)resWatch2(raw);
   updateCam(dt0);
-  updateEnv(dt0);farTick(dt0);
+  updateEnv(dt0);farTick(dt0);cullTick();
   stepProps(dt0);
   skyDome.position.copy(cam.position);
-  if(renderer.shadowMap.enabled){sun.position.set(pos.x+SUNDIR.x*200,pos.y+SUNDIR.y*200,pos.z+SUNDIR.z*200);sun.target.position.copy(pos);sun.target.updateMatrixWorld()}
+  if(renderer.shadowMap.enabled)shadowTick();
   for(const c of CLOUDS)c.position.x+=dt0*2;skyMat.uniforms.uT.value+=dt0;if(LOOK2)skyMat.uniforms.uPx.value=2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,renderer.domElement.height);
   {const T=performance.now()/1000;WIND.value=T;if(WATERN){WATERN.offset.x=T*.012;WATERN.offset.y=T*.007}
     for(const g of BEES){const u=g.userData,t=T*u.sp+u.ph,x=u.hx+Math.sin(t)*1.4+Math.sin(t*3.1)*.3,z=u.hz+Math.cos(t*.83)*1.4+Math.cos(t*2.7)*.3,y=u.hy+.9+Math.sin(t*2.3)*.3;
@@ -6913,7 +6970,8 @@ function frame(now){
   skinFxTick();hud();
   if(PV&&!$('shop').hidden)pvTick(dt0);
   if(COS&&GT)ghostTagTick();
-  renderer.render(scene,cam);
+  /* behind the menu the scene hardly moves: half the pictures are plenty, and scrolling and tapping stay quick */
+  if(!SMOOTH||state!=='menu'||BC||CAMOV||FLY!=null||now-drawn>24||now<drawn){drawn=now;renderer.render(scene,cam)}
   requestAnimationFrame(frame);
 }
 function coinToast(txt){let e=$('ctoast');if(!e){e=document.createElement('div');e.id='ctoast';document.body.append(e)}e.textContent=txt;e.classList.add('show');clearTimeout(e._h);e._h=setTimeout(()=>e.classList.remove('show'),3800)}
@@ -8128,7 +8186,7 @@ $('bAcct').onclick=async()=>{const em=$('acctEmail').value.trim();if(!NET||!/^[^
     else $('acctNote').textContent='Check your email and tap the link to confirm. Your progress is then saved to it.'}
   catch(e){$('acctNote').textContent='Could not send the email right now. Try again later.'}$('bAcct').disabled=false};
 $('bGhost').onclick=()=>{ghostOn=!ghostOn;store.set('dm-ghostOn',ghostOn);refreshMenu()};
-$('bQual').onclick=()=>{quality=quality==='high'?'low':'high';store.set('dm-q',quality);setPR();resize();loadDay()};
+$('bQual').onclick=()=>{quality=quality==='high'?'low':'high';store.set('dm-q',quality);store.set('dm-qman',quality==='high');prNow=PRBUD();rsCap=9;rsMs=rsLock=0;TIER.n=0;TIER.env=3;TIER.px=1;setPR();resize();loadDay()};
 const back=()=>show(state==='done'?'done':'menu');
 $('bPast').onclick=$('fPast').onclick=()=>{renderPast();show('past')};$('bPastBack').onclick=back;
 $('fHow').onclick=$('pHow').onclick=()=>show('how');$('bHowBack').onclick=back;

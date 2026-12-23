@@ -59,6 +59,7 @@ cd tools/test && npm run setup       # once per machine (Playwright, a browser, 
 npm run fingerprint          # no track that has started may change
 npm run race                 # today and the next 9 days can be finished
 npm run fair                 # every graphics setting has the same track
+npm run adapt                # sharpness follows the device on High
 npm run drive                # every hidden route, snow jump and the leap
 node shot.mjs 2026-12-24 jumps       # photos from the player's view. Look at them
 node screens.mjs             # every menu screen, phone and computer

@@ -1,0 +1,13 @@
+/* Does the sharpness follow the device? Pretend devices (a cost per picture plus a cost per million pixels) race for a minute each; prints where each one settles.
+     node adapt.mjs      exit 1 if one that could be smooth isn't, or if a phone locked to 30 a second loses its sharpness for nothing */
+import { serve, launch, open } from './lib.mjs';
+const srv = await serve(), b = await launch(); let bad = 0;
+/* name, phone, width, height, screen sharpness, ms per picture, ms per million pixels, locked pace, sharpness it should be able to keep */
+const DEV = [['strong computer, 4K', 0, 1280, 720, 3, 1.2, .9, 0, 1.9], ['laptop, sharp screen', 0, 1440, 900, 2, 3, 4.2, 0, 1.1], ['weak laptop', 0, 1366, 768, 1, 5, 13, 0, .8], ['very old laptop', 0, 1366, 768, 1, 24, 14, 0, .7], ['good phone', 1, 390, 844, 3, 4, 3.5, 0, 1.8], ['older phone', 1, 390, 844, 3, 7, 9, 0, 1], ['phone saving battery', 1, 390, 844, 3, 4, 3, 33.3, 1.9]];
+await Promise.all([0, 1].map(async ph => { const g = await open(b, srv.url, { day: '2026-12-26', phone: !!ph, w: 200, h: 200, quality: 'high', clock: 'stepped', wait: 0 }); await g.t('window.requestAnimationFrame=()=>0,0');
+  for (const [n, p, W, H, dpr, base, per, lock, want] of DEV.filter(d => d[1] === ph)) {
+    const r = JSON.parse(await g.t(`(()=>{for(const [k,v] of [['devicePixelRatio',${dpr}],['innerWidth',${W}],['innerHeight',${H}]])Object.defineProperty(window,k,{value:v,configurable:true});renderer.setPixelRatio=()=>{};renderer.setSize=()=>{};state='run';quality='high';prNow=PRBUD();rsT=rsN=rsUp=rsBad=rsTry=rsSame=rsMs=rsLock=0;rsCap=9;TIER.n=0;pfT=pfN=0;pfDone=false;store.set('dm-qman',false);
+      const ms=()=>Math.max(${lock}||8.33,Math.ceil((${base}+${per}*${W}*${H}*prNow*prNow/1e6)/8.33-1e-6)*8.33),start=prNow,first=ms();let t=0,late=0,slow=0;while(t<60000){const m=ms();t+=m;if(m>18)slow+=m;if(t>50000)late=Math.max(late,m);resWatch2(m/1000);if(quality==='high')perfWatch(Math.min(.033,m/1000))}return JSON.stringify({start,end:prNow,first,late,slow,tier:TIER.n,q:quality})})()`));
+    const good = lock ? r.end >= want && r.q === 'high' : n.startsWith('very old') ? r.q === 'low' || r.tier === 2 : r.late <= 17 && r.end >= want && r.q === 'high'; if (!good) bad++;
+    console.log((good ? 'ok   ' : 'FAIL ') + n.padEnd(22), 'starts at', r.start.toFixed(2), Math.round(1000 / r.first) + '/s', '| settles at', r.end.toFixed(2), Math.round(1000 / r.late) + '/s', lock ? '' : '| slow for ' + (r.slow / 1000).toFixed(1) + ' s of the minute', '| extras given up', r.tier, '|', r.q) } await g.close() }));
+await b.close(); srv.close(); console.log(bad ? bad + ' problem(s)' : 'adapts well'); process.exit(bad ? 1 : 0);
