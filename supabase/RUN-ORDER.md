@@ -79,3 +79,7 @@ Run `migrations-2026-12-23-board.sql` (the new leaderboard) BEFORE releasing the
 ## Color Teams
 
 Run `migrations-2026-12-24-teams.sql` BEFORE releasing Color Teams. The last line shows `true` and `true`. It includes the leaderboard above, so it is enough on its own. Safe to run twice, only adds.
+
+## The suggestion box
+
+Run `migrations-2026-12-24-suggestions.sql` BEFORE releasing it. The last line shows `ALL GOOD`. The first lines of the file say how to read, sort and close the box.

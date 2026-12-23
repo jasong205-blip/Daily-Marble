@@ -15,6 +15,7 @@
     "teams": "node teams.mjs",
     "adapt": "node adapt.mjs",
     "sound": "node sound.mjs",
+    "ideas": "node ideas.mjs",
     "midnight": "node midnight.mjs",
     "screens": "node screens.mjs",
     "pages": "node pages.mjs",
