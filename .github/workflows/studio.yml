@@ -6,6 +6,7 @@ on:
     inputs:
       day: { description: "Race day to film (YYYY-MM-DD), empty for yesterday", required: false, default: "" }
       only: { description: "One story only: duel, hunt or pick", required: false, default: "" }
+      split: { description: "Split screen instead: quiz, liar or cam (or several, with commas)", required: false, default: "" }
 permissions:
   contents: read
 concurrency: { group: studio, cancel-in-progress: false }
@@ -43,7 +44,8 @@ jobs:
           LEARNED: /tmp/learned.json
           DAY: ${{ github.event.inputs.day }}
           ONLY: ${{ github.event.inputs.only }}
-        run: node tools/daily-video/studio/studio.js ${ONLY:+--only "$ONLY"}
+          SPLIT: ${{ github.event.inputs.split }}
+        run: node tools/daily-video/studio/studio.js ${ONLY:+--only "$ONLY"} ${SPLIT:+--split "$SPLIT"}
       - name: Keep the finished videos
         uses: actions/upload-artifact@v4
         with: { name: studio, path: "out/*.*", if-no-files-found: ignore, retention-days: 3 }

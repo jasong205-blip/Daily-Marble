@@ -7513,12 +7513,12 @@ function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';ret
 /* the shareable result, Wordle-style: map number and time, one square per section (purple = faster than the
    leader, green = within a quarter second, yellow = within 0.75 s, red = slower), place and streak, then the link.
    No track or route is given away. */
-function shareText(){const st=streakNow().n,pl=placeText(),bb=bestOf(dayKey),last=$('fTime').textContent,t=bb!=null?fmt(bb):last,today=dayKey===todayKey(),c=t===last?secCodes():null;   /* always your best time; the squares only when they belong to it */
-  const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey+(myId&&/^[0-9a-f-]{36}$/i.test(myId)&&bb!=null&&(today||myGhost[dayKey])?'&g='+myId:'');   /* friends race your ghost */
+function shareText(){const tm=TEAM_ON&&tmS&&tmS.me&&TM[tmS.me.team]?tmS.me.team:'',st=streakNow().n,pl=placeText(),bb=bestOf(dayKey),last=$('fTime').textContent,t=bb!=null?fmt(bb):last,today=dayKey===todayKey(),c=t===last?secCodes():null;   /* always your best time; the squares only when they belong to it */
+  const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey+(myId&&/^[0-9a-f-]{36}$/i.test(myId)&&bb!=null&&(today||myGhost[dayKey])?'&g='+myId:'')+(tm?'&team='+tm:'');   /* friends race your ghost, and for your color */
   const grid=c&&c.some(x=>x!=='n')?c.map(x=>SQ[x]).join(''):'';
   const place=pl!=='--'&&today?pl+' today':'';
   const md=today&&live()?medalOf(bestOf(dayKey)):-1;
-  return ['Daily Marble #'+mapNo(new Date(dayKey+'T12:00:00'))+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
+  return ['Daily Marble #'+mapNo(new Date(dayKey+'T12:00:00'))+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':'',tm?TM[tm][3]+' Team '+TM[tm][0]:''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
 /* a friend's challenge link (?beat=0:31.418&d=2026-12-16): show it on the menu if it's for today's track */
 let challengeId=null,challengeDone=false,challengeName='';
 async function loadChallenge(){if(!challengeId||challengeDone||!db||!live()||dayKey!==(challengeDay||todayKey())||isMe(challengeId)||state==='run'||state==='count')return;challengeDone=true;
@@ -8219,7 +8219,7 @@ for(const b of $('idea').querySelectorAll('.kd button')){b.onclick=()=>ideaKind(
    All the counting is done by the database (get_teams); a database without it simply never shows the cards. The colours are the ones in the Color Cup videos, and
    dailymarble.net/red (green, blue...) opens the game on that team. ?teams=0 hides it all. Never touches speed, times, coins or items. */
 const TEAM_ON=(()=>{try{return!/[?&]teams=0/.test(location.search)}catch(e){return true}})();
-const TM={red:['Red','#d8292f','#fff'],orange:['Orange','#f57c00','#13232b'],yellow:['Yellow','#fbc02d','#13232b'],green:['Green','#23843f','#fff'],blue:['Blue','#1b66cf','#fff'],purple:['Purple','#8424a0','#fff']},TMK=Object.keys(TM);
+const TM={red:['Red','#d8292f','#fff','\u{1F534}'],orange:['Orange','#f57c00','#13232b','\u{1F7E0}'],yellow:['Yellow','#fbc02d','#13232b','\u{1F7E1}'],green:['Green','#23843f','#fff','\u{1F7E2}'],blue:['Blue','#1b66cf','#fff','\u{1F535}'],purple:['Purple','#8424a0','#fff','\u{1F7E3}']},TMK=Object.keys(TM);
 let tmS=null,tmAt=0,tmOff=false,tmBusy=false,tmEdit=false;
 {let t='';try{t=(new URLSearchParams(location.search).get('team')||'').toLowerCase()}catch(e){}if(TM[t])store.set('dm-team-want',t)}
 function teamWant(){const t=TEAM_ON?store.get('dm-team-want',''):'';return TM[t]&&!(tmS&&tmS.me&&tmS.me.team)?t:''}

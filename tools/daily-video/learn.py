@@ -26,7 +26,7 @@ for i, e in H.items():
     if not e.get('published'): undated += 1; continue
     v72, v24 = at(e, 72), at(e, 24)
     if v24 is None: waiting += 1; continue
-    V.append({'id': i, 'kind': e.get('format') if str(e.get('mode', '')).startswith('studio') and e.get('format') in ('duel', 'hunt', 'pick') else 'old ' + (e.get('kind') or 'other'), 'v24': v24, 'v72': v72, 'likes': (e.get('snaps') or [[0, 0, 0]])[-1][2] or 0, 'views': (e.get('snaps') or [[0, 0]])[-1][1],
+    V.append({'id': i, 'kind': e.get('format') if str(e.get('mode', '')).startswith('studio') and e.get('format') in ('duel', 'hunt', 'pick', 'quiz', 'liar', 'cam') else 'old ' + (e.get('kind') or 'other'), 'v24': v24, 'v72': v72, 'likes': (e.get('snaps') or [[0, 0, 0]])[-1][2] or 0, 'views': (e.get('snaps') or [[0, 0]])[-1][1],
               'secs': e.get('secs') or 0, 'exp': e.get('exp') or {}, 'title': e.get('title', ''), 'day': e.get('day', ''), 'ret': (RET.get(i) or {}).get('averageViewPercentage'), 'subs': (RET.get(i) or {}).get('subscribersGained')})
 use72 = sum(v['v72'] is not None for v in V) >= max(6, len(V) * .6); base = [v for v in V if not use72 or v['v72'] is not None]
 for v in base: v['y'] = math.log1p(v['v72'] if use72 else v['v24'])
@@ -53,7 +53,7 @@ def verdict(G):
             p = .5 * (1 + math.erf((G[k]['mean'] - G[q]['mean']) / math.sqrt(2 * (G[k]['sd'] ** 2 + G[q]['sd'] ** 2) + 1e-9)))
             if min(G[k]['n'], G[q]['n']) >= NEED and p >= sure: out.append((k, q, p))
     return out
-STORIES = ['duel', 'hunt', 'pick']; TRY = {'hook': ['number', 'question']}   # one thing at a time, or nothing can be learned
+STORIES = ['duel', 'hunt', 'pick', 'quiz', 'liar', 'cam']; TRY = {'hook': ['number', 'question']}   # one thing at a time, or nothing can be learned
 K = arms(lambda v: v['kind']); pk, K2 = odds({k: v for k, v in K.items() if k in STORIES}, STORIES); w = {k: max(FLOOR, p) for k, p in pk.items()}; t = sum(w.values())
 learned = {'made': today.isoformat(), 'videos': len(base), 'weights': {k: round(x / t, 3) for k, x in w.items()}, 'try': {}}
 for dim, opts in TRY.items():

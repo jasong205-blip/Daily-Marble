@@ -51,7 +51,11 @@ def bed(n):
         L = int((.5 + rng.random() * 1.3) * sr); i = int(rng.random() * m); f = 120 * 2 ** (rng.random() * 1.3); tt = np.arange(L) / sr; ph = 2 * np.pi * np.cumsum(f * (1 + .07 * np.sin(2 * np.pi * (.6 + rng.random()) * tt + rng.random() * 6))) / sr
         s = sum(np.sin(ph * h + h) / h * np.exp(-((f * h - 520) / 420) ** 2) for h in range(1, 8)) * np.abs(np.sin(np.pi * tt / tt[-1])) ** 1.5; p = rng.random(); k = (i + np.arange(L)) % m; o[k, 0] += s * p; o[k, 1] += s * (1 - p)
     o = o / np.max(np.abs(o)) + norm(band(noise(m, 2), 350, 2600), .30); return np.tile(o, (n // m + 1, 1))[:n]
-FX = {'boost': boost, 'gasp': gasp, 'pass': lambda: whoosh(.42, 250, 4200), 'swell': lambda: crowd(1.7), 'whoosh': whoosh, 'whip': lambda: whoosh(.32, 500, 7000), 'boom': boom, 'riser': riser, 'riserS': lambda: riser(.9), 'heart': heart, 'crowd': crowd, 'cheer': lambda: crowd(3.4), 'land': land, 'beep': beep, 'go': lambda: beep(1320, .4), 'sting': sting}
+def tick():
+    t = T(.09); return st(norm(np.sin(2 * np.pi * 1900 * t) * np.exp(-t * 70) + .5 * np.sin(2 * np.pi * 950 * t) * np.exp(-t * 55), .5))
+def ding():
+    t = T(1.3); return st(norm(sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * k) for f, a, k in ((1318.5, 1, 3.2), (1975.5, .6, 4), (2637, .35, 5.5))) * np.minimum(1, t / .003), .6))
+FX = {'tick': tick, 'ding': ding, 'boost': boost, 'gasp': gasp, 'pass': lambda: whoosh(.42, 250, 4200), 'swell': lambda: crowd(1.7), 'whoosh': whoosh, 'whip': lambda: whoosh(.32, 500, 7000), 'boom': boom, 'riser': riser, 'riserS': lambda: riser(.9), 'heart': heart, 'crowd': crowd, 'cheer': lambda: crowd(3.4), 'land': land, 'beep': beep, 'go': lambda: beep(1320, .4), 'sting': sting}
 bus = np.zeros((N, 2)); vo = np.zeros((N, 2))
 def put(b, x, at, g=1.0):
     i = int(at * sr); 
