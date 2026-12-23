@@ -6,6 +6,7 @@ begin;
 create table if not exists public.team_log(user_id uuid not null references public.profiles on delete cascade, team text not null check (team in ('red','orange','yellow','green','blue','purple')),
   from_day date not null, picked_at timestamptz not null default now(), primary key (user_id, from_day));
 alter table public.team_log enable row level security;   -- no policies: only the functions below
+revoke all on public.team_log from public, anon, authenticated;
 
 create or replace function public._team_on(p_user uuid, p_day date) returns text language sql stable security definer set search_path = '' as $$
   select team from public.team_log where user_id = p_user and from_day <= p_day order by from_day desc limit 1 $$;
