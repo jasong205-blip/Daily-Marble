@@ -1,10 +1,10 @@
-# What's working on YouTube (2026-12-23T07:46Z)
+# What's working on YouTube (2026-12-23T13:39Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
-| country | 1 | - | - | 928 |
+| country | 1 | - | - | 977 |
 | pov | 1 | - | - | 794 |
-| color | 13 | 1033 | 1158 | 1036 |
+| color | 14 | 1033 | 1145.5 | 1025.5 |
 | recap | 5 | 514.5 | 552.0 | 857 |
 | chase | 2 | 588.5 | 804.0 | 804.5 |
 | devlog | 2 | 243.5 | 407.0 | 407.0 |
@@ -22,5 +22,5 @@
 - 1132 views · New track! YELLOW and RED are tied at the top 🔴🔵🟡🟢🟣🟠 Marble Race Photo Finish! (2026-12-19)
 - 1112 views · Day 352 New Track Marble Race 🔵🟠🟣🔴🟡🟢 Photo Finish! (2026-12-18)
 - 1036 views · New track! RED leads the Color Cup with 4 wins 🟣🟡🟠🔴🟢🔵 Marble Race Photo Finish! (2026-12-20)
+- 1015 views · New track! Can anyone stop YELLOW? 2 wins in a row 🔴🟢🟠🟣🔵🟡 Marble Race Close Finish! (2026-12-21)
 - 988 views · Every attempt at once, then the best (with voice) (2026-12-20)
-- 981 views · BLUE has never won a Color Cup race. Today? 🟠🟢🔴🟣🔵🟡 Marble Race (2026-12-20)
