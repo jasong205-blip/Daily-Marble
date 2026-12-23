@@ -335,6 +335,12 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 #settings.cs .cs-r>.btn{width:auto;min-height:44px;padding:0 16px;font-size:14px;white-space:nowrap}
 #settings.cs .tsr{grid-column:1/-1;margin-top:0}
 #settings.cs .tsr input{height:44px}
+.hear{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.hear b{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+.hear div{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.hear button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--paper2);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.hear button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
+@media(hover:hover){.hear button:hover{border-color:var(--ink)}}
 #songList{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;width:100%}
 #songList button{display:flex;align-items:center;gap:9px;min-height:50px;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:800;line-height:1.2;text-align:left;cursor:pointer}
 #songList button small{display:block;margin-top:1px;font-size:12px;font-weight:600;color:var(--soft)}
@@ -1256,6 +1262,7 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
   </form>
   <section class="team" id="teamFin" aria-label="Color Teams" hidden></section>
   <div id="fStreak"></div>
+  <section class="hear" id="hear" aria-labelledby="hearT" hidden><b id="hearT">How did you find us?</b><div id="hearB"></div></section>
   <div id="saveHint" hidden><b>Don't lose your progress</b><span>Get a save code so you can get your coins and marbles back on any device.</span><button class="btn sm dark" id="bSaveHint" style="width:auto">Get my save code</button></div>
   <div class="medals" id="fMedals"></div>
   <p class="mnote" id="fMedalNote"></p>
@@ -7192,6 +7199,11 @@ function netExtras(){
   $('remRow').hidden=!(pushOK()||isIOS());renderRem();renderCodeRow();
   if(/^https:/.test(location.protocol)&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
+/* one optional question for newcomers, asked once, after a race. Links in short videos can't be tapped, so this is the only way to know which videos bring players.
+   The answer is one more anonymous count, like the others, and only from players who allow those */
+function hearAsk(){const e=$('hear');e.hidden=true;if(!NET||!statsOK()||(stats.fin||0)>3||store.get('dm-heard',false))return;const B=$('hearB');$('hearT').textContent='How did you find us?';B.textContent='';if(!store.get('dm-hearseen',false)){store.set('dm-hearseen',true);track('hear_seen')}
+  for(const[k,l]of[['youtube','YouTube'],['tiktok','TikTok'],['friend','A friend'],['search','Google'],['other','Somewhere else']]){const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{track('hear_'+k);store.set('dm-heard',k);B.textContent='';$('hearT').textContent='Thank you!';setTimeout(()=>{e.hidden=true},1600)};B.append(b)}e.hidden=false}
+
 /* ---------- leagues: you and your friends on your own leaderboard ---------- */
 let leagues=[],lgSel=store.get('dm-lg','all');
 async function loadLeagues(){if(!NET)return;try{leagues=await NET.call('my_leagues')||[]}catch(e){leagues=[]}if(lgSel!=='all'&&lgSel!=='new'&&!leagues.some(l=>l.code===lgSel))lgSel='all';renderLeagues();refreshBoards()}
@@ -7606,7 +7618,7 @@ function finish(){
   $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}${stats.frzNew?' You earned a streak freeze: it covers a day you miss.':''}</div>`:'';stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
   refSec=null;refKey='';renderSecs();loadRef();renderAsk();saveCard();teamDraw();setTimeout(()=>teamSync(true),2600);
   track('race_finish');if(stats.fin===1)track('first_finish');if(stats.fin===3)track('finish_3');if(stats.fin===10)track('finish_10');
-  $('touch').classList.remove('show');$('hud').hidden=true;show('done');refreshBoards();{const D=$('done');D.classList.remove('rv');void D.offsetWidth;D.classList.add('rv');clearTimeout(D._rv);D._rv=setTimeout(()=>D.classList.remove('rv'),1600)}}
+  $('touch').classList.remove('show');$('hud').hidden=true;hearAsk();show('done');refreshBoards();{const D=$('done');D.classList.remove('rv');void D.offsetWidth;D.classList.add('rv');clearTimeout(D._rv);D._rv=setTimeout(()=>D.classList.remove('rv'),1600)}}
 
 /* ---------- UI ---------- */
 const PANELS=['idea','intro','nameGate','menu','done','shop','board','past','how','settings','pixel','sup'];
