@@ -31,7 +31,7 @@ export const nextDay = (k, n = 1) => { const d = new Date(k + 'T12:00:00Z'); d.s
 export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 /* open the game on a day. phone: phone-sized touch screen. quality: 'low' | 'high'. start: exact pretend time (ISO), default noon New York.
    clock: 'real' (time runs) or 'stepped' (time only moves when window.__adv(ms) is called: physics as fast as the computer can) */
-export async function open(browser, base, { day, start, phone = false, w = phone ? 390 : 1280, h = phone ? 800 : 800, scale = 1, quality = 'high', clock = 'real', store = {}, wait = 5000 } = {}) {
+export async function open(browser, base, { day, start, phone = false, w = phone ? 390 : 1280, h = phone ? 800 : 800, scale = 1, quality = 'high', clock = 'real', store = {}, wait = 5000, before } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: phone, hasTouch: phone, timezoneId: 'America/New_York' });
   await ctx.addInitScript(([t0, clock, st]) => {
     for (const k in st) if (localStorage.getItem(k) === null) localStorage.setItem(k, st[k]);
@@ -43,6 +43,7 @@ export async function open(browser, base, { day, start, phone = false, w = phone
   await ctx.route('**/*', r => { const u = r.request().url();
     if (u.includes('three.min.js')) return r.fulfill({ contentType: 'text/javascript', body: three });
     return u.startsWith(base) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort() });
+  if (before) await before(ctx);
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load|Fetch API/.test(m.text())) errors.push(m.text().slice(0, 400)) });
@@ -51,3 +52,9 @@ export async function open(browser, base, { day, start, phone = false, w = phone
   return { page, errors, t: c => page.evaluate(c => window.__t(c), c), close: () => ctx.close() };
 }
 export function out(...p) { const f = path.join(OUT, ...p); fs.mkdirSync(path.dirname(f), { recursive: true }); return f }
+/* everything that decides a run on day k, as short codes: used by fingerprint.mjs (did a day change?) and fair.mjs (is it the same on every graphics setting?) */
+export const HASH = k => `(()=>{buildWorld(${JSON.stringify(k)});let h=2166136261;const f=v=>{const s=Math.round(v*1000)|0;h=Math.imul(h^s,16777619)>>>0},g=()=>{const r=h.toString(16);h=2166136261;return r};
+ for(let i=0;i<NS;i++){f(PX[i]);f(PZ[i]);f(RH[i])}CPS.forEach(f);const road=g(),r=rng(7);for(let n=0;n<60000;n++)f(H((r()-.5)*760,(r()-.5)*760));const terrain=g();for(let i=0;i<NS;i+=2)for(let o=-22;o<=22;o+=2)f(H(PX[i]+TZ[i]*o,PZ[i]-TX[i]*o));const roadside=g();
+ const L=[...trees.values()].flat().filter(t=>!(t.brk&&t.brk.ev==='pole')).map(t=>[t.kind||'cane',t.x,t.z,t.y,t.r,t.h]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]||a[3]-b[3]||a[4]-b[4]);for(const t of L)for(let q=1;q<6;q++)f(t[q]);const solid=g();for(let n=0;n<20000;n++)f(onTrail((r()-.5)*760,(r()-.5)*760,3.1)?1:0);const trails=g();
+ for(const c of COINS){f(c.x);f(c.z)}const coins=g();for(const p of PROPS){f(p.x||0);f(p.z||0)}for(const d of DEER){f(d.ci);f(d.along);f(d.speed);f(d.span);f(d.lag)}for(const b of BOOSTS){f(b.i0);f(b.off)}for(const s of SECRETS){f(s.x);f(s.z)}for(const K of KJ){f(K.i);f(K.sd);f(K.full?1:0)}
+ return{road,terrain,roadside,solid,trails,extras:g(),coins,solids:L.length}})()`;

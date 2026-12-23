@@ -30,6 +30,9 @@ See "Before anything goes to main" in `CLAUDE.md`. "Deploy website" runs only wh
 
 The best time to release something that starts "tomorrow" is the afternoon or evening before, with its date switch set to tomorrow.
 
+### Free limits to keep an eye on
+Supabase's free plan: 1 GB of files, 5 GB of downloads and 5 GB of cached downloads a month, 0.5 GB of database. Review videos are the biggest user of both. Check Supabase → Usage once a month.
+
 ### Undoing a release
 `git revert <commit>`, build, check and push. Careful: if players have already raced the day, reverting must not change **that day's** track. Switching off a date-gated feature from tomorrow is often safer.
 

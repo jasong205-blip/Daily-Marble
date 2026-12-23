@@ -6,7 +6,7 @@ What has been settled about how the game looks and plays. If a new instruction f
 - A daily marble racer. Add new things slowly, one at a time, so new players aren't overwhelmed.
 - Phone first, and just as good on a computer.
 - **Any run that passes every checkpoint counts**, however fast. Shortcuts are allowed.
-- **A racer name is required** before the first race.
+- **Race first, name after** (Dec 2026): a newcomer races with one tap. A time only goes on the board once they pick a name on the finish screen. `GUEST_ON=false` brings the old way back.
 - **A win only counts on a day with at least 5 players.**
 - Phone controls: hold GAS on the right, arrows on the left, JUMP above them. GAS can be turned off in Settings and is on by default.
 - Every control can be moved, resized or hidden.
@@ -16,6 +16,9 @@ What has been settled about how the game looks and plays. If a new instruction f
 - Hills are smooth, rounded and solid. Nothing may stop the marble like a wall.
 - Never change a track on its day.
 - The hand-picked layouts in `DAY_EDITS` stay as they are.
+
+- **The graphics setting never changes the race** (from Dec 26): solid things and coins come from the same random numbers on every setting.
+- Tracks without snow (from Jan 7) take turns through nine places, a different one every day.
 
 ## Look
 - Professional, colourful, clear air, very detailed, everything blended together. Never blocky.

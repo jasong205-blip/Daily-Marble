@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Daily Marble//Reminder//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:daily-track@dailymarble.net
+DTSTAMP:20261223T000000Z
+DTSTART:20261224T183000
+DURATION:PT5M
+RRULE:FREQ=DAILY;COUNT=60
+SUMMARY:Daily Marble: today's track
+DESCRIPTION:About a minute a race. https://dailymarble.net/?utm_source=calendar
+URL:https://dailymarble.net/?utm_source=calendar
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Today's Daily Marble track is live
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

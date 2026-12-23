@@ -71,3 +71,7 @@ select pack, count(*), sum(amount_cents)/100.0 as usd, sum(bonus) as bonus_coins
 ## Dec 22 release
 
 Run `migrations-2026-12-22.sql` (12 contrails, 4 gem marbles, save-code restore keeps name styles) BEFORE releasing the game. Re-run it if `schema.sql` is ever run again.
+
+## Dec 23 release
+
+Run `migrations-2026-12-23-board.sql` (the new leaderboard) BEFORE releasing the game. The last line shows `get_board ready` and `true`. The game that is live today keeps working with it. Safe to run twice, only adds. Without it the new game still uses the old leaderboard.

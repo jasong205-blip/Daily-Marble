@@ -58,6 +58,7 @@ python3 legal.py             # rebuilds terms, privacy and refunds
 cd tools/test && npm run setup       # once per machine (Playwright, a browser, three.js)
 npm run fingerprint          # no track that has started may change
 npm run race                 # today and the next 9 days can be finished
+npm run fair                 # every graphics setting has the same track
 npm run drive                # every hidden route, snow jump and the leap
 node shot.mjs 2026-12-24 jumps       # photos from the player's view. Look at them
 node screens.mjs             # every menu screen, phone and computer
@@ -93,7 +94,7 @@ Find things in the game file by name, not line number: `function buildWorld` (tr
 
 ## Date switches
 
-Changes to tracks and looks are gated by constants such as `V3_FROM`, `MAPS2_FROM`, `SMOOTH_FROM`, `BREAK_FROM`, `TURNSAFE_FROM`, `CHAIN_FROM`, `HIDDEN_FROM`.
+Changes to tracks and looks are gated by constants such as `V3_FROM`, `MAPS2_FROM`, `SMOOTH_FROM`, `BREAK_FROM`, `TURNSAFE_FROM`, `CHAIN_FROM`, `HIDDEN_FROM`, `FAIR_FROM`, `SUMMER_FROM`.
 - **Shapes, physics and solid objects** compare the TRACK's day (`BKEY`, `dayKey`, or `key` inside `buildWorld`), so old days in "Past races" stay as they were.
 - **Pure looks** may compare today's date at page load (`LOOK2`, `V3`).
 - To change how tracks work, add a new constant with a future date. Never move an existing one.

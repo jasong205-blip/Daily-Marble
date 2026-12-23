@@ -14,6 +14,7 @@ The full detail is in `git log`. Dates are 2026.
 | Dec 20 | The race clock steps at a fixed rate, so times are fair on every device |
 | Dec 21 | New look: skies, firs, mountains, winter props, shiny marble. New shop, name styles, winner marks and contrails |
 | Dec 22 | Signs, fences, banners and lamps break realistically. Hills made smooth and solid. Then larger winter maps with tunnels, bridges and hidden routes, a more detailed snow look, new jumps and boost pads, tracks in the snow, and one style for every menu and page |
+| Dec 23 | Same track on every graphics setting (from Dec 26), nine snow-free places (from Jan 7), a leaderboard that only downloads changes, race first and name after and a videos page that downloads nothing until play is pressed |
 
 ## Bugs worth remembering
 
@@ -22,3 +23,5 @@ The full detail is in `git log`. Dates are 2026.
 - **Two snow tracks joined up with a straight line** after a restart. The new system draws into a texture and never joins separate runs.
 - **Videos opened on an empty hillside**, because the camera took its direction from a marble that wasn't moving yet.
 - **A false alarm in testing**: racing thousands of frames in one go overloads the test browser's software graphics and logs shader errors. `race.mjs` turns drawing off for that reason.
+- **Fewer snowflakes moved the reindeer.** Low graphics drew fewer flakes from the same random numbers, so everything placed afterwards landed somewhere else, even where the herd crossed the road. Anything that depends on the graphics setting must use up the same numbers on every setting.
+- **Bushes could vanish but still stop you** on tracks without snow: three.js r128 decides whether to draw a big group from the middle of the map only. They are now split into areas with their own bounds.

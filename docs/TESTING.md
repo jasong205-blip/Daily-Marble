@@ -9,6 +9,10 @@ First time on a computer: `cd tools/test && npm run setup`. If a browser can't b
 | `npm run fingerprint` | No track in `baseline.json` changed | about 30 seconds per day |
 | `npm run race` | Both drivers finish today and the next 9 days | a few minutes |
 | `npm run drive` | Every hidden route, snow jump and leap works | a few minutes |
+| `npm run fair` | From Dec 26, every graphics setting has exactly the same track and coins | about 1.5 minutes |
+| `npm run cost` | How much is drawn on High and Low (exact counts) | under a minute |
+| `npm run board` | The leaderboard, against a pretend database | under a minute |
+| `npm run guest` | Race first, name after; nothing is posted without a name | about a minute |
 | `npm run midnight` | The new day appears by itself in an open page | 2 to 3 min |
 | `npm run screens` | Photos of every menu, race and finish | a few minutes |
 | `npm run pages` | Terms, privacy, refunds, videos and stats pages | 1 min |

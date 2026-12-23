@@ -2,11 +2,11 @@
 
 Last updated Dec 22, 2026. Remove things when they're done. This file is public: report anything about security, cheating or business to the owner privately instead.
 
-## To fix first
+## To watch
 
-1. **The new look is heavier to draw.** Measured Dec 22 with `speed.mjs` on the Dec 23 map, against the version live before that day: about twice as many draw calls (High 96 to 228, Low 93 to 197), about 30% more triangles on High and 55% more on Low, and roughly 1.6 to 1.9 times the drawing time in software. Real phones weren't measured. The game protects itself (`resWatch` lowers the resolution under 45 fps, `perfWatch` switches High to Low when it can't keep up), but very old phones may struggle. First things to try: fewer trees and props on Low, merging small roadside meshes.
-2. **Low and High graphics aren't quite the same track.** From the Dec 22 track, about 6 of the 10 coins and some boulders more than 15 m from the road are in different places on Low. The road and everything within 15 m of it are identical. To fix it, make the counts and random numbers in the scatter code independent of `quality`, from a future date only.
-3. **Winter ends Jan 7** (`isHoliday`). The jumps and boost pads were only designed in snow: the snow on the pad edges and the jump's packed snow take the ground colour, so they'd come out green. They need a version for tracks without snow, checked on a preview before Jan 7. Snow tracks switch off by themselves.
+1. **Speed on real phones hasn't been measured.** From the Dec 26 track, Smooth mode (Low) draws about a quarter less than before: 99 draw calls instead of 130 on a winter track, 125 instead of 178 on Jan 7 (`npm run cost`). High on Jan 7 has half the triangles of the first version but more draw calls (268, was 199).
+2. **Up to and including Dec 25, Low and High aren't the same track**: some coins, far boulders, snowmen and the place where the herd crosses differ. From Dec 26 (`FAIR_FROM`) they are identical on every setting, and `npm run fair` proves it.
+3. **The nine places without snow start Jan 7** (`SUMMER_FROM`, `ST`, `ST_ORDER`). No player has raced one yet: look at each day's photos the day before.
 
 ## Smaller things
 
