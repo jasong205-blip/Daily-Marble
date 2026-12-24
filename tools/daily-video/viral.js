@@ -40,6 +40,7 @@ const nyDate = (off) => { const d = FAKE_NOW ? new Date(FAKE_NOW + 'T12:00:00') 
 const key = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const LIVE = process.env.LIVE === '1';
 const DAY = process.env.DAY || key(nyDate(LIVE ? 0 : -1));
+const runId = g => DAY + ':' + (+g.real).toFixed(3);   /* a run is known by its day and time, the same in the studio's films: no names in the public files */
 let FORMAT = process.env.FORMAT || 'pick';
 const OUTN = process.env.OUTN || FORMAT;
 const SITE = process.env.SITE_DOMAIN || 'dailymarble.net';
@@ -255,7 +256,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
         const ts = ix.map(k => cand[k].real).sort((a, c) => a - c), gp = ts[1] - ts[0];
         return Math.min(lc, 4) + (gp < 0.3 ? 2 : 0) + (gp < 0.1 ? 1 : 0) - ix[0] * 0.12 - Math.max(0, ts[ts.length - 1] - ts[0] - 1.5) * 0.6 };   /* a tight pack keeps more marbles in shot */
       /* never race the same six twice on one track: the evening video (today's runs) and the nightly one (same track, a day later) pick different windows */
-      const uid = g => g.name, used = ((CUP && CUP.picks) || []).filter(q => q.track === DAY).map(q => new Set(q.ids || []));
+      const uid = g => runId(g), used = ((CUP && CUP.picks) || []).filter(q => q.track === DAY).map(q => new Set(q.ids || []));
       let bestIx = null, bs = -1e9; const nn = Math.min(6, cand.length);
       for (let s0 = 0; s0 + nn <= cand.length && s0 <= 10; s0++) { const ix = [...Array(nn).keys()].map(k => s0 + k), same = Math.max(0, ...used.map(u => ix.filter(k => u.has(uid(cand[k]))).length)), sc = scoreSet(ix) - (same >= 3 ? 8 + same : 0); if (sc > bs) { bs = sc; bestIx = ix } }
       if (used.length) console.log('pick: avoided', used.length, 'earlier race(s) on this track; window starts at rank', bestIx[0] + 1);
@@ -564,7 +565,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
           const opts = [`${a} out in front, ${b2} chasing.`, `${b2} right on ${a}'s tail.`, `${a} still leads.`, `${b2} is closing in!`].filter(x => !saidAlready.has(x));
           if (opts.length) { const t = pickOne(opts); if (speak(t)) { saidAlready.add(t); chatter++ } } } } });
     const ok = await race(ro);
-    result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(g => g.name), story: STORY.kind };
+    result = { color: A.cname, by: +list.gap, track: DAY, ids: SIM ? [] : list.map(runId), story: STORY.kind };
     if (ok) { await startRace(lineV, true); await p.evaluate(() => window.__adv(16)); await opening(0.33) }
   } else if (FORMAT === 'country') {
     /* already rolling on the very first frame; the strip on top is the running order, and the red bar is the time left

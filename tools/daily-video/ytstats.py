@@ -82,6 +82,13 @@ for day in days:
         e.update({'day': day, 'mode': mode, 'kind': kind(mode, m), 'title': m.get('title') or e.get('title') or '',
                   **({'story': m['story']} if m.get('story') else {}), **({'format': m['format']} if m.get('format') else {})})
 
+# the scheduled ones (publisher.py) keep their own list, next to this history
+try: P = json.load(open(os.path.join(OUT, 'published.json')))
+except Exception: P = {}
+for k, q in P.items():
+    if not q.get('id') or datetime.datetime.fromisoformat(q['at']) > NOW: continue
+    f = q['format']; V.setdefault(q['id'], {'snaps': []}).update({'day': k.split('/')[0], 'mode': 'schedule-' + k.split('/')[1], 'kind': 'color' if f in ('pick', 'studio-pick') else 'cartoon' if f not in ('couch', 'finish', 'pov', 'swarm', 'duel', 'hunt') else f, 'format': f, 'title': q.get('title', ''), **({'traits': q['traits']} if q.get('traits') else {})})
+
 got = {}
 if KEY:
     try: got = api(list(V))

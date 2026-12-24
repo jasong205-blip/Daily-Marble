@@ -1,0 +1,40 @@
+{
+ "status": "waiting",
+ "start": "2026-12-28",
+ "days": 14,
+ "slots": {
+  "morning": "08:00",
+  "afternoon": "15:00",
+  "evening": "19:00"
+ },
+ "evening": [
+  "film1",
+  "couch",
+  "film2",
+  "couch",
+  "film3",
+  "couch",
+  "film4",
+  "couch",
+  "film5",
+  "couch",
+  "film6",
+  "couch",
+  "film7",
+  "couch"
+ ],
+ "couch": {
+  "text": "Top: six real runs on yesterday's Daily Marble track, one color each. Bottom: animated.",
+  "pin": "Which one are you when your team plays?",
+  "tags": "real-finish,ALL,reaction,punchline",
+  "titles": [
+   "6 marbles watch their own race. One can't look 🔴🟠🟡🟢🔵🟣",
+   "They picked a color. Now they have to watch 🔴🟠🟡🟢🔵🟣",
+   "Blue says it's just data. Blue is not okay 🔵",
+   "Never sit next to Red during a race 🔴",
+   "6 marbles, 1 sofa, 1 photo finish 🛋️",
+   "Yellow brought snacks. Nobody is eating 🟡",
+   "Watch their faces at the line 🔴🟠🟡🟢🔵🟣"
+  ]
+ }
+}

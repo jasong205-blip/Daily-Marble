@@ -15,11 +15,14 @@ function timing(road, cps, early = 12) {   /* early: the game stops the clock wh
       best = Math.max(best, s); S.push(best); off.push(Math.sqrt(bd)) }
     /* everyone's clock stopped at the same place, so the last second is nudged (a metre or so) to end exactly there */
     const f = r.t * 10, i = Math.min(n - 2, Math.floor(f)), err = L - (S[i] + (S[i + 1] - S[i]) * (f - i)); r.err = err; for (let k = Math.max(0, n - 12); k < n; k++) S[k] += err * Math.min(1, (k - (n - 12)) / 10); for (let k = 1; k < n; k++) S[k] = Math.max(S[k], S[k - 1]);
+    r.wild = off.slice(8, n - 3).filter(o => o > 9).length / Math.max(1, n - 11);   /* how much of the run was driven off the road: allowed in the game, hard to follow in a film */
     r.n = n; r.rate = 10; r.S = S; r.off = off; return r };
   /* when run r reached s metres (seconds, between samples) */
   const timeAt = (r, s) => { if (s <= 0) return 0; if (s >= L) return r.t; let a = 0, b = r.n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (r.S[m] >= s) b = m; else a = m } const d = r.S[b] - r.S[a]; return (a + (d > 1e-6 ? (s - r.S[a]) / d : 1)) / r.rate };
   const distAt = (r, t) => { if (t >= r.t) return L; const f = Math.max(0, Math.min(r.n - 1, t * r.rate)), i = Math.min(r.n - 2, Math.floor(f)); return r.S[i] + (r.S[i + 1] - r.S[i]) * (f - i) };
   /* seconds b is behind a at s metres (negative: ahead) */
+  /* metres between two marbles as you would see them, not along the road */
+  const apart = (a, b, t) => { const q = r => { const i = Math.max(0, Math.min(r.n - 1, Math.round(t * r.rate))); return [r.d[i * 3], r.d[i * 3 + 2]] }, x = q(a), y = q(b); return Math.hypot(x[0] - y[0], x[1] - y[1]) };
   const gap = (a, b, s) => timeAt(b, s) - timeAt(a, s);
   const cpS = cps.map(c => cum[c]);
   const curve = (a, b, step = 10) => { const o = []; for (let s = 40; s < L; s += step) o.push([s, gap(a, b, s)]); o.push([L, b.t - a.t]); return o };
@@ -28,7 +31,7 @@ function timing(road, cps, early = 12) {   /* early: the game stops the clock wh
   const order = (runs, s) => runs.slice().sort((x, y) => timeAt(x, s) - timeAt(y, s) || x.t - y.t);
   /* places where a run left the road for good and came out ahead: a real shortcut, found by comparing with everybody else */
   const cuts = (r, others) => { const o = []; let a = -1; for (let k = 0; k <= r.n; k++) { const out = k < r.n && r.off[k] > 13; if (out && a < 0) a = k; if (!out && a >= 0) { if ((k - a) / r.rate > .8) { const s0 = Math.max(0, r.S[a] - 15), s1 = Math.min(L, r.S[Math.min(k, r.n - 1)] + 15); if (s1 - s0 > 50) { const mine = timeAt(r, s1) - timeAt(r, s0), rest = others.map(q => timeAt(q, s1) - timeAt(q, s0)).sort((x, y) => x - y), med = rest[rest.length >> 1]; if (rest.length >= 2 && med - mine > .35) o.push({ s0, s1, t0: timeAt(r, s0), t1: timeAt(r, s1), saved: med - mine }) } } a = -1 } } return o.sort((x, y) => y.saved - x.saved) };
-  return { L, cum, cpS, read, timeAt, distAt, gap, curve, swaps, order, cuts } }
+  return { L, cum, cpS, read, timeAt, distAt, apart, gap, curve, swaps, order, cuts } }
 module.exports = { timing, fmt };
 /* moments worth a sound: hitting a boost pad, taking off and landing. Found in the recording itself (sudden speed, height above the road), so the sound is always on the moment */
 module.exports.moments = (r, road, cum, pads) => { const o = [], sp = k => Math.hypot(r.d[k * 3 + 3] - r.d[k * 3], r.d[k * 3 + 5] - r.d[k * 3 + 2]) * r.rate; let air = -1;

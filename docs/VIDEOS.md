@@ -2,7 +2,24 @@
 
 Everything runs on GitHub Actions. Nobody's computer needs to be on.
 
-## YouTube: automatic
+## The schedule: three a day
+`data/schedule.json` is the owner's: status `on` and a start date are one approval for the whole period. `.github/workflows/publisher.yml` does the rest, with `tools/daily-video/publisher.py`:
+
+| New York | What | If it can't be made |
+|---|---|---|
+| 8:00 AM | Pick a Color with real runs from the day before | the other version of it |
+| 3:00 PM | A comeback or a photo finish from real runs | a finish, or a race from inside the marble |
+| 7:00 PM | A film from the private shelf, or The Couch (a real race on top) | The Couch, or every real run at once |
+
+- Everything is filmed shortly after midnight and handed to YouTube with its exact minute. Four later runs fill gaps, check that each video really is public, and raise the alarm (a failed run sends an email, and an issue is opened) if not.
+- Each video is checked first: size, length, sound, black or frozen pictures, not the same video or race twice, never a scripted race or robot footage.
+- What was published is in `published.json` on the **`analytics`** branch. A place is written down there before its upload starts, so it is never uploaded twice, even after a crash.
+- **The private shelf** is a storage bucket called `shelf` in Supabase, not public. It holds films made ahead (`film1.mp4`...), their titles (`films.json`) and the reports. Films, titles and stories that aren't out yet never go in this repository.
+- After 7 and 14 days a report goes on the shelf, and an issue says it's there.
+- While the schedule runs, the two workflows below rest. Outside it, this one does nothing.
+- To rehearse with yesterday's real races, uploading nothing: Actions, Publisher, Run workflow.
+
+## Outside the schedule
 | Goes public (New York) | Slot | What |
 |---|---|---|
 | 7:00 AM | am | Pick a Color with yesterday's real runs |

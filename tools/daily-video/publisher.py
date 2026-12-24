@@ -1,0 +1,218 @@
+"""The publisher: three Shorts a day, made hours ahead, checked, uploaded once, and released by YouTube itself on the minute. It works without anybody watching, and says so loudly when it can't.
+     python3 publisher.py active [DAY]          is the schedule running that day? prints yes or no
+     python3 publisher.py todo [NOW]            what belongs in the coming places and is not uploaded yet, as JSON
+     python3 publisher.py make [NOW]            the part of that which has to be filmed now, for the workflow
+     python3 publisher.py shelf                 is the private shelf there, and what is on it?
+     python3 publisher.py publish FOLDER [NOW]  checks and uploads what was made: FOLDER/<key>/video.mp4 + meta.json
+     python3 publisher.py verify [NOW]          is everything that should be public really public? Writes alert.md if not
+     python3 publisher.py plan                  the whole schedule, in words
+     python3 publisher.py report yt.json [watch.json]     what it has taught so far. Private: goes on the shelf, never in this repository or a log
+   data/schedule.json is the owner's: status "on" and a start date are their one approval for the whole period. The published list (STATE, kept on the "analytics" branch) is the memory: a key that is in it is never uploaded again.
+   Films made ahead (film1, film2...) wait on the owner's PRIVATE shelf: the storage bucket "shelf", with their titles in films.json. Nothing about them is in this public repository before they are out.
+   What may never happen: a scripted race shown as a real one, the same video or the same race twice, a broken or silent file, a video outside the approved schedule."""
+import datetime, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+from zoneinfo import ZoneInfo
+NY, UTC = ZoneInfo('America/New_York'), datetime.timezone.utc; HERE = os.path.dirname(os.path.abspath(__file__)); D = datetime.date.fromisoformat
+PLAN = json.load(open(os.environ.get('SCHEDULE') or os.path.join(HERE, '../../data/schedule.json'))); STATE = os.environ.get('STATE', 'published.json')
+CARTOONS = {k for k in PLAN['evening'] if re.fullmatch(r'film\d+', k)}; sys.path.insert(0, HERE); from cup import SCRIPTED     # races written by code: never published
+OAUTH, API = os.environ.get('YT_OAUTH', 'https://oauth2.googleapis.com/token'), os.environ.get('YT_API', 'https://www.googleapis.com')
+def now(a=None): return datetime.datetime.fromisoformat(a.replace('Z', '+00:00')) if a else datetime.datetime.now(UTC)
+def state():
+    try: return json.load(open(STATE))
+    except FileNotFoundError: return {}
+def save(s): json.dump(s, open(STATE + '.tmp', 'w'), indent=1, ensure_ascii=False); os.replace(STATE + '.tmp', STATE)
+def keep():
+    """the list is safe outside this machine before and after every upload: a crash in the middle can never lead to a second upload"""
+    c = os.environ.get('KEEP'); return not c or subprocess.run(c, shell=True).returncode == 0
+# ---- the owner's private shelf
+def shelf(path, data=None, ctype=None):
+    u, k = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY'].strip(); h = {'apikey': k, 'Authorization': 'Bearer ' + k}
+    if data is not None: h.update({'Content-Type': ctype, 'x-upsert': 'true'})
+    with urllib.request.urlopen(urllib.request.Request(f'{u}/storage/v1/{path}', data=data, headers=h, method='POST' if data is not None else 'GET'), timeout=300) as r: return r.read()
+def films():
+    """what is known about the films on the shelf, or why there are none"""
+    if not os.environ.get('SUPABASE_URL'): return {}, 'no storage here'
+    try:
+        if json.loads(shelf('bucket/shelf')).get('public'): return {}, 'the shelf is PUBLIC: nothing is taken from it until it is private'
+    except Exception: return {}, 'there is no shelf yet'
+    try: return json.loads(shelf('object/shelf/films.json')), 'the shelf is private and ready'
+    except Exception: return {}, 'films.json is not on the shelf'
+def nth(day): return (D(day) - D(PLAN['start'])).days if PLAN.get('start') else -1
+def active(day): return PLAN.get('status') == 'on' and 0 <= nth(day) < PLAN['days']
+def at(day, slot): h, m = map(int, PLAN['slots'][slot].split(':')); return datetime.datetime.combine(D(day), datetime.time(h, m), NY)
+def what(day, slot):
+    """what belongs in a place: the first is the plan, the rest is what steps in if it can't be made"""
+    n = nth(day)
+    if slot == 'morning': return ['studio-pick', 'pick'] if n % 2 == 0 else ['pick', 'studio-pick']      # every other day, so the two can be compared, and never the studio's pick on a day that ends with the couch (it could be the same race)
+    if slot == 'afternoon': return ['studio-story', 'finish', 'pov']
+    e = PLAN['evening'][n % len(PLAN['evening'])]; return [e, 'couch', 'swarm'] if e != 'couch' else ['couch', 'swarm', 'finish']
+def todo(t):
+    S, today, o = state(), t.astimezone(NY).date(), []
+    for ahead in (0, 1, 2):
+        day = (today + datetime.timedelta(days=ahead)).isoformat()
+        if not active(day): continue
+        for slot in PLAN['slots']:
+            k = f'{day}/{slot}'; w = what(day, slot)
+            if k in S or at(day, slot) < t - datetime.timedelta(hours=3): continue                       # done, or too late to matter
+            if ahead and w[0] not in CARTOONS: continue                                                   # a real race can only be filmed after it was raced
+            if ahead: w = w[:1]                                                                           # cartoons are made up to two days early; nothing steps in for them until the day itself
+            o.append(dict(key=k, dir=k.replace('/', '-'), slot=slot, formats=','.join(w), race_day=(D(day) - datetime.timedelta(days=1)).isoformat()))
+    return o
+# ---- checks: what a careful person would look at before pressing upload
+def probe(f, *a): return subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', f, *a, '-f', 'null', '-'], capture_output=True, text=True).stderr
+def look(f):
+    """a small fingerprint of the pictures: eight moments, 8x8 greys, brighter or darker than their own average"""
+    d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout or 0); raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'fps=8/{max(d, .5):.3f},scale=8:8,format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout; o = ''
+    for i in range(0, min(len(raw), 512), 64): p = raw[i:i + 64]; m = sum(p) / max(1, len(p)); o += '%016x' % sum((v > m) << j for j, v in enumerate(p))
+    return o
+def make(t):
+    """the places that need filming. A film made ahead comes from the shelf; on its own day something else is filmed as well, in case it isn't there"""
+    o = []
+    for q in todo(t):
+        f = q['formats'].split(',')
+        if f[0] in CARTOONS: f = f[1:]
+        if f: o.append(dict(q, formats=','.join(f)))
+    return o
+def differ(a, b): return bin(int(a, 16) ^ int(b, 16)).count('1') / (4 * max(len(a), 1)) if a and b and len(a) == len(b) else 1
+def check(f, m, S):
+    bad = []; fm = m.get('format')
+    if not os.path.exists(f) or os.path.getsize(f) < 300_000: return ['the file is missing or tiny'], None
+    j = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', f], capture_output=True, text=True).stdout or '{}'); v = next((s for s in j.get('streams', []) if s['codec_type'] == 'video'), {}); a = next((s for s in j.get('streams', []) if s['codec_type'] == 'audio'), None); d = float(j.get('format', {}).get('duration', 0))
+    if not (v.get('width') == 1080 and v.get('height') == 1920): bad.append(f"size {v.get('width')}x{v.get('height')}, not 1080x1920")
+    if not 10 <= d <= 59.5: bad.append(f'{d:.0f} seconds long')
+    if not a: bad.append('no sound')
+    else:
+        l = re.findall(r'I:\s+(-?[\d.]+) LUFS', probe(f, '-af', 'ebur128')); l = float(l[-1]) if l else -99
+        if not -23 <= l <= -8: bad.append(f'loudness {l}')
+    e = probe(f, '-vf', 'blackdetect=d=1.2:pix_th=0.06,freezedetect=n=-55dB:d=4', '-an'); bad += ['black for over a second'] * ('black_start' in e) + ['the picture stands still for 4 seconds'] * ('freeze_start' in e)
+    if m.get('sample'): bad.append('robot test footage')
+    if fm in SCRIPTED or m.get('sim'): bad.append('a scripted race may not be published')
+    if not m.get('title') or len(m['title']) > 100: bad.append('title')
+    if fm not in CARTOONS and re.search(r'\banimated\b', m.get('title', ''), re.I): bad.append('title')
+    ids = sorted((m.get('result') or {}).get('ids') or []); race = f"{(m.get('result') or {}).get('track') or m.get('track')}:{'/'.join(ids)}" if ids else None; h = look(f)
+    for k, s in S.items():
+        if s.get('hash') and differ(h, s['hash']) < .06 and not fm == s.get('format') == 'couch': bad.append(f'looks the same as {k}')      # the sofa is always the sofa: there the race decides
+        if race and race == s.get('race') and (fm == 'couch') == (s.get('format') == 'couch'): bad.append(f'the same six runs as {k}')
+        if fm in CARTOONS and s.get('format') == fm: bad.append(f'{fm} was already shown on {k}')
+    return bad, dict(hash=h, race=race, secs=round(d, 1))
+# ---- YouTube
+def http(url, data=None, headers={}, method=None, timeout=60):
+    for n in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers, method=method), timeout=timeout) as r: return r.headers, r.read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429 or n == 3: raise RuntimeError(f'YouTube said {e.code}: ' + e.read()[:300].decode('utf-8', 'replace'))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if n == 3: raise RuntimeError(f'no connection: {e}')
+        time.sleep(float(os.environ.get('WAIT', 15)) * 2 ** n)
+def token():
+    q = {k: os.environ[v].strip() for k, v in (('client_id', 'YT_CLIENT_ID'), ('client_secret', 'YT_CLIENT_SECRET'), ('refresh_token', 'YT_REFRESH_TOKEN'))}; return json.loads(http(OAUTH, urllib.parse.urlencode(dict(q, grant_type='refresh_token')).encode())[1])['access_token']
+def words(m):
+    c = str(m.get('caption') or ''); tags = list(dict.fromkeys(re.findall(r'#\w+', c)))[:3]; body = re.sub(r'\s*#\w+', '', c).strip(); link = 'Play free in your browser: https://dailymarble.net'; note = 'Animated.' if m['format'] in CARTOONS else ''; return '\n\n'.join(x for x in (link, body, note if note not in body else '', m.get('pin') or '', ' '.join(tags)) if x).replace('<', '').replace('>', '')
+class Unsure(Exception): pass
+def upload(f, m, when, tok):
+    st = dict(privacyStatus='private', publishAt=when.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')) if when else dict(privacyStatus='public'); st.update(selfDeclaredMadeForKids=False, embeddable=True, containsSyntheticMedia=False)
+    b = json.dumps(dict(snippet=dict(title=m['title'], description=words(m), categoryId='20', defaultLanguage='en', defaultAudioLanguage='en', tags=['daily marble', 'marble race', 'browser game', 'racing game'] + (['animation'] if m['format'] in CARTOONS | {'couch'} else [])), status=st)).encode()
+    h, _ = http(API + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', b, {'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(os.path.getsize(f))}, 'POST')
+    try: r = json.loads(http(h['Location'], open(f, 'rb').read(), {'Authorization': 'Bearer ' + tok, 'Content-Type': 'video/mp4'}, 'PUT', 900)[1])
+    except RuntimeError as e:
+        if re.search('YouTube said 4', str(e)): raise
+        raise Unsure(str(e))
+    except ValueError as e: raise Unsure(str(e))
+    if not r.get('id') or (r.get('status') or {}).get('uploadStatus') in ('failed', 'rejected', 'deleted'): raise RuntimeError('YouTube took the file but not the video: ' + json.dumps(r.get('status'))[:200])
+    return r['id']
+def publish(folder, t):
+    S, bad, tok = state(), [], None; want = {q['key']: q for q in todo(t)}; F, why = films() if any(q['formats'].split(',')[0] in CARTOONS for q in want.values()) else ({}, ''); print(why)
+    for k, q in want.items():
+        d = f"{folder}/{q['dir']}"; day, slot = k.split('/'); early = day > t.astimezone(NY).date().isoformat(); first = q['formats'].split(',')[0]; tries = []
+        if first in CARTOONS:
+            if first in F:
+                try: os.makedirs(d + '-film', exist_ok=True); open(d + '-film/video.mp4', 'wb').write(shelf(f'object/shelf/{first}.mp4')); tries.append((d + '-film', dict(format=first, title=F[first]['title'], caption=F[first]['text'] + ' #animation #marbles #dailymarble', pin=F[first]['pin'])))
+                except Exception as e: print(first, 'could not be taken from the shelf', type(e).__name__)
+            else: print(first, 'is not on the shelf')
+        try:
+            m = json.load(open(d + '/meta.json'))
+            if m['format'] == 'couch': c = PLAN['couch']; m.update(title=c['titles'][nth(day) // 2 % len(c['titles'])], caption=c['text'] + ' #marblerace #animation #dailymarble', pin=c['pin'])
+            json.dump(m, open(d + '/meta.json', 'w'), indent=1, ensure_ascii=False); tries.append((d, m))      # with its real title, for the review page
+        except Exception: pass
+        if not tries:
+            if not early: bad.append(f'{k}: nothing could be made ({q["formats"]})')
+            print(k, 'not there'); continue
+        good = None
+        for f, m in tries:
+            p, extra = check(f + '/video.mp4', m, S)
+            if not p: good = (f, m, extra); break
+            bad.append(f"{k}: {m.get('format')} was held back: " + '; '.join(p)); print(k, 'HELD BACK', p)
+        if not good: continue
+        f, m, extra = good; when = at(day, slot); when = when if when > t + datetime.timedelta(minutes=12) else None
+        S[k] = dict(uploading=t.isoformat(timespec='minutes'), format=m['format']); save(S)
+        if not keep(): del S[k]; save(S); bad.append(f'{k}: not uploaded, because the list of uploads could not be saved first'); continue
+        try: tok = tok or token(); i = upload(f + '/video.mp4', m, when, tok)
+        except Unsure as e: bad.append(f'{k}: the connection broke during the upload. It may or may not be on YouTube, so it is not sent again: {e}'); print(k, 'UNSURE'); keep(); continue
+        except Exception as e: del S[k]; save(S); keep(); bad.append(f'{k}: the upload failed: {e}'); print(k, 'FAILED', e); continue
+        S[k] = dict(id=i, at=(when or t).astimezone(UTC).isoformat(timespec='minutes'), format=m['format'], traits=(F.get(m['format']) or PLAN.get(m['format']) or {}).get('tags'), planned=first, made=t.isoformat(timespec='minutes'), folder=f, **extra); save(S); print(k, m['format'], 'uploaded, goes public', S[k]['at'])
+        if not keep(): bad.append(f'{k}: uploaded, but the list could not be saved')
+    return bad
+def verify(t):
+    S, bad = state(), []; due = {k: s for k, s in S.items() if s.get('id') and not s.get('seen') and now(s['at']) < t - datetime.timedelta(minutes=20)}; key = os.environ.get('YT_API_KEY', '').strip()
+    if due and key:
+        r = {i['id']: i for a in range(0, len(due), 50) for i in json.loads(http(f"{API}/youtube/v3/videos?part=status,snippet,statistics&id={','.join([s['id'] for s in due.values()][a:a + 50])}&key={key}")[1]).get('items', [])}
+        for k, s in due.items():
+            i = r.get(s['id'])
+            if i and i['status']['privacyStatus'] == 'public': s['seen'] = t.isoformat(timespec='minutes'); s['public'] = i['snippet']['publishedAt']; s['title'] = i['snippet']['title']; print(k, 'is public since', s['public'])
+            else: bad.append(f"{k}: {s['format']} should be public but isn't. Look for it in YouTube Studio")
+        save(S)
+    for back in range(2):                                                                                # places that were left empty
+        day = (t.astimezone(NY).date() - datetime.timedelta(days=back)).isoformat()
+        for slot in PLAN['slots']:
+            if active(day) and f'{day}/{slot}' not in S and at(day, slot) < t: bad.append(f'{day}/{slot}: no video went out')
+            if 'uploading' in S.get(f'{day}/{slot}', {}): bad.append(f'{day}/{slot}: an upload was cut off. Look in YouTube Studio whether it is there. It is not sent twice')
+    return bad
+def report(H, W):
+    """what the schedule has taught so far: by place, format, opening, lead and ending. Views after a day until YouTube's watch time is connected, then watch time and shares too"""
+    S = state(); V = H.get('videos', {}); R = []
+    for k, s in S.items():
+        if not s.get('id'): continue
+        v, w = V.get(s['id'], {}), W.get(s['id'], {}); pub = v.get('published') and now(v['published']); d = [(abs((now(t) - pub).total_seconds() / 3600 - 24), n) for t, n, *_ in v.get('snaps', [])] if pub else []; d = min(d) if d else (99, None); T = (s.get('traits') or ',,,').split(','); R.append(dict(place=k.split('/')[1], format=s['format'], opening=T[0], lead=T[1], idea=T[2], ending=T[3], day1=d[1] if d[0] < 5 else None, watched=w.get('averageViewPercentage'), shares=1000 * w['shares'] / w['views'] if w.get('views') and w.get('shares') is not None else None))
+    md = lambda x: '-' if not x else f'{sorted(x)[len(x) // 2]:.0f}'; o = [f'# The schedule so far ({len(R)} videos)', '']
+    for g in ('place', 'format', 'opening', 'lead', 'ending'):
+        o += [f'| {g} | videos | views after a day | watched % | shares per 1,000 |', '|---|---|---|---|---|']
+        for x in sorted({r[g] for r in R if r[g]}): q = [r for r in R if r[g] == x]; o.append(f"| {x} | {len(q)} | " + ' | '.join(md([r[c] for r in q if r[c] is not None]) for c in ('day1', 'watched', 'shares')) + ' |')
+        o.append('')
+    return '\n'.join(o + ['Fewer than five videos in a row of the table is a hint, not a result.'])
+def website(days):
+    """how many people the videos really brought to the game (our own anonymous counts), as a table"""
+    u, k = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY'].strip()
+    def ask(f): return json.loads(http(f'{u}/rest/v1/rpc/{f}', json.dumps({'p_days': 40}).encode(), {'apikey': k, 'Authorization': 'Bearer ' + k, 'Content-Type': 'application/json'}, 'POST')[1])
+    try: st = ask('get_stats').get('days') or {}
+    except Exception: return ['The website counts could not be read.']
+    try: jo = ask('get_journey')
+    except Exception: jo = {}
+    n = lambda d, e: ((st.get(d) or {}).get(e) or {}).get('u', 0); c = lambda d, e: (jo.get(d) or {}).get(e, 0); o = ['| day | visitors | came from YouTube | new players | raced | new from YouTube who raced | said "YouTube" |', '|---|---|---|---|---|---|---|']
+    for d in days: o.append(f"| {d} | {n(d, 'visit')} | {n(d, 'src_youtube')} | {n(d, 'new_open')} | {c(d, 'raced') if jo else n(d, 'first_race')} | {c(d, 'youtube_raced') if jo else '-'} | {n(d, 'hear_youtube')} |")
+    return o
+def full(H, W, t):
+    S = [s for s in state().values() if s.get('id') and now(s['at']) <= t]; V = H.get('videos', {}); last = lambda i: (V.get(i, {}).get('snaps') or [[0, 0]])[-1][1]; T = D(PLAN['start']); n = min((t.astimezone(NY).date() - T).days, PLAN['days']); days = [(T + datetime.timedelta(days=i)).isoformat() for i in range(-7, n)]; w = [W[s['id']] for s in S if s['id'] in W]
+    o = [f'# Daily Marble Shorts: the first {n} days', '', f"{len(S)} videos, {sum(last(s['id']) for s in S)} views so far." + (f" {sum(x.get('shares', 0) for x in w)} shares, {sum(x.get('subscribersGained', 0) for x in w)} new subscribers (YouTube counts these two days late)." if w else ' Watch time, shares and subscribers are missing: the YouTube sign-in does not allow reading them yet.'), '', '## Best and weakest', '']
+    B = sorted(S, key=lambda s: -last(s['id'])); o += [f"- {last(s['id'])} views: {s.get('title', s['format'])} ({s['format']}, {s['at'][:10]})" for s in (B if len(B) < 7 else B[:3] + B[-3:])]
+    return '\n'.join(o + ['', '## From YouTube to the game', '', 'The first seven lines are the week before the schedule started, to compare.', ''] + website(days) + ['', report(H, W).split('\n', 1)[1]])
+def knock(t):
+    """rehearsal: signs in and asks YouTube to take a video, exactly like the real thing, but never sends one. Nothing appears on the channel"""
+    b = json.dumps(dict(snippet=dict(title='Rehearsal', description='-', categoryId='20'), status=dict(privacyStatus='private', publishAt=(t + datetime.timedelta(days=9)).strftime('%Y-%m-%dT%H:%M:%SZ'), selfDeclaredMadeForKids=False))).encode()
+    h, _ = http(API + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', b, {'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': '1000000'}, 'POST'); print('YouTube would take it' if h.get('Location') else 'YouTube gave no upload address'); return 0 if h.get('Location') else 1
+def alert(bad):
+    open('alert.md', 'w').write('\n'.join(['Something needs a look:', ''] + ['- ' + b for b in bad] + ['', 'The next run tries again by itself. If this stays open for a day, tell Claude.']) if bad else ''); print('\n'.join(bad) or 'all good')
+if __name__ == '__main__':
+    a = sys.argv[1:] or ['help']
+    if a[0] == 'active': print('yes' if active(a[1] if len(a) > 1 else now().astimezone(NY).date().isoformat()) else 'no')
+    elif a[0] in ('todo', 'make'): print(json.dumps((todo if a[0] == 'todo' else make)(now(a[1] if len(a) > 1 else None))))
+    elif a[0] == 'shelf': F, why = films(); print(why, '|', len(F), 'films'); sys.exit(0 if F else 1)
+    elif a[0] in ('publish', 'verify'): b = publish(a[1], now(a[2] if len(a) > 2 else None)) if a[0] == 'publish' else verify(now(a[1] if len(a) > 1 else None)); alert(b); sys.exit(1 if b else 0)
+    elif a[0] == 'report': rd = lambda p: json.load(open(p)) if os.path.exists(p) else {}; print(full(rd(a[1]), rd(a[2]) if len(a) > 2 else {}, now(a[3] if len(a) > 3 else None)))
+    elif a[0] == 'reportday': n = nth(a[1]); print(n if n in (7, 14) and PLAN.get('status') == 'on' else '')
+    elif a[0] == 'knock': sys.exit(knock(now()))
+    elif a[0] == 'store': shelf('object/shelf/' + a[2], open(a[1], 'rb').read(), 'text/markdown; charset=utf-8'); print('stored on the private shelf')
+    elif a[0] == 'rehearse': b, e = check(a[1] + '/video.mp4', json.load(open(a[1] + '/meta.json')), {}); print(b or 'passes every check', '|', e and e['secs'], 'seconds | runs in the race:', e and (e['race'] or '-').count('/') + 1); sys.exit(1 if b else 0)
+    elif a[0] == 'plan':
+        for n in range(PLAN['days']): d = (D(PLAN['start'] or '2026-01-05') + datetime.timedelta(days=n)).isoformat(); PLAN['start'] = PLAN['start'] or '2026-01-05'; print(d, D(d).strftime('%a'), *[f"{PLAN['slots'][s]} {what(d, s)[0]}" for s in PLAN['slots']], sep=' | ')
+    else: print(__doc__)

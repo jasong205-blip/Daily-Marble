@@ -18,7 +18,17 @@ concurrency:
   group: daily-video
   cancel-in-progress: false
 jobs:
+  gate:   # while the schedule runs (data/schedule.json), publisher.yml makes and uploads the videos; this one rests, so nothing is made or posted twice
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { rest: "${{ steps.g.outputs.rest }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: g
+        run: echo "rest=$(python3 tools/daily-video/publisher.py active "$(TZ=America/New_York date +%F)")" >> $GITHUB_OUTPUT
   render:
+    needs: gate
+    if: needs.gate.outputs.rest != 'yes' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 170
     strategy:
@@ -99,8 +109,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
   upload:
-    needs: render
-    if: always()
+    needs: [gate, render]
+    if: always() && (needs.gate.outputs.rest != 'yes' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
