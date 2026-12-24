@@ -1,10 +1,10 @@
-# What's working on YouTube (2026-12-24T07:46Z)
+# What's working on YouTube (2026-12-24T13:39Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
-| color | 15 | 980 | 1145.5 | 1036 |
-| pov | 2 | 794 | - | 554.5 |
-| country | 2 | 1024 | - | 635.5 |
+| color | 16 | 959.5 | 1133 | 1019.0 |
+| country | 2 | 1024 | - | 641.0 |
+| pov | 2 | 794 | - | 555.0 |
 | recap | 6 | 850 | 857 | 553.5 |
 | chase | 2 | 588.5 | 804.0 | 805.0 |
 | crown | 1 | 50 | - | 50 |
@@ -24,4 +24,4 @@
 - 1112 views · Day 352 New Track Marble Race 🔵🟠🟣🔴🟡🟢 Photo Finish! (2026-12-18)
 - 1106 views · New track! RED leads the Color Cup with 5 wins 🟢🔵🟡🔴🟠🟣 Marble Race Close Finish! (2026-12-22)
 - 1036 views · New track! RED leads the Color Cup with 4 wins 🟣🟡🟠🔴🟢🔵 Marble Race Photo Finish! (2026-12-20)
-- 1027 views · Which country is the last one left? 🇳🇱🇵🇭🇧🇷🇩🇪🇨🇦🇺🇸🇦🇹 Country Marble Race #1 (2026-12-22)
+- 1032 views · Which country is the last one left? 🇳🇱🇵🇭🇧🇷🇩🇪🇨🇦🇺🇸🇦🇹 Country Marble Race #1 (2026-12-22)

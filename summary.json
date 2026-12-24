@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-24T07:46Z",
+ "updated": "2026-12-24T13:39Z",
  "kinds": {
   "recap": {
    "n": 6,
    "median_24h": 850,
    "median_72h": 857,
    "median_now": 553.5,
-   "score": 5.762
+   "score": 5.773
   },
   "chase": {
    "n": 2,
@@ -16,11 +16,11 @@
    "score": 4.228
   },
   "color": {
-   "n": 15,
-   "median_24h": 980,
-   "median_72h": 1145.5,
-   "median_now": 1036,
-   "score": 6.5
+   "n": 16,
+   "median_24h": 959.5,
+   "median_72h": 1133,
+   "median_now": 1019.0,
+   "score": 6.247
   },
   "devlog": {
    "n": 2,
@@ -40,7 +40,7 @@
    "n": 2,
    "median_24h": 794,
    "median_72h": null,
-   "median_now": 554.5,
+   "median_now": 555.0,
    "score": 6.217
   },
   "crown": {
@@ -54,8 +54,8 @@
    "n": 2,
    "median_24h": 1024,
    "median_72h": null,
-   "median_now": 635.5,
-   "score": 6.217
+   "median_now": 641.0,
+   "score": 6.229
   },
   "call": {
    "n": 1,
@@ -73,25 +73,25 @@
   }
  },
  "stories": {
-  "leader": {
-   "n": 6,
-   "median_now": 951.5
-  },
-  "tie": {
-   "n": 1,
-   "median_now": 865
-  },
   "drought": {
    "n": 2,
    "median_now": 852.0
   },
+  "rematch": {
+   "n": 1,
+   "median_now": 344
+  },
+  "leader": {
+   "n": 7,
+   "median_now": 867
+  },
+  "tie": {
+   "n": 1,
+   "median_now": 995
+  },
   "streak": {
    "n": 1,
    "median_now": 1002
-  },
-  "rematch": {
-   "n": 1,
-   "median_now": 343
   }
  },
  "top": [
@@ -151,21 +151,21 @@
   },
   {
    "title": "Which country is the last one left? \ud83c\uddf3\ud83c\uddf1\ud83c\uddf5\ud83c\udded\ud83c\udde7\ud83c\uddf7\ud83c\udde9\ud83c\uddea\ud83c\udde8\ud83c\udde6\ud83c\uddfa\ud83c\uddf8\ud83c\udde6\ud83c\uddf9 Country Marble Race #1",
-   "views": 1027,
+   "views": 1032,
    "day": "2026-12-22",
    "id": "mDxRGQjuFis"
   }
  ],
  "weights": {
-  "recap": 0.786,
-  "chase": 0.423,
+  "recap": 0.854,
+  "chase": 0.458,
   "color": 1.0,
-  "devlog": 0.359,
-  "finish": 0.303,
-  "pov": 0.915,
-  "crown": 0.366,
-  "country": 0.915,
-  "call": 0.351,
-  "glowup": 0.212
+  "devlog": 0.389,
+  "finish": 0.328,
+  "pov": 0.99,
+  "crown": 0.396,
+  "country": 0.994,
+  "call": 0.38,
+  "glowup": 0.23
  }
 }
