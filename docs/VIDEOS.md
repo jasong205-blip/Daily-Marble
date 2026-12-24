@@ -5,7 +5,7 @@ Everything runs on GitHub Actions. Nobody's computer needs to be on.
 ## YouTube: automatic
 | Goes public (New York) | Slot | What |
 |---|---|---|
-| 7:00 AM | am | `drop` or `secret`: today's new track |
+| 7:00 AM | am | Pick a Color with yesterday's real runs |
 | 9:00 AM | recap | Every race from yesterday, with the AI narrator |
 | as soon as it's made, about 1 PM | noon | Picked by the planner |
 | 4:00 PM | pm | Picked by the planner |
@@ -25,7 +25,7 @@ The videos are also saved to storage and shown on `dailymarble.net/videos.html`.
 |---|---|
 | `viral.js` | All the short formats. The comment at the top lists each one and its settings |
 | `render.js` | The narrated nightly recap |
-| `countries.js` | The country knockout |
+| `countries.js` | The country knockout. An animation: retired, never published |
 | `voice.js`, `say.py` | Narrator voices (Kokoro, free) |
 | `music.py`, `music2.py`, `track.py`, `music/` | Our own music. Only add tracks we're allowed to use |
 | `sfx.py` | Sounds, for real events only |

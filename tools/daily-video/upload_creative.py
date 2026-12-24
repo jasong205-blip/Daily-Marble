@@ -14,23 +14,9 @@ def get(path, default):
     except Exception: return default
 
 def color_cup(meta, day, mode):
-    """Color Cup: one win for the winning colour of every pick-a-colour race (each race counted once)."""
-    res = (meta or {}).get('result')
-    if not res or not res.get('color'): return
-    cup = get('color-cup.json', {'races': 0, 'wins': {}, 'seen': []})
-    key = f'{day}/{mode}'
-    ids = sorted(res.get('ids') or [])
-    rkey = 'race:' + str(res.get('track')) + ':' + '/'.join(ids) if ids else None   # the same six runs re-posted are one race
-    if key in cup.get('seen', []) or (rkey and rkey in cup.get('seen', [])): return
-    cup['races'] = cup.get('races', 0) + 1
-    cup.setdefault('wins', {})[res['color']] = cup['wins'].get(res['color'], 0) + 1
-    cup['seen'] = (cup.get('seen', []) + [key] + ([rkey] if rkey else []))[-400:]
-    if ids: cup['picks'] = (cup.get('picks', []) + [{'track': res.get('track'), 'ids': ids}])[-40:]   # read by viral.js so a track's six are never raced twice
-    cup['last'] = {'day': day, 'mode': mode, 'color': res['color'], 'by': res.get('by')}
-    cup['hist'] = (cup.get('hist', []) + [{'day': day, 'color': res['color'], 'by': res.get('by')}])[-60:]   # the season so far, for streaks and droughts
-    if res.get('story'): cup['lastStory'] = res['story']
-    put('color-cup.json', json.dumps(cup, indent=1).encode(), 'application/json')
-    print('color cup', res['color'], cup['wins'])
+    """one win for the winning colour of every REAL pick-a-colour race (cup.py)"""
+    import cup
+    cup.add(URL, KEY, meta, day, mode)
 def country_cup(meta, day, mode):
     """Country Cup: one win for the last country standing in every country knockout (each race counted once)."""
     res = (meta or {}).get('result')
@@ -46,6 +32,8 @@ mode, out = 'creative-' + SLOT, 'out/original'
 try: meta = json.load(open(out + '.json'))
 except Exception: meta = None
 if not meta or meta.get('skip') or not os.path.exists(out + '.mp4'): print('nothing to upload', meta and meta.get('skip')); raise SystemExit(0)
+from cup import SCRIPTED
+if meta.get('format') in SCRIPTED: print('NOT PUBLISHED: a scripted race', meta['format']); raise SystemExit(0)   # not on the review page either
 p = out + '.mp4'
 if os.path.getsize(p) > 47_000_000:
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:v', 'libx264', '-crf', '27', '-maxrate', '4M', '-bufsize', '8M', '-preset', 'veryfast',

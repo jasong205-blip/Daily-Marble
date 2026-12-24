@@ -1,6 +1,6 @@
 name: Creative video
 # Four extra TikToks during the day (tools/daily-video/viral.js: fast cuts, animated captions, loops):
-#   6 AM  new track, or "the map hides more shortcuts" on alternate days (ready to post at 7 AM)
+#   6 AM  pick a color from yesterday's real runs (ready to post at 7 AM). Until Dec 24 2026 this was a scripted race; scripted races are never published any more (cup.py, youtube.py)
 #   12 PM and 3 PM: picked by tools/daily-video/plan.py from YouTube results (colour race, POV, every run at once, photo finish,
 #   devlog), favouring what gets watched while still trying the others
 #   8 PM  pick a marble from today's top 6: silent on odd days, called live by the sportscaster on even days (a clean A/B test)
@@ -27,7 +27,7 @@ on:
         required: false
         default: ""
       format:
-        description: "optional: force a format (country, pick, call, glowup, crown, finish, drop, secret, devlog, pov, swarm)"
+        description: "optional: force a format (pick, call, glowup, crown, finish, devlog, pov, swarm)"
         required: false
         default: ""
       preview:
@@ -51,7 +51,7 @@ jobs:
           S="${{ github.event.inputs.slot }}"
           if [ -z "$S" ]; then case "${{ github.event.schedule }}" in "5 11 * * *") S=am;; "5 17 * * *") S=noon;; "5 20 * * *") S=pm;; *) S=eve;; esac; fi
           D=$(TZ=America/New_York date +%F); L=1; J=$((10#$(TZ=America/New_York date +%j)))
-          case "$S" in am) if [ $((J % 2)) -eq 0 ]; then F=drop; else F=secret; fi;; noon) case $((J % 3)) in 0) F=pov;; 1) F=finish;; *) F=swarm;; esac;; pm) F=devlog;; reply) F=reply;; *) if [ $((J % 2)) -eq 0 ]; then F=call; else F=pick; fi;; esac
+          case "$S" in am) F=pick; L=0;; noon) case $((J % 3)) in 0) F=pov;; 1) F=finish;; *) F=swarm;; esac;; pm) F=finish;; reply) F=reply;; *) if [ $((J % 2)) -eq 0 ]; then F=call; else F=pick; fi;; esac
           # noon and pm are flexible: the planner picks from what's getting watched on YouTube (analytics branch), still trying new things
           if [ "$S" = noon ] || [ "$S" = pm ]; then
             git fetch -q --depth 1 origin analytics 2>/dev/null && git show FETCH_HEAD:summary.json > /tmp/summary.json 2>/dev/null || echo '{}' > /tmp/summary.json
@@ -75,6 +75,11 @@ jobs:
           echo "KOKORO_DIR=voice" >> $GITHUB_ENV
       - name: Build site
         run: python3 build.py
+      - name: The Color Cup holds real races only
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 tools/daily-video/cup.py fix
       - name: Render
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -83,7 +88,9 @@ jobs:
           OUTN: original
           REPLY_USER: ${{ github.event.inputs.reply_user }}
           REPLY_TEXT: ${{ github.event.inputs.reply_text }}
-        run: node tools/daily-video/viral.js
+        run: |
+          if [ "$SLOT" = am ]; then export DAY=$(TZ=America/New_York date -d "$DAY -1 day" +%F); fi   # the morning shows yesterday's finished day
+          echo "filming $FORMAT with the runs of $DAY"; node tools/daily-video/viral.js
       - name: Preview sheets (preview runs only)
         if: github.event.inputs.preview == 'true'
         run: |

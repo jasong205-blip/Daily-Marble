@@ -44,6 +44,12 @@ jobs:
         run: |
           pip install --quiet kokoro-onnx==0.6.1 soundfile
           mkdir -p voice && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -fsSL --retry 5 --retry-all-errors -o voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+      - name: The Color Cup holds real races only
+        if: matrix.video == 'pick'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 tools/daily-video/cup.py fix
       - name: Build site
         run: python3 build.py
       - name: "Talking recap (narrator voice)"

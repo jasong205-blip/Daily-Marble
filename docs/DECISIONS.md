@@ -66,5 +66,9 @@ What has been settled about how the game looks and plays. If a new instruction f
 - A landing sounds like what it lands on (road, snow, grass, wood).
 - **The Daily Marble signature** is four notes: low sol, do, re, sol. It is the countdown, the checkpoints and the finish. It has no third, so it fits every song; the game tunes it to the song that is playing.
 
+## Videos and honesty
+- Every race shown as a race is made of real runs. Scripted races (`drop`, `secret`, `country` in viral.js) are never published and never count in the Color Cup. The list is `SCRIPTED` in `tools/daily-video/cup.py`; the upload step refuses them whoever made them.
+- Cartoons say "Animated".
+
 ## How to work
 - Everything shown as a preview must be exactly what goes live.

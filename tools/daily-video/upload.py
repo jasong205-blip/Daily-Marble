@@ -18,23 +18,9 @@ def get(path, default):
     except Exception: return default
 
 def color_cup(meta, day, mode):
-    """Color Cup: one win for the winning colour of every pick-a-colour race (each race counted once)."""
-    res = (meta or {}).get('result')
-    if not res or not res.get('color'): return
-    cup = get('color-cup.json', {'races': 0, 'wins': {}, 'seen': []})
-    key = f'{day}/{mode}'
-    ids = sorted(res.get('ids') or [])
-    rkey = 'race:' + str(res.get('track')) + ':' + '/'.join(ids) if ids else None   # the same six runs re-posted are one race
-    if key in cup.get('seen', []) or (rkey and rkey in cup.get('seen', [])): return
-    cup['races'] = cup.get('races', 0) + 1
-    cup.setdefault('wins', {})[res['color']] = cup['wins'].get(res['color'], 0) + 1
-    cup['seen'] = (cup.get('seen', []) + [key] + ([rkey] if rkey else []))[-400:]
-    if ids: cup['picks'] = (cup.get('picks', []) + [{'track': res.get('track'), 'ids': ids}])[-40:]   # read by viral.js so a track's six are never raced twice
-    cup['last'] = {'day': day, 'mode': mode, 'color': res['color'], 'by': res.get('by')}
-    cup['hist'] = (cup.get('hist', []) + [{'day': day, 'color': res['color'], 'by': res.get('by')}])[-60:]   # the season so far, for streaks and droughts
-    if res.get('story'): cup['lastStory'] = res['story']
-    put('color-cup.json', json.dumps(cup, indent=1).encode(), 'application/json')
-    print('color cup', res['color'], cup['wins'])
+    """one win for the winning colour of every REAL pick-a-colour race (cup.py)"""
+    import cup
+    cup.add(URL, KEY, meta, day, mode)
 recap, chase, original = load('daily.json'), load('chase.json'), load('original.json')
 day = next((j['date'] for j in (recap, chase) if j and j.get('date')), None)
 if not day and original and original.get('date'):

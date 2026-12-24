@@ -86,6 +86,10 @@ def upload(path, meta, post_day, mode, tok):
     return vid
 
 def run(items, post_day):
+    from cup import SCRIPTED
+    for p, m, mode in items:   # the last gate: whatever made it, a scripted race is never published
+        if m and m.get('format') in SCRIPTED: print('NOT PUBLISHED: a scripted race', mode, m['format'])
+    items = [x for x in items if not (x[1] and x[1].get('format') in SCRIPTED)]
     done = get(f'{post_day}/yt.json', {})
     todo = [(p, m, mode) for p, m, mode in items if m and not m.get('skip') and (mode not in YT_SKIP or mode == 'original' and m.get('format') in ('crown', 'glowup')) and os.path.exists(p) and mode not in done]
     if not todo: print('nothing new for YouTube'); return
@@ -124,6 +128,6 @@ elif sys.argv[1:2] == ['repost'] and len(sys.argv) > 3:
     v = next((x for x in man.get('videos', []) if x.get('mode') == mode), None)
     if not v: print('no such video', day, mode); raise SystemExit(1)
     urllib.request.urlretrieve(v['url'], '/tmp/repost.mp4')
-    run([('/tmp/repost.mp4', {'title': v.get('title'), 'caption': v.get('caption'), 'pin': v.get('pin')}, mode)], day)
+    run([('/tmp/repost.mp4', {'title': v.get('title'), 'caption': v.get('caption'), 'pin': v.get('pin'), 'format': v.get('format') or ('drop' if mode == 'creative-am' and day <= '2026-12-24' else None)}, mode)], day)
 else:
     print(__doc__); raise SystemExit(2)
