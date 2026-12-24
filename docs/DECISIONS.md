@@ -52,20 +52,18 @@ What has been settled about how the game looks and plays. If a new instruction f
 ## Videos
 - Every video has its own story with a beginning, middle and end.
 - Keep the AI narrator on the recap.
-- No clicking and no steady rolling hum in the sound.
+- No clicking, and no rolling sound of any kind.
 - Music is calm, like "Snow Glide".
 
 ## Music and sound in the game
 - Modern, professionally produced music people would play outside the game: electro, synthwave, melodic house, drum and bass, hip-hop and their neighbours. Never "game music", nothing that sounds synthetic, childish or like a casino.
 - Songs come from an open music model (`tools/music/SONGS-FROM-MODEL.md`). The owner listens before any song goes live.
-- Race music has energy; the menu is calm. A visit opens with one of the three signature songs (**Apex**, **Afterburn**, **First Light**), never the one from last time. **Embers** plays in the menu.
+- Race music has energy; the menu is calm. **Afterburn** opens the racing on every visit; Rooftop, First Light and Neon Rain are the owner's other favourites. **Embers** plays in the menu.
 - Every song has its own sound, and shuffle never brings back one of the last five.
 - The race plays the music: the drop lands on GO, a boost sweeps the low end away, a hard hit makes the music step back for a moment, the last stretch picks up the pace.
 - Quiet by default (25%), with separate sliders for music and effects.
-- **The marble is heard through what it does.** Turning, braking, hills and landings bring the ground out; at a steady pace it settles down by itself, so it never drones. Still no clicking.
-- **No wind, no air, no engine of any kind.** Nothing sounds just because time passes.
-- Nothing that hisses: what plays all the time stays below about 1500 Hz. Ears tire fastest between 1000 and 5000.
-- Each kind of ground sounds like itself (road, snow, grass, dirt, wood, ice), and you hear the marble turn at its real pace.
+- **Nothing sounds just because time passes.** No rolling, scratching, wind or air: the owner ruled it out for good. You hear the marble when it does something: jumps, lands, hits, boosts, checkpoints, the finish.
+- A landing sounds like what it lands on (road, snow, grass, wood).
 - **The Daily Marble signature** is four notes: low sol, do, re, sol. It is the countdown, the checkpoints and the finish. It has no third, so it fits every song; the game tunes it to the song that is playing.
 
 ## How to work

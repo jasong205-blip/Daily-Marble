@@ -18,7 +18,7 @@ First time on a computer: `cd tools/test && npm run setup`. If a browser can't b
 | `node drivecost.mjs /tmp/live.html DAY desktop` | The same drive in this build and the live one: time and things drawn per picture | 1.5 min per screen |
 | `npm run sound` | Songs load and change, the drop lands on GO, the music follows the race, choices are kept | about a minute |
 | `npm run ideas` | The suggestion box: sending, limits, drafts, robots | under a minute |
-| `node marble.mjs` | The marble sounds like the ground it is on, settles at a steady pace, has no wind, stays light, and the game works without the sound file | under a minute |
+| `node marble.mjs` | The marble's sounds arrive, nothing sounds by itself through a whole race, and the game works without the file | under a minute |
 | `npm run midnight` | The new day appears by itself in an open page | 2 to 3 min |
 | `npm run screens` | Photos of every menu, race and finish | a few minutes |
 | `npm run pages` | Terms, privacy, refunds, videos and stats pages | 1 min |

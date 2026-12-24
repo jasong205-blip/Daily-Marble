@@ -1,5 +1,5 @@
 """Every sound the marble makes, modelled from what happens: a glass ball of a known size meets a surface, and both ring for as long as they really would.
-     python3 make.py OUT      writes OUT/marble.mp3 (all sounds in one small file) and OUT/marble.json (where each one is)
+     python3 make.py OUT [--loops]     writes OUT/marble.mp3 (all sounds in one small file) and OUT/marble.json (where each one is)
    Rolling: the surface is a rough line, the ball has its own small flaws, and the push between them is what you hear. The ball's flaws come back once per turn, so you hear it turning,
    at the right speed: every loop holds a whole number of turns at a known pace and the game plays it faster or slower as the marble does.
    The musical ones (countdown, checkpoints, finish) all play one figure, low sol, do, re, sol: the Daily Marble signature. It has no third, so it fits every song in every key."""
@@ -122,6 +122,7 @@ def main(out):
     for i in range(3): JO[f'land{i}'] = f'land({.45 + .1 * i})'; JO[f'bang{i}'] = 'land(1.)'; JO[f'knock{i}'] = 'wood(1.)'
     for i in range(2): JO[f'plop{i}'] = f"land({.5 + .5 * i}, 'snow')"; JO[f'stone{i}'] = 'stone(1.)'; JO[f'metal{i}'] = 'metal(1.)'; JO[f'jump{i}'] = 'jump()'; JO[f'pass{i}'] = 'passby()'
     JO.update(splash='splash()', c3='rv(stroke(SOL), .1, .25, .3)', c2='rv(stroke(DO), .1, .25, .3)', c1='rv(stroke(RE), .1, .25, .3)', go='rv(mixn(stroke(SOL2, 1.6), stroke(DO2, 1.) * .6, play([(0, .9, m, .95) for m in (48, 55, 60, 67)], BRASS) * .55, thump(120, 42, .4, 16, 1.)), .2, .5, .8)', cp='fig([SOL2, DO2], .085)', ahead='fig([SOL, DO, RE, SOL2], .065)', behind='fig([RE, DO], .13)', first='fanfare(False)', best='fanfare(True)', worse='fig([SOL2, RE, DO], .16)', crowd='crowd()', boost='boost(False)', boost2='boost(True)')
+    if '--loops' not in sys.argv: JL = {}      # the game has no sound that goes on by itself (a rule of the house); the films may use the rolling loops
     with Pool(4) as p: D = dict(p.imap_unordered(job, [(k, q[0]) for k, q in JL.items()] + list(JO.items())))
     L = {k: (D[k], q[1]) for k, q in JL.items()}; O = {k: D[k] for k in JO}
     # one file: a tick to line everything up by (mp3 players start a little early or late), then the loops with some of themselves on both sides, then the rest

@@ -67,16 +67,6 @@
   "song": "Neon Rain"
  },
  {
-  "name": "A-phonk-1",
-  "bpm": 128,
-  "key": "F minor",
-  "seed": 44,
-  "secs": 128,
-  "prompt": "Driving modern drift phonk without vocals, distorted deep 808 bass, tight cowbell used sparingly, hard drums, dark hypnotic atmosphere, street racing at night, heavy and polished, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
-  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy]\n[Breakdown - emotional, drums stop]\n[Build - rising tension]\n[Drop - biggest moment, new melody]\n[Outro - stripped back]\n[Instrumental]",
-  "song": "Undertow"
- },
- {
   "name": "B-house-a",
   "prompt": "Melodic house and progressive house instrumental, warm rolling analog bass, slowly evolving arpeggio, emotional minor chords, airy pads, subtle organic percussion, deep soft kick, gradual build to an euphoric but restrained drop, sunset, intimate, elegant, professionally mixed and mastered, modern major-label production quality, wide stereo image, no vocals",
   "bpm": 124,
@@ -115,16 +105,6 @@
   "seed": 54,
   "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
   "song": "Final Sector"
- },
- {
-  "name": "A-house3-1",
-  "bpm": 120,
-  "key": "C minor",
-  "seed": 42,
-  "secs": 128,
-  "prompt": "Organic deep house, live hand percussion, warm upright-style bass, muted guitar plucks, kalimba-like textures, soft pads, desert at dusk, elegant and hypnotic, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
-  "lyrics": "[Intro]\n[Groove - main theme]\n[Variation - new instrument]\n[Bridge - quiet and open]\n[Main theme returns, fuller]\n[Outro]\n[Instrumental]",
-  "song": "Dune"
  },
  {
   "name": "A-chill2-1",
