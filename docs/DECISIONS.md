@@ -56,8 +56,11 @@ What has been settled about how the game looks and plays. If a new instruction f
 - Music is calm, like "Snow Glide".
 
 ## Music and sound in the game
-- Race music has energy; the menu is calm. **Redline** opens the racing, **Paddock Lights** plays in the menu.
-- Every song has its own sound. No repeated bells or whistles, nothing childish.
+- Modern, professionally produced music people would play outside the game: electro, synthwave, melodic house, drum and bass, hip-hop and their neighbours. Never "game music", nothing that sounds synthetic, childish or like a casino.
+- Songs come from an open music model (`tools/music/SONGS-FROM-MODEL.md`). The owner listens before any song goes live.
+- Race music has energy; the menu is calm. A visit opens with one of the three signature songs (**Apex**, **Afterburn**, **First Light**), never the one from last time. **Embers** plays in the menu.
+- Every song has its own sound, and shuffle never brings back one of the last five.
+- The race plays the music: the drop lands on GO, a boost sweeps the low end away, a hard hit makes the music step back for a moment, the last stretch picks up the pace.
 - Quiet by default (25%), with separate sliders for music and effects.
 - **The marble is heard through what it does.** Turning, braking, hills and landings bring the ground out; at a steady pace it settles down by itself, so it never drones. Still no clicking.
 - **No wind, no air, no engine of any kind.** Nothing sounds just because time passes.

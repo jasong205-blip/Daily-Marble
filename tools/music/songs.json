@@ -1,0 +1,149 @@
+[
+ {
+  "name": "racing-L0s1",
+  "prompt": "Dark modern electronic music, driving bass house and midtempo, distorted growling bassline with heavy sidechain, punchy knocking kick, metallic percussion, eerie filtered vocal-free atmosphere, tense build-ups and hard minimal drops, cinematic, confident, relentless forward motion, professionally mixed and mastered, modern major-label production quality, wide stereo image, no vocals",
+  "bpm": 128,
+  "key": "F minor",
+  "secs": 112,
+  "seed": 100,
+  "song": "Apex"
+ },
+ {
+  "name": "synthwave-M1",
+  "bpm": 122,
+  "key": "D minor",
+  "seed": 12,
+  "secs": 116,
+  "prompt": "Dark modern synthwave with midtempo electro influence, pounding tight kick and snare, gritty pulsing bass sequence, wide saturated pads, sparse ominous lead, aggressive yet elegant, powerful drop, contemporary cinematic sound design, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
+  "song": "Afterburn"
+ },
+ {
+  "name": "house-L0s1",
+  "prompt": "Melodic house and progressive house instrumental, warm rolling analog bass, slowly evolving arpeggio, emotional minor chords, airy pads, subtle organic percussion, deep soft kick, gradual build to an euphoric but restrained drop, sunset, intimate, elegant, professionally mixed and mastered, modern major-label production quality, wide stereo image, no vocals",
+  "bpm": 122,
+  "key": "A minor",
+  "secs": 112,
+  "seed": 100,
+  "song": "First Light"
+ },
+ {
+  "name": "dnb-M0",
+  "bpm": 174,
+  "key": "F minor",
+  "seed": 11,
+  "secs": 116,
+  "prompt": "Modern deep drum and bass, tight fast two-step drums with sharp snare, huge clean reese sub bass, dark airy pads, sparse haunting piano notes, minimal and spacious, moody night city, tension and release, sleek high-end sound design, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
+  "song": "Low Orbit"
+ },
+ {
+  "name": "hiphop-L0s1",
+  "prompt": "Instrumental hip-hop, heavy deep 808 bass, dusty hard-hitting drums, moody reversed piano sample, jazzy electric guitar lick, vinyl warmth, dark smoky late night mood, laid-back swung groove, sparse and spacious, professionally mixed and mastered, modern major-label production quality, wide stereo image, no vocals",
+  "bpm": 84,
+  "key": "C minor",
+  "secs": 112,
+  "seed": 100,
+  "song": "Concrete"
+ },
+ {
+  "name": "B-race-a",
+  "prompt": "Dark modern electronic music, driving bass house and midtempo, distorted growling bassline with heavy sidechain, punchy knocking kick, metallic percussion, eerie filtered vocal-free atmosphere, tense build-ups and hard minimal drops, cinematic, confident, relentless forward motion, professionally mixed and mastered, modern major-label production quality, wide stereo image, no vocals",
+  "bpm": 126,
+  "key": "G minor",
+  "secs": 128,
+  "seed": 53,
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
+  "song": "Overtake"
+ },
+ {
+  "name": "B-syn-c",
+  "bpm": 116,
+  "key": "B minor",
+  "seed": 56,
+  "secs": 128,
+  "prompt": "Dark modern synthwave with midtempo electro influence, pounding tight kick and snare, gritty pulsing bass sequence, wide saturated pads, sparse ominous lead, aggressive yet elegant, powerful drop, contemporary cinematic sound design, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
+  "song": "Neon Rain"
+ },
+ {
+  "name": "A-phonk-1",
+  "bpm": 128,
+  "key": "F minor",
+  "seed": 44,
+  "secs": 128,
+  "prompt": "Driving modern drift phonk without vocals, distorted deep 808 bass, tight cowbell used sparingly, hard drums, dark hypnotic atmosphere, street racing at night, heavy and polished, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy]\n[Breakdown - emotional, drums stop]\n[Build - rising tension]\n[Drop - biggest moment, new melody]\n[Outro - stripped back]\n[Instrumental]",
+  "song": "Undertow"
+ },
+ {
+  "name": "B-house-a",
+  "prompt": "Melodic house and progressive house instrumental, warm rolling analog bass, slowly evolving arpeggio, emotional minor chords, airy pads, subtle organic percussion, deep soft kick, gradual build to an euphoric but restrained drop, sunset, intimate, elegant, professionally mixed and mastered, modern major-label production quality, wide stereo image, no vocals",
+  "bpm": 124,
+  "key": "E minor",
+  "secs": 128,
+  "seed": 55,
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
+  "song": "Open Water"
+ },
+ {
+  "name": "A-breaks-1",
+  "bpm": 134,
+  "key": "B minor",
+  "seed": 43,
+  "secs": 128,
+  "prompt": "Modern breakbeat and UK garage, shuffling crisp drums, deep warm sub bass, chopped airy synth chords, moody late night city, bouncy and sophisticated, bright modern mix, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy]\n[Breakdown - emotional, drums stop]\n[Build - rising tension]\n[Drop - biggest moment, new melody]\n[Outro - stripped back]\n[Instrumental]",
+  "song": "Last Train"
+ },
+ {
+  "name": "A-funk-1",
+  "bpm": 116,
+  "key": "G minor",
+  "seed": 47,
+  "secs": 128,
+  "prompt": "Modern nu-disco and french house, tight live funk bass guitar, filtered chopped strings, crisp four on the floor drums, slick rhythm guitar, warm and confident, late summer rooftop, contemporary production, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro]\n[Groove - main theme]\n[Variation - new instrument]\n[Bridge - quiet and open]\n[Main theme returns, fuller]\n[Outro]\n[Instrumental]",
+  "song": "Rooftop"
+ },
+ {
+  "name": "B-race-b",
+  "prompt": "Dark modern electronic music, driving bass house and electro, distorted growling bassline with heavy sidechain, punchy knocking kick, metallic percussion, eerie filtered vocal-free atmosphere, tense build-ups and hard minimal drops, cinematic, confident, relentless forward motion, professionally mixed and mastered, modern major-label production quality, wide stereo image, no vocals",
+  "bpm": 134,
+  "key": "C minor",
+  "secs": 128,
+  "seed": 54,
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
+  "song": "Final Sector"
+ },
+ {
+  "name": "A-house3-1",
+  "bpm": 120,
+  "key": "C minor",
+  "seed": 42,
+  "secs": 128,
+  "prompt": "Organic deep house, live hand percussion, warm upright-style bass, muted guitar plucks, kalimba-like textures, soft pads, desert at dusk, elegant and hypnotic, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro]\n[Groove - main theme]\n[Variation - new instrument]\n[Bridge - quiet and open]\n[Main theme returns, fuller]\n[Outro]\n[Instrumental]",
+  "song": "Dune"
+ },
+ {
+  "name": "A-chill2-1",
+  "bpm": 90,
+  "key": "D major",
+  "seed": 49,
+  "secs": 128,
+  "prompt": "Chill electronica for a calm menu, intimate organic beat, soft felt piano, warm bass, airy textures, delicate guitar harmonics, slowly blooming, hopeful, peaceful evening, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro]\n[Groove - main theme]\n[Variation - new instrument]\n[Bridge - quiet and open]\n[Main theme returns, fuller]\n[Outro]\n[Instrumental]",
+  "song": "Embers"
+ },
+ {
+  "name": "A-chill3-1",
+  "bpm": 84,
+  "key": "F major",
+  "seed": 50,
+  "secs": 128,
+  "prompt": "Warm lo-fi inspired downtempo, dusty soft drums, mellow Rhodes chords, round bass, gentle tape texture, subtle clean guitar melody, cozy winter night, refined modern production, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "lyrics": "[Intro]\n[Groove - main theme]\n[Variation - new instrument]\n[Bridge - quiet and open]\n[Main theme returns, fuller]\n[Outro]\n[Instrumental]",
+  "song": "Quiet Hours"
+ }
+]

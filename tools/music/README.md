@@ -1,4 +1,6 @@
 # The soundtrack
+
+**The songs in the game now come from an open music model: see `SONGS-FROM-MODEL.md`.** What follows made the first soundtrack.
 `tracks.py` has the songs, `engine.py` the synths, the drum kit, the mix and the master, `pack.py` puts base and hook into one mp3 for the game (`site/music`).
 
     pip install pedalboard numba mido pyloudnorm soundfile scipy    apt install fluidsynth fluid-soundfont-gm hydrogen-drumkits
