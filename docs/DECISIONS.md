@@ -58,7 +58,7 @@ What has been settled about how the game looks and plays. If a new instruction f
 ## Music and sound in the game
 - Modern, professionally produced music people would play outside the game: electro, synthwave, melodic house, drum and bass, hip-hop and their neighbours. Never "game music", nothing that sounds synthetic, childish or like a casino.
 - Songs come from an open music model (`tools/music/SONGS-FROM-MODEL.md`). The owner listens before any song goes live.
-- Race music has energy; the menu is calm. **Afterburn** opens the racing on every visit; Rooftop, First Light and Neon Rain are the owner's other favourites. **Embers** plays in the menu.
+- Race music has energy; the menu is calm. **Afterburn** opens the racing on every visit; Rooftop, First Light and Neon Rain are the owner's other favourites. **Skyline** plays in the menu.
 - Every song has its own sound, and shuffle never brings back one of the last five.
 - The race plays the music: the drop lands on GO, a boost sweeps the low end away, a hard hit makes the music step back for a moment, the last stretch picks up the pace.
 - Quiet by default (25%), with separate sliders for music and effects.

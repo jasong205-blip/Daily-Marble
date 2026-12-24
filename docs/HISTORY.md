@@ -18,6 +18,8 @@ The full detail is in `git log`. Dates are 2026.
 | Dec 23 | High graphics draw a third to two thirds less for the same picture, and the sharpness follows the device |
 | Dec 23 | Seven songs of our own that follow the race: the drop lands on GO, the hook comes in with speed. Quieter by default, volume sliders, song picker, fuller race sounds |
 | Dec 24 | A new soundtrack (fourteen songs, Afterburn opens the racing). New single sounds for landings, knocks, boosts, checkpoints and the finish, and nothing that sounds all the time: no rolling, no wind. High graphics a third cheaper again (the ground's noise texture). A suggestion box. Results carry your team. The menu song no longer loads for a player who goes straight to a race |
+| Dec 24 | Two more songs: Skyline (the menu's own) and Night Shift (racing). The suggestion button moved up in the menu and is in the results too; it says thank you only when the database has stored the message |
+| Dec 24 | Scripted races are never published or counted in the Color Cup again. A publisher that makes, checks, schedules and verifies three Shorts a day |
 
 ## Bugs worth remembering
 

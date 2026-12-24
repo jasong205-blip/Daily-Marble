@@ -125,5 +125,25 @@
   "prompt": "Warm lo-fi inspired downtempo, dusty soft drums, mellow Rhodes chords, round bass, gentle tape texture, subtle clean guitar melody, cozy winter night, refined modern production, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
   "lyrics": "[Intro]\n[Groove - main theme]\n[Variation - new instrument]\n[Bridge - quiet and open]\n[Main theme returns, fuller]\n[Outro]\n[Instrumental]",
   "song": "Quiet Hours"
+ },
+ {
+  "name": "R-b-1",
+  "bpm": 140,
+  "key": "F# minor",
+  "seed": 72,
+  "secs": 128,
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
+  "prompt": "Modern melodic future bass and electronica, crisp half-time drums, huge warm chords, plucked synth hook, deep sub bass, bright and emotional, wide cinematic drop, elegant and contemporary, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "song": "Skyline"
+ },
+ {
+  "name": "R-b-2",
+  "bpm": 126,
+  "key": "D minor",
+  "seed": 74,
+  "secs": 128,
+  "lyrics": "[Intro - sparse, atmospheric]\n[Build - drums enter]\n[Drop - full energy, deep bass]\n[Breakdown - drums stop, emotional]\n[Build - rising tension]\n[Drop - biggest moment]\n[Outro - stripped back]\n[Instrumental]",
+  "prompt": "Modern tech house instrumental, rolling punchy bassline, crisp percussion, hypnotic filtered chord stabs, sleek club groove, confident, minimal and addictive, professionally mixed and mastered, modern major-label production, wide stereo image, no vocals",
+  "song": "Night Shift"
  }
 ]

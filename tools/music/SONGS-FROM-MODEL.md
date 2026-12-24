@@ -10,3 +10,5 @@ The songs in the game are made with **ACE-Step 1.5 XL turbo** ([model](https://h
 **What works:** say the feeling, the instruments and the production. Not "game music" or "retro": those turn cheesy. Put the arrangement in the lyrics field: `[Intro - sparse]`, `[Build]`, `[Drop - full energy]`, `[Breakdown]`, `[Drop - biggest moment]`, `[Instrumental]`. Make several and choose.
 
 **In the game:** a finished mix is one part (last number of its line in `SONGS` is 1). The older songs had two parts; the player still knows both.
+
+**Check the beat of every new song by the hats** (fold the onsets above 2.5 kHz on eighth notes, every 10 seconds): house songs with a rolling bass fool the kick. Night Shift was 126.48, not 126.56, and starts 0.152 s in. It has one entry, bar 24, where the drums and hats are all there for the next 68 seconds.
