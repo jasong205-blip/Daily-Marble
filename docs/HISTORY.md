@@ -17,7 +17,7 @@ The full detail is in `git log`. Dates are 2026.
 | Dec 23 | Same track on every graphics setting (from Dec 26), nine snow-free places (from Jan 7), a leaderboard that only downloads changes, race first and name after and a videos page that downloads nothing until play is pressed |
 | Dec 23 | High graphics draw a third to two thirds less for the same picture, and the sharpness follows the device |
 | Dec 23 | Seven songs of our own that follow the race: the drop lands on GO, the hook comes in with speed. Quieter by default, volume sliders, song picker, fuller race sounds |
-| Dec 24 | High graphics a third cheaper again (the ground's noise texture). A suggestion box. Results carry your team. The menu song no longer loads for a player who goes straight to a race |
+| Dec 24 | New sounds for the marble: rolling on six kinds of ground, landings, knocks, boosts and a four-note signature, and no more wind. High graphics a third cheaper again (the ground's noise texture). A suggestion box. Results carry your team. The menu song no longer loads for a player who goes straight to a race |
 
 ## Bugs worth remembering
 
