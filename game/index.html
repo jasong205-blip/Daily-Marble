@@ -6657,7 +6657,7 @@ function physics(dt){
       if(b.cd>0||q.i<b.i0||q.i>b.i1)continue;const lat=(pos.x-PX[q.i])*TZ[q.i]-(pos.z-PZ[q.i])*TX[q.i];if(Math.abs(lat-b.off)>2.5)continue;
       const chain=dayKey>=CHAIN_FROM&&boostT>0,kick=chain?14:10;
       b.cd=1.5;boostT=chain?1.7:1.3;boostBig=chain;boostFx=1;const dir=vel.x*TX[q.i]+vel.z*TZ[q.i]>=0?1:-1;vel.x+=TX[q.i]*dir*kick;vel.z+=TZ[q.i]*dir*kick;
-      SFX.launch();if(chain)SFX.whoosh();puff(chain?14:8);evAdd(chain?'boost2':'boost');stats.boosts=(stats.boosts||0)+1;if(chain)stats.dbl=(stats.dbl||0)+1;toast(chain?'Double boost!':'Boost!',chain?'#ff4df0':'#38e1ff')}
+      if(chain)SFX.whoosh();else SFX.launch();puff(chain?14:8);evAdd(chain?'boost2':'boost');stats.boosts=(stats.boosts||0)+1;if(chain)stats.dbl=(stats.dbl||0)+1;toast(chain?'Double boost!':'Boost!',chain?'#ff4df0':'#38e1ff')}
   }else{const a=input.thr*ACC*.3;vel.x+=gx*a*dt;vel.z+=gz*a*dt;airT+=dt}
   if(inWater){vel.y+=(waterY-pos.y+R*.3)*40*dt;vel.multiplyScalar(1-1.6*dt)}
   jumpCD=Math.max(0,jumpCD-dt);boostT=Math.max(0,boostT-dt);for(const b of BOOSTS)if(b.cd>0)b.cd-=dt;
@@ -6673,7 +6673,7 @@ function physics(dt){
   else grounded=pos.y<gh+R+.35;
   /* leaving a ramp or a launch rock with speed gives a kick, like Swervle's ramps */
   if(was&&!grounded&&vel.y>3&&jumpCD<.3){const kj_=v3P()&&kjAt(pos.x,pos.z),onRamp=v3P()?!!kj_&&kj_[0]>-3&&(kj_[2].full||kj_[1]>KREF+.5):onRoad&&RAMPS.some(i=>q.ok&&q.i>=i-10&&q.i<=i+1),onRock=rockAt(pos.x,pos.z)>.6;
-    if(onRamp||onRock){stats.launches=(stats.launches||0)+1;evAdd(onRock?'rock_launch':'ramp');{const kk=onRamp&&kj_&&kj_[2].full?1:onRamp?1.12:1.07;vel.x*=kk;vel.z*=kk}SFX.launch();puff(10);if(onRamp&&kj_&&!kj_[2].full){boostT=Math.max(boostT,1.4);boostFx=Math.max(boostFx,.8);boostBig=false}if(onRock)toast('Rock launch','#ffd23f')}}
+    if(onRamp||onRock){stats.launches=(stats.launches||0)+1;evAdd(onRock?'rock_launch':'ramp');{const kk=onRamp&&kj_&&kj_[2].full?1:onRamp?1.12:1.07;vel.x*=kk;vel.z*=kk}SFX.lift();puff(10);if(onRamp&&kj_&&!kj_[2].full){boostT=Math.max(boostT,1.4);boostFx=Math.max(boostFx,.8);boostBig=false}if(onRock)toast('Rock launch','#ffd23f')}}
   const ix=Math.floor(pos.x/10),iz=Math.floor(pos.z/10);
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=trees.get((ix+a)+','+(iz+b));if(!L)continue;
     for(const t of L){if(pos.y>t.y+t.h||t.broken||RTG&&pos.y<t.y-4)continue;const dx=pos.x-t.x,dz=pos.z-t.z,d=Math.hypot(dx,dz),m=t.r+R;
@@ -6736,19 +6736,32 @@ function updateCam(dt){
    if(window.boostGlow){boostGlow.visible=fxk>.02&&!LOOK2;boostGlow.material.opacity=Math.min(.85,fxk);boostGlow.material.color.set(boostBig?'#ff4df0':'#38e1ff');boostGlow.position.copy(marble.position);boostGlow.scale.setScalar(R*(5+fxk*2))}}
 }
 
-/* ---------- audio: every effect is synthesised, nothing to download ----------
+/* ---------- audio ----------
+   The marble, its landings and the fanfares come from one small file (site/sound/marble.mp3, modelled by tools/sound/make.py). Until it is there, and for things that break, sounds are synthesised here.
    effects -> master (their volume) -> a gentle limiter, so ten things breaking at once never hurt; tunnels add an echo. Music has its own way out (see the soundtrack below). */
-let sndOn=store.get('dm-snd',true),sfxV=clamp(+store.get('dm-sfxv',80)||80,5,100),master=null,noiseBuf=null,echoG=null,LP=null;
+let sndOn=store.get('dm-snd',true),sfxV=clamp(+store.get('dm-sfxv',80)||80,5,100),master=null,noiseBuf=null,echoG=null,LP=null,MSP=null,MSB=null,MSO=0,rollBus=null;
+const MSND={mark:0.1,loops:{"road0":[0.42,5.3165,13],"road1":[5.9765,5.1196,27],"road2":[11.3362,5.1905,46],"snow0":[16.7666,5.236,12],"snow1":[22.2426,5.236,30],"grass0":[27.7186,5.236,12],"grass1":[33.1946,5.1612,28],"dirt0":[38.5958,5.3165,13],"dirt1":[44.1523,5.236,30],"wood0":[49.6283,5.236,24],"ice0":[55.1043,5.3165,26],"slide":[60.6608,4.0,0],"carve":[64.9008,4.0,0]},shots:{"land0":[69.0308,0.1418],"bang0":[69.2126,0.2172],"knock0":[69.4698,0.1607],"land1":[69.6705,0.1415],"bang1":[69.852,0.1731],"knock1":[70.0651,0.1517],"land2":[70.2569,0.1422],"bang2":[70.4391,0.173],"knock2":[70.6521,0.1524],"plop0":[70.8444,0.2744],"stone0":[71.1588,0.2496],"metal0":[71.4485,0.623],"jump0":[72.1115,0.2488],"pass0":[72.4003,0.3131],"plop1":[72.7534,0.2744],"stone1":[73.0678,0.3302],"metal1":[73.4379,0.6592],"jump1":[74.1371,0.2476],"pass1":[74.4247,0.3161],"splash":[74.7809,1.0507],"c3":[75.8715,1.0051],"c2":[76.9167,1.0055],"c1":[77.9622,0.9716],"go":[78.9738,1.2497],"cp":[80.2635,2.8884],"ahead":[83.192,2.9929],"behind":[86.2249,3.0073],"first":[89.2721,2.7479],"best":[92.06,3.4489],"worse":[95.5489,3.0072],"crowd":[98.596,3.1166],"boost":[101.7527,1.0083],"boost2":[102.801,1.3095]}};
+/* load it once. Phones start mp3s a few hundredths early or late: a tick at a known place in the file tells by how much */
+function msLoad(){return MSP||(MSP=fetch('sound/marble.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let c=audio;try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,24000)}catch(e){}const p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)})).then(b=>{const d=b.getChannelData(0),n=Math.floor(b.sampleRate*.28);let m=0,at=0;for(let i=0;i<n;i++){const a=Math.abs(d[i]);if(a>m){m=a;at=i}}MSO=m>.1?at/b.sampleRate-MSND.mark:0;MSB=b}).catch(()=>{setTimeout(()=>{MSP=null},2e4)}))}
+/* semitones from C to the key of the song that is playing, so the fanfares are always in tune with it */
+const songKey=()=>{if(!musOn||!SG||!SONGS[SG.i])return 0;const k=SONGS[SG.i][7]||0;return k>6?k-12:k};
+/* play one of the file's sounds. Never quite the same twice. false while the file isn't there yet */
+const msLast={};
+function ms(k,o={}){if(!audio||!MSB)return false;let q=MSND.shots[k];if(!q){let n=0;while(MSND.shots[k+n])n++;if(!n)return false;let i=Math.floor(Math.random()*n);if(n>1&&msLast[k]===i)i=(i+1)%n;msLast[k]=i;q=MSND.shots[k+i]}
+  const{vol=1,rate=1,vary=.05,pan=0,at=0,tune=0}=o,s=audio.createBufferSource(),g=audio.createGain(),t=now()+at,v=tune?Math.pow(2,songKey()/12):rate*(1+(Math.random()*2-1)*vary);s.buffer=MSB;s.playbackRate.value=v;g.gain.value=vol;s.connect(g);if(pan&&audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=pan;g.connect(p).connect(master)}else g.connect(master);s.start(t,Math.max(0,q[0]+MSO),q[1]);return true}
+/* what the marble is on right now */
+function surf(){if(wasWet)return'';if(biome.winter&&H(pos.x,pos.z)<waterY+.05)return'ice';for(const p of FEAT){const b=p.br;if(b&&(pos.x-b.x)**2+(pos.z-b.z)**2<3600){const q=roadQ(pos.x,pos.z);if(q.ok&&Math.abs(q.i-b.k)<=b.n-1&&pos.y>q.h-1.2&&pos.y<q.h+3)return'wood'}}return onDirt?'dirt':onRoad?'road':biome.winter?'snow':'grass'}
+
 const sfxGain=()=>sndOn?sfxV*sfxV/1e4*1.25:0;
 function ensureAudio(){try{if(!audio){audio=new(window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=sfxGain();
     const lim=audio.createDynamicsCompressor();lim.threshold.value=-12;lim.knee.value=10;lim.ratio.value=5;lim.attack.value=.003;lim.release.value=.16;master.connect(lim).connect(audio.destination);
     noiseBuf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     /* tunnels and covered bridges: short reflections, only turned up while you are inside */
     echoG=audio.createGain();echoG.gain.value=0;const dl=audio.createDelay(.5),fb=audio.createGain(),ef=audio.createBiquadFilter();dl.delayTime.value=.085;fb.gain.value=.42;ef.type='lowpass';ef.frequency.value=2100;master.connect(echoG).connect(dl).connect(ef).connect(fb).connect(dl);ef.connect(lim);
-    /* the air and the ground you roll over. Silent on the road: no rolling hum (a rule of the house). Snow, grass and gravel are one soft recording-like crunch, played faster the faster you go */
+    /* the ground you roll over, until the real sounds have arrived. Snow, grass and gravel are one soft recording-like crunch, played faster the faster you go */
     const cb=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),c=cb.getChannelData(0),n=c.length;for(let k=0;k<150;k++){const at=Math.floor(Math.random()*n),L=Math.floor(audio.sampleRate*rnd(.03,.09)),v=rnd(.25,1);for(let i=0;i<L;i++){const w=Math.sin(Math.PI*i/L);c[(at+i)%n]+=(Math.random()*2-1)*w*w*v}}
     const loop=(buf,type,freq,q)=>{const s=audio.createBufferSource();s.buffer=buf;s.loop=true;const f=audio.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=audio.createGain();g.gain.value=0;s.connect(f).connect(g).connect(master);s.start();return{s,f,g}};
-    LP={wind:loop(noiseBuf,'bandpass',420,.5),crunch:loop(cb,'bandpass',900,.45)}}
+    LP={crunch:loop(cb,'bandpass',900,.45)};rollBus=audio.createGain();rollBus.connect(master);if(sndOn)msLoad()}
   if(audio.state!=='running'&&!document.hidden)audio.resume();startMusic()}catch(e){}}
 /* away from the game: silence, and no battery used */
 document.addEventListener('visibilitychange',()=>{if(!audio)return;try{document.hidden?audio.suspend():audio.resume()}catch(e){}});
@@ -6768,7 +6781,7 @@ const SFX={
   crack(k=1){const t=now(),r=rnd(.88,1.14);grain(t,.03,{type:'highpass',freq:2100*r,vol:.34*k});tone(235*r,t,.1,{type:'triangle',vol:.2*k,slide:.62,attack:.002});tone(118*r,t,.17,{vol:.2*k,slide:.6,attack:.003});
     for(let i=0;i<7;i++){const d=.02+Math.pow(Math.random(),1.4)*.26*k;grain(t+d,rnd(.012,.04),{freq:rnd(900,3000),q:rnd(1.5,4),vol:.24*k*(1-d*2.4)})}tone(rnd(300,420),t+.07,.06,{type:'triangle',vol:.08*k,slide:.7})},
   clack(k=1){const t=now(),f=rnd(420,760);tone(f,t,.06,{type:'triangle',vol:.11*k,slide:.86,attack:.002});tone(f*2.43,t,.03,{vol:.05*k,attack:.001});grain(t,.018,{freq:1900,q:1.2,vol:.1*k})},
-  clang(k=1){const t=now(),f=rnd(405,470);[[1,.5,.1],[2.27,.42,.075],[3.61,.3,.055],[5.13,.2,.035],[6.9,.12,.025]].forEach(([m,d,v])=>tone(f*m*rnd(.995,1.005),t,d*(.7+.5*k),{type:m<3?'triangle':'sine',vol:v*k,attack:.002,slide:.985}));grain(t,.025,{type:'highpass',freq:2600,vol:.16*k})},
+  clang(k=1){if(ms('metal',{vol:.3+.6*k,vary:.09}))return;const t=now(),f=rnd(405,470);[[1,.5,.1],[2.27,.42,.075],[3.61,.3,.055],[5.13,.2,.035],[6.9,.12,.025]].forEach(([m,d,v])=>tone(f*m*rnd(.995,1.005),t,d*(.7+.5*k),{type:m<3?'triangle':'sine',vol:v*k,attack:.002,slide:.985}));grain(t,.025,{type:'highpass',freq:2600,vol:.16*k})},
   tin(k=1){const t=now(),f=rnd(620,900);tone(f,t,.16,{type:'triangle',vol:.06*k,attack:.002});tone(f*2.71,t,.1,{vol:.04*k,attack:.001});tone(f*4.2,t,.05,{vol:.025*k,attack:.001});grain(t,.03,{freq:2400,q:.8,vol:.07*k})},
   candy(){const t=now();grain(t,.022,{type:'highpass',freq:3600,vol:.24});tone(rnd(1500,1800),t,.05,{type:'triangle',vol:.1,slide:.8,attack:.001});for(let i=0;i<8;i++)tone(rnd(2400,6200),t+.012+Math.random()*.2,rnd(.03,.1),{vol:rnd(.014,.045),attack:.001});tone(150,t,.09,{vol:.14,slide:.6,attack:.003})},
   tick(k=1){const t=now(),f=rnd(1700,2900);tone(f,t,.045,{type:'triangle',vol:.06*k,attack:.001});tone(f*1.9,t+.003,.03,{vol:.03*k,attack:.001})},
@@ -6782,30 +6795,32 @@ const SFX={
   snowLand(k=1){const t=now();grain(t,.1,{type:'lowpass',freq:480,vol:.24*k});tone(80,t,.1,{vol:.11*k,slide:.7})},
   boing(k=1){tone(rnd(190,240),now(),.18,{vol:.12*k,slide:1.5})},
   rustle(k=1){const t=now();for(let i=0;i<7;i++)grain(t+.04+Math.random()*.34,rnd(.05,.11),{type:'highpass',freq:rnd(2400,4600),vol:rnd(.02,.055)*k})},
-  rock(k=1){const t=now();tone(rnd(190,240),t,.07,{type:'triangle',vol:.24*k,slide:.7,attack:.002});tone(78,t,.16,{vol:.2*k,slide:.7});grain(t,.03,{freq:1300,q:1,vol:.24*k});for(let i=0;i<3;i++)grain(t+.06+Math.random()*.16,.02,{freq:rnd(1500,2600),q:2,vol:.05*k})},
-  knock(k=1){const t=now();tone(rnd(165,190),t,.13,{type:'triangle',vol:.24*k,slide:.8,attack:.003});tone(390,t,.05,{vol:.08*k});grain(t,.03,{type:'lowpass',freq:1100,vol:.16*k})},
-  count(){const t=now();tone(N(69),t,.22,{type:'triangle',vol:.13,attack:.003});tone(N(57),t,.2,{vol:.1});tone(62,t,.14,{vol:.14,slide:.7})},
-  go(){const t=now();[69,76,81].forEach(n=>tone(N(n),t,.75,{type:'triangle',vol:.085}));tone(58,t,.4,{vol:.24,slide:.6});hiss(t,.7,{freq:900,sweep:4,vol:.07,q:.6})},
-  cp(){arp([76,83],now(),.07,{type:'triangle',vol:.1,d:.3})},
-  cpAhead(){arp([72,76,79,84],now(),.055,{type:'triangle',vol:.11,d:.35})},
-  cpBehind(){arp([74,70],now(),.11,{type:'triangle',vol:.09,d:.35})},
-  jump(){tone(260,now(),.2,{vol:.12,slide:2.4})},
-  land(v){const t=now(),k=Math.min(1,v/16);tone(2300+Math.random()*500,t,.07,{type:'triangle',vol:.05+.08*k});tone(1500,t+.01,.09,{type:'sine',vol:.04+.05*k});hiss(t,.16,{freq:260,vol:.1+.22*k});tone(75,t,.16,{vol:.08+.18*k,slide:.6})},
-  launch(){const t=now();hiss(t,.8,{freq:420,sweep:7,vol:.15,q:.6});tone(196,t,.55,{type:'triangle',vol:.11,slide:2.6});tone(55,t,.35,{vol:.26,slide:.62});[76,83,88].forEach((n,i)=>tone(N(n),t+.05+i*.045,.4,{vol:.045}))},
+  rock(k=1){RL.hit=1;if(ms('stone',{vol:.35+.65*k}))return;const t=now();tone(rnd(190,240),t,.07,{type:'triangle',vol:.24*k,slide:.7,attack:.002});tone(78,t,.16,{vol:.2*k,slide:.7});grain(t,.03,{freq:1300,q:1,vol:.24*k});for(let i=0;i<3;i++)grain(t+.06+Math.random()*.16,.02,{freq:rnd(1500,2600),q:2,vol:.05*k})},
+  knock(k=1){if(ms('knock',{vol:.3+.6*k,rate:.9}))return;const t=now();tone(rnd(165,190),t,.13,{type:'triangle',vol:.24*k,slide:.8,attack:.003});tone(390,t,.05,{vol:.08*k});grain(t,.03,{type:'lowpass',freq:1100,vol:.16*k})},
+  count(c){if(ms('c'+(c||1),{tune:1}))return;const t=now();tone(N(69),t,.22,{type:'triangle',vol:.13,attack:.003});tone(N(57),t,.2,{vol:.1});tone(62,t,.14,{vol:.14,slide:.7})},
+  go(){if(ms('go',{tune:1}))return;const t=now();[69,76,81].forEach(n=>tone(N(n),t,.75,{type:'triangle',vol:.085}));tone(58,t,.4,{vol:.24,slide:.6});hiss(t,.7,{freq:900,sweep:4,vol:.07,q:.6})},
+  cp(){if(ms('cp',{tune:1}))return;arp([76,83],now(),.07,{type:'triangle',vol:.1,d:.3})},
+  cpAhead(){if(ms('ahead',{tune:1}))return;arp([72,76,79,84],now(),.055,{type:'triangle',vol:.11,d:.35})},
+  cpBehind(){if(ms('behind',{tune:1}))return;arp([74,70],now(),.11,{type:'triangle',vol:.09,d:.35})},
+  jump(){if(ms('jump',{vol:.8}))return;tone(260,now(),.2,{vol:.12,slide:2.4})},
+  land(v){RL.hit=1;const t=now(),k=Math.min(1,v/16);{const f=surf(),o={vol:.3+.7*k,rate:1.12-.2*k};if(f==='snow'||f==='grass'?ms(k>.6?'plop1':'plop0',o):f==='wood'?ms('knock',{...o,vol:.2+.6*k}):ms(k>.62?'bang':'land',o))return}tone(2300+Math.random()*500,t,.07,{type:'triangle',vol:.05+.08*k});tone(1500,t+.01,.09,{type:'sine',vol:.04+.05*k});hiss(t,.16,{freq:260,vol:.1+.22*k});tone(75,t,.16,{vol:.08+.18*k,slide:.6})},
+  launch(){RL.hit=1;if(ms('boost',{tune:1}))return;const t=now();hiss(t,.8,{freq:420,sweep:7,vol:.15,q:.6});tone(196,t,.55,{type:'triangle',vol:.11,slide:2.6});tone(55,t,.35,{vol:.26,slide:.62});[76,83,88].forEach((n,i)=>tone(N(n),t+.05+i*.045,.4,{vol:.045}))},
   /* something solid went by close: a quick rush of air on its side */
-  pass(side,k=1){if(!audio||now()-passAt<.16)return;passAt=now();const t=now(),s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noiseBuf;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(1500,t+.07);f.frequency.exponentialRampToValueAtTime(420,t+.26);
+  pass(side,k=1){if(!audio||now()-passAt<.16)return;passAt=now();if(ms('pass',{vol:.25+.55*k,rate:.9+.25*k,pan:.75*side}))return;const t=now(),s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noiseBuf;f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(700,t);f.frequency.linearRampToValueAtTime(1500,t+.07);f.frequency.exponentialRampToValueAtTime(420,t+.26);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2*k,t+.07);g.gain.exponentialRampToValueAtTime(.0006,t+.28);s.connect(f).connect(g);if(audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=.75*side;g.connect(p).connect(master)}else g.connect(master);s.start(t,Math.random()*1.6);s.stop(t+.3)},
   /* the crowd at the finish: voices as a warm swell, and hands that never quite clap together */
-  cheer(k=1){if(!audio)return;const t=now();for(const[f0,v]of[[620,.1],[1150,.075],[1900,.035]]){const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.setValueAtTime(f0*.85,t);f.frequency.linearRampToValueAtTime(f0*1.12,t+.7);f.Q.value=3.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+.45);g.gain.setTargetAtTime(0,t+1.1,.75);s.connect(f).connect(g).connect(master);s.start(t,Math.random());s.stop(t+4.5)}
+  cheer(k=1){if(!audio||ms('crowd',{vol:.5+.4*k,vary:.03}))return;const t=now();for(const[f0,v]of[[620,.1],[1150,.075],[1900,.035]]){const s=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.setValueAtTime(f0*.85,t);f.frequency.linearRampToValueAtTime(f0*1.12,t+.7);f.Q.value=3.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*k,t+.45);g.gain.setTargetAtTime(0,t+1.1,.75);s.connect(f).connect(g).connect(master);s.start(t,Math.random());s.stop(t+4.5)}
     for(let i=0;i<46*k;i++){const d=.15+Math.random()*2.6;grain(t+d,rnd(.018,.035),{freq:rnd(900,1900),q:rnd(1,2),vol:.075*k*(1-d/3.2)})}},
-  whoosh(){const t=now();hiss(t,.7,{freq:1200,sweep:3,vol:.14,q:.9});tone(520,t,.5,{type:'triangle',vol:.06,slide:2})},
-  thud(v){const t=now();if(t-thudAt<.22)return;thudAt=t;const k=v==null?1:Math.max(.25,Math.min(1,v/14));tone(110+Math.random()*20,t,.22,{vol:.26*k,slide:.55,attack:.004});tone(62,t,.3,{vol:.2*k,slide:.7,attack:.008});hiss(t,.09,{freq:420,q:.8,vol:.12*k,type:'lowpass'})},
-  splash(){const t=now();hiss(t,.7,{freq:1400,q:.4,vol:.3,sweep:.4});hiss(t+.05,.4,{freq:3000,type:'highpass',vol:.08})},
+  /* off a ramp or a rock: the lift, and the air opening up */
+  lift(){RL.hit=1;if(ms('jump',{vol:1,rate:.82})){ms('pass',{vol:.55,rate:.7,at:.03});return}this.launch()},
+  whoosh(){if(ms('boost2',{tune:1}))return;const t=now();hiss(t,.7,{freq:1200,sweep:3,vol:.14,q:.9});tone(520,t,.5,{type:'triangle',vol:.06,slide:2})},
+  thud(v){const t=now();if(t-thudAt<.22)return;thudAt=t;const k=v==null?1:Math.max(.25,Math.min(1,v/14));RL.hit=Math.max(RL.hit,k);if(ms('knock',{vol:.25+.75*k,rate:1.1-.18*k}))return;tone(110+Math.random()*20,t,.22,{vol:.26*k,slide:.55,attack:.004});tone(62,t,.3,{vol:.2*k,slide:.7,attack:.008});hiss(t,.09,{freq:420,q:.8,vol:.12*k,type:'lowpass'})},
+  splash(){if(ms('splash'))return;const t=now();hiss(t,.7,{freq:1400,q:.4,vol:.3,sweep:.4});hiss(t+.05,.4,{freq:3000,type:'highpass',vol:.08})},
   /* coins in a row climb a scale */
   coin(){const t=now();coinN=t-coinAt<2.6?Math.min(coinN+1,9):0;coinAt=t;const b=84+[0,2,4,7,9,12,14,16,19,21][coinN];tone(N(b),t,.12,{type:'triangle',vol:.1,attack:.002});tone(N(b+7),t+.06,.34,{type:'triangle',vol:.095,attack:.002});tone(N(b+19),t+.06,.2,{vol:.03,attack:.002})},
-  first(){const t=now();arp([60,64,67,72],t,.09,{type:'triangle',vol:.12,d:.5});this.cheer(.8)},
-  best(){const t=now();arp([60,64,67,72,76,79,84],t,.07,{type:'square',vol:.06,d:.4});[72,76,79,84].forEach(n=>tone(N(n),t+.5,1.2,{type:'triangle',vol:.07,attack:.02}));hiss(t+.5,1,{freq:6000,type:'highpass',vol:.05});this.cheer(1)},
-  worse(){const t=now();arp([67,63,60],t,.16,{type:'triangle',vol:.08,d:.45})},
+  first(){const t=now();if(!ms('first',{tune:1}))arp([60,64,67,72],t,.09,{type:'triangle',vol:.12,d:.5});this.cheer(.8)},
+  best(){if(ms('best',{tune:1})){this.cheer(1);return}const t=now();arp([60,64,67,72,76,79,84],t,.07,{type:'square',vol:.06,d:.4});[72,76,79,84].forEach(n=>tone(N(n),t+.5,1.2,{type:'triangle',vol:.07,attack:.02}));hiss(t+.5,1,{freq:6000,type:'highpass',vol:.05});this.cheer(1)},
+  worse(){if(ms('worse',{tune:1}))return;const t=now();arp([67,63,60],t,.16,{type:'triangle',vol:.08,d:.45})},
   unlock(){const t=now();arp([84,88,91,96],t,.06,{type:'sine',vol:.09,d:.4})},
   buy(){const t=now();tone(N(83),t,.09,{type:'square',vol:.06});tone(N(88),t+.08,.35,{type:'square',vol:.06})},
   spin(d){const t=now();for(let i=0;i<22;i++){const f=i/22,tt=t+d*(1-Math.pow(1-f,1.6));hiss(tt,.05,{freq:2500+f*2000,vol:.05+f*.08,q:2})}},
@@ -6829,7 +6844,7 @@ const PENTA=[69,72,74,76,79,81,84];
 /* the soundtrack: our own songs (site/music, written by tools/music). A race song is one file holding two parts that play together: the base (drums, bass) and the top (the hook).
    The race plays them: the countdown runs up to the song's drop so it lands on GO, the top comes in with speed, a boost sweeps the low end away and slams it back, and the last stretch
    picks up the pace. The menu has its own calm songs. One song is loaded at a time, plus the next. If none can load, the built-in lo-fi music plays */
-const SONGS=[["redline","Redline","Drum and bass",0.639,66.20689,[0.0,22.069,44.1379]],["chrome-sunset","Chrome Sunset","Synthwave",0.639,66.20689,[16.5517,33.1034,49.6552]],["grip","Grip","Bass house",0.619,76.19048,[15.2381,30.4762,60.9524]],["extra-credit","Extra Credit","Funk",0.639,71.11111,[0.0,17.7778,35.5556]],["summit","Summit","Cinematic",0.639,65.75342,[13.1507,26.3014,39.4521]],["full-throttle","Full Throttle","Electro rock",0.6,69.56522,[0.0,27.8261,55.6522]],["paddock-lights","Paddock Lights","Menu, chill",0.62,78.36735,null,0.1],["snow-glide","Snow Glide","Menu, calm",0.6,40,null,40]];/* file, name, feel, level, seconds of one loop, where it drops (none: a menu song) */
+const SONGS=[["redline","Redline","Drum and bass",0.639,66.20689,[0.0,22.069,44.1379],0,5],["chrome-sunset","Chrome Sunset","Synthwave",0.639,66.20689,[16.5517,33.1034,49.6552],0,9],["grip","Grip","Bass house",0.619,76.19048,[15.2381,30.4762,60.9524],0,7],["extra-credit","Extra Credit","Funk",0.639,71.11111,[0.0,17.7778,35.5556],0,4],["summit","Summit","Cinematic",0.639,65.75342,[13.1507,26.3014,39.4521],0,2],["full-throttle","Full Throttle","Electro rock",0.6,69.56522,[0.0,27.8261,55.6522],0,4],["paddock-lights","Paddock Lights","Menu, chill",0.62,78.36735,null,0.1,0],["snow-glide","Snow Glide","Menu, calm",0.6,40,null,40,5]];/* file, name, feel, level, seconds of one loop, where it drops (none: a menu song) */
 const SONG_MODES=['Shuffle','In order','Repeat'],SGPAD=.1,SGTOP=.6,SONGK=f=>{const A=SONGS.map((_,i)=>i),l=A.filter(f);return l.length?l:A},RACEI=SONGK(i=>SONGS[i][5]),MENUI=SONGK(i=>!SONGS[i][5]);
 let songM=clamp(+store.get('dm-songm',0)||0,0,2),songI=-1,songSay=false,SG=null,songWant=0,songBad=0,musLp=null,musHp=null,musDk=null,songHold=false,songRace=-1,songMenu=Math.max(0,SONGS.findIndex(q=>q[0]===store.get('dm-songmenu','paddock-lights'))),songRuns=0,songMenuT=0,songPre=[{},{}],songNx=-1,songCue=-1,songGo=0,songLast=(l=>Array.isArray(l)?l:[])(store.get('dm-songl2',[]));
 const musGain=()=>musOn?musV/100*.9*(musTimer==='file'?1:.75):0;
@@ -6907,15 +6922,29 @@ function musTick(){if(!audio||!musG)return;
     if(bar!==melBar&&b16===0){melBar=bar;if(bar%4===0){mel=[];let k=3;for(let i=0;i<16;i++){if(Math.random()<.32){k=clamp(k+Math.round((Math.random()-.5)*3),0,PENTA.length-1);mel.push([i,PENTA[k]])}}}}
     if(bar%8>=4)for(const[i,m] of mel)if(i===b16)mNote(N(m),t,M16*3,.03,'triangle',.02);
     musStep++;musNext+=M16}}
-function setSound(v){sndOn=v;store.set('dm-snd',v);if(master)master.gain.setTargetAtTime(sfxGain(),now(),.03)}
-/* the air and the ground, following the marble. Nothing at all on the road at an easy pace */
+function setSound(v){sndOn=v;if(v&&audio)msLoad();store.set('dm-snd',v);if(master)master.gain.setTargetAtTime(sfxGain(),now(),.03)}
+/* the marble. There is no wind: nothing sounds just because time passes (a rule of the house). You hear the ground through what the marble does to it: turning, braking, landing and hills bring it out, and at a steady pace it settles down by itself, so it never drones.
+   Each kind of ground has loops recorded at known speeds. The two nearest play together, at the pace of the real marble, so you hear it turn */
 const LPS={w:-1,c:-1,e:-1};let rfT=0,rfV=false;
 function roofed(){if(now()-rfT<.15)return rfV;rfT=now();rfV=false;for(const p of FEAT){if(!p.tun)continue;const e=nearP(p,pos.x,pos.z);if(e.s>p.tun[0]&&e.s<p.tun[1]&&e.d<TUN.w+.4&&pos.y<lerpY(p,e.s)+TUN.h)return rfV=true}
   if(GAL){const q=roadQ(pos.x,pos.z);rfV=q.ok&&q.i>=GAL[0]&&q.i<GAL[1]&&pos.y<q.h+2.6}return rfV}
+const RL={on:{},t:0,vx:0,vz:0,vy:0,act:0,hit:0,f:[0,0,0],s:[0,0,0],sf:'',w:0,air:0},RSP={road:[13,27,46],snow:[12,30],grass:[12,28],dirt:[13,30],wood:[24],ice:[26]},RVOL={road:.4,snow:.5,grass:.45,dirt:.5,wood:.52,ice:.36};
+function rollV(k,v,rate,c,pan){let o=RL.on[k];if(!o){if(v<.004)return;const q=MSND.loops[k.split('/')[0]],s=audio.createBufferSource(),g=audio.createGain();s.buffer=MSB;s.loop=true;s.loopStart=q[0]+MSO;s.loopEnd=s.loopStart+q[1];s.playbackRate.value=rate;g.gain.value=0;s.connect(g);if(pan&&audio.createStereoPanner){const p=audio.createStereoPanner();p.pan.value=pan;g.connect(p).connect(rollBus)}else g.connect(rollBus);s.start(0,s.loopStart+Math.random()*q[1]);o=RL.on[k]={s,g,v:0,r:rate,z:0}}
+  const t=now();if(Math.abs(o.v-v)>.004||v===0&&o.v>0){o.v=v;o.g.gain.setTargetAtTime(v,t,c)}if(Math.abs(o.r-rate)>.01){o.r=rate;o.s.playbackRate.setTargetAtTime(rate,t,.05)}if(v>0)o.z=t;else if(t-o.z>1.2){try{o.s.stop()}catch(e){}o.g.disconnect();delete RL.on[k]}}
+function rollSound(run,sp,t){const dt=Math.min(.1,t-RL.t),W={};if(dt<=0)return;RL.t=t;
+  if(run){const ax=(vel.x-RL.vx)/dt,az=(vel.z-RL.vz)/dt,ay=(vel.y-RL.vy)/dt,n=sp||1,q=[(ax*vel.x+az*vel.z)/n,(ax*vel.z-az*vel.x)/n,clamp(ay,-60,60)*.4];let d=0;/* ears notice change, not force: what counts is how different this moment is from the last second or so */
+    for(let i=0;i<3;i++){RL.f[i]+=(clamp(q[i],-90,90)-RL.f[i])*(1-Math.exp(-dt/.09));RL.s[i]+=(RL.f[i]-RL.s[i])*(1-Math.exp(-dt/.9));d+=(RL.f[i]-RL.s[i])**2}const go=clamp((Math.sqrt(d)-2.5)/20,0,1);
+    const want=Math.max(go,RL.hit);RL.act+=(want-RL.act)*(1-Math.exp(-dt/(want>RL.act?.05:.45)));RL.hit*=Math.exp(-dt/.25);RL.air=grounded?0:RL.air+dt}else{RL.act=RL.hit=0}
+  RL.vx=vel.x;RL.vz=vel.z;RL.vy=vel.y;
+  const gr=run&&grounded&&sp>1.2,f=gr?surf():'';if(f&&f!==RL.sf){if(RL.sf)RL.hit=Math.max(RL.hit,.6);RL.sf=f}
+  if(f){const V=RSP[f],soft=f==='snow'||f==='grass',lev=RVOL[f]*Math.pow(clamp(sp/46,0,1.1),.7)*clamp(sp/5,0,1)*(soft?.3+.7*RL.act:.12+.88*RL.act);let i=0;while(i<V.length-2&&sp>V[i+1])i++;
+    const x=V.length<2?0:clamp(Math.log(sp/V[i])/Math.log(V[i+1]/V[i]),0,1);[[i,Math.cos(x*Math.PI/2)],[i+1,Math.sin(x*Math.PI/2)]].forEach(([j,g])=>{if(V[j]&&g>.02)W[f+j]=[lev*g,clamp(sp/V[j],.55,1.6),.06]});
+    const sl=clamp((slip-1.2)/7,0,1);if(sl>0)W[biome.winter?'carve':'slide']=[sl*clamp(sp/20,0,1)*.42,.8+sp*.006,.05]}
+  for(const k in RL.on)if(!W[k])rollV(k,0,RL.on[k].r,.07);for(const k in W)rollV(k,W[k][0],W[k][1],W[k][2],W[k][3])}
 function engineSound(){if(!audio||!LP)return;musicMood();const t=now(),run=state==='run',sp=Math.hypot(vel.x,vel.z),set=(k,g,v,c)=>{if(Math.abs(LPS[k]-v)>.002||v===0&&LPS[k]!==0){LPS[k]=v;g.gain.setTargetAtTime(v,t,c)}};
-  const a=clamp((sp-16)/34,0,1);set('w',LP.wind.g,run?a*a*.085*(grounded?1:1.7):0,.18);if(run)LP.wind.f.frequency.setTargetAtTime(330+sp*13,t,.2);
-  const off=run&&grounded&&!wasWet&&(!onRoad||onDirt)&&sp>2;set('c',LP.crunch.g,off?Math.min(.26,.06+sp*.007)*(onDirt?.8:1):0,.05);if(off){LP.crunch.s.playbackRate.setTargetAtTime(clamp(.55+sp*.022,.5,1.6),t,.1);LP.crunch.f.frequency.setTargetAtTime(biome.winter&&!onDirt?780:onDirt?1500:1150,t,.1)}
-  set('e',echoG,run&&roofed()?.34:0,.12)}
+  set('e',echoG,run&&roofed()?.34:0,.12);
+  if(MSB){set('c',LP.crunch.g,0,.05);if(sndOn)rollSound(run,sp,t)}
+  else{const off=run&&grounded&&!wasWet&&(!onRoad||onDirt)&&sp>2;set('c',LP.crunch.g,off?Math.min(.14,.03+sp*.004):0,.05);if(off)LP.crunch.f.frequency.setTargetAtTime(700,t,.1)}}
 let lastBeep=4;
 
 /* ---------- particles: dust, grass bits, splashes, sparkles and confetti ---------- */
@@ -7020,7 +7049,7 @@ function frame(now){
   const sub=fx?1:4;inDt=fx?SIM_DT:0;
   for(let st=0;st<steps;st++){
   readKeys();
-  if(state==='count'){countT-=dt;const c=Math.ceil(countT);if(c!==lastBeep&&c>0){lastBeep=c;SFX.count()}
+  if(state==='count'){countT-=dt;const c=Math.ceil(countT);if(c!==lastBeep&&c>0){lastBeep=c;SFX.count(c)}
     $('count').textContent=c>0?c:'';if(countT<=0){state='run';awayPause=false;$('count').textContent='GO';SFX.go();setTimeout(()=>{if(state==='run')$('count').textContent=''},500)}}
   if(state==='run'){
     runT+=dt;jumpBuf=Math.max(0,jumpBuf-dt);

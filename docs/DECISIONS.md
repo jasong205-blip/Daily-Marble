@@ -52,14 +52,18 @@ What has been settled about how the game looks and plays. If a new instruction f
 ## Videos
 - Every video has its own story with a beginning, middle and end.
 - Keep the AI narrator on the recap.
-- No clicking and no rolling hum in the sound.
+- No clicking and no steady rolling hum in the sound.
 - Music is calm, like "Snow Glide".
 
 ## Music and sound in the game
 - Race music has energy; the menu is calm. **Redline** opens the racing, **Paddock Lights** plays in the menu.
 - Every song has its own sound. No repeated bells or whistles, nothing childish.
 - Quiet by default (25%), with separate sliders for music and effects.
-- Still no rolling hum on the road, and no clicking.
+- **The marble is heard through what it does.** Turning, braking, hills and landings bring the ground out; at a steady pace it settles down by itself, so it never drones. Still no clicking.
+- **No wind, no air, no engine of any kind.** Nothing sounds just because time passes.
+- Nothing that hisses: what plays all the time stays below about 1500 Hz. Ears tire fastest between 1000 and 5000.
+- Each kind of ground sounds like itself (road, snow, grass, dirt, wood, ice), and you hear the marble turn at its real pace.
+- **The Daily Marble signature** is four notes: low sol, do, re, sol. It is the countdown, the checkpoints and the finish. It has no third, so it fits every song; the game tunes it to the song that is playing.
 
 ## How to work
 - Everything shown as a preview must be exactly what goes live.
