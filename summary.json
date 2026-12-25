@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-25T07:46Z",
+ "updated": "2026-12-25T13:31Z",
  "kinds": {
   "recap": {
    "n": 7,
    "median_24h": 514.5,
    "median_72h": 552.0,
    "median_now": 247,
-   "score": 5.437
+   "score": 5.461
   },
   "chase": {
    "n": 2,
    "median_24h": 588.5,
    "median_72h": 804.0,
-   "median_now": 805.0,
+   "median_now": 805.5,
    "score": 4.228
   },
   "color": {
-   "n": 17,
-   "median_24h": 980,
-   "median_72h": 1109,
-   "median_now": 1027,
-   "score": 6.388
+   "n": 18,
+   "median_24h": 959.5,
+   "median_72h": 1104.0,
+   "median_now": 1032.0,
+   "score": 6.176
   },
   "devlog": {
    "n": 2,
@@ -47,39 +47,35 @@
    "n": 2,
    "median_24h": 50,
    "median_72h": null,
-   "median_now": 30.5,
-   "score": 3.165
+   "median_now": 34.0,
+   "score": 3.411
   },
   "country": {
    "n": 3,
    "median_24h": 651.0,
    "median_72h": null,
-   "median_now": 907,
-   "score": 6.458
+   "median_now": 960,
+   "score": 6.477
   },
   "call": {
    "n": 2,
    "median_24h": 46,
    "median_72h": null,
-   "median_now": 28.5,
-   "score": 3.168
+   "median_now": 29.0,
+   "score": 3.208
   },
   "glowup": {
    "n": 1,
    "median_24h": 26,
    "median_72h": null,
-   "median_now": 28,
+   "median_now": 32,
    "score": 3.296
   }
  },
  "stories": {
-  "tie": {
-   "n": 3,
-   "median_now": 59
-  },
   "leader": {
    "n": 7,
-   "median_now": 914
+   "median_now": 1037
   },
   "drought": {
    "n": 2,
@@ -89,6 +85,10 @@
    "n": 1,
    "median_now": 1003
   },
+  "tie": {
+   "n": 4,
+   "median_now": 36.0
+  },
   "rematch": {
    "n": 1,
    "median_now": 344
@@ -97,43 +97,43 @@
  "top": [
   {
    "title": "RED leads the Color Cup with 5 wins \ud83d\udd35\ud83d\udd34\ud83d\udfe2\ud83d\udfe1\ud83d\udfe0\ud83d\udfe3 Marble Race",
-   "views": 1259,
+   "views": 1260,
    "day": "2026-12-20",
    "id": "-E4gkswiD-0"
   },
   {
    "title": "Which color wins? \ud83d\udfe1\ud83d\udfe2\ud83d\udd34\ud83d\udd35\ud83d\udfe3\ud83d\udfe0 Today's real runs Close Finish!",
-   "views": 1243,
+   "views": 1244,
    "day": "2026-12-17",
    "id": "e3CGgjLxsfc"
   },
   {
    "title": "Can anyone stop RED? 3 wins in a row \ud83d\udd35\ud83d\udfe2\ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34 Marble Race",
-   "views": 1200,
+   "views": 1201,
    "day": "2026-12-19",
    "id": "VbHnc4Nxliw"
   },
   {
    "title": "RED and YELLOW are tied at the top \ud83d\udfe0\ud83d\udfe2\ud83d\udfe1\ud83d\udd34\ud83d\udfe3\ud83d\udd35 Marble Race Photo Finish!",
-   "views": 1191,
+   "views": 1192,
    "day": "2026-12-19",
    "id": "Ul808e0hGBM"
   },
   {
    "title": "YELLOW leads the Color Cup with 2 wins \ud83d\udfe1\ud83d\udd35\ud83d\udfe3\ud83d\udfe0\ud83d\udfe2\ud83d\udd34 Marble Race",
-   "views": 1158,
+   "views": 1159,
    "day": "2026-12-18",
    "id": "Klfp-xjUips"
   },
   {
    "title": "New track! YELLOW and RED are tied at the top \ud83d\udd34\ud83d\udd35\ud83d\udfe1\ud83d\udfe2\ud83d\udfe3\ud83d\udfe0 Marble Race Photo Finish!",
-   "views": 1132,
+   "views": 1133,
    "day": "2026-12-19",
    "id": "oLu3F7UwKmU"
   },
   {
    "title": "Day 352 New Track Marble Race \ud83d\udd35\ud83d\udfe0\ud83d\udfe3\ud83d\udd34\ud83d\udfe1\ud83d\udfe2 Photo Finish!",
-   "views": 1112,
+   "views": 1113,
    "day": "2026-12-18",
    "id": "uQjEt4SGdLo"
   },
@@ -144,28 +144,28 @@
    "id": "qCKc0vWScJk"
   },
   {
-   "title": "New track! RED leads the Color Cup with 4 wins \ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34\ud83d\udfe2\ud83d\udd35 Marble Race Photo Finish!",
-   "views": 1036,
-   "day": "2026-12-20",
-   "id": "77vPslgSamc"
+   "title": "New track! RED leads the Color Cup with 5 wins \ud83d\udd34\ud83d\udd35\ud83d\udfe0\ud83d\udfe1\ud83d\udfe3\ud83d\udfe2 Marble Race Photo Finish!",
+   "views": 1045,
+   "day": "2026-12-23",
+   "id": "W6oByrsql4E"
   },
   {
    "title": "Which country is the last one left? \ud83c\uddf3\ud83c\uddf1\ud83c\uddf5\ud83c\udded\ud83c\udde7\ud83c\uddf7\ud83c\udde9\ud83c\uddea\ud83c\udde8\ud83c\udde6\ud83c\uddfa\ud83c\uddf8\ud83c\udde6\ud83c\uddf9 Country Marble Race #1",
-   "views": 1035,
+   "views": 1040,
    "day": "2026-12-22",
    "id": "mDxRGQjuFis"
   }
  ],
  "weights": {
-  "recap": 0.709,
-  "chase": 0.429,
-  "color": 0.978,
-  "devlog": 0.364,
-  "finish": 0.307,
-  "pov": 0.925,
-  "crown": 0.24,
+  "recap": 0.711,
+  "chase": 0.426,
+  "color": 0.909,
+  "devlog": 0.362,
+  "finish": 0.305,
+  "pov": 0.92,
+  "crown": 0.277,
   "country": 1.0,
-  "call": 0.241,
-  "glowup": 0.26
+  "call": 0.245,
+  "glowup": 0.259
  }
 }
