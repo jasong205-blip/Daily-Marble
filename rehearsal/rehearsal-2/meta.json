@@ -1,107 +1,158 @@
 {
- "mode": "hunt",
- "format": "hunt",
+ "mode": "pick",
+ "format": "studio-pick",
  "date": "2026-12-23",
  "sample": false,
  "exp": {
   "hook": "number"
  },
- "title": "BLUE is dead last with 20 seconds left \ud83d\udd35\ud83d\udd34\ud83d\udfe0\ud83d\udfe3\ud83d\udfe1\ud83d\udfe2 Marble Race",
- "caption": "Six runs on the same Daily Marble track, all at once. Follow Blue. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
+ "title": "Can anyone stop GREEN? 2 wins in a row \ud83d\udd34\ud83d\udfe0\ud83d\udfe2\ud83d\udfe3\ud83d\udd35\ud83d\udfe1 Marble Race",
+ "caption": "Six runs on the same Daily Marble track, one color each. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
  "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
  "facts": {
-  "hero": "Blue",
-  "lowest": 6,
-  "finished": 1,
-  "passes": 2,
-  "secondsLeft": 19.7,
-  "behindLeader": 2.48
+  "color": "Blue",
+  "margin": 0.154,
+  "spreadHalf": 2.655,
+  "stillIn": 2
  },
- "result": null,
+ "result": {
+  "color": "BLUE",
+  "by": 0.154,
+  "ids": [
+   "2026-12-23:50.663",
+   "2026-12-23:50.817",
+   "2026-12-23:51.413",
+   "2026-12-23:52.217",
+   "2026-12-23:52.571",
+   "2026-12-23:53.008"
+  ],
+  "story": "streak"
+ },
  "track": "2026-12-23",
- "secs": 28.6,
+ "order": [
+  [
+   "Red",
+   52.571
+  ],
+  [
+   "Orange",
+   53.008
+  ],
+  [
+   "Yellow",
+   52.217
+  ],
+  [
+   "Green",
+   51.413
+  ],
+  [
+   "Blue",
+   50.663
+  ],
+  [
+   "Purple",
+   50.817
+  ]
+ ],
+ "secs": 31.6,
  "cameras": [
   {
    "beat": "hook",
-   "angle": "back 14/15 x1",
-   "seen": 0.99,
-   "worst": 0.97,
-   "size": 0.31,
-   "moved": 0
-  },
-  {
-   "beat": "task",
-   "angle": "top -10/38 x1",
-   "seen": 0.98,
-   "worst": 0.88,
-   "size": 0.13,
-   "moved": 0.8
-  },
-  {
-   "beat": "pass0",
-   "angle": "back -18/13 x1",
+   "angle": "grid 0/17 x1",
    "seen": 0.97,
-   "worst": 0.92,
-   "size": 0.24,
+   "worst": 0.96,
+   "size": 0.13,
    "moved": 0
   },
   {
-   "beat": "pass1",
-   "angle": "side 50/13 x1",
-   "seen": 0.79,
-   "worst": 0.72,
-   "size": 0.16,
+   "beat": "go",
+   "angle": "grid -12/11 x1",
+   "seen": 0.81,
+   "worst": 0.59,
+   "size": 0.15,
    "moved": 0
+  },
+  {
+   "beat": "q1",
+   "angle": "back -32/16 x1",
+   "seen": 0.95,
+   "worst": 0.89,
+   "size": 0.21,
+   "moved": -1.6
+  },
+  {
+   "beat": "half",
+   "angle": "top -8/36 x1",
+   "seen": 0.92,
+   "worst": 0.89,
+   "size": 0.12,
+   "moved": 0
+  },
+  {
+   "beat": "miracle",
+   "angle": "side 38/13 x1",
+   "seen": 0.91,
+   "worst": 0.81,
+   "size": 0.27,
+   "moved": -0.8
   },
   {
    "beat": "line",
-   "angle": "back 16/12 x1",
+   "angle": "back -14/13 x1",
    "seen": 0.99,
    "worst": 0.98,
-   "size": 0.27,
+   "size": 0.28,
    "moved": 0
   },
   {
-   "beat": "board",
-   "angle": "back 30/16 x1",
-   "seen": 0.99,
-   "worst": 0.98,
-   "size": 0.16,
+   "beat": "photo",
+   "angle": "line -1",
+   "seen": 0.6,
+   "worst": 0.6,
+   "size": 0.34,
    "moved": 0
   }
  ],
  "script": [
   [
    "hook",
-   "L: Dead last! Blue is dead last, with 20 seconds left!",
-   "A: Do not look away."
+   "L: Pick a color! Six marbles, one winner!",
+   "A: Green has won the last two. Can anyone stop them?"
   ],
   [
-   "task",
-   "A: The leader is 2.5 seconds up the road. That is a long way back."
+   "go",
+   "L: And they're racing! All six, right together."
   ],
   [
-   "pass0",
-   "L: Past Purple! That's fourth place!"
+   "q1",
+   "A: Blue leads early. Don't celebrate yet."
   ],
   [
-   "pass1",
-   "L: Two in one go! Up to first!"
+   "half",
+   "L: Halfway, and Blue is still there!",
+   "A: 2.7 seconds covers all six."
+  ],
+  [
+   "miracle",
+   "A: If you picked Red, you need a miracle.",
+   "L: Blue from Green!"
   ],
   [
    "line",
-   "A: Nobody ahead now. Just... hold... on.",
-   "L: Blue wins it! From last to first!"
+   "L: Two of them can still win it! Here they come...",
+   "L: Who's got it?"
   ],
   [
-   "board",
-   "A: Five places, in the last 20 seconds. That's how you race this track."
+   "photo",
+   "A: Still with yours? Watch the line...",
+   "L: Blue! Blue wins it!"
   ],
   [
    "you",
-   "L: New track every day, and everyone starts level.",
-   "A: How many places could you take?"
+   "A: That's four wins for Blue. Now try beating it.",
+   "L: New track every day. Dailymarble dot net."
   ]
  ],
- "made": "studio-story"
+ "made": "studio-pick"
 }
