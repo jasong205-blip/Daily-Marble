@@ -1,0 +1,127 @@
+{
+ "mode": "couch",
+ "format": "couch",
+ "date": "2026-12-23",
+ "sample": false,
+ "exp": {
+  "hook": "number"
+ },
+ "title": "YELLOW and BLUE are tied at the top \ud83d\udfe3\ud83d\udd35\ud83d\udfe0\ud83d\udfe1\ud83d\udfe2\ud83d\udd34 Marble Race",
+ "caption": "Six runs on the same Daily Marble track, one color each. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
+ "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
+ "facts": {
+  "color": "Orange",
+  "margin": 0.154,
+  "spreadHalf": 2.655,
+  "stillIn": 2
+ },
+ "result": {
+  "color": "ORANGE",
+  "by": 0.154,
+  "ids": [
+   "2026-12-23:50.663",
+   "2026-12-23:50.817",
+   "2026-12-23:51.413",
+   "2026-12-23:52.217",
+   "2026-12-23:52.571",
+   "2026-12-23:53.008"
+  ],
+  "story": "tie"
+ },
+ "track": "2026-12-23",
+ "secs": 26.8,
+ "cameras": [
+  {
+   "beat": "hook",
+   "angle": "grid 12/17 x0.86",
+   "seen": 0.62,
+   "worst": 0.6,
+   "size": 0.26,
+   "moved": 0
+  },
+  {
+   "beat": "go",
+   "angle": "grid -12/15 x0.86",
+   "seen": 0.8,
+   "worst": 0.63,
+   "size": 0.29,
+   "moved": 0
+  },
+  {
+   "beat": "q1",
+   "angle": "back -20/16 x0.86",
+   "seen": 0.96,
+   "worst": 0.86,
+   "size": 0.39,
+   "moved": 0
+  },
+  {
+   "beat": "half",
+   "angle": "top 20/36 x0.86",
+   "seen": 0.94,
+   "worst": 0.83,
+   "size": 0.24,
+   "moved": -0.8
+  },
+  {
+   "beat": "miracle",
+   "angle": "side 24/19 x0.86",
+   "seen": 0.91,
+   "worst": 0.72,
+   "size": 0.44,
+   "moved": 0
+  },
+  {
+   "beat": "line",
+   "angle": "back 14/19 x0.86",
+   "seen": 0.95,
+   "worst": 0.68,
+   "size": 0.59,
+   "moved": 0
+  },
+  {
+   "beat": "photo",
+   "angle": "line -1",
+   "seen": 0.51,
+   "worst": 0.42,
+   "size": 0.68,
+   "moved": 0
+  }
+ ],
+ "script": [
+  [
+   "hook",
+   "L: Pick a color! Six marbles, one winner!",
+   "A: Yellow and Blue are level at the top of the Color Cup."
+  ],
+  [
+   "go",
+   "L: And they're racing! All six, right together."
+  ],
+  [
+   "q1",
+   "A: Orange leads early. Don't celebrate yet."
+  ],
+  [
+   "half",
+   "L: Halfway, and Orange is still there!",
+   "A: 2.7 seconds covers all six."
+  ],
+  [
+   "miracle",
+   "A: If you picked Yellow, you need a miracle.",
+   "L: Orange from Purple!"
+  ],
+  [
+   "line",
+   "L: Two of them can still win it! Here they come...",
+   "L: Who's got it?"
+  ],
+  [
+   "photo",
+   "A: Still with yours? Watch the line...",
+   "L: Orange! Orange wins it!"
+  ]
+ ],
+ "made": "couch"
+}
