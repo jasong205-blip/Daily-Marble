@@ -1,98 +1,122 @@
 {
- "mode": "pick",
- "format": "studio-pick",
+ "mode": "couch",
+ "format": "couch",
  "date": "2026-12-23",
  "sample": false,
  "exp": {
   "hook": "number"
  },
- "title": "YELLOW and BLUE are tied at the top \ud83d\udd34\ud83d\udfe0\ud83d\udfe2\ud83d\udfe3\ud83d\udd35\ud83d\udfe1 Marble Race",
+ "title": "Can anyone stop GREEN? 2 wins in a row \ud83d\udfe1\ud83d\udd34\ud83d\udfe2\ud83d\udd35\ud83d\udfe3\ud83d\udfe0 Marble Race",
  "caption": "Six runs on the same Daily Marble track, one color each. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
  "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
  "facts": {
-  "color": "Blue",
-  "margin": 0.154,
-  "spreadHalf": 2.655,
-  "stillIn": 2
+  "color": "Red",
+  "margin": 0.221,
+  "spreadHalf": 1.949,
+  "stillIn": 3
  },
  "result": {
-  "color": "BLUE",
-  "by": 0.154,
+  "color": "RED",
+  "by": 0.221,
   "ids": [
-   "2026-12-23:50.663",
-   "2026-12-23:50.817",
-   "2026-12-23:51.413",
-   "2026-12-23:52.217",
-   "2026-12-23:52.571",
-   "2026-12-23:53.008"
+   "2026-12-23:48.283",
+   "2026-12-23:48.504",
+   "2026-12-23:48.933",
+   "2026-12-23:49.867",
+   "2026-12-23:50.258",
+   "2026-12-23:50.663"
   ],
-  "story": "tie"
+  "story": "streak"
  },
  "track": "2026-12-23",
- "secs": 31.7,
+ "order": [
+  [
+   "Red",
+   48.283
+  ],
+  [
+   "Orange",
+   48.933
+  ],
+  [
+   "Yellow",
+   48.504
+  ],
+  [
+   "Green",
+   49.867
+  ],
+  [
+   "Blue",
+   50.258
+  ],
+  [
+   "Purple",
+   50.663
+  ]
+ ],
+ "secs": 25.1,
  "cameras": [
   {
    "beat": "hook",
-   "angle": "grid 0/17 x1",
-   "seen": 0.97,
-   "worst": 0.96,
-   "size": 0.13,
+   "angle": "grid -12/21 x0.86",
+   "seen": 0.6,
+   "worst": 0.57,
+   "size": 0.25,
    "moved": 0
   },
   {
    "beat": "go",
-   "angle": "grid -12/11 x1",
-   "seen": 0.81,
-   "worst": 0.59,
-   "size": 0.15,
+   "angle": "grid -12/15 x0.86",
+   "seen": 0.63,
+   "worst": 0.58,
+   "size": 0.25,
    "moved": 0
   },
   {
    "beat": "q1",
-   "angle": "back -32/16 x1",
+   "angle": "back -20/16 x1",
    "seen": 0.95,
-   "worst": 0.89,
-   "size": 0.21,
-   "moved": -1.6
+   "worst": 0.92,
+   "size": 0.26,
+   "moved": 0
   },
   {
    "beat": "half",
-   "angle": "top -8/36 x1",
-   "seen": 0.92,
-   "worst": 0.89,
-   "size": 0.12,
+   "angle": "top 20/36 x1",
+   "seen": 0.95,
+   "worst": 0.92,
+   "size": 0.23,
    "moved": 0
   },
   {
    "beat": "miracle",
-   "angle": "side 38/13 x1",
-   "seen": 0.91,
-   "worst": 0.81,
-   "size": 0.27,
-   "moved": -0.8
+   "angle": "side 66/13 x0.86",
+   "seen": 0.9,
+   "worst": 0.77,
+   "size": 0.48,
+   "moved": 0.8
   },
   {
    "beat": "line",
    "angle": "back -14/13 x1",
    "seen": 0.99,
    "worst": 0.98,
-   "size": 0.28,
+   "size": 0.59,
    "moved": 0
   },
   {
    "beat": "photo",
    "angle": "line -1",
-   "seen": 0.6,
-   "worst": 0.6,
-   "size": 0.34,
+   "seen": 0.59,
+   "worst": 0.58,
+   "size": 0.89,
    "moved": 0
   }
  ],
  "script": [
   [
-   "hook",
-   "L: Pick a color! Six marbles, one winner!",
-   "A: Yellow and Blue are level at the top of the Color Cup."
+   "hook"
   ],
   [
    "go",
@@ -100,33 +124,28 @@
   ],
   [
    "q1",
-   "A: Blue leads early. Don't celebrate yet."
+   "A: Red leads early. Don't celebrate yet."
   ],
   [
    "half",
-   "L: Halfway, and Blue is still there!",
-   "A: 2.7 seconds covers all six."
+   "L: Halfway, and Red is still there!",
+   "A: 1.9 seconds covers all six."
   ],
   [
    "miracle",
-   "A: If you picked Red, you need a miracle.",
-   "L: Blue from Green!"
+   "A: If you picked Green, you need a miracle.",
+   "L: But look at Orange and Yellow, side by side!"
   ],
   [
    "line",
-   "L: Two of them can still win it! Here they come...",
+   "L: Three of them can still win it! Here they come...",
    "L: Who's got it?"
   ],
   [
    "photo",
    "A: Still with yours? Watch the line...",
-   "L: Blue! Blue wins it!"
-  ],
-  [
-   "you",
-   "A: That's four wins for Blue. Now try beating it.",
-   "L: New track every day. Dailymarble dot net."
+   "L: Red! Red wins it!"
   ]
  ],
- "made": "studio-pick"
+ "made": "couch"
 }
