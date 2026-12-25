@@ -248,7 +248,11 @@ if __name__ == '__main__':
     a = sys.argv[1:] or ['help']
     if a[0] == 'active': print('yes' if active(a[1] if len(a) > 1 else now().astimezone(NY).date().isoformat()) else 'no')
     elif a[0] in ('todo', 'make'): print(json.dumps((todo if a[0] == 'todo' else make)(now(a[1] if len(a) > 1 else None))))
-    elif a[0] == 'shelf': F, why = films(); print(why, '|', len(F), 'films'); sys.exit(0 if F else 1)
+    elif a[0] == 'shelf':
+        F, why = films(); print(why, '|', len(F), 'titles')      # numbers only: this is printed in a public log
+        try: L = {o['name']: (o.get('metadata') or {}).get('size', 0) for o in json.loads(shelf('object/list/shelf', json.dumps(dict(prefix='', limit=200)).encode(), 'application/json'))}
+        except Exception as e: L = {}
+        there = [k for k in F if L.get(k + '.mp4', 0) > 300_000]; print('films there:', len(there), '| still missing:', ', '.join(k for k in F if k not in there) or 'none'); sys.exit(0 if there else 1)
     elif a[0] in ('publish', 'verify'): b = publish(a[1], now(a[2] if len(a) > 2 else None)) if a[0] == 'publish' else verify(now(a[1] if len(a) > 1 else None)); alert(b); sys.exit(1 if b else 0)
     elif a[0] == 'report': rd = lambda p: json.load(open(p)) if os.path.exists(p) else {}; print(full(rd(a[1]), rd(a[2]) if len(a) > 2 else {}, now(a[3] if len(a) > 3 else None)))
     elif a[0] == 'reportday': n = nth(a[1]); print(n if n >= 7 and n % 7 == 0 and PLAN.get('status') == 'on' else '')
