@@ -20,7 +20,7 @@ Netlify is no longer used. `netlify.toml` is a leftover and does nothing.
 
 | Where | Names |
 |---|---|
-| GitHub → Settings → Secrets → Actions | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, `YT_API_KEY`, `VAPID_PRIVATE`, `BUFFER_API_KEY` (TikTok and Instagram), `UPLOAD_POST_API_KEY`, `UPLOAD_POST_USER` |
+| GitHub → Settings → Secrets → Actions | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, `YT_API_KEY`, `YT_STATS_CLIENT_ID`, `YT_STATS_CLIENT_SECRET`, `YT_STATS_REFRESH_TOKEN` (watch time, a separate sign-in that can only read), `VAPID_PRIVATE`, `BUFFER_API_KEY` (TikTok and Instagram), `UPLOAD_POST_API_KEY`, `UPLOAD_POST_USER` |
 | Supabase → Edge Functions → Secrets | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL` |
 
 In the code on purpose, because they're public by design: the Supabase address and publishable key (`site/config.js`) and the public half of the reminders key.
@@ -67,4 +67,4 @@ Times are set in UTC, so in summer everything runs an hour later by the clock. G
 - **Site down:** GitHub → Actions → Deploy website, then Pages settings, then the domain at Namecheap.
 - **Leaderboard or shop down, game fine:** check the Supabase project isn't paused.
 - **Coins missing after paying:** Stripe → Webhooks shows whether the call arrived. Stripe can resend it safely: coins are added once.
-- **No YouTube videos:** open the failed run in Actions. If it says the token was refused, the owner has to renew `YT_REFRESH_TOKEN`.
+- **No YouTube videos:** open the failed run in Actions. If it says the token was refused, the owner has to renew `YT_REFRESH_TOKEN`. The `YT_STATS_*` sign-in is separate: replacing it never touches uploads.

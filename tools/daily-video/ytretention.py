@@ -1,19 +1,33 @@
-"""How much of each Short people watch (YouTube Analytics API, free). Needs the channel's sign-in to include the "yt-analytics.readonly" permission;
-   the current one can only upload. Until the owner signs in again with it, this says so and the learning goes on without it.
-     python3 ytretention.py HISTORY.json OUT.json     Env: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN"""
+"""How much of each Short people watch (YouTube Analytics API, free). It has its own sign-in, which can only READ statistics: YT_STATS_CLIENT_ID, YT_STATS_CLIENT_SECRET,
+   YT_STATS_REFRESH_TOKEN. The uploader's sign-in (YT_CLIENT_ID and so on) is never used or changed here, so nothing in this file can stop an upload.
+   Without the three secrets this says so, and the reports go on without watch time.
+     python3 ytretention.py HISTORY.json OUT.json
+     python3 ytretention.py check                    does the sign-in work, and is it only for reading? Prints no numbers (the log is public)"""
 import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
-V = json.load(open(sys.argv[1])).get('videos', {}); out = {}
-try:
-    b = urllib.parse.urlencode({'client_id': os.environ['YT_CLIENT_ID'], 'client_secret': os.environ['YT_CLIENT_SECRET'], 'refresh_token': os.environ['YT_REFRESH_TOKEN'], 'grant_type': 'refresh_token'}).encode()
-    with urllib.request.urlopen('https://oauth2.googleapis.com/token', data=b, timeout=30) as r: tok = json.loads(r.read())
-    if 'yt-analytics' not in tok.get('scope', ''): print('YouTube Analytics is not connected yet: the sign-in only allows', tok.get('scope')); raise SystemExit(0)
-    ids = list(V); today = datetime.date.today().isoformat()
-    for i in range(0, len(ids), 100):
-        q = urllib.parse.urlencode({'ids': 'channel==MINE', 'startDate': '2026-12-01', 'endDate': today, 'metrics': 'views,averageViewDuration,averageViewPercentage,subscribersGained,shares', 'dimensions': 'video', 'filters': 'video==' + ','.join(ids[i:i + 100])})
-        with urllib.request.urlopen(urllib.request.Request('https://youtubeanalytics.googleapis.com/v2/reports?' + q, headers={'Authorization': 'Bearer ' + tok['access_token']}), timeout=60) as r: J = json.loads(r.read())
-        n = [c['name'] for c in J.get('columnHeaders', [])]
-        for row in J.get('rows', []): x = dict(zip(n, row)); out[x.pop('video')] = x
-    print('watch data for', len(out), 'videos')
-except KeyError as e: print('YouTube is not set up:', e)
-except urllib.error.HTTPError as e: print('YouTube Analytics said no:', e.code, e.read()[:300].decode('utf-8', 'replace'))
-finally: json.dump(out, open(sys.argv[2], 'w'))
+TOKEN, REPORTS = os.environ.get('YT_TOKEN_URL', 'https://oauth2.googleapis.com/token'), os.environ.get('YT_REPORTS_URL', 'https://youtubeanalytics.googleapis.com/v2/reports')
+CHECK = sys.argv[1:] == ['check']; out = {}; K = [os.environ.get('YT_STATS_' + k, '').strip() for k in ('CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN')]
+def ask(tok, **q):
+    with urllib.request.urlopen(urllib.request.Request(REPORTS + '?' + urllib.parse.urlencode({'ids': 'channel==MINE', 'startDate': '2026-12-01', 'endDate': datetime.date.today().isoformat(), **q}), headers={'Authorization': 'Bearer ' + tok}), timeout=60) as r: J = json.loads(r.read())
+    n = [c['name'] for c in J.get('columnHeaders', [])]; return [dict(zip(n, row)) for row in J.get('rows') or []]
+def why(e):
+    """only Google's short reason, never the request"""
+    try: j = json.loads(e.read()).get('error'); return j if isinstance(j, str) else (j.get('errors') or [{}])[0].get('reason') or j.get('status')
+    except Exception: return ''
+def main():
+    if not all(K): print('YouTube statistics: not connected yet (YT_STATS_* are missing)'); return 0
+    try:
+        with urllib.request.urlopen(TOKEN, data=urllib.parse.urlencode(dict(client_id=K[0], client_secret=K[1], refresh_token=K[2], grant_type='refresh_token')).encode(), timeout=30) as r: tok = json.loads(r.read())
+        sc = tok.get('scope', '').split(); more = [s for s in sc if not s.endswith('.readonly')]
+        if not any(s.endswith('/yt-analytics.readonly') for s in sc): print('YouTube statistics: the sign-in works, but the statistics permission is missing'); return 1
+        if CHECK:
+            ask(tok['access_token'], metrics='views'); there = ask(tok['access_token'], metrics='views', dimensions='video', maxResults=1, sort='-views')
+            print('YouTube statistics: connected,', 'and it can only read' if not more else 'but it can do more than read', '|', 'videos found' if there else 'NO VIDEOS: is it the right channel?'); return 0 if there else 1
+        ids = list(json.load(open(sys.argv[1])).get('videos', {}))
+        for i in range(0, len(ids), 100):
+            for x in ask(tok['access_token'], metrics='views,averageViewDuration,averageViewPercentage,subscribersGained,shares', dimensions='video', filters='video==' + ','.join(ids[i:i + 100])): out[x.pop('video')] = x
+        print('watch data for', len(out), 'videos'); return 0
+    except urllib.error.HTTPError as e: print('YouTube statistics: Google said no:', e.code, why(e)); return 1
+    except Exception as e: print('YouTube statistics: could not be read:', type(e).__name__); return 1
+r = main()
+if CHECK: sys.exit(r)
+json.dump(out, open(sys.argv[2], 'w'))

@@ -18,3 +18,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python3 tools/daily-video/publisher.py shelf
+      - name: Can the separate statistics sign-in read watch time (it cannot upload)
+        if: always()
+        env:
+          YT_STATS_CLIENT_ID: ${{ secrets.YT_STATS_CLIENT_ID }}
+          YT_STATS_CLIENT_SECRET: ${{ secrets.YT_STATS_CLIENT_SECRET }}
+          YT_STATS_REFRESH_TOKEN: ${{ secrets.YT_STATS_REFRESH_TOKEN }}
+        run: python3 tools/daily-video/ytretention.py check

@@ -105,6 +105,7 @@ jobs:
           python3 tools/daily-video/social.py publish made || bad=1; python3 tools/daily-video/social.py verify || bad=1; cat alert.md >> /tmp/alert.md; $KEEP || bad=1; echo "bad=$bad" >> $GITHUB_OUTPUT
       - name: The weekly report, on the private shelf
         if: needs.plan.outputs.report != ''
+        env: { YT_STATS_CLIENT_ID: "${{ secrets.YT_STATS_CLIENT_ID }}", YT_STATS_CLIENT_SECRET: "${{ secrets.YT_STATS_CLIENT_SECRET }}", YT_STATS_REFRESH_TOKEN: "${{ secrets.YT_STATS_REFRESH_TOKEN }}" }      # reads only, and is not the uploader's
         run: |
           [ -d /tmp/an ] || git clone -q --depth 1 -b analytics "https://github.com/${{ github.repository }}.git" /tmp/an; export STATE=/tmp/an/published.json; N=${{ needs.plan.outputs.report }}; mkdir -p /tmp/rp
           python3 tools/daily-video/ytretention.py /tmp/an/yt.json /tmp/rp/watch.json > /dev/null 2>&1 || true
