@@ -1,132 +1,124 @@
 {
- "mode": "hunt",
- "format": "hunt",
- "date": "2026-12-23",
+ "mode": "duel",
+ "format": "duel",
+ "date": "2026-12-24",
  "sample": false,
  "exp": {
   "hook": "number"
  },
- "title": "BLUE is dead last with 20 seconds left \ud83d\udd35\ud83d\udd34\ud83d\udfe0\ud83d\udfe3\ud83d\udfe1\ud83d\udfe2 Marble Race",
- "caption": "Six runs on the same Daily Marble track, all at once. Follow Blue. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
+ "title": "0.03 seconds between them. Who got it?",
+ "caption": "Red against Blue on one Daily Marble track, side by side from their own recordings. It took a photo to decide it. All of them took the same long shortcut. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
  "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
  "facts": {
-  "hero": "Blue",
-  "lowest": 6,
-  "finished": 1,
-  "passes": 2,
-  "secondsLeft": 19.7,
-  "behindLeader": 2.48
+  "winner": "Red",
+  "loser": "Blue",
+  "margin": 0.033,
+  "times": [
+   36.417,
+   36.45
+  ],
+  "leadChanges": 5,
+  "biggestLead": 2.084,
+  "place": 8
  },
  "result": null,
- "track": "2026-12-23",
+ "track": "2026-12-24",
  "order": [
   [
-   "Blue",
-   52.217
-  ],
-  [
-   "Green",
-   52.571
-  ],
-  [
-   "Purple",
-   53.688
-  ],
-  [
    "Red",
-   53.008
+   36.417
   ],
   [
-   "Yellow",
-   53.133
-  ],
-  [
-   "Orange",
-   53.396
+   "Blue",
+   36.45
   ]
  ],
- "secs": 28.6,
+ "secs": 28.7,
  "cameras": [
   {
    "beat": "hook",
-   "angle": "back 14/15 x1",
-   "seen": 0.99,
-   "worst": 0.97,
-   "size": 0.31,
+   "angle": "back 24/13 x1",
+   "seen": 0.83,
+   "worst": 0.47,
+   "size": 0.22,
    "moved": 0
   },
   {
-   "beat": "task",
-   "angle": "top -10/38 x1",
+   "beat": "grid",
+   "angle": "grid -8/11 x1",
    "seen": 0.98,
-   "worst": 0.88,
-   "size": 0.13,
-   "moved": 0.8
+   "worst": 0.89,
+   "size": 0.23,
+   "moved": 0
   },
   {
-   "beat": "pass0",
-   "angle": "back -18/13 x1",
+   "beat": "swing",
+   "angle": "top 2/30 x1",
    "seen": 0.97,
-   "worst": 0.92,
-   "size": 0.24,
+   "worst": 0.91,
+   "size": 0.14,
    "moved": 0
   },
   {
-   "beat": "pass1",
-   "angle": "side 50/13 x1",
-   "seen": 0.79,
-   "worst": 0.72,
-   "size": 0.16,
-   "moved": 0
+   "beat": "turn",
+   "angle": "side 20/12 x1",
+   "seen": 0.95,
+   "worst": 0.9,
+   "size": 0.28,
+   "moved": 1.6
   },
   {
    "beat": "line",
-   "angle": "back 16/12 x1",
+   "angle": "back -14/12 x0.86",
    "seen": 0.99,
-   "worst": 0.98,
-   "size": 0.27,
+   "worst": 0.99,
+   "size": 0.21,
    "moved": 0
   },
   {
-   "beat": "board",
-   "angle": "back 30/16 x1",
-   "seen": 0.99,
-   "worst": 0.98,
-   "size": 0.16,
+   "beat": "photo",
+   "angle": "line -1",
+   "seen": 0.86,
+   "worst": 0.8,
+   "size": 0.7,
    "moved": 0
   }
  ],
  "script": [
   [
    "hook",
-   "L: Dead last! Blue is dead last, with 20 seconds left!",
-   "A: Do not look away."
+   "L: Three hundredths!",
+   "A: That is all that splits these two."
   ],
   [
-   "task",
-   "A: The leader is 2.5 seconds up the road. That is a long way back."
+   "grid",
+   "L: Red. Blue. Same track, same start line.",
+   "L: And they're away!"
   ],
   [
-   "pass0",
-   "L: Past Purple! That's fourth place!"
+   "swing",
+   "L: Oh, Blue has found something! 2.1 seconds clear!",
+   "A: That should be enough, you know."
   ],
   [
-   "pass1",
-   "L: Two in one go! Up to first!"
+   "turn",
+   "L: Red is back in front!",
+   "A: Is there enough road left for Blue?"
   ],
   [
    "line",
-   "A: Nobody ahead now. Just... hold... on.",
-   "L: Blue wins it! From last to first!"
+   "L: Here's the line...",
+   "L: Too close to call!"
   ],
   [
-   "board",
-   "A: Five places, in the last 20 seconds. That's how you race this track."
+   "photo",
+   "A: We need the photo. Watch the line...",
+   "L: It's Red! By three hundredths!"
   ],
   [
    "you",
-   "L: New track every day, and everyone starts level.",
-   "A: How many places could you take?"
+   "L: One new track a day, the same for everyone.",
+   "A: So where would you finish?"
   ]
  ],
  "made": "studio-story"
