@@ -107,12 +107,13 @@ def http(url, data=None, headers={}, method=None, timeout=60):
         time.sleep(float(os.environ.get('WAIT', 15)) * 2 ** n)
 def token():
     q = {k: os.environ[v].strip() for k, v in (('client_id', 'YT_CLIENT_ID'), ('client_secret', 'YT_CLIENT_SECRET'), ('refresh_token', 'YT_REFRESH_TOKEN'))}; return json.loads(http(OAUTH, urllib.parse.urlencode(dict(q, grant_type='refresh_token')).encode())[1])['access_token']
-def words(m):
-    c = str(m.get('caption') or ''); tags = list(dict.fromkeys(re.findall(r'#\w+', c)))[:3]; body = re.sub(r'\s*#\w+', '', c).strip(); link = 'Play free in your browser: https://dailymarble.net'; note = 'Animated.' if m['format'] in CARTOONS else ''; return '\n\n'.join(x for x in (link, body, note if note not in body else '', m.get('pin') or '', ' '.join(tags)) if x).replace('<', '').replace('>', '')
+def words(m, k=''):
+    """the text under a video. Its address carries the day and the place (?v=1228m), so the game can count who came from it, raced and came back"""
+    c = str(m.get('caption') or ''); tags = list(dict.fromkeys(re.findall(r'#\w+', c)))[:3]; body = re.sub(r'\s*#\w+', '', c).strip(); link = 'Play free in your browser: https://dailymarble.net' + (f'/?v={k[5:7]}{k[8:10]}{k[11]}' if k else ''); note = 'Animated.' if m['format'] in CARTOONS else ''; return '\n\n'.join(x for x in (link, body, note if note not in body else '', m.get('pin') or '', ' '.join(tags)) if x).replace('<', '').replace('>', '')
 class Unsure(Exception): pass
-def upload(f, m, when, tok):
+def upload(f, m, when, tok, k=''):
     st = dict(privacyStatus='private', publishAt=when.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')) if when else dict(privacyStatus='public'); st.update(selfDeclaredMadeForKids=False, embeddable=True, containsSyntheticMedia=False)
-    b = json.dumps(dict(snippet=dict(title=m['title'], description=words(m), categoryId='20', defaultLanguage='en', defaultAudioLanguage='en', tags=['daily marble', 'marble race', 'browser game', 'racing game'] + (['animation'] if m['format'] in CARTOONS | {'couch'} else [])), status=st)).encode()
+    b = json.dumps(dict(snippet=dict(title=m['title'], description=words(m, k), categoryId='20', defaultLanguage='en', defaultAudioLanguage='en', tags=['daily marble', 'marble race', 'browser game', 'racing game'] + (['animation'] if m['format'] in CARTOONS | {'couch'} else [])), status=st)).encode()
     h, _ = http(API + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', b, {'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(os.path.getsize(f))}, 'POST')
     try: r = json.loads(http(h['Location'], open(f, 'rb').read(), {'Authorization': 'Bearer ' + tok, 'Content-Type': 'video/mp4'}, 'PUT', 900)[1])
     except RuntimeError as e:
@@ -147,7 +148,7 @@ def publish(folder, t):
         f, m, extra = good; when = at(day, slot); when = when if when > t + datetime.timedelta(minutes=12) else None
         S[k] = dict(uploading=t.isoformat(timespec='minutes'), format=m['format']); save(S)
         if not keep(): del S[k]; save(S); bad.append(f'{k}: not uploaded, because the list of uploads could not be saved first'); continue
-        try: tok = tok or token(); i = upload(f + '/video.mp4', m, when, tok)
+        try: tok = tok or token(); i = upload(f + '/video.mp4', m, when, tok, k)
         except Unsure as e: bad.append(f'{k}: the connection broke during the upload. It may or may not be on YouTube, so it is not sent again: {e}'); print(k, 'UNSURE'); keep(); continue
         except Exception as e: del S[k]; save(S); keep(); bad.append(f'{k}: the upload failed: {e}'); print(k, 'FAILED', e); continue
         S[k] = dict(id=i, at=(when or t).astimezone(UTC).isoformat(timespec='minutes'), format=m['format'], traits=(F.get(m['format']) or PLAN.get(m['format']) or {}).get('tags'), planned=first, made=t.isoformat(timespec='minutes'), folder=f, **extra); save(S); print(k, m['format'], 'uploaded, goes public', S[k]['at'])
@@ -168,34 +169,50 @@ def verify(t):
             if active(day) and f'{day}/{slot}' not in S and at(day, slot) < t: bad.append(f'{day}/{slot}: no video went out')
             if 'uploading' in S.get(f'{day}/{slot}', {}): bad.append(f'{day}/{slot}: an upload was cut off. Look in YouTube Studio whether it is there. It is not sent twice')
     return bad
-def report(H, W):
-    """what the schedule has taught so far: by place, format, opening, lead and ending. Views after a day until YouTube's watch time is connected, then watch time and shares too"""
-    S = state(); V = H.get('videos', {}); R = []
-    for k, s in S.items():
-        if not s.get('id'): continue
-        v, w = V.get(s['id'], {}), W.get(s['id'], {}); pub = v.get('published') and now(v['published']); d = [(abs((now(t) - pub).total_seconds() / 3600 - 24), n) for t, n, *_ in v.get('snaps', [])] if pub else []; d = min(d) if d else (99, None); T = (s.get('traits') or ',,,').split(','); R.append(dict(place=k.split('/')[1], format=s['format'], opening=T[0], lead=T[1], idea=T[2], ending=T[3], day1=d[1] if d[0] < 5 else None, watched=w.get('averageViewPercentage'), shares=1000 * w['shares'] / w['views'] if w.get('views') and w.get('shares') is not None else None))
-    md = lambda x: '-' if not x else f'{sorted(x)[len(x) // 2]:.0f}'; o = [f'# The schedule so far ({len(R)} videos)', '']
-    for g in ('place', 'format', 'opening', 'lead', 'ending'):
-        o += [f'| {g} | videos | views after a day | watched % | shares per 1,000 |', '|---|---|---|---|---|']
-        for x in sorted({r[g] for r in R if r[g]}): q = [r for r in R if r[g] == x]; o.append(f"| {x} | {len(q)} | " + ' | '.join(md([r[c] for r in q if r[c] is not None]) for c in ('day1', 'watched', 'shares')) + ' |')
-        o.append('')
-    return '\n'.join(o + ['Fewer than five videos in a row of the table is a hint, not a result.'])
-def website(days):
-    """how many people the videos really brought to the game (our own anonymous counts), as a table"""
-    u, k = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY'].strip()
-    def ask(f): return json.loads(http(f'{u}/rest/v1/rpc/{f}', json.dumps({'p_days': 40}).encode(), {'apikey': k, 'Authorization': 'Bearer ' + k, 'Content-Type': 'application/json'}, 'POST')[1])
-    try: st = ask('get_stats').get('days') or {}
-    except Exception: return ['The website counts could not be read.']
-    try: jo = ask('get_journey')
-    except Exception: jo = {}
-    n = lambda d, e: ((st.get(d) or {}).get(e) or {}).get('u', 0); c = lambda d, e: (jo.get(d) or {}).get(e, 0); o = ['| day | visitors | came from YouTube | new players | raced | new from YouTube who raced | said "YouTube" |', '|---|---|---|---|---|---|---|']
-    for d in days: o.append(f"| {d} | {n(d, 'visit')} | {n(d, 'src_youtube')} | {n(d, 'new_open')} | {c(d, 'raced') if jo else n(d, 'first_race')} | {c(d, 'youtube_raced') if jo else '-'} | {n(d, 'hear_youtube')} |")
+def rows(H, W, since=None):
+    """every video with what is known about it: the schedule's own list knows format, opening, lead and ending, the history knows the views"""
+    S = {s['id']: (k, s) for k, s in state().items() if s.get('id')}; R = []
+    for i, v in H.get('videos', {}).items():
+        k, s = S.get(i, ('', {})); at = v.get('published') or s.get('at'); at = now(at) if at else None
+        if not at or since and at < since: continue
+        at = at if at.tzinfo else at.replace(tzinfo=UTC); sn = v.get('snaps') or []; d = min([(abs((now(t).replace(tzinfo=now(t).tzinfo or UTC) - at).total_seconds() / 3600 - 24), n) for t, n, *_ in sn] or [(99, None)]); w = W.get(i, {}); T = (s.get('traits') or ',,,').split(',')
+        R.append(dict(id=i, title=v.get('title') or s.get('title') or '', place=k.split('/')[1] if k else v.get('mode'), hour=f"{at.astimezone(NY).hour:02d}:00", format=s.get('format') or v.get('format') or v.get('kind'), opening=T[0], lead=T[1], ending=T[3], views=sn[-1][1] if sn else 0, day1=d[1] if d[0] < 7 else None, watched=w.get('averageViewPercentage'), shares=1000 * w['shares'] / w['views'] if w.get('views') and w.get('shares') is not None else None, subs=w.get('subscribersGained'), key='vid_' + k[5:7] + k[8:10] + k[11] if k else ''))
+    return R
+med = lambda x: sorted(x)[len(x) // 2] if x else None
+def table(R):
+    o = []; md = lambda x: '-' if med(x) is None else f'{med(x):.0f}'
+    for g in ('format', 'place', 'hour', 'opening', 'lead', 'ending'):
+        X = sorted({r[g] for r in R if r[g]})
+        if len(X) < 2: continue
+        o += [f'| {g} | videos | views after a day | watched % | shares per 1,000 |', '|---|---|---|---|---|'] + [f"| {x} | {len(q)} | " + ' | '.join(md([r[c] for r in q if r[c] is not None]) for c in ('day1', 'watched', 'shares')) + ' |' for x in X for q in [[r for r in R if r[g] == x]]] + ['']
     return o
+def advice(R, came):
+    """what the numbers say, only where at least three videos stand behind each side"""
+    o = []
+    for g, w in (('format', 'format'), ('hour', 'posting time'), ('opening', 'opening'), ('lead', 'lead character')):
+        for c, u in (('watched', '% watched'), ('day1', ' views after a day')):
+            m = {x: med([r[c] for r in R if r[g] == x and r[c] is not None]) for x in {r[g] for r in R if r[g]} if sum(r[g] == x and r[c] is not None for r in R) >= 3}
+            if len(m) > 1:
+                b, z = max(m, key=m.get), min(m, key=m.get)
+                if m[b] > 1.25 * max(1, m[z]): o.append(f'- The strongest {w} is **{b}** ({m[b]:.0f}{u}), the weakest is **{z}** ({m[z]:.0f}). More of the first, fewer of the second.'); break
+    if not came: o.append('- Nobody was counted as coming from YouTube. Check that the channel page has the link https://dailymarble.net/?utm_source=youtube: links under Shorts cannot be tapped, that one can.')
+    return o or ['- Not enough videos yet for an honest recommendation (at least three on each side).']
+def website(days, R):
+    """how many people the videos really brought to the game (our own anonymous counts), as tables"""
+    u, k = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY'].strip()
+    def ask(f):
+        try: return json.loads(http(f'{u}/rest/v1/rpc/{f}', json.dumps({'p_days': 40}).encode(), {'apikey': k, 'Authorization': 'Bearer ' + k, 'Content-Type': 'application/json'}, 'POST')[1])
+        except Exception: return {}
+    st, jo, vi = ask('get_stats').get('days') or {}, ask('get_journey'), ask('get_video_visits'); n = lambda d, e: ((st.get(d) or {}).get(e) or {}).get('u', 0); c = lambda d, e: (jo.get(d) or {}).get(e, 0)
+    o = ['| day | visitors | from YouTube | said "YouTube" | new players | first race | first finish | new from YouTube: raced | finished | back next day |', '|' + '---|' * 10]
+    for d in days: o.append(f"| {d} | {n(d, 'visit')} | {n(d, 'src_youtube')} | {n(d, 'hear_youtube')} | {n(d, 'new_open')} | {n(d, 'first_race')} | {n(d, 'first_finish')} | " + (' | '.join(str(c(d, e)) for e in ('youtube_raced', 'youtube_finished', 'youtube_next_day')) if jo else '- | - | -') + ' |')
+    V = [r for r in R if r['key'] in vi]; o += ['', '| video | visits | finished a race | came back |', '|---|---|---|---|'] + [f"| {r['title'][:60]} | {vi[r['key']]['visitors']} | {vi[r['key']]['finished']} | {vi[r['key']]['returned']} |" for r in sorted(V, key=lambda r: -vi[r['key']]['visitors'])] if V else ['', "No visit has come through a video's own address yet."]
+    return o, sum(n(d, 'src_youtube') + n(d, 'hear_youtube') for d in days)
 def full(H, W, t):
-    S = [s for s in state().values() if s.get('id') and now(s['at']) <= t]; V = H.get('videos', {}); last = lambda i: (V.get(i, {}).get('snaps') or [[0, 0]])[-1][1]; T = D(PLAN['start']); n = min((t.astimezone(NY).date() - T).days, PLAN['days']); days = [(T + datetime.timedelta(days=i)).isoformat() for i in range(-7, n)]; w = [W[s['id']] for s in S if s['id'] in W]
-    o = [f'# Daily Marble Shorts: the first {n} days', '', f"{len(S)} videos, {sum(last(s['id']) for s in S)} views so far." + (f" {sum(x.get('shares', 0) for x in w)} shares, {sum(x.get('subscribersGained', 0) for x in w)} new subscribers (YouTube counts these two days late)." if w else ' Watch time, shares and subscribers are missing: the YouTube sign-in does not allow reading them yet.'), '', '## Best and weakest', '']
-    B = sorted(S, key=lambda s: -last(s['id'])); o += [f"- {last(s['id'])} views: {s.get('title', s['format'])} ({s['format']}, {s['at'][:10]})" for s in (B if len(B) < 7 else B[:3] + B[-3:])]
-    return '\n'.join(o + ['', '## From YouTube to the game', '', 'The first seven lines are the week before the schedule started, to compare.', ''] + website(days) + ['', report(H, W).split('\n', 1)[1]])
+    n = (t.astimezone(NY).date() - D(PLAN['start'])).days; wk = rows(H, W, t - datetime.timedelta(days=7)); al = rows(H, W); days = [(t.astimezone(NY).date() - datetime.timedelta(days=i)).isoformat() for i in range(14, 0, -1)]; site, came = website(days, al); B = sorted(wk, key=lambda r: -r['views']); sub = [r['subs'] for r in wk if r['subs'] is not None]
+    o = [f'# Daily Marble: report after {n} days', '', f"This week: {len(wk)} videos, {sum(r['views'] for r in wk)} views so far" + (f", {sum(sub)} new subscribers (YouTube counts those two days late)." if sub else '. Watch time, shares and subscribers are missing: the YouTube sign-in does not allow reading them yet.'), '', '## What this suggests', ''] + advice(al, came)
+    o += ['', '## Best and weakest this week', ''] + [f"- {r['views']} views: {r['title']} ({r['format']}, {r['hour']})" for r in (B if len(B) < 7 else B[:3] + B[-3:])] + ['', '## From YouTube to the game, the last 14 days', ''] + site + ['', '## This week', ''] + table(wk) + ['## All videos so far', ''] + table(al)
+    return '\n'.join(o + ['Fewer than five videos in a row of a table is a hint, not a result.'])
 def knock(t):
     """rehearsal: signs in and asks YouTube to take a video, exactly like the real thing, but never sends one. Nothing appears on the channel"""
     b = json.dumps(dict(snippet=dict(title='Rehearsal', description='-', categoryId='20'), status=dict(privacyStatus='private', publishAt=(t + datetime.timedelta(days=9)).strftime('%Y-%m-%dT%H:%M:%SZ'), selfDeclaredMadeForKids=False))).encode()
@@ -209,7 +226,7 @@ if __name__ == '__main__':
     elif a[0] == 'shelf': F, why = films(); print(why, '|', len(F), 'films'); sys.exit(0 if F else 1)
     elif a[0] in ('publish', 'verify'): b = publish(a[1], now(a[2] if len(a) > 2 else None)) if a[0] == 'publish' else verify(now(a[1] if len(a) > 1 else None)); alert(b); sys.exit(1 if b else 0)
     elif a[0] == 'report': rd = lambda p: json.load(open(p)) if os.path.exists(p) else {}; print(full(rd(a[1]), rd(a[2]) if len(a) > 2 else {}, now(a[3] if len(a) > 3 else None)))
-    elif a[0] == 'reportday': n = nth(a[1]); print(n if n in (7, 14) and PLAN.get('status') == 'on' else '')
+    elif a[0] == 'reportday': n = nth(a[1]); print(n if n >= 7 and n % 7 == 0 and PLAN.get('status') == 'on' else '')
     elif a[0] == 'knock': sys.exit(knock(now()))
     elif a[0] == 'store': shelf('object/shelf/' + a[2], open(a[1], 'rb').read(), 'text/markdown; charset=utf-8'); print('stored on the private shelf')
     elif a[0] == 'rehearse': b, e = check(a[1] + '/video.mp4', json.load(open(a[1] + '/meta.json')), {}); print(b or 'passes every check', '|', e and e['secs'], 'seconds | runs in the race:', e and (e['race'] or '-').count('/') + 1); sys.exit(1 if b else 0)

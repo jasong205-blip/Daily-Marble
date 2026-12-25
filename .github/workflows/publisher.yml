@@ -101,7 +101,7 @@ jobs:
           # real races also go on the review page (videos.html, for TikTok by hand) and into the Color Cup. Films from the shelf don't: they aren't out yet
           for k in $(python3 -c "import json;a=json.load(open('/tmp/an/published.json'));b=json.load(open('/tmp/before.json'));print(' '.join(q for q in a if q not in b and a[q].get('id') and not a[q]['format'].startswith('film')))"); do d="made/${k/\//-}"; case "${k#*/}" in morning) s=am;; afternoon) s=pm;; *) s=eve;; esac; mkdir -p out && rm -f out/original* && cp "$d/video.mp4" out/original.mp4 && cp "$d/meta.json" out/original.json && SLOT=$s DAY="${k%/*}" python3 tools/daily-video/upload_creative.py || echo "the review page did not take $k"; done
           python3 tools/daily-video/publisher.py verify || bad=1; cat alert.md >> /tmp/alert.md; $KEEP || bad=1; echo "bad=$bad" >> $GITHUB_OUTPUT
-      - name: The report after 7 and 14 days, on the private shelf
+      - name: The weekly report, on the private shelf
         if: needs.plan.outputs.report != ''
         run: |
           [ -d /tmp/an ] || git clone -q --depth 1 -b analytics "https://github.com/${{ github.repository }}.git" /tmp/an; export STATE=/tmp/an/published.json; N=${{ needs.plan.outputs.report }}; mkdir -p /tmp/rp
