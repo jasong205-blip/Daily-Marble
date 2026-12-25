@@ -43,7 +43,7 @@ def at(day, slot): h, m = map(int, PLAN['slots'][slot].split(':')); return datet
 def what(day, slot):
     """what belongs in a place: the first is the plan, the rest is what steps in if it can't be made"""
     n = nth(day)
-    if slot == 'morning': return ['studio-pick', 'pick'] if n % 2 == 0 else ['pick', 'studio-pick']      # every other day, so the two can be compared, and never the studio's pick on a day that ends with the couch (it could be the same race)
+    if slot == 'morning': return ['studio-pick', 'finish']      # the older 'pick' follows the wrong marble over the line when players cut across the snow
     if slot == 'afternoon': return ['studio-story', 'finish', 'pov']
     e = PLAN['evening'][n % len(PLAN['evening'])]; return [e, 'couch', 'finish'] if e != 'couch' else ['couch', 'finish', 'pov']      # not 'swarm': it opens on empty snow when players cut across it
 def todo(t):

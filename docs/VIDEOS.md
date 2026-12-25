@@ -7,7 +7,7 @@ Everything runs on GitHub Actions. Nobody's computer needs to be on.
 
 | New York | What | If it can't be made |
 |---|---|---|
-| 8:00 AM | Pick a Color with real runs from the day before | the other version of it |
+| 8:00 AM | Pick a Color with real runs from the day before | a photo finish |
 | 3:00 PM | A comeback or a photo finish from real runs | a finish, or a race from inside the marble |
 | 7:00 PM | A film from the private shelf, or The Couch (a real race on top) | The Couch, or a photo finish |
 
