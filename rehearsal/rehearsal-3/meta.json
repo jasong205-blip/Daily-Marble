@@ -1,0 +1,58 @@
+{
+ "mode": "original",
+ "format": "pick",
+ "date": "2026-12-23",
+ "live": false,
+ "title": "YELLOW and BLUE are tied at the top \ud83d\udd34\ud83d\udfe2\ud83d\udfe3\ud83d\udfe1\ud83d\udd35\ud83d\udfe0 Marble Race Close Finish!",
+ "caption": "Pick a color before the gate drops \ud83c\udfc1 6 real players' runs from yesterday's Daily Marble track, decided by 0.19s. Comment your color \ud83d\udc47 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
+ "result": {
+  "color": "PURPLE",
+  "by": 0.19,
+  "track": "2026-12-23",
+  "ids": [
+   "2026-12-23:30.033",
+   "2026-12-23:30.221",
+   "2026-12-23:30.938",
+   "2026-12-23:31.254",
+   "2026-12-23:32.167",
+   "2026-12-23:33.079"
+  ],
+  "story": "tie"
+ },
+ "pin": "Which color did you pick? \ud83d\udc47 Race today's track free in your browser: dailymarble.net",
+ "music": "glide",
+ "seconds": 29.5,
+ "track": {
+  "name": "Sugar Peak Noon",
+  "km": 2.1,
+  "cps": 5,
+  "shortcuts": 2,
+  "hidden": 4,
+  "secret": false,
+  "map": 357,
+  "winter": true,
+  "feat": {
+   "theme": null,
+   "boost": 4,
+   "big": true,
+   "rollers": 0,
+   "guest": null,
+   "herd": "deer"
+  }
+ },
+ "top": [
+  {
+   "name": "Silver",
+   "time": "29.71"
+  },
+  {
+   "name": "Purple",
+   "time": "30.03"
+  },
+  {
+   "name": "Blue",
+   "time": "30.22"
+  }
+ ],
+ "made": "pick"
+}
