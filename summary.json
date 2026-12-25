@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-25T02:38Z",
+ "updated": "2026-12-25T07:46Z",
  "kinds": {
   "recap": {
    "n": 7,
    "median_24h": 514.5,
    "median_72h": 552.0,
    "median_now": 247,
-   "score": 5.408
+   "score": 5.437
   },
   "chase": {
    "n": 2,
@@ -17,10 +17,10 @@
   },
   "color": {
    "n": 17,
-   "median_24h": 959.5,
-   "median_72h": 1121.0,
-   "median_now": 1003,
-   "score": 6.384
+   "median_24h": 980,
+   "median_72h": 1109,
+   "median_now": 1027,
+   "score": 6.388
   },
   "devlog": {
    "n": 2,
@@ -47,51 +47,51 @@
    "n": 2,
    "median_24h": 50,
    "median_72h": null,
-   "median_now": 28.5,
-   "score": 2.939
+   "median_now": 30.5,
+   "score": 3.165
   },
   "country": {
    "n": 3,
-   "median_24h": 1024,
+   "median_24h": 651.0,
    "median_72h": null,
-   "median_now": 821,
-   "score": 6.426
+   "median_now": 907,
+   "score": 6.458
   },
   "call": {
-   "n": 1,
+   "n": 2,
    "median_24h": 46,
    "median_72h": null,
-   "median_now": 46,
-   "score": 3.85
+   "median_now": 28.5,
+   "score": 3.168
   },
   "glowup": {
    "n": 1,
-   "median_24h": null,
+   "median_24h": 26,
    "median_72h": null,
-   "median_now": 26,
+   "median_now": 28,
    "score": 3.296
   }
  },
  "stories": {
   "tie": {
-   "n": 2,
-   "median_now": 516.5
+   "n": 3,
+   "median_now": 59
+  },
+  "leader": {
+   "n": 7,
+   "median_now": 914
   },
   "drought": {
    "n": 2,
    "median_now": 851.5
   },
-  "rematch": {
-   "n": 1,
-   "median_now": 344
-  },
-  "leader": {
-   "n": 7,
-   "median_now": 912
-  },
   "streak": {
    "n": 1,
    "median_now": 1003
+  },
+  "rematch": {
+   "n": 1,
+   "median_now": 344
   }
  },
  "top": [
@@ -157,15 +157,15 @@
   }
  ],
  "weights": {
-  "recap": 0.708,
-  "chase": 0.433,
-  "color": 0.987,
-  "devlog": 0.368,
-  "finish": 0.31,
-  "pov": 0.935,
-  "crown": 0.209,
+  "recap": 0.709,
+  "chase": 0.429,
+  "color": 0.978,
+  "devlog": 0.364,
+  "finish": 0.307,
+  "pov": 0.925,
+  "crown": 0.24,
   "country": 1.0,
-  "call": 0.359,
-  "glowup": 0.263
+  "call": 0.241,
+  "glowup": 0.26
  }
 }
