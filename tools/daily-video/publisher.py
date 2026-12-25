@@ -98,17 +98,17 @@ def make(t):
         if f: o.append(dict(q, formats=','.join(f)))
     return o
 def differ(a, b): return bin(int(a, 16) ^ int(b, 16)).count('1') / (4 * max(len(a), 1)) if a and b and len(a) == len(b) else 1
-def times(day):
-    """every finished time of a day, straight from the game's own records. None: they could not be read"""
+WARN = []      # things the owner should hear about, though the video goes out
+def times(day, t):
+    """which of these times stand in the game's own records of that day? Asked through the same two functions the films are made from, and only these times come back. None: could not be read"""
     u, k = os.environ.get('SUPABASE_URL', '').rstrip('/'), os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '').strip(); o = []
     if not u or not k: return None
     try:
-        for q in (f'runs?select=best_t&day=eq.{day}', f'attempts?select=t&done=is.true&day=eq.{day}'):
-            for a in range(0, 20000, 1000):
-                l = json.loads(http(f'{u}/rest/v1/{q}&order={"best_t" if q.startswith("runs") else "t"}&limit=1000&offset={a}', headers={'apikey': k, 'Authorization': 'Bearer ' + k})[1]); o += [float(v) for x in l for v in x.values() if v is not None]
-                if len(l) < 1000: break
-    except Exception as e: print('the recorded times could not be read:', type(e).__name__, str(e)[:80]); return None
-    return o or None
+        for f, c, n in (('get_day_attempts', 't', 5000), ('get_top_ghosts', 'best_t', 500)):
+            near = ','.join(f'and({c}.gte.{x - .0025:.4f},{c}.lte.{x + .0025:.4f})' for x in t); q = urllib.parse.urlencode({'select': c, 'or': f'({near})', **({'done': 'is.true'} if c == 't' else {})})
+            o += [float(x[c]) for x in json.loads(http(f'{u}/rest/v1/rpc/{f}?{q}', json.dumps(dict(p_day=day, p_limit=n)).encode(), {'apikey': k, 'Authorization': 'Bearer ' + k, 'Content-Type': 'application/json'}, 'POST')[1])]
+    except Exception as e: print('the recorded times could not be read:', type(e).__name__, str(e)[:160]); WARN.append(f"the winner of {day} was checked against the film's own times, but the game's records could not be read"); return None
+    return o
 def winner(m):
     """is the winner in the film the one with the fastest time, by the margin it says, and are all of these times really in the game's records?"""
     bad, R = [], m.get('result') or {}; o = sorted((float(t), str(c or '').upper()) for c, t in m.get('order') or []); ids = [re.fullmatch(r'(\d{4}-\d\d-\d\d):([\d.]+)', str(i)) for i in R.get('ids') or []]; t = sorted(float(i[2]) for i in ids if i)
@@ -119,7 +119,7 @@ def winner(m):
         if t and [round(x, 3) for x in t] != [round(x, 3) for x, _ in o]: bad.append('wrong winner: the runs in the result are not the ones in the film')
     t = [x for x, _ in o] or t
     if len(t) > 1 and R.get('by') is not None and R.get('color') and abs(t[1] - t[0] - float(R['by'])) > .012: bad.append(f"the margin is wrong: {R['by']}, but the times say {t[1] - t[0]:.3f}")
-    day = R.get('track') or m.get('track'); T = times(day) if t and day else None
+    day = R.get('track') or m.get('track'); T = times(day, t) if t and day else None
     if T is not None:
         lost = [x for x in t if not any(abs(x - y) < .0025 for y in T)]
         if lost: bad.append(f'{len(lost)} of the times in the film are not in the records of {day}')
@@ -206,7 +206,7 @@ def publish(folder, t):
         except Exception as e: del S[k]; save(S); keep(); bad.append(f'{k}: the upload failed: {e}'); print(k, 'FAILED', e); continue
         S[k] = dict(id=i, at=(when or t).astimezone(UTC).isoformat(timespec='minutes'), format=m['format'], traits=(F.get(m['format']) or PLAN.get(m['format']) or {}).get('tags'), planned=first, made=t.isoformat(timespec='minutes'), folder=f, **extra); save(S); print(k, m['format'], 'uploaded, goes public', S[k]['at'])
         if not keep(): bad.append(f'{k}: uploaded, but the list could not be saved')
-    return bad
+    return bad + list(dict.fromkeys(WARN))
 def verify(t):
     S, bad = state(), []; due = {k: s for k, s in S.items() if s.get('id') and not s.get('seen') and now(s['at']) < t - datetime.timedelta(minutes=20)}; key = os.environ.get('YT_API_KEY', '').strip()
     if due and key:
@@ -286,7 +286,7 @@ if __name__ == '__main__':
     elif a[0] == 'reportday': n = nth(a[1]); print(n if n >= 7 and n % 7 == 0 and PLAN.get('status') == 'on' else '')
     elif a[0] == 'knock': sys.exit(knock(now()))
     elif a[0] == 'store': shelf('object/shelf/' + a[2], open(a[1], 'rb').read(), 'text/markdown; charset=utf-8'); print('stored on the private shelf')
-    elif a[0] == 'rehearse': b, e = check(a[1] + '/video.mp4', json.load(open(a[1] + '/meta.json')), {}); print(b or 'passes every check', '|', e and e['secs'], 'seconds | runs in the race:', e and (e['race'] or '-').count('/') + 1); sys.exit(1 if b else 0)
+    elif a[0] == 'rehearse': b, e = check(a[1] + '/video.mp4', json.load(open(a[1] + '/meta.json')), {}); b += WARN; print(b or 'passes every check', '|', e and e['secs'], 'seconds | runs in the race:', e and (e['race'] or '-').count('/') + 1); sys.exit(1 if b else 0)
     elif a[0] == 'plan':
         for n in range(PLAN.get('days') or 28): d = (D(PLAN['start'] or '2026-01-05') + datetime.timedelta(days=n)).isoformat(); PLAN['start'] = PLAN['start'] or '2026-01-05'; print(d, D(d).strftime('%a'), *[f"{PLAN['slots'][s]} {what(d, s)[0]}" for s in PLAN['slots']], sep=' | ')
     else: print(__doc__)
