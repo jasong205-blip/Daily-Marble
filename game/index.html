@@ -327,7 +327,7 @@ html{touch-action:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}butto
 .hear{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .hear b{display:block;font-size:14px;font-weight:800;color:var(--ink)}
 .hear div{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
-.hear button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--paper2);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.hear .helpp{margin:3px 0 0;font-size:13px;color:var(--ink2,#52607a)}.hear button{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:22px;background:var(--paper2);color:var(--ink);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
 .hear button:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
 @media(hover:hover){.hear button:hover{border-color:var(--ink)}}
 #songList{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;width:100%}
@@ -1249,6 +1249,7 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
   </form>
   <section class="team" id="teamFin" aria-label="Color Teams" hidden></section>
   <div id="fStreak"></div>
+  <section class="hear" id="help" aria-labelledby="helpT" hidden><b id="helpT">Steering help kept you on the road</b><p class="helpp">Keep it on? You can change it in Settings any time.</p><div><button type="button" id="bHelpY">Keep it on</button><button type="button" id="bHelpN">Race without it</button></div></section>
   <section class="hear" id="hear" aria-labelledby="hearT" hidden><b id="hearT">How did you find us?</b><div id="hearB"></div></section>
   <div id="saveHint" hidden><b>Don't lose your progress</b><span>Get a save code so you can get your coins and marbles back on any device.</span><button class="btn sm dark" id="bSaveHint" style="width:auto">Get my save code</button></div>
   <div class="medals" id="fMedals"></div>
@@ -6619,7 +6620,7 @@ function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNe
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;if(!m.beam.material.uniforms)m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||LOOK_PREVIEW||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};(statsOK()?NET.call('submit_attempt',{...base,p_ev:evPack()}):Promise.reject()).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){demoStop();asI=0;document.body.classList.toggle('newp',(stats.fin||0)<5);if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn){cn.hidden=true;if(cn.classList.contains('inl')){cn.classList.remove('inl');document.body.append(cn)}}}if(state!=='run'&&!RACE1&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');if(once('first_race')){const w=(performance.now()-T_OPEN)/1000;track(w<10?'ttr_10':w<20?'ttr_20':w<40?'ttr_40':w<90?'ttr_90':'ttr_slow')}ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+(v3P()&&{boost:'Ice runs',bigjump:'The leap'}[FE.extra]||EXTRA_INFO[FE.extra][0]),'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';awayPause=false;countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){demoStop();asI=0;document.body.classList.toggle('newp',(stats.fin||0)<5);if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn){cn.hidden=true;if(cn.classList.contains('inl')){cn.classList.remove('inl');document.body.append(cn)}}}if(state!=='run'&&!RACE1&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');if(helpNew()||helpRun)helpStart();if(once('first_race')){const w=(performance.now()-T_OPEN)/1000;track(w<10?'ttr_10':w<20?'ttr_20':w<40?'ttr_40':w<90?'ttr_90':'ttr_slow')}ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+(v3P()&&{boost:'Ice runs',bigjump:'The leap'}[FE.extra]||EXTRA_INFO[FE.extra][0]),'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';awayPause=false;countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=(stats.fin||0)===0?(isTouch?(SET2&&CTL.gas===false?'Your marble rolls by itself':'Hold <b>GAS</b> to go')+' &middot; '+(tiltOn?'<b>tilt</b> to steer':'hold the <b>arrows</b> to steer'):'Hold <b>W</b> or <b>&uarr;</b> to go &middot; <b>A</b> <b>D</b> to steer'):ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
@@ -7181,8 +7182,8 @@ function netExtras(){
   {const k=todayKey();NET.call('my_coins',{p_day:k}).then(list=>{if(!Array.isArray(list)||!list.length)return;const got=store.get('dm-cg-'+k,[]);for(const i of list)if(!got.includes(i))got.push(i);store.set('dm-cg-'+k,got);
     if(dayKey===k){for(const c of COINS)if(got.includes(c.idx)&&!c.done){c.done=1;c.m.visible=false}COINS.got=got.length;if(state==='menu')refreshMenu()}}).catch(()=>{})}
   {const u=new URLSearchParams(location.search),src=(u.get('utm_source')||u.get('ref')||'').toLowerCase(),ref=(document.referrer||'').toLowerCase(),a=src+' '+ref;
-    let k='direct';if(/tiktok/.test(a))k='tiktok';else if(/insta/.test(a))k='instagram';else if(/snapchat/.test(a))k='snapchat';else if(/facebook|fb\./.test(a))k='facebook';else if(/youtube/.test(a))k='youtube';else if(src==='video')k='video';else if(/google|bing|duckduckgo/.test(a))k='search';else if(ref&&!ref.startsWith(location.origin))k='other';
-    track('src_'+k)}
+    const vid=/^\d{4}[mae]$/.test(u.get('v')||'')?u.get('v'):'';let k='direct';if(vid)k='youtube';else if(/tiktok/.test(a))k='tiktok';else if(/insta/.test(a))k='instagram';else if(/snapchat/.test(a))k='snapchat';else if(/facebook|fb\./.test(a))k='facebook';else if(/youtube/.test(a))k='youtube';else if(src==='video')k='video';else if(/google|bing|duckduckgo/.test(a))k='search';else if(ref&&!ref.startsWith(location.origin))k='other';
+    track('src_'+k);if(vid)track('vid_'+vid);   /* the address under each scheduled video says which one it was (day and place), so we can count the visits it brought */}
   if(standalone())track('from_home_screen');
   NET.call('has_save_code').then(v=>{store.set('dm-hascode',!!v);renderCodeRow()}).catch(()=>{});
   loadLeagues().then(async()=>{const code=new URLSearchParams(location.search).get('league');if(!code)return;
@@ -7611,7 +7612,7 @@ function finish(){
   $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}${stats.frzNew?' You earned a streak freeze: it covers a day you miss.':''}</div>`:'';stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
   refSec=null;refKey='';renderSecs();loadRef();renderAsk();saveCard();teamDraw();setTimeout(()=>teamSync(true),2600);
   track('race_finish');if(stats.fin===1)track('first_finish');if(stats.fin===3)track('finish_3');if(stats.fin===10)track('finish_10');
-  $('touch').classList.remove('show');$('hud').hidden=true;hearAsk();show('done');refreshBoards();{const D=$('done');D.classList.remove('rv');void D.offsetWidth;D.classList.add('rv');clearTimeout(D._rv);D._rv=setTimeout(()=>D.classList.remove('rv'),1600)}}
+  $('touch').classList.remove('show');$('hud').hidden=true;hearAsk();helpAsk();show('done');refreshBoards();{const D=$('done');D.classList.remove('rv');void D.offsetWidth;D.classList.add('rv');clearTimeout(D._rv);D._rv=setTimeout(()=>D.classList.remove('rv'),1600)}}
 
 /* ---------- UI ---------- */
 const PANELS=['idea','intro','nameGate','menu','done','shop','board','past','how','settings','pixel','sup'];
@@ -8324,7 +8325,7 @@ $('bSaveHint').onclick=()=>{store.set('dm-savehint',true);$('saveHint').hidden=t
 $('fBoard').onclick=()=>$('bBoard').onclick();
 $('bName').onclick=saveName;$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();e.target.blur()}});
 $('pastList').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;dayOff=+b.dataset.off;loadDay();show('menu')});
-$('bCopy').onclick=async()=>{const txt=shareText(),B=$('bCopy'),L=$('bCopyL'),ok=m=>{L.textContent=m;B.classList.add('done');pulse(B,true);clearTimeout(B._t);B._t=setTimeout(()=>{B.classList.remove('done');L.textContent='Challenge a friend'},1800)};
+$('bCopy').onclick=async()=>{track('share_tap');const txt=shareText(),B=$('bCopy'),L=$('bCopyL'),ok=m=>{L.textContent=m;B.classList.add('done');pulse(B,true);clearTimeout(B._t);B._t=setTimeout(()=>{B.classList.remove('done');L.textContent='Challenge a friend'},1800)};
   try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:txt});ok('Sent');return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(txt);ok('Link copied')}catch(e){$('fNote').textContent=txt}};
 
@@ -8381,7 +8382,14 @@ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.t
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const touch={L:0,R:0,back:0,gas:0,used:false};
-let assistOn=store.get('dm-assist',false),asI=0;
+let assistOn=store.get('dm-assist',store.get('dm-helpask',0)>0),asI=0;
+/* A first race ends with a finish: about a third of new players never got there, and nobody finds a setting. So somebody who has never finished and never touched the setting
+   gets Steering help by itself; the results then ask once whether to keep it. Not on friends' challenges to people who have raced before, and never for returning players */
+const helpNew=()=>!(stats.fin>0)&&store.get('dm-assist',null)===null;let helpRun=false;
+function helpStart(){helpRun=helpNew()&&!(window.__dm&&__dm.auto&&__dm.auto.on);if(helpRun){assistOn=true;once('help_first');setTimeout(()=>{if(helpRun&&(state==='run'||state==='count'))toast(isTouch?'Steering help is on. Just hold GAS':'Steering help is on. Just hold W or \u2191','#ffffff')},300)}}
+function helpAsk(){const e=$('help');e.hidden=true;if(!helpRun&&!store.get('dm-helpask',false))return;if(store.get('dm-assist',null)!==null)return;const n=(store.get('dm-helpask',0)||0)+1;store.set('dm-helpask',n);if(n>3){store.set('dm-assist',assistOn);return}if(n===2)return;/* the second finish asks how they found us instead */e.hidden=false;$('hear').hidden=true}
+function helpSay(on){assistOn=on;helpRun=false;store.set('dm-assist',on);track(on?'help_keep':'help_off');$('help').hidden=true;toast(on?'Steering help stays on':'Steering help is off','#ffffff')}
+$('bHelpY').onclick=()=>helpSay(true);$('bHelpN').onclick=()=>helpSay(false);
 /* tilt to steer (optional, phones): the phone's roll against gravity along the screen's own left-right axis, so it works
    in portrait and landscape however far back the phone is leaned. Full lock at about 34 degrees, gentle near the middle, no drift. */
 let tiltOn=store.get('dm-tilt',false),tiltOK=false,tiltRoll=0,tiltSm=0,tiltS=clamp(Math.round(+store.get('dm-tiltS',2))||2,1,5);

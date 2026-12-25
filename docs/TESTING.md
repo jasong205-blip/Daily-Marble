@@ -52,3 +52,5 @@ FORMAT=drop LIVE=1 MAX_FRAMES=75 SHOTS=20,45,70 SCALE=1 node tools/daily-video/v
 ```
 
 Most other formats need finished runs. `node tools/daily-video/botruns.js /tmp/bots.json 2026-12-24` makes practice ones, then add `FAKE_GHOSTS=/tmp/bots.json DAY=2026-12-24 FAKE_NOW=2026-12-24`.
+
+`node help.mjs`: a first race ends with a finish (Steering help by itself for somebody brand new, asked once afterwards).
