@@ -1771,7 +1771,7 @@ let pfT=0,pfN=0,pfDone=false;
 let rsT=0,rsN=0,rsUp=0,rsBad=0,rsCap=9,rsTry=0,rsOld=0,rsMs=0,rsSame=0,rsLock=0,rsStart=0,rsNoLock=false;
 /* follows the real pace while racing, three quarters of a second at a time: slower than ~52 pictures a second, draw fewer pixels at once (by as much as it takes);
    steady for a while, try a little sharper, and if that costs pace go back and leave it there. When the picture can't get any smaller, the extras give way one by one */
-function resWatch2(dt){if(auto.turbo||state!=='run'||document.hidden||dt>.25){rsT=rsN=0;return}rsT+=dt;rsN++;if(rsT<.75)return;const ms=rsT/rsN*1000-(STREAM?3:0);rsT=0;rsN=0;const floor=PRFLOOR(),set=v=>{prNow=v;store.set('dm-pr2',+v.toFixed(2));renderer.setPixelRatio(v);resize()};
+function resWatch2(dt){if(auto.turbo||state!=='run'||document.hidden||dt>.25){rsT=rsN=0;return}rsT+=dt;rsN++;if(rsT<.75)return;const ms=rsT/rsN*1000-(STREAM?3:0);rsT=0;rsN=0;rwT+=ms;rwN++;const floor=PRFLOOR(),set=v=>{prNow=v;store.set('dm-pr2',+v.toFixed(2));renderer.setPixelRatio(v);resize()};
   /* a phone saving its battery draws 30 a second whatever we do: if fewer pixels didn't help at all, it isn't us. Give the sharpness back and stop */
   if(rsLock){if(ms<rsLock*1.12)return;rsLock=0;rsNoLock=true}   /* sharper again and slower again: then it was us after all */
   if(rsMs&&ms>19.2){if(ms>rsMs*.94&&ms>30&&ms<36&&!rsNoLock){if(++rsSame>=3){rsLock=ms;rsSame=0;rsMs=0;TIER.n=0;TIER.env=LVL===2?6:3;TIER.px=LVL===2?1.5:1;if(rsStart>prNow)set(rsStart);return}}else rsSame=0}
@@ -1783,7 +1783,10 @@ function resWatch(dt){if(SMOOTH)return;if(auto.turbo||state!=='run'||document.hi
   else if(fps>57&&prNow<PRMAX()){if(++rsUp>=3){next=Math.min(PRMAX(),prNow*1.12);rsUp=0}}else rsUp=0;
   if(Math.abs(next-prNow)>.01){prNow=next;store.set('dm-pr',+prNow.toFixed(2));renderer.setPixelRatio(prNow);resize()}}
 /* everything small has been given up and it still isn't smooth: the next lower level, from the next race on (it needs the track redrawn, which nobody wants in the middle of one). Only on Auto: a level somebody picked stays */
-let lvlNext=0,lvlBad=0;
+let lvlNext=0,lvlBad=0,rwT=0,rwN=0;
+/* how smooth was it, in four steps, once a visit: an anonymous count like the others, and the only way to know how it runs on real computers */
+function smoothSay(){if(TOOL||rwN<12||!once2('fps'))return;const f=1000/(rwT/rwN);track('fps_'+(isTouch?'m':'pc')+'_'+(f>=54?'60':f>=40?'40':f>=25?'25':'low'));track('gfx_'+['','low','medium','high'][LVL])}
+const _once2=new Set(),once2=k=>!_once2.has(k)&&!!_once2.add(k);
 function lvlDown(ms){if(GFX!=='auto'||LVL<2||lvlNext||SOFTGL)return;if(++lvlBad<3)return;lvlBad=0;lvlNext=ms>33?1:LVL-1;store.set('dm-lvl',lvlNext)}
 /* and back up: a minute and a half of racing at full sharpness without a hitch earns one try at the next level. If that turns out too much, it isn't tried again for two weeks */
 let lvlGood=0;function lvlUp(ms){if(GFX!=='auto'||LVL>2||lvlNext||SOFTGL||STREAM&&LVL>1)return;if(ms>17.2||prNow<Math.min(PRMAX(),1)-.02||TIER.n){lvlGood=0;return}if(++lvlGood<120||Date.now()-store.get('dm-lvltry',0)<12096e5)return;lvlGood=0;store.set('dm-lvltry',Date.now());lvlNext=LVL+1;store.set('dm-lvl',lvlNext)}
@@ -7648,7 +7651,7 @@ async function chaseAbove(){if(!db||!live()||dayKey!==todayKey()||!ghostOn||chal
   try{const sn=await db.doc('gh/'+tgt.id).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;if(!gd)return;
     const nm=(await names([tgt.id]))[tgt.id];if(state==='run'||state==='count')return;ghostData=gd;ghostRate=10;ghostWho=tgt.id;setGhostTag('Chase '+nm+' #'+ahead.length)}catch(e){}}
 function unlockedIds(){return ITEMS.filter(i=>i.earn&&earned(i.earn)).map(i=>i.id)}
-function finish(){
+function finish(){smoothSay();
   sendAttempt(true);state='done';$('ctlTip').hidden=true;
   const vsFriend=challengeId&&ghostWho===challengeId&&ghostData?{id:challengeId,t:(ghostData.length/3-1)/ghostRate}:null;challengeId=null;
   if(!NET&&dayKey===todayKey()&&!store.get('dm-daily-'+dayKey,false)){store.set('dm-daily-'+dayKey,true);setTimeout(()=>{addCoins(DAILY_COINS);coinToast('+'+DAILY_COINS+' coins for finishing today\'s race')},1200)}

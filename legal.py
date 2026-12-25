@@ -30,7 +30,7 @@ page('privacy.html','Privacy Policy',f"""
 <h2>What we collect</h2><ul>
 <li><b>Guest account:</b> a random player ID created when you first play.</li>
 <li><b>Save code:</b> if you ask for one, we keep only a scrambled (hashed) copy of it, never the code itself.</li>
-<li><b>Gameplay events:</b> simple counts of what you do in the game, such as starting or finishing a race, opening the shop, hitting a tree or using a boost pad, and which kind of site or which of our videos sent you here. We use them to improve the game and for fun facts in our daily videos. We don't use outside analytics or ad trackers.</li>
+<li><b>Gameplay events:</b> simple counts of what you do in the game, such as starting or finishing a race, opening the shop, hitting a tree or using a boost pad, which kind of site or which of our videos sent you here, and roughly how smoothly the game runs on your kind of device. We use them to improve the game and for fun facts in our daily videos. We don't use outside analytics or ad trackers.</li>
 <li><b>Suggestions:</b> what you write in the suggestion box, with the day's track, phone or computer, graphics setting and browser type. Only we can read it. Please don't include personal details.</li>
 <li><b>Color team:</b> the color you pick to race for. Other players can see it next to your racer name.</li>
 <li><b>Leagues:</b> the leagues you make or join. Other members of a league can see your racer name and times there.</li>
