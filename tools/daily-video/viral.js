@@ -98,7 +98,9 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
       const c = await sb.rpc('get_top_ghosts', { p_day: DAY, p_limit: 100 }); if (c.error) throw c.error; rows = c.data }
     G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map(r => ({
-      d: r.ghost.d.slice(), rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: ((n) => /[a-z0-9]/i.test(n) ? n : 'Racer')([...cleanName(r.name || 'Racer')].slice(0, 14).join('')), real: r.best_t, uid: r.user_id }));
+      d: r.ghost.d.slice(), rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: ((n) => /[a-z0-9]/i.test(n) ? n : 'Racer')([...cleanName(r.name || 'Racer')].slice(0, 14).join('')), real: r.best_t, uid: r.user_id, raw: r.name }));
+    /* NAMES=approved (the schedule): a player's name is only shown when the owner approved it. Everyone else races as their colour or their marble */
+    if (process.env.NAMES === 'approved') { const ok = new Set(); if (!process.env.FAKE_GHOSTS) { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } }), a = await sb.rpc('approved_video_names'); for (const n of (!a.error && a.data) || []) ok.add(n.user_id + '|' + n.name) } let shown = 0; for (const g of G) if (!ok.has(g.uid + '|' + g.raw)) g.anon = true; else shown++; console.log('approved names in this video:', shown, 'of', G.length) }
     G.sort((a, b) => a.real - b.real);
     /* "Racer" twice reads as a bug: number the unnamed ones */
     { let n = 0; const dup = G.filter(g => /^racer$/i.test(g.name)).length > 1; if (dup) G.forEach(g => { if (/^racer$/i.test(g.name)) g.name = 'Racer ' + (++n) }) }
@@ -243,6 +245,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
   let result = null;
   let list, capPlan = [], endCaps = [], title = '', caption = '', tags = [], STORY = null;
   const W = G[0], when = LIVE ? 'today' : 'yesterday', When = LIVE ? 'Today' : 'Yesterday';
+  { const n = {}; for (const g of G) if (g.anon) { const b = ((CAT.find(c => c.id === g.skin) || {}).name || 'Marble').slice(0, 16); n[b] = (n[b] || 0) + 1; g.name = n[b] > 1 ? b + ' ' + n[b] : b } }
   if (FORMAT === 'pick' || FORMAT === 'call' || SIM) {
     if (!SIM) {
       /* six real runs chosen for drama: neighbours on the leaderboard (similar pace); the window with the most lead changes
@@ -264,7 +267,7 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     } else list = G.slice();
     list.sort((a, c) => a.t - c.t);
     const ord = COLORS.map((c, k) => k); for (let k = ord.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [ord[k], ord[j]] = [ord[j], ord[k]] }
-    list.forEach((g, k) => { const c = COLORS[ord[k]]; g.num = ord[k] + 1; g.cname = c[0]; g.paint = c[1]; g.tagCol = c[1]; g.tagInk = c[3]; g.gold = false; g.tagAlways = true });
+    list.forEach((g, k) => { const c = COLORS[ord[k]]; g.num = ord[k] + 1; g.cname = c[0]; g.paint = c[1]; g.tagCol = c[1]; g.tagInk = c[3]; g.gold = false; g.tagAlways = true; if (g.anon) g.name = c[0][0] + c[0].slice(1).toLowerCase() });
     /* a starting grid in colour order, left to right like the cards; then each marble runs its own line */
     const d0 = list[0].d, hx = d0[30] - d0[0], hz = d0[32] - d0[2], hl = Math.hypot(hx, hz) || 1, px = -hz / hl, pz = hx / hl;
     list.forEach(g => { const o = (g.num - 1 - (list.length - 1) / 2) * 1.7; for (let i = 0; i < 14 && i * 3 < g.d.length; i++) { const w = Math.cos(i / 13 * Math.PI / 2); g.d[i * 3] += px * o * w; g.d[i * 3 + 2] += pz * o * w } });
@@ -306,9 +309,9 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     /* the closest finish in the top 10 */
     /* #1 vs #2; only if first place was won by more than a second, the closest pair in the top 10 instead */
     let bi = 0; if (G[1].real - G[0].real > 1.0) for (let i = 0; i < Math.min(9, G.length - 1); i++) if (G[i + 1].real - G[i].real < G[bi + 1].real - G[bi].real) bi = i;
-    list = [G[bi], G[bi + 1]]; tags = [list[0].name, list[1].name];
+    list = [G[bi], G[bi + 1]]; const flip = rnd() < .5;   /* the faster one isn't always red: nobody can guess it from the colour */
     /* red corner vs blue corner, so the two are never two identical silver balls */
-    [[list[0], COLORS[0]], [list[1], COLORS[4]]].forEach(([g, c]) => { g.cname = c[0]; g.paint = c[1]; g.tagCol = c[1]; g.tagInk = c[3]; g.gold = false; g.tagAlways = true });
+    [[list[0], COLORS[flip ? 4 : 0]], [list[1], COLORS[flip ? 0 : 4]]].forEach(([g, c]) => { g.cname = c[0]; g.paint = c[1]; g.tagCol = c[1]; g.tagInk = c[3]; g.gold = false; g.tagAlways = true; if (g.anon) g.name = c[0][0] + c[0].slice(1).toLowerCase() }); tags = [list[0].name, list[1].name];
     const gap = (list[1].real - list[0].real).toFixed(2), place = bi === 0 ? 'first place' : 'P' + (bi + 1);
     title = `${gap} seconds for ${place}`;
     caption = `${list[0].name} vs ${list[1].name}: ${gap} seconds apart for ${place} on ${when}'s Daily Marble track. Real runs by real players. Who are you picking? #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race`;

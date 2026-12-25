@@ -7,7 +7,7 @@ three() { [ -n "${LOCAL_THREE:-}" ] || { npm i --no-save three@0.128.0 >/dev/nul
 take() { cp "$1" "$TO/video.mp4" && cp "$2" "$TO/meta.json"; }                                             # video, meta
 film() { local P=() p; STILLS=0.5 node $H/film.js $1 || return 1; for i in 0 1; do PART=$i/2 node $H/film.js $1 & P+=($!); done; for p in "${P[@]}"; do wait $p || return 1; done; JOIN=1 node $H/film.js $1; }
 one() { set -e; case $1 in
-  pick|finish|pov|swarm) rm -rf out/original*; FORMAT=$1 LIVE=0 OUTN=original node tools/daily-video/viral.js; python3 - "$1" <<'P'
+  pick|finish|pov|swarm) rm -rf out/original*; FORMAT=$1 NAMES=approved LIVE=0 OUTN=original node tools/daily-video/viral.js; python3 - "$1" <<'P'
 import json,sys;m=json.load(open('out/original.json'));assert not m.get('skip'),m;assert m.get('format') not in('drop','secret','country','devlog'),'a scripted race'
 P
     take out/original.mp4 out/original.json;;
