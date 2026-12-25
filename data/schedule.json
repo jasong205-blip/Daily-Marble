@@ -36,5 +36,24 @@
    "Yellow brought snacks. Nobody is eating 🟡",
    "Watch their faces at the line 🔴🟠🟡🟢🔵🟣"
   ]
+ },
+ "social": {
+  "status": "off",
+  "channels": {
+   "tiktok": "",
+   "instagram": ""
+  },
+  "slots": {
+   "tiktok": {
+    "morning": "09:00",
+    "afternoon": "16:00",
+    "evening": "20:00"
+   },
+   "instagram": {
+    "morning": "11:00",
+    "afternoon": "17:00",
+    "evening": "21:00"
+   }
+  }
  }
 }

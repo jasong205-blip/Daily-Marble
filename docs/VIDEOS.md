@@ -34,8 +34,12 @@ Everything runs on GitHub Actions. Nobody's computer needs to be on.
 - `ytstats.py` reads view counts every six hours and saves them on the **`analytics`** branch. `plan.py` uses them to choose the noon and 4 PM formats, while still trying new ones.
 - Manual tools in GitHub → Actions: Creative video (choose the slot and format, or `preview` to make one without posting), Video sheets, YouTube check, YouTube repost.
 
-## TikTok: by hand
-The videos are also saved to storage and shown on `dailymarble.net/videos.html`. The owner posts them. **Never post to TikTok automatically.**
+## TikTok and Instagram Reels
+`tools/daily-video/social.py` sends the same three checked videos to both, through Buffer (free plan), each with its own words, hashtags and times. It runs inside the publisher and does nothing until the owner has approved it: `"social": {"status": "on"}` in `data/schedule.json`, with the names of the only two accounts it may ever post to. Any other account in Buffer is refused. Never post there in any other way.
+
+- Times (New York): TikTok 9 AM, 4 PM, 8 PM. Instagram 11 AM, 5 PM, 9 PM.
+- What was sent is in `social.json` on the `analytics` branch. The films wait on the private shelf and are removed once they are out on both.
+- Videos from outside the schedule are still shown on `dailymarble.net/videos.html`, to post by hand.
 
 ## The files (`tools/daily-video/`)
 | File | What |

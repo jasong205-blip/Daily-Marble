@@ -25,10 +25,10 @@ def keep():
     """the list is safe outside this machine before and after every upload: a crash in the middle can never lead to a second upload"""
     c = os.environ.get('KEEP'); return not c or subprocess.run(c, shell=True).returncode == 0
 # ---- the owner's private shelf
-def shelf(path, data=None, ctype=None):
+def shelf(path, data=None, ctype=None, method=None):
     u, k = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY'].strip(); h = {'apikey': k, 'Authorization': 'Bearer ' + k}
     if data is not None: h.update({'Content-Type': ctype, 'x-upsert': 'true'})
-    with urllib.request.urlopen(urllib.request.Request(f'{u}/storage/v1/{path}', data=data, headers=h, method='POST' if data is not None else 'GET'), timeout=300) as r: return r.read()
+    with urllib.request.urlopen(urllib.request.Request(f'{u}/storage/v1/{path}', data=data, headers=h, method=method or ('POST' if data is not None else 'GET')), timeout=300) as r: return r.read()
 def films():
     """what is known about the films on the shelf, or why there are none"""
     if not os.environ.get('SUPABASE_URL'): return {}, 'no storage here'
@@ -146,6 +146,7 @@ def publish(folder, t):
             bad.append(f"{k}: {m.get('format')} was held back: " + '; '.join(p)); print(k, 'HELD BACK', p)
         if not good: continue
         f, m, extra = good; when = at(day, slot); when = when if when > t + datetime.timedelta(minutes=12) else None
+        json.dump({q: m.get(q) for q in ('title', 'caption', 'pin', 'format')}, open(f + '/words.json', 'w'), ensure_ascii=False)      # for TikTok and Instagram (social.py)
         S[k] = dict(uploading=t.isoformat(timespec='minutes'), format=m['format']); save(S)
         if not keep(): del S[k]; save(S); bad.append(f'{k}: not uploaded, because the list of uploads could not be saved first'); continue
         try: tok = tok or token(); i = upload(f + '/video.mp4', m, when, tok, k)

@@ -14,13 +14,13 @@
 
 **Don't switch the repository to private without a plan.** On GitHub's free plan that takes the website offline, and the video jobs would use far more than the free minutes.
 
-Netlify and Buffer are no longer used. `netlify.toml` is a leftover and does nothing.
+Netlify is no longer used. `netlify.toml` is a leftover and does nothing.
 
 ## Secrets: names only, never values
 
 | Where | Names |
 |---|---|
-| GitHub → Settings → Secrets → Actions | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, `YT_API_KEY`, `VAPID_PRIVATE`, `UPLOAD_POST_API_KEY`, `UPLOAD_POST_USER` |
+| GitHub → Settings → Secrets → Actions | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, `YT_API_KEY`, `VAPID_PRIVATE`, `BUFFER_API_KEY` (TikTok and Instagram), `UPLOAD_POST_API_KEY`, `UPLOAD_POST_USER` |
 | Supabase → Edge Functions → Secrets | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SITE_URL` |
 
 In the code on purpose, because they're public by design: the Supabase address and publishable key (`site/config.js`) and the public half of the reminders key.
