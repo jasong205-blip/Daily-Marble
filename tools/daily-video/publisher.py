@@ -91,10 +91,11 @@ def look(f):
     return o
 def make(t):
     """the places that need filming. A film made ahead comes from the shelf; on its own day something else is filmed as well, in case it isn't there"""
-    o = []
+    o, S = [], state()
     for q in todo(t):
         f = q['formats'].split(',')
         if f[0] in CARTOONS: f = f[1:]
+        used = {s.get('format') for k, s in S.items() if k.split('/')[0] == q['key'].split('/')[0]}; f = [x for x in f if x not in used] or f      # a stand-in that was already shown today is not made again: the next one takes its place
         if f: o.append(dict(q, formats=','.join(f)))
     return o
 def differ(a, b): return bin(int(a, 16) ^ int(b, 16)).count('1') / (4 * max(len(a), 1)) if a and b and len(a) == len(b) else 1
