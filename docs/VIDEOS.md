@@ -3,7 +3,7 @@
 Everything runs on GitHub Actions. Nobody's computer needs to be on.
 
 ## The schedule: three a day
-`data/schedule.json` is the owner's: status `on` is their approval, and it goes on until they say stop (no `days`). The first two weeks (from December 28 2026) are fixed. After that the evenings learn from views after a day: 7 PM against 9 PM, and cartoons against The Couch. A side needs six videos before it counts, a film number is never shown twice, and films come from the shelf in order. `.github/workflows/publisher.yml` does the rest, with `tools/daily-video/publisher.py`:
+`data/schedule.json` is the owner's: status `on` is their approval, and it goes on until they say stop (no `days`). The first two weeks (from December 28 2026) are fixed. After that the evenings learn from views after a day: 7 PM against 9 PM, and cartoons against The Couch. A side needs six videos before it counts, a film number is never shown twice, and films come from the shelf in order. Before every upload the winner is checked too: the color the voice names must have the fastest time, by the margin shown, and every time must be in the game's own records. `.github/workflows/publisher.yml` does the rest, with `tools/daily-video/publisher.py`:
 
 | New York | What | If it can't be made |
 |---|---|---|

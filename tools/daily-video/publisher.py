@@ -98,6 +98,33 @@ def make(t):
         if f: o.append(dict(q, formats=','.join(f)))
     return o
 def differ(a, b): return bin(int(a, 16) ^ int(b, 16)).count('1') / (4 * max(len(a), 1)) if a and b and len(a) == len(b) else 1
+def times(day):
+    """every finished time of a day, straight from the game's own records. None: they could not be read"""
+    u, k = os.environ.get('SUPABASE_URL', '').rstrip('/'), os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '').strip(); o = []
+    if not u or not k: return None
+    try:
+        for q in (f'runs?select=best_t&day=eq.{day}', f'attempts?select=t&done=is.true&day=eq.{day}'):
+            for a in range(0, 20000, 1000):
+                l = json.loads(http(f'{u}/rest/v1/{q}&order={"best_t" if q.startswith("runs") else "t"}&limit=1000&offset={a}', headers={'apikey': k, 'Authorization': 'Bearer ' + k})[1]); o += [float(v) for x in l for v in x.values() if v is not None]
+                if len(l) < 1000: break
+    except Exception as e: print('the recorded times could not be read:', type(e).__name__, str(e)[:80]); return None
+    return o or None
+def winner(m):
+    """is the winner in the film the one with the fastest time, by the margin it says, and are all of these times really in the game's records?"""
+    bad, R = [], m.get('result') or {}; o = sorted((float(t), str(c or '').upper()) for c, t in m.get('order') or []); ids = [re.fullmatch(r'(\d{4}-\d\d-\d\d):([\d.]+)', str(i)) for i in R.get('ids') or []]; t = sorted(float(i[2]) for i in ids if i)
+    if o:
+        said = re.findall(r'\b(\w+) wins it', ' '.join(str(l) for b in m.get('script') or [] for l in b[1:]), re.I); said = said[-1].upper() if said else None
+        for who, w in (('the voice', said), ('the result', R.get('color'))):
+            if w and w.upper() in [c for _, c in o] and w.upper() != o[0][1]: bad.append(f'wrong winner: {who} says {w}, but {o[0][1]} was fastest')
+        if t and [round(x, 3) for x in t] != [round(x, 3) for x, _ in o]: bad.append('wrong winner: the runs in the result are not the ones in the film')
+    t = [x for x, _ in o] or t
+    if len(t) > 1 and R.get('by') is not None and R.get('color') and abs(t[1] - t[0] - float(R['by'])) > .012: bad.append(f"the margin is wrong: {R['by']}, but the times say {t[1] - t[0]:.3f}")
+    day = R.get('track') or m.get('track'); T = times(day) if t and day else None
+    if T is not None:
+        lost = [x for x in t if not any(abs(x - y) < .0025 for y in T)]
+        if lost: bad.append(f'{len(lost)} of the times in the film are not in the records of {day}')
+        else: print(f'winner checked: {len(t)} times, all in the records of {day}')
+    return bad
 def check(f, m, S):
     bad = []; fm = m.get('format')
     if not os.path.exists(f) or os.path.getsize(f) < 300_000: return ['the file is missing or tiny'], None
@@ -111,6 +138,7 @@ def check(f, m, S):
     e = probe(f, '-vf', 'blackdetect=d=1.2:pix_th=0.06,freezedetect=n=-55dB:d=4', '-an'); bad += ['black for over a second'] * ('black_start' in e) + ['the picture stands still for 4 seconds'] * ('freeze_start' in e)
     if m.get('sample'): bad.append('robot test footage')
     if fm in SCRIPTED or m.get('sim'): bad.append('a scripted race may not be published')
+    if fm not in CARTOONS: bad += winner(m)
     if not m.get('title') or len(m['title']) > 100: bad.append('title')
     if fm not in CARTOONS and re.search(r'\banimated\b', m.get('title', ''), re.I): bad.append('title')
     ids = sorted((m.get('result') or {}).get('ids') or []); race = f"{(m.get('result') or {}).get('track') or m.get('track')}:{'/'.join(ids)}" if ids else None; h = look(f)
