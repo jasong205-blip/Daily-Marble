@@ -26,7 +26,11 @@ Main pieces, all found by name: `H(x,z)` ground height, `PX PZ RH TX TZ` the roa
 
 ### A frame
 - From the Dec 20 track on, the race runs `physics` in fixed steps of 1/240 s (`SIM_DT`), so a slow phone and a fast computer get the same time for the same driving.
-- Quality is High or Low ("Smooth mode"). `qAuto` picks one, `resWatch` lowers the resolution under 45 fps, `perfWatch` drops to Low if High can't hold about 40 fps.
+- Graphics are Auto, Low, Medium or High (`GFX` = what was chosen, `LVL` = what is drawn: 1, 2 or 3; `quality` is still `'high'` or `'low'` inside). Auto starts on High and follows the device: `resWatch2` changes the sharpness while racing, `lvlDown` picks a lower level for the next race, `lvlUp` tries a higher one after a long smooth stretch.
+- Streamer mode (`STREAM`): about 60 pictures a second, at most Medium and 1.5 million dots, so recording software has room.
+- `paced()` decides which screen refreshes are drawn: 60 to 100 a second in a race, about 30 in the menu, 12 when nobody is there. The race runs in fixed steps, so this never changes a result.
+- `warmUp()` hands all shaders to the browser right after a track is built and draws everything once, unseen. Nothing is prepared in the middle of a race any more. The first picture waits for it, the menu doesn't.
+- Browsers driven by a program (`navigator.webdriver`: the video robot and the checks) skip all of this and get every picture at full quality. Tests of these parts set `window.__DM_REAL=1`.
 - `DET()` is the detail level: 2 computer, 1 strong phone, 0 Low.
 - Snow tracks (`track3`, `trkSeg`, `trkClear`, `trkLift`) paint the marble's path into a texture that the snow shader reads.
 - Breakable things: `dbInit` and the code around it.

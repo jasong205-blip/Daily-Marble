@@ -16,7 +16,9 @@ First time on a computer: `cd tools/test && npm run setup`. If a browser can't b
 | `npm run teams` | Color Teams: hidden from newcomers, picking, changing, links from videos | about a minute |
 | `npm run adapt` | On High, the sharpness follows the device, and a phone saving its battery keeps its sharpness | about 20 seconds |
 | `node drivecost.mjs /tmp/live.html DAY desktop` | The same drive in this build and the live one: time and things drawn per picture | 1.5 min per screen |
-| `npm run sound` | Songs load and change, the drop lands on GO, the music follows the race, choices are kept | about a minute |
+| `npm run sound` | One song plays from the first tap through menu, countdown, race, finish, retry and back; volumes and choices are kept | about 2 minutes |
+| `npm run perf` | Pictures a second on 30 to 360 Hz screens, the same race at any of them, Auto and streamer mode, no shader left for the race | about 3 minutes |
+| `npm run profile` | Where the time goes: start, processor, draw calls, memory. Add another built page to compare | about 2 minutes |
 | `npm run ideas` | The suggestion box: sending, limits, drafts, robots | under a minute |
 | `node marble.mjs` | The marble's sounds arrive, nothing sounds by itself through a whole race, and the game works without the file | under a minute |
 | `npm run midnight` | The new day appears by itself in an open page | 2 to 3 min |

@@ -20,7 +20,12 @@
     "screens": "node screens.mjs",
     "pages": "node pages.mjs",
     "speed": "node speed.mjs",
-    "preview": "node preview.mjs"
+    "preview": "node preview.mjs",
+    "perf": "node perf.mjs",
+    "profile": "node profile.mjs"
   },
-  "dependencies": { "playwright": "^1.48.2", "three": "0.128.0" }
+  "dependencies": {
+    "playwright": "^1.48.2",
+    "three": "0.128.0"
+  }
 }

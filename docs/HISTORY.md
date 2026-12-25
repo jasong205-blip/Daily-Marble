@@ -20,6 +20,7 @@ The full detail is in `git log`. Dates are 2026.
 | Dec 24 | A new soundtrack (fourteen songs, Afterburn opens the racing). New single sounds for landings, knocks, boosts, checkpoints and the finish, and nothing that sounds all the time: no rolling, no wind. High graphics a third cheaper again (the ground's noise texture). A suggestion box. Results carry your team. The menu song no longer loads for a player who goes straight to a race |
 | Dec 24 | Two more songs: Skyline (the menu's own) and Night Shift (racing). The suggestion button moved up in the menu and is in the results too; it says thank you only when the database has stored the message |
 | Dec 24 | Scripted races are never published or counted in the Color Cup again. A publisher that makes, checks, schedules and verifies three Shorts a day |
+| Dec 25 | The game stopped stuttering on computers: shaders are ready before the race, no more pictures than needed, Auto, Low, Medium and High graphics, and a streamer mode. One song plays from the menu through the race, at 15% |
 
 ## Bugs worth remembering
 
@@ -32,3 +33,6 @@ The full detail is in `git log`. Dates are 2026.
 - **Bushes could vanish but still stop you** on tracks without snow: three.js r128 decides whether to draw a big group from the middle of the map only. They are now split into areas with their own bounds.
 - **Past races would have stopped on High**: the new shadow code looked for breakable objects, and tracks from before Dec 22 have none. The fingerprint check opens old days too, and its "page error" line is what caught it.
 - **The ground was coloured in first and then covered up.** On High that was more than half of all drawing time. It is now drawn after what stands in front of it.
+- **Stutters at the first arch, the first snowman, the first jump.** Each kind of surface needs a small program for the graphics card, and a browser on Windows can take half a second to translate one. 21 of them were only asked for when they first came into view. `warmUp()` now asks for all of them before the race.
+- **A fast screen used up the whole graphics card.** On 144 or 240 Hz the game drew 144 or 240 pictures a second, which starved streaming software.
+- **A 4K screen at normal scaling started with 8 million dots**, because "one to one" was the lower limit. The limit is now a number of dots.

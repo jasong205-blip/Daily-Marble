@@ -15,7 +15,8 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:#0e1a20;color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;transition:opacity .35s}
+#c.wait{opacity:0}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .hd{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.005em;line-height:.95;margin:0}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
@@ -1136,6 +1137,11 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
 #load::before{content:'';width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0,#eaf3ff 9%,#8fb6ea 30%,#2f63bd 52%,#dfe8f3 62%,#f6f9fd 76%,#9fb2cb 100%);box-shadow:0 16px 20px -10px rgba(10,30,80,.5);animation:ldB 1.1s cubic-bezier(.45,0,.55,1) infinite alternate}
 @keyframes ldB{from{transform:translateX(-46px) rotate(-70deg)}to{transform:translateX(46px) rotate(70deg)}}
 @media(prefers-reduced-motion:reduce){#load::before{animation:none}}
+/* over the race nothing is blurred: the browser would have to blur the moving picture again and again */
+.pill,.hc,.tp,#touch .tp{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#load.msg{font:600 18px/1.5 Archivo,system-ui,sans-serif;text-transform:none;letter-spacing:0;text-align:center;padding:0 max(24px,calc(50vw - 260px))}
+#softNote{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;width:min(520px,calc(100vw - 32px));background:#fff;color:#16213a;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px 16px;display:flex;gap:14px;align-items:center;font-size:14px;line-height:1.4}#softNote p{margin:0;flex:1}#softNote .btn{width:auto;flex:none}
+#settings.cs .cs-r.cs-wide{grid-template-columns:minmax(0,1fr)}#settings.cs .cs-wide .cs-seg4{display:grid;grid-template-columns:repeat(4,1fr);margin-top:4px}#settings.cs .cs-wide .cs-seg4 button{min-width:0;padding:0 4px}
 </style>
 
 <canvas id="c"></canvas>
@@ -1343,7 +1349,9 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
 <section class="panel" id="settings" hidden>
   <h2 class="hd">Settings</h2>
   <div class="setrow"><div>Ghost<small>Race your best run (or someone else's)</small></div><button class="btn sm" id="bGhost" style="width:auto">On</button></div>
-  <div class="setrow"><div>Graphics<small>Low turns off shadows for older phones</small></div><button class="btn sm" id="bQual" style="width:auto">High</button></div>
+  <div class="setrow"><div>Graphics<small>Auto follows what your device can do</small></div><button class="btn sm" id="bQual" style="width:auto">Auto</button></div>
+  <div class="setrow"><div>Streamer mode<small>Leaves room for recording and streaming</small></div><button class="btn sm" id="bStream" style="width:auto">Off</button></div>
+  <div class="setrow" id="hzRow" hidden><div>High refresh rate<small>All the pictures your screen can show</small></div><button class="btn sm" id="bHz" style="width:auto">Off</button></div>
   <div class="setrow"><div>Phone controls<small>Move and resize the buttons, turn the JUMP button or flick-to-jump on or off</small></div><button class="btn sm" id="bCtl" style="width:auto">Customize</button></div>
   <div class="setrow"><div>Steering help<small>Slows you before sharp bends and keeps you lined up with the road. Good for your first races.</small></div><button class="btn sm" id="bAssist" style="width:auto">Off</button></div>
   <div class="setrow" id="tiltRow" hidden><div>Tilt to steer<small id="tiltNote">Tilt your phone left and right to steer. GAS, BRAKE and JUMP stay on screen.</small></div><button class="btn sm" id="bTilt" style="width:auto">Off</button></div>
@@ -1459,6 +1467,12 @@ if(LOOK2){
   gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,uFogSun,pow(max(dot(rd_,uSun),0.),8.)*.85),ff_);
   gl_FragColor.rgb=dmGrade(gl_FragColor.rgb);
 #endif`}
+/* Soft shadow edges look at sixteen spots of the shadow picture for every dot on the screen, though nearly all dots lie wholly in the sun or wholly in the shade. Six spots tell which: only real edges get all sixteen.
+   window.__DM_SHQ=0 leaves it out, to compare */
+if(window.__DM_SHQ!==0){const C=THREE.ShaderChunk,k=C.shadowmap_pars_fragment,i=k.indexOf('SHADOWMAP_TYPE_PCF_SOFT'),a=k.indexOf('uv -= f * texelSize;',i),b=k.indexOf('shadow = (',a);
+  if(i>0&&a>0&&b>0&&b-a<60)C.shadowmap_pars_fragment=k.slice(0,b)+`float cS_=texture2DCompare(shadowMap,uv,shadowCoord.z)+texture2DCompare(shadowMap,uv+texelSize,shadowCoord.z)+texture2DCompare(shadowMap,uv-texelSize,shadowCoord.z)+texture2DCompare(shadowMap,uv+2.*texelSize,shadowCoord.z)
+      +texture2DCompare(shadowMap,uv+vec2(2.*dx,-dy),shadowCoord.z)+texture2DCompare(shadowMap,uv+vec2(-dx,2.*dy),shadowCoord.z);
+      if(cS_<.5)shadow=0.;else if(cS_>5.5)shadow=1.;else `+k.slice(b)}
 /* LOOK2 light shaping, all driven by the shared FOGU uniforms (so a day's look just sets numbers, nothing recompiles):
    - wrap lighting: sunlight wraps a little past the terminator, the soft subsurface look of snow, and low winter sun still lights flat ground
      enough for tree shadows to read (uWrap per pixel on Phong, uWrapL per vertex on Lambert)
@@ -1633,17 +1647,34 @@ const biomeFor=(key,seed)=>isHoliday(key)?(LOOK2?winterFor(key):WINTER):LOOK2&&k
 
 /* ---------- three setup ---------- */
 const canvas=$('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});if(LOOK2)renderer.toneMapping=THREE.CustomToneMapping;
+/* A browser with graphics acceleration switched off (or a driver it doesn't trust) paints everything with the processor: ten to fifty times slower. Asked before the game starts, so it can start light and say so */
+/* the browsers that film the videos and run the checks: they get every picture, at full quality, exactly when they ask for it (tests of the parts below set __DM_REAL) */
+const TOOL=navigator.webdriver===true&&!window.__DM_REAL;
+const SOFTGL=(()=>{if(window.__DM_SOFT!==undefined)return!!window.__DM_SOFT;if(TOOL)return false;try{const mk=o=>{const g=document.createElement('canvas').getContext('webgl',o);return g},g=mk({failIfMajorPerformanceCaveat:true}),bye=g=>{const e=g&&g.getExtension('WEBGL_lose_context');if(e)e.loseContext()};
+  if(!g){const h=mk({});bye(h);return!!h}const e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';bye(g);return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)}catch(e){return false}})();
+/* GRAPHICS. What the player chose: auto, high, medium or low. What is drawn: LVL 3 (high), 2 (medium), 1 (low). Auto starts high and remembers what the device could really keep up with.
+   None of this touches the track, the physics or the clock. Streamer mode keeps the graphics card free for recording and streaming software */
+let GFX=(()=>{const g=store.get('dm-gfx',null);if(['auto','high','medium','low'].includes(g))return g;return store.get('dm-qman',false)?'high':'auto'})(),STREAM=!!store.get('dm-stream',false),FULLHZ=!!store.get('dm-hz',false);
+const WEAK=matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||8)<=4);
+const autoLvl=()=>{if(SOFTGL)return 1;const v=+store.get('dm-lvl',0);if(v>=1&&v<=3)return v;return store.get('dm-q',null)==='low'||!store.get('dm-q',null)&&WEAK?1:3},lvlOf=()=>Math.min(STREAM?2:3,GFX==='auto'?autoLvl():{high:3,medium:2,low:1}[GFX]);
+let LVL=lvlOf();
+const renderer=(o=>{try{return new THREE.WebGLRenderer(o)}catch(e){const l=$('load');if(l){l.className='msg';l.textContent='Daily Marble needs 3D graphics, and this browser has them switched off. In its settings, search for \u201cgraphics acceleration\u201d or \u201cWebGL\u201d, turn it on and restart the browser. Or open dailymarble.net in another browser.'}throw e}})({canvas,antialias:!(SOFTGL||STREAM&&(devicePixelRatio||1)>1.4),powerPreference:'high-performance'});
+/* three.js asks the graphics driver after every single shader whether it went well, and waits for the answer. warmUp asks once, when they are all done */
+renderer.debug.checkShaderErrors=TOOL;if(LOOK2)renderer.toneMapping=THREE.CustomToneMapping;
 
-let quality=store.get('dm-q',null)||((matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||4)<=4||(navigator.hardwareConcurrency||8)<=4))?'low':'high');let qAuto=!store.get('dm-q',null);
+let quality=LVL>1?'high':'low';
 const shadowsOn=()=>quality==='high';
 /* detail level for the new look: 2 = computer, 1 = strong phone on full graphics, 0 = Smooth mode */
-const DET=()=>quality!=='high'?0:window.__DM_DET?window.__DM_DET:matchMedia('(pointer:coarse)').matches?1:2;
-const PRMAX=()=>Math.min(devicePixelRatio||1,quality==='high'?2:(matchMedia('(pointer:coarse)').matches?2:1.5));
+const DET=()=>quality!=='high'?0:window.__DM_DET?window.__DM_DET:matchMedia('(pointer:coarse)').matches||LVL===2&&medFair()?1:2;
+/* up to Dec 25 the amount of detail still decided where some coins and stones lie (FAIR_FROM). On those tracks Medium keeps High's world and only draws it more cheaply, so nobody's track changes */
+function medFair(){try{return FAIR()}catch(e){return true}}
+const PRMAX=()=>Math.min(devicePixelRatio||1,LVL===3?2:matchMedia('(pointer:coarse)').matches?2:1.5,STREAM?Math.max(.5,Math.sqrt(1.5e6/Math.max(1,innerWidth*innerHeight))):9);
 /* how sharp to start: a big sharp screen has up to four times the pixels of a normal one, and drawing them all at once is what made strong-looking computers crawl.
    Start within a budget, then resWatch goes up only if the device keeps its pace. What it learned is kept for the next visit */
-const PXB=()=>matchMedia('(pointer:coarse)').matches?1.35e6:2.9e6,PRBUD=()=>Math.min(PRMAX(),Math.max(1,Math.sqrt(PXB()/Math.max(1,innerWidth*innerHeight))));
-let prNow=(()=>{const v=+store.get('dm-pr2',0);return v>=.6&&v<=3?Math.min(v,PRMAX()):PRBUD()})();
+const PXB=()=>SOFTGL?.25e6:matchMedia('(pointer:coarse)').matches?(LVL===3?1.35e6:1.1e6):STREAM?1.3e6:LVL===3?2.9e6:LVL===2?1.5e6:1.3e6,PXS=()=>Math.max(1,innerWidth*innerHeight),
+  /* the least that is still a picture: half a million dots. A 4K screen at normal scaling has 8 million to fill, so there "one to one" can't be the bottom */
+  PRFLOOR=()=>SOFTGL?.4:Math.min(coarse0()?((devicePixelRatio||1)>=2?1:.7):.75,Math.max(.5,Math.sqrt(.6e6/PXS()))),coarse0=()=>matchMedia('(pointer:coarse)').matches,PRBUD=()=>Math.min(PRMAX(),Math.max(coarse0()?1:PRFLOOR(),Math.sqrt(PXB()/PXS())));
+let prNow=(()=>{const v=+store.get('dm-pr2',0);return v>=.4&&v<=3&&!SOFTGL?Math.min(v,PRMAX()):PRBUD()})();
 const setPR=()=>{prNow=Math.min(prNow,PRMAX());renderer.setPixelRatio(prNow)};
 setPR();
 const scene=new THREE.Scene();
@@ -1652,7 +1683,7 @@ const hemi=LOOK2?new THREE.HemisphereLight(0xf2f7ff,0x52606e,.6):new THREE.Hemis
 const sun=LOOK2?new THREE.DirectionalLight(0xfff4e6,1.05):new THREE.DirectionalLight(0xffffff,1.05);sun.position.set(-120,200,-60);scene.add(sun);scene.add(sun.target);
 const SUNDIR=new THREE.Vector3(-.55,.62,-.45).normalize();
 const coarse=matchMedia('(pointer:coarse)').matches;
-sun.shadow.mapSize.set(coarse?1024:2048,coarse?1024:2048);
+const shadowSize=()=>{const n=coarse||LVL<3?1024:2048;if(sun.shadow.mapSize.x===n)return;sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}};shadowSize();
 Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:10,far:420});sun.shadow.bias=-.0008;if(LOOK2)sun.shadow.normalBias=.07;/* low winter and moon light skims the slopes: push the lookup along the normal so they don't stripe */
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 /* sky dome: gradient from horizon haze to deep blue, with a soft sun */
@@ -1737,22 +1768,30 @@ let envTex=null,envAge=99;const cubeRT=new THREE.WebGLCubeRenderTarget(LOOK2&&DE
 /* every so often, photograph the surroundings from the marble so it reflects the real grass, trees and sky */
 /* frame-rate watch: if a device can't keep up on High (under ~40 fps for a few seconds while racing), drop to Smooth mode once */
 let pfT=0,pfN=0,pfDone=false;
-let rsT=0,rsN=0,rsUp=0,rsBad=0,rsCap=9,rsTry=0,rsOld=0,rsMs=0,rsSame=0,rsLock=0,rsStart=0;
+let rsT=0,rsN=0,rsUp=0,rsBad=0,rsCap=9,rsTry=0,rsOld=0,rsMs=0,rsSame=0,rsLock=0,rsStart=0,rsNoLock=false;
 /* follows the real pace while racing, three quarters of a second at a time: slower than ~52 pictures a second, draw fewer pixels at once (by as much as it takes);
    steady for a while, try a little sharper, and if that costs pace go back and leave it there. When the picture can't get any smaller, the extras give way one by one */
-function resWatch2(dt){if(auto.turbo||state!=='run'||document.hidden||dt>.25){rsT=rsN=0;return}rsT+=dt;rsN++;if(rsT<.75)return;const ms=rsT/rsN*1000;rsT=0;rsN=0;const floor=(devicePixelRatio||1)>=2?1:.7,set=v=>{prNow=v;store.set('dm-pr2',+v.toFixed(2));renderer.setPixelRatio(v);resize()};
+function resWatch2(dt){if(auto.turbo||state!=='run'||document.hidden||dt>.25){rsT=rsN=0;return}rsT+=dt;rsN++;if(rsT<.75)return;const ms=rsT/rsN*1000-(STREAM?3:0);rsT=0;rsN=0;const floor=PRFLOOR(),set=v=>{prNow=v;store.set('dm-pr2',+v.toFixed(2));renderer.setPixelRatio(v);resize()};
   /* a phone saving its battery draws 30 a second whatever we do: if fewer pixels didn't help at all, it isn't us. Give the sharpness back and stop */
-  if(rsLock){if(ms<rsLock*1.12)return;rsLock=0}
-  if(rsMs&&ms>19.2){if(ms>rsMs*.94&&ms>30&&ms<36){if(++rsSame>=3){rsLock=ms;rsSame=0;rsMs=0;TIER.n=0;TIER.env=3;TIER.px=1;if(rsStart>prNow)set(rsStart);return}}else rsSame=0}
-  if(ms>19.2){rsUp=0;if(rsTry>0){rsTry=0;rsCap=rsOld;set(rsOld);return}if(++rsBad<(ms>28?1:2))return;rsBad=0;if(!rsMs)rsStart=prNow;rsMs=ms;if(prNow>floor+.01)set(Math.max(floor,prNow*Math.min(.9,Math.max(.68,Math.sqrt(16.4/ms)))));else if(TIER.n<2){TIER.n++;TIER.env=TIER.n>1?10:6;for(const f of FARS)f[2]*=.4;TIER.px=TIER.n>1?2.6:1.7}return}
-  rsBad=0;if(rsTry>0)rsTry--;if(ms<17.6&&prNow<Math.min(PRMAX(),rsCap)-.01){if(++rsUp>=8){rsUp=0;rsOld=prNow;rsTry=4;set(Math.min(PRMAX(),rsCap,prNow*1.12))}}else rsUp=0}
+  if(rsLock){if(ms<rsLock*1.12)return;rsLock=0;rsNoLock=true}   /* sharper again and slower again: then it was us after all */
+  if(rsMs&&ms>19.2){if(ms>rsMs*.94&&ms>30&&ms<36&&!rsNoLock){if(++rsSame>=3){rsLock=ms;rsSame=0;rsMs=0;TIER.n=0;TIER.env=LVL===2?6:3;TIER.px=LVL===2?1.5:1;if(rsStart>prNow)set(rsStart);return}}else rsSame=0}
+  if(ms>19.2){rsUp=0;if(rsTry>0){rsTry=0;rsCap=rsOld;set(rsOld);return}if(++rsBad<(ms>28?1:2))return;rsBad=0;if(!rsMs)rsStart=prNow;rsMs=ms;if(prNow>floor+.01)set(Math.max(floor,prNow*Math.min(.9,Math.max(.68,Math.sqrt(16.4/ms)))));else if(TIER.n<2){TIER.n++;TIER.env=TIER.n>1?10:6;for(const f of FARS)f[2]*=.4;TIER.px=TIER.n>1?2.6:1.7}else lvlDown(ms);return}
+  rsBad=0;lvlUp(ms);if(rsTry>0)rsTry--;if(ms<17.6&&prNow<Math.min(PRMAX(),rsCap)-.01){if(++rsUp>=8){rsUp=0;rsOld=prNow;rsTry=4;set(Math.min(PRMAX(),rsCap,prNow*1.12))}}else rsUp=0}
 function resWatch(dt){if(SMOOTH)return;if(auto.turbo||state!=='run'||document.hidden)return;rsT+=dt;rsN++;if(rsT<2)return;const fps=rsN/rsT;rsT=0;rsN=0;
   let next=prNow;const floor=(devicePixelRatio||1)>=2?1:.85;
   if(fps<45&&prNow>floor){next=Math.max(floor,prNow*.85);rsUp=0}
   else if(fps>57&&prNow<PRMAX()){if(++rsUp>=3){next=Math.min(PRMAX(),prNow*1.12);rsUp=0}}else rsUp=0;
   if(Math.abs(next-prNow)>.01){prNow=next;store.set('dm-pr',+prNow.toFixed(2));renderer.setPixelRatio(prNow);resize()}}
-function perfWatch(dt){resWatch(dt);if(pfDone||quality!=='high'||auto.turbo||state!=='run'||document.hidden)return;pfT+=dt;pfN++;if(pfT<4)return;const fps=pfN/pfT;pfT=0;pfN=0;
-  if(fps<40&&!(SMOOTH&&(store.get('dm-qman',false)||prNow>((devicePixelRatio||1)>=2?1:.7)+.02||TIER.n<2))){pfDone=true;quality='low';store.set('dm-q','low');setPR();resize();renderer.shadowMap.enabled=false;sun.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});toast('Smooth mode on for this device','#ffffff')}}
+/* everything small has been given up and it still isn't smooth: the next lower level, from the next race on (it needs the track redrawn, which nobody wants in the middle of one). Only on Auto: a level somebody picked stays */
+let lvlNext=0,lvlBad=0;
+function lvlDown(ms){if(GFX!=='auto'||LVL<2||lvlNext||SOFTGL)return;if(++lvlBad<3)return;lvlBad=0;lvlNext=ms>33?1:LVL-1;store.set('dm-lvl',lvlNext)}
+/* and back up: a minute and a half of racing at full sharpness without a hitch earns one try at the next level. If that turns out too much, it isn't tried again for two weeks */
+let lvlGood=0;function lvlUp(ms){if(GFX!=='auto'||LVL>2||lvlNext||SOFTGL||STREAM&&LVL>1)return;if(ms>17.2||prNow<Math.min(PRMAX(),1)-.02||TIER.n){lvlGood=0;return}if(++lvlGood<120||Date.now()-store.get('dm-lvltry',0)<12096e5)return;lvlGood=0;store.set('dm-lvltry',Date.now());lvlNext=LVL+1;store.set('dm-lvl',lvlNext)}
+function lvlApply(say){if(!lvlNext)return false;const v=lvlNext;lvlNext=0;if(GFX!=='auto'||v===LVL)return false;const up=v>LVL;setLvl(v);if(say)toast(up?'Your device is quick enough for '+LVLN[v]+' graphics':'Graphics eased to '+LVLN[v]+' for a smoother race','#ffffff');return true}
+const LVLN=['','Low','Medium','High'];
+/* a new level: the picture is set up again from scratch, the race isn't touched */
+function setLvl(v){LVL=v;quality=v>1?'high':'low';prNow=PRBUD();store.set('dm-pr2',+prNow.toFixed(2));rsCap=9;rsMs=rsLock=rsBad=rsUp=0;TIER.n=0;TIER.env=v===2?6:3;TIER.px=v===2?1.5:1;setPR();shadowSize();resize();loadDay()}
+function perfWatch(dt){resWatch(dt)}
 /* ---------- KEEPING IT SMOOTH ----------
    Looks only: nothing here touches the track, the solid things or the physics. ?smooth=0 switches it off, to compare.
    1 cullTick    everything placed many times (saplings, stones, tufts, berries...) used to be drawn everywhere on the map, behind the camera too, and again in the shadow
@@ -1760,7 +1799,7 @@ function perfWatch(dt){resWatch(dt);if(pfDone||quality!=='high'||auto.turbo||sta
    2 shadowTick  the scenery's shadows are redrawn when the marble has moved 5 m (or something near is moving), not every frame. They are fixed to the ground in between.
    3 TIER, resWatch  sharpness and extras follow what the device can really do, down fast and up carefully */
 const SMOOTH=(()=>{try{return window.__DM_SMOOTH!==0&&!/[?&]smooth=0/.test(location.search)}catch(e){return true}})();
-const TIER={n:0,env:3,px:1};let ICL=[],iclN=0;
+const TIER={n:0,env:LVL===2?6:3,px:LVL===2?1.5:1};let ICL=[],iclN=0;
 /* the ground is the most expensive thing to colour in, and it used to be painted first, sky included, and then covered up. Painted after whatever stands in front of it,
    only what stays visible is ever worked out. The picture is the same */
 function drawOrder(){skyDome.renderOrder=.6;for(const o of world.children){if(!o.isMesh||o.isInstancedMesh||o.renderOrder!==0||!o.geometry.attributes.position||Array.isArray(o.material)||o.material.transparent)continue;
@@ -1787,11 +1826,40 @@ function cullTick(all){if(!ICL.length)return;herdLod();cam.updateMatrixWorld();_
     for(let k=0;k<C.ce;k++){const i=k<a?_ca[k]:k<a+b?_cb[k-a]:_cc[k-a-b],s=i*16,t=k*16;for(let w=0;w<16;w++)D[t+w]=C.src[s+w];if(E){E[k*3]=C.col[i*3];E[k*3+1]=C.col[i*3+1];E[k*3+2]=C.col[i*3+2]}}
     C.im.instanceMatrix.updateRange.count=C.ce*16;C.im.instanceMatrix.needsUpdate=true;if(E){C.im.instanceColor.updateRange.count=C.ce*3;C.im.instanceColor.needsUpdate=true}C.im.count=C.cm;C.im.visible=C.cm>0}}
 /* scenery shadows: a step of the light only ever moves the map by whole texels, so edges don't crawl */
+/* ---------- GETTING THE SHADERS READY ----------
+   Every kind of surface has its own little program for the graphics card, about 75 of them. The browser has to translate each one, which takes a computer with Windows up to half a second apiece.
+   They used to be translated when something first came into view, in the middle of a race: a stutter at the first arch, the first snowman, the first jump. Now all of them are handed over at once, right after
+   the track is built. The browser translates them side by side in the background while the menu can already be used, and only then is the first picture drawn. Then everything is drawn once, unseen, a few
+   things at a time, so that shapes and pictures are on the card before the race as well */
+const WARM={busy:false,then:null,n:0,t0:0,ms:0};
+function warmMats(){const o=[];scene.traverse(q=>{for(const m of [].concat(q.material||[]))if(m)o.push(m)});return o}
+function warmUp(done){if(TOOL||!world)return;const id=++WARM.n,gl=renderer.getContext(),PAR=gl.getExtension('KHR_parallel_shader_compile'),I=renderer.info,go=()=>{if(id!==WARM.n)return;for(const p of I.programs)if(!p.kept){p.kept=1;p.usedTimes++}   /* kept for good: the next track uses the same ones */WARM.busy=false;WARM.ms=performance.now()-WARM.t0;const f=WARM.then;WARM.then=null;drawn=-99;if(done)done();canvas.classList.remove('wait');if(f)f()};
+  WARM.t0=performance.now();WARM.busy=true;
+  try{if(biome.winter&&V3){powInit();trkInit()}}catch(e){}
+  if(LOOK2){const t=cubeRT.texture;if(marbleMat.envMap!==t){marbleMat.envMap=t;marbleMat.needsUpdate=true}}   /* the ball's reflection: a program of its own */
+  const had=new Set(I.programs),ask=gl.getProgramParameter;
+  /* handed over without waiting: three.js would ask each program for its list of settings at once, and that question waits until it is translated. It gets an empty list now and the real one later */
+  if(PAR)gl.getProgramParameter=(p,k)=>k===gl.ACTIVE_UNIFORMS?0:ask.call(gl,p,k);
+  /* a browser that can't translate in the background does them in the slices below, a few milliseconds at a time */
+  if(PAR)try{renderer.compile(scene,cam)}catch(e){console.error(e)}finally{delete gl.getProgramParameter}
+  const L=I.programs.filter(p=>!had.has(p));gl.flush();
+  const settle=()=>{for(const p of L)if(PAR){const u=p.getUniforms(),n=new u.constructor(gl,p.program);u.seq=n.seq;u.map=n.map}
+    if(PAR)for(const m of new Set(warmMats())){const q=renderer.properties.get(m);if(q.currentProgram&&q.uniforms){const u=q.currentProgram.getUniforms();q.uniformsList=u.constructor.seqWithValue(u.seq,q.uniforms)}}
+    for(const p of L)if(!gl.getProgramParameter(p.program,gl.LINK_STATUS)&&!gl.isContextLost())console.error('shader error: '+p.name+' '+gl.getProgramInfoLog(p.program))};
+  /* a browser that doesn't say when it is done (or is slower than anyone would wait) isn't waited for */
+  const rest=PAR?L.slice():[];let moved=WARM.t0;const wait=()=>{if(id!==WARM.n)return;const t=performance.now();if(PAR&&!gl.isContextLost()&&t-WARM.t0<(WARM.then?5000:15000)&&t-moved<2000){while(rest.length&&gl.getProgramParameter(rest[0].program,PAR.COMPLETION_STATUS_KHR)){rest.shift();moved=t}WARM.left=rest.length;if(rest.length){setTimeout(wait,30);return}}
+    WARM.wait=performance.now()-WARM.t0;try{settle()}catch(e){console.error(e)}warmDraw(id,go,PAR?8:1)};setTimeout(wait,PAR?60:0)}
+/* everything once, unseen, in slices of a few milliseconds */
+function warmDraw(id,go,some){const kinds=new Set(),L=[],rt=new THREE.WebGLRenderTarget(4,4),c=cam.clone(),LY=7;scene.traverse(o=>{if(o.isLight)o.layers.enable(LY);else if((o.isMesh||o.isPoints||o.isSprite)&&o.geometry&&o!==skyDome){let v=true;for(let q=o;q;q=q.parent)if(!q.visible&&q!==o){v=false;break}if(v)L.push(o)}});c.layers.set(LY);
+  const sm=renderer.shadowMap,step=()=>{if(id!==WARM.n){rt.dispose();return}if(WARM.then&&performance.now()-WARM.t0>5000)L.length=0;/* somebody wants to race: five seconds is long enough, the rest comes on the way */const t=performance.now(),au=sm.autoUpdate,nu=sm.needsUpdate;sm.autoUpdate=sm.needsUpdate=false;
+    while(L.length&&performance.now()-t<12){const S=L.splice(0,some),was=S.map(o=>[o.frustumCulled,o.visible,o.count]);for(const o of S){o.layers.enable(LY);o.frustumCulled=false;o.visible=true;if(o.isInstancedMesh&&!o.count)o.count=1;if(o.castShadow){const k=!!o.isInstancedMesh+'/'+!!o.instanceColor+'/'+[].concat(o.material).map(m=>m.side+'/'+m.alphaTest+'/'+!!m.map).join()+(o.customDepthMaterial||{}).uuid;if(!kinds.has(k)){kinds.add(k);sm.needsUpdate=true}}}try{renderer.setRenderTarget(rt);renderer.render(scene,c)}catch(e){console.error(e)}renderer.setRenderTarget(null);S.forEach((o,i)=>{o.layers.disable(LY);o.frustumCulled=was[i][0];o.visible=was[i][1];if(o.isInstancedMesh)o.count=was[i][2]});sm.needsUpdate=false}
+    sm.autoUpdate=au;sm.needsUpdate=nu;if(L.length)setTimeout(step,0);else{rt.dispose();SHD.q='';try{if(SNT&&SNT.ok&&!SNT.on){renderer.setRenderTarget(SNT.rt);renderer.render(SNT.sc,SNT.cam);SNT.clear=true}}catch(e){}renderer.setRenderTarget(null);face(0)}},
+  /* the ball's surroundings, one side at a time */face=k=>{if(id!==WARM.n)return;if(!LOOK2||!ENV2.full||k>5||BC){go();return}try{envFaces([k],marble.position)}catch(e){}if(k>4)ENV2.full=false;setTimeout(()=>face(k+1),0)};step()}
 const SHD={own:false,now:false,x:1e9,y:0,z:1e9,f:0,was:false,q:''},_sx=new THREE.Vector3(),_sy=new THREE.Vector3(),_sp=new THREE.Vector3();
 function nearMove(){for(const d of DEER){const p=d.m.position;if((p.x-pos.x)**2+(p.z-pos.z)**2<4900)return true}for(const o of ROLLERS)if((o.x-pos.x)**2+(o.z-pos.z)**2<4900)return true;return!!(DB&&DB.b&&DB.b.length)}
 function shadowTick(){const sm=renderer.shadowMap;if(!SMOOTH){sm.autoUpdate=true;SHD.now=false;sun.position.set(pos.x+SUNDIR.x*200,pos.y+SUNDIR.y*200,pos.z+SUNDIR.z*200);sun.target.position.copy(pos);sun.target.updateMatrixWorld();return}
   sm.autoUpdate=false;SHD.f++;marble.castShadow=!SHD.own;const mv=Math.hypot(pos.x-SHD.x,pos.y-SHD.y,pos.z-SHD.z),alive=nearMove()?2:20,q=dayKey+quality;
-  SHD.now=!!BC||!SHD.own||mv>5||SHD.f>=alive||SHD.was!==SHD.own||SHD.q!==q;SHD.was=SHD.own;if(!SHD.now)return;SHD.f=0;SHD.q=q;SHD.x=pos.x;SHD.y=pos.y;SHD.z=pos.z;
+  SHD.now=!!BC||!SHD.own||mv>(LVL<3||TIER.n?8:5)||SHD.f>=alive||SHD.was!==SHD.own||SHD.q!==q;SHD.was=SHD.own;if(!SHD.now)return;SHD.f=0;SHD.q=q;SHD.x=pos.x;SHD.y=pos.y;SHD.z=pos.z;
   _sx.crossVectors(Y0,SUNDIR).normalize();_sy.crossVectors(SUNDIR,_sx);const tx=150/sun.shadow.mapSize.x,u=Math.round(pos.dot(_sx)/tx)*tx,w=Math.round(pos.dot(_sy)/tx)*tx,k=pos.dot(SUNDIR);
   _sp.copy(_sx).multiplyScalar(u).addScaledVector(_sy,w).addScaledVector(SUNDIR,k);sun.target.position.copy(_sp);sun.position.copy(_sp).addScaledVector(SUNDIR,200);sun.target.updateMatrixWorld();sm.needsUpdate=true}
 /* LOOK2 reflections: the marble reflects a live cube photo of the real scene (sky dome and clouds included, out to 2.6 km),
@@ -3213,7 +3281,7 @@ function fwStep(dt){const F=FWX;if(!F||dt<=0)return;dt=Math.min(dt,.1);F.next-=d
 const _fwv=new THREE.Vector3();
 function buildWorld(key){BKEY=key;
   /* materials may be arrays (multi-material landmarks): an array's .map is Array.prototype.map, so dispose each material on its own */
-  if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose();for(const m of [].concat(o.material||[])){if(m.map&&m.map.dispose)m.map.dispose();m.dispose()}});scene.remove(world)}
+  if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh&&o.dispatchEvent)o.dispatchEvent({type:'dispose'});for(const m of [].concat(o.material||[])){for(const k of ['map','normalMap','bumpMap','roughnessMap','alphaMap','emissiveMap'])if(m[k]&&m[k].dispose)m[k].dispose();m.dispose()}});for(const t of [GLT,GLTCT])if(t)t.dispose();   /* one that is used again is simply sent again */scene.remove(world)}
   world=new THREE.Group();scene.add(world);trees=new Map();cpMeshes=[];
   const E=dayEdit(key),seed=hashStr('daily-marble/'+key+(E.layout?'/'+E.layout:'')),r=rng(seed);
   biome=biomeFor(key,seed);if(LOOK2&&biome.sunDir)SUNDIR.set(...biome.sunDir).normalize();
@@ -3464,9 +3532,11 @@ function buildWorld(key){BKEY=key;
   if(LOOK2){const N1=SEG+1,stp=HALF*2/SEG,HY=new Float32Array(N1*N1);for(let i=0;i<N1*N1;i++)HY[i]=pos.getY(i);
     const hAt=(x,z)=>{const fx=clamp((x+HALF)/stp,0,SEG-1.001),fz=clamp((z+HALF)/stp,0,SEG-1.001),c0=fx|0,r0=fz|0,u=fx-c0,v=fz-r0,i=r0*N1+c0;return (HY[i]*(1-u)+HY[i+1]*u)*(1-v)+(HY[i+N1]*(1-u)+HY[i+N1+1]*u)*v};
     const GN=DET()>1?384:DET()?256:192,data=new Uint8Array(GN*GN*4),sl=Math.max(.08,SUNDIR.y),sx=SUNDIR.x/Math.hypot(SUNDIR.x,SUNDIR.z),sz=SUNDIR.z/Math.hypot(SUNDIR.x,SUNDIR.z),tanE=SUNDIR.y/Math.hypot(SUNDIR.x,SUNDIR.z);
-    const AZ=DET()>1?12:8,dirs=[...Array(AZ)].map((_,q)=>[Math.cos(q/AZ*6.283),Math.sin(q/AZ*6.283)]),steps=[3,6,12,24,48];
-    for(let r=0;r<GN;r++)for(let c=0;c<GN;c++){const x=-HALF+(c+.5)/GN*HALF*2,z=-HALF+(r+.5)/GN*HALF*2,y=hAt(x,z);
-      let sky=0;for(const [dx,dz] of dirs){let t=0;for(const d of steps){t=Math.max(t,(hAt(x+dx*d,z+dz*d)-y)/d)}sky+=1/(1+t*t)}sky/=AZ;
+    const AZ=DET()>1?12:8,TXL=HALF*2/GN,HG=new Float32Array(GN*GN);for(let r=0;r<GN;r++)for(let c=0;c<GN;c++)HG[r*GN+c]=hAt(-HALF+(c+.5)*TXL,-HALF+(r+.5)*TXL);
+    /* where to look, as whole steps on that map (it used to work out nine million heights between the points, a third of the time it took to build the track) */
+    const looks=[...Array(AZ)].map((_,q)=>[3,6,12,24,48].map(d=>{const a=Math.round(Math.cos(q/AZ*6.283)*d/TXL),b=Math.round(Math.sin(q/AZ*6.283)*d/TXL);return[a,b,1/Math.max(TXL,Math.hypot(a,b)*TXL)]}));
+    for(let r=0;r<GN;r++)for(let c=0;c<GN;c++){const x=-HALF+(c+.5)/GN*HALF*2,z=-HALF+(r+.5)/GN*HALF*2,y=HG[r*GN+c];
+      let sky=0;for(let q=0;q<AZ;q++){const K=looks[q];let t=0;for(let k=0;k<5;k++){const e=K[k],a=c+e[0],b=r+e[1],v=(HG[(b<0?0:b>=GN?GN-1:b)*GN+(a<0?0:a>=GN?GN-1:a)]-y)*e[2];if(v>t)t=v}sky+=1/(1+t*t)}sky/=AZ;
       let sh=1;for(let d=4;d<260;d*=1.35){const m=(y+d*tanE)-hAt(x+sx*d,z+sz*d);sh=Math.min(sh,sstep(-1.5,2.5,m));if(sh<=0)break}
       /* near the track the baked hill shadow and valley darkening fade out: the banks, trees, props and road there are lit by the
          real sun and its shadow map, and the ground must match them, not sit in a separate painted shadow. Far away it stays, softened. */
@@ -3486,16 +3556,16 @@ function buildWorld(key){BKEY=key;
     sn.wrapS=sn.wrapT=THREE.RepeatWrapping;sn.repeat.set(HALF/6,HALF/6);sn.anisotropy=4;
     groundMat=new THREE.MeshPhongMaterial({vertexColors:true,map:P11&&biome.winter?null:detail,normalMap:sn,normalScale:new THREE.Vector2(P11?.42:.55,P11?.42:.55),specular:biome.winter?0x2a3038:0x111111,shininess:biome.winter?14:4});
     const GU={tGL:{value:null},tCT:{value:null},tN:{value:noiseTex()},uRock:{value:new THREE.Color(biome.rock)},uSnowRock:{value:biome.winter?1:0},uSpark:{value:DET()>1?1:0},uSunD:{value:SUNDIR}};
-    groundMat.userData.GU=GU;const V3G=V3&&biome.winter&&DET()>0;
+    groundMat.userData.GU=GU;const V3G=V3&&biome.winter&&DET()>0&&LVL>2;
     const SMG=SM3();if(SMG){GU.uDry={value:new THREE.Color(biome.dry||biome.g3)};GU.uDirt={value:new THREE.Color(biome.dirt)}}const V3T=V3&&biome.winter;groundMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,GU,V3T?TRUNI():{});
       sh.vertexShader='varying vec3 vW;varying vec3 vWN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
-      sh.fragmentShader=(SMG?'uniform vec3 uDry,uDirt;\n':'')+'uniform sampler2D tGL,tCT,tN;uniform vec3 uRock,uSunD;uniform float uSnowRock,uSpark;varying vec3 vW;varying vec3 vWN;float vH3=0.,vS3=0.,vR3=0.;vec3 gdx,gdy;\n#if __VERSION__ >= 300\n#define TGR(u,x,y) textureGrad(tN,u,x,y)\n#else\n#define TGR(u,x,y) texture2D(tN,u)\n#endif\n#define TG3(u,k) TGR(u,gdx.xz*(k),gdy.xz*(k))\nvec4 TW3(float a,float b,float w){vec2 k=vec2(a,b);return mix(TGR(vW.xy*k,gdx.xy*k,gdy.xy*k),TGR(vW.zy*k+vec2(.43,0.),gdx.zy*k,gdy.zy*k),w);}\n'+(V3&&biome.winter?'uniform vec3 uTL;vec2 tSl=vec2(0.);\n'+TRGL:'')+'vec4 T13(float u,float y,float k){return TGR(vec2(u,y*k),vec2(0.,gdx.y*k),vec2(0.,gdy.y*k));}\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+sh.fragmentShader
+      sh.fragmentShader=(SMG?'uniform vec3 uDry,uDirt;\n':'')+'uniform sampler2D tGL,tCT,tN;uniform vec3 uRock,uSunD;uniform float uSnowRock,uSpark;varying vec3 vW;varying vec3 vWN;float vH3=0.,vS3=0.,vR3=0.;vec3 gdx,gdy;\n#if __VERSION__ >= 300\n#define TGR(u,x,y) textureGrad(tN,u,x,y)\n#else\n#define TGR(u,x,y) texture2D(tN,u)\n#endif\n#define TG3(u,k) TGR(u,gdx.xz*(k),gdy.xz*(k))\nvec4 TW3(float a,float b,float w){vec2 k=vec2(a,b);if(w<.02)return TGR(vW.xy*k,gdx.xy*k,gdy.xy*k);if(w>.98)return TGR(vW.zy*k+vec2(.43,0.),gdx.zy*k,gdy.zy*k);return mix(TGR(vW.xy*k,gdx.xy*k,gdy.xy*k),TGR(vW.zy*k+vec2(.43,0.),gdx.zy*k,gdy.zy*k),w);}\n'+(V3&&biome.winter?'uniform vec3 uTL;vec2 tSl=vec2(0.);\n'+TRGL:'')+'vec4 T13(float u,float y,float k){return TGR(vec2(u,y*k),vec2(0.,gdx.y*k),vec2(0.,gdy.y*k));}\nfloat hs3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\n'+sh.fragmentShader
         .replace('#include <color_fragment>',SMG?SUMGROUND(DET()):V3G?`#include <color_fragment>
           float mac=texture2D(tN,vW.xz/220.).r,mic=texture2D(tN,vW.xz/11.).r;gdx=dFdx(vW);gdy=dFdy(vW);
           vec3 nW=normalize(vWN);float dcam=length(vW-cameraPosition),slope=1.-nW.y,thr=.44+(mac-.5)*.18+smoothstep(80.,230.,vW.y)*.1;
           float rock=uSnowRock*smoothstep(thr-.08,thr+.05,slope+(mic-.5)*.17);vec3 strata=uRock;
           /* bare rock: tilted layers, vertical joints, snow on every ledge. Only worked out where there is rock to draw */
-          if(rock>.002){float wx=smoothstep(.3,.7,abs(nW.x)/(abs(nW.x)+abs(nW.z)+1e-3));vec4 rF=TW3(.0031,.0046,wx),rA=TW3(.0105,.012,wx),rB=TW3(.043,.051,wx),rC=TW3(.19,.21,wx);
+          if(rock>.002){float wx=smoothstep(.3,.7,abs(nW.x)/(abs(nW.x)+abs(nW.z)+1e-3));vec4 rF=TW3(.0031,.0046,wx),rA=TW3(.0105,.012,wx),rB=TW3(.043,.051,wx),rC=vec4(.5);if(dcam<240.)rC=mix(TW3(.19,.21,wx),rC,smoothstep(170.,240.,dcam));   /* the finest grain can't be seen further away */
             rock=uSnowRock*smoothstep(thr-.05,thr+.05,slope+(mic-.5)*.17+(rC.g-.5)*.06);
             float yy_=vW.y+(rA.r-.5)*21.+(rB.r-.5)*5.+(rF.r-.5)*20.+dot(vW.xz,vec2(.05,.03)),rL=T13(.31,yy_,.0205).g*.58+T13(.67,yy_,.071).g*.42,rG=T13(.13,yy_,.0046).r;
             float rJ=1.-smoothstep(.0,.055,abs(TW3(.034,.0065,wx).b-.5+(rB.g-.5)*.2)+(1.-smoothstep(.35,.6,rA.b))*.06);
@@ -3513,7 +3583,8 @@ function buildWorld(key){BKEY=key;
           float mac=texture2D(tN,vW.xz/220.).r,mic=texture2D(tN,vW.xz/7.).g*texture2D(tN,mat2(.8,-.6,.6,.8)*vW.xz/23.).g*1.8;
           float slope=1.-normalize(vWN).y,thr=.44+(mac-.5)*.18+smoothstep(80.,230.,vW.y)*.1;
           float rock=uSnowRock*smoothstep(thr-.035,thr+.035,slope+(mic-.5)*.12);
-          vec3 strata=uRock*mix(.86,1.12,texture2D(tN,vec2((vW.x+vW.z)*.004,vW.y*.035)).b)*(.94+.12*mic);
+          vec3 strata=uRock;if(rock>.004){   /* only worked out where there is rock to draw: most of a snowy slope has none */
+          strata=uRock*mix(.86,1.12,texture2D(tN,vec2((vW.x+vW.z)*.004,vW.y*.035)).b)*(.94+.12*mic);
           vec3 nW=normalize(vWN);float dcam=length(vW-cameraPosition);
           float ledge=smoothstep(.5,.74,texture2D(tN,vec2((vW.x+vW.z)*.009,vW.y*.11)).b+(nW.y-.45)*.9+(mac-.5)*.12+(mic-.5)*.05);
           ledge=mix(.32,ledge,smoothstep(340.,140.,dcam));
@@ -3525,7 +3596,7 @@ function buildWorld(key){BKEY=key;
           rock*=(1.-ledge*.9)*(1.-gul*.85)*(1.-away*(.3+.55*smoothstep(.38,.62,cou)));
           if(${P11?1:0}>0){float cg_=texture2D(tN,vec2((vW.x+vW.z)*.06,vW.y*.09)).g;strata*=mix(.8,1.16,texture2D(tN,vW.xz*.11+vW.y*.05).r)*(1.-.28*smoothstep(.09,.0,abs(cg_-.5)));}
                     strata*=mix(.74,1.28,mix(texture2D(tN,vec2(vW.x*.07,vW.y*.011)).g,texture2D(tN,vec2(vW.z*.07+.2,vW.y*.011)).g,wx));
-          strata*=mix(.78,1.24,texture2D(tN,vW.xz/96.+vec2(.17,.61)).b)*mix(1.,1.12,smoothstep(40.,140.,vW.y));
+          strata*=mix(.78,1.24,texture2D(tN,vW.xz/96.+vec2(.17,.61)).b)*mix(1.,1.12,smoothstep(40.,140.,vW.y));}
           diffuseColor.rgb=mix(diffuseColor.rgb*(.965+.07*mac),strata*1.08,rock);${V3T?TRCOL('vW',0):''}`)
         .replace('#include <normal_fragment_maps>',V3G?`#include <normal_fragment_maps>
           {vec3 sx_=dFdx(vViewPosition),sy_=dFdy(vViewPosition);float dl_=length(vViewPosition);vec2 dh_=vec2(dFdx(vH3),dFdy(vH3))*(1.9*vR3*vR3*smoothstep(420.,120.,dl_))+vec2(dFdx(vS3),dFdy(vS3))*(.62*(1.-vR3));
@@ -6614,13 +6685,13 @@ const mapNo=d=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Da
 function normalAt(x,z,o){const e=.6;o.set(H(x-e,z)-H(x+e,z),2*e,H(x,z-e)-H(x,z+e)).normalize();return o}
 
 function loadDay(){const d=dayDate();dayKey=keyOf(d);if(!LOOK2&&window.__DM_LOOK===undefined&&LOOK_DAY&&todayKey()>=LOOK_FROM){location.reload();return}buildWorld(dayKey);
-  ghostData=myGhost[dayKey]||store.get('dm-ghost-'+dayKey,null);ghostRate=30;ghostWho=null;setGhostTag(bestOf(dayKey)!=null?'Your best '+fmt(bestOf(dayKey)):'Your best');chaseKey='';loadMyGhost();bestSplits=store.get('dm-splits-'+dayKey,null);placeAt(0);refreshMenu()}
+  ghostData=myGhost[dayKey]||store.get('dm-ghost-'+dayKey,null);ghostRate=30;ghostWho=null;setGhostTag(bestOf(dayKey)!=null?'Your best '+fmt(bestOf(dayKey)):'Your best');chaseKey='';loadMyGhost();bestSplits=store.get('dm-splits-'+dayKey,null);placeAt(0);refreshMenu();if(!TOOL&&WARM.n)warmUp()}
 function placeAt(i){pos.set(PX[i],RH[i]+R+.2,PZ[i]);yaw=camYaw=Math.atan2(TX[i],TZ[i]);vel.set(TX[i],0,TZ[i]).multiplyScalar(i?10:0);marble.position.copy(pos);resetTrail();if(i)trkLift();else trkClear()}
 function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNext;
   m.arch.material.opacity=passed?.18:next?1:.55;m.beam.visible=next;if(!m.beam.material.uniforms)m.beam.material.opacity=.22})}
 function sendAttempt(done){try{if(!NET||dayKey!==todayKey()||LOOK_PREVIEW||!rec||rec.length<90||runT<3)return;const d=[];for(let i=0;i<rec.length;i+=9)d.push(Math.round(rec[i]*10)/10,Math.round(rec[i+1]*10)/10,Math.round(rec[i+2]*10)/10);
   const base={p_day:dayKey,p_t:+runT.toFixed(3),p_done:!!done,p_d:d};(statsOK()?NET.call('submit_attempt',{...base,p_ev:evPack()}):Promise.reject()).catch(()=>NET.call('submit_attempt',base).catch(()=>{}))}catch(e){}}
-function startRun(){demoStop();asI=0;document.body.classList.toggle('newp',(stats.fin||0)<5);if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn){cn.hidden=true;if(cn.classList.contains('inl')){cn.classList.remove('inl');document.body.append(cn)}}}if(state!=='run'&&!RACE1&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');if(helpNew()||helpRun)helpStart();if(once('first_race')){const w=(performance.now()-T_OPEN)/1000;track(w<10?'ttr_10':w<20?'ttr_20':w<40?'ttr_40':w<90?'ttr_90':'ttr_slow')}ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+(v3P()&&{boost:'Ice runs',bigjump:'The leap'}[FE.extra]||EXTRA_INFO[FE.extra][0]),'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';awayPause=false;countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
+function startRun(){if(!WARM.busy&&lvlNext)lvlApply(true);if(WARM.busy){/* it starts by itself in a moment, unless they went to look at something else meanwhile */if(!WARM.then)toast('Getting the track ready\u2026','#ffffff');const at=()=>PANELS.find(k=>!$(k).hidden)||'',from=at();WARM.then=()=>{if(at()===from)startRun()};return}demoStop();asI=0;document.body.classList.toggle('newp',(stats.fin||0)<5);if(tiltOn&&!tiltOK&&hasTilt())tiltPermit().then(ok=>{if(ok)tiltListen(true)});{const bb=$('beatBan');if(bb)bb.remove();const cn=$('consent');if(cn){cn.hidden=true;if(cn.classList.contains('inl')){cn.classList.remove('inl');document.body.append(cn)}}}if(state!=='run'&&!RACE1&&!(myName&&nameOk(myName))&&!(window.__dm&&__dm.auto&&__dm.auto.on)&&needName(startRun))return;if(state==='run'){sendAttempt(false);track('restart_mid')}track('race_start');if(helpNew()||helpRun)helpStart();if(once('first_race')){const w=(performance.now()-T_OPEN)/1000;track(w<10?'ttr_10':w<20?'ttr_20':w<40?'ttr_40':w<90?'ttr_90':'ttr_slow')}ensureAudio();setTimeout(swipeHint,3300);if(FE&&FE.debut&&FE.extra&&EXTRA_INFO[FE.extra]&&!store.get('dm-seen-'+FE.extra,false)){store.set('dm-seen-'+FE.extra,true);setTimeout(()=>toast('New: '+(v3P()&&{boost:'Ice runs',bigjump:'The leap'}[FE.extra]||EXTRA_INFO[FE.extra][0]),'#38e1ff'),3200)}placeAt(0);resetProps();runEv={};runHits=new Map();runTop=0;boostT=0;boostBig=false;boostFx=0;state='count';awayPause=false;countT=3;runT=0;rec=[];gapI=0;gapAt=0;lastBeep=4;cpNext=0;splits=[];wetT=0;airT=0;grassT=0;jumpBuf=0;
   store.set('dm-tries-'+dayKey,store.get('dm-tries-'+dayKey,0)+1);paintCps();
   show(null);$('hud').hidden=false;$('touch').classList.toggle('show',isTouch);$('split').className='';snapCam();
   if((stats.fin||0)<3){const t=$('ctlTip');t.innerHTML=(stats.fin||0)===0?(isTouch?(SET2&&CTL.gas===false?'Your marble rolls by itself':'Hold <b>GAS</b> to go')+' &middot; '+(tiltOn?'<b>tilt</b> to steer':'hold the <b>arrows</b> to steer'):'Hold <b>W</b> or <b>&uarr;</b> to go &middot; <b>A</b> <b>D</b> to steer'):ctlText();t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,6500)}}
@@ -6832,52 +6903,48 @@ function blip(f,d){tone(f,now(),d+.05,{vol:.1})}
 /* ---------- chill background music: a generative lo-fi loop, all synthesised ----------
    78 bpm, swung, soft electric-piano chords through a warm low-pass, round bass, brushed drums
    and a little vinyl crackle. A new melody is improvised over the same changes every few bars. */
-let musOn=store.get('dm-mus',true),musV=clamp(+store.get('dm-musv',25)||25,5,100),musG=null,musBus=null,musTimer=null,musStep=0,musNext=0;
+let musOn=store.get('dm-mus',true),musV=clamp(+store.get('dm-musv',15)||15,5,100),musG=null,musBus=null,musTimer=null,musStep=0,musNext=0;
 const MBPM=78,M16=60/MBPM/4;
 const PROG=[[53,57,60,64,67],[52,55,59,62,64],[50,53,57,60,64],[48,52,55,59,62]];/* Fmaj9 Em7 Dm9 Cmaj7 */
 const PENTA=[69,72,74,76,79,81,84];
-/* the soundtrack: our own songs (site/music, written by tools/music). A race song is one file holding two parts that play together: the base (drums, bass) and the top (the hook).
-   The race plays them: the countdown runs up to the song's drop so it lands on GO, the top comes in with speed, a boost sweeps the low end away and slams it back, and the last stretch
-   picks up the pace. The menu has its own calm songs. One song is loaded at a time, plus the next. If none can load, the built-in lo-fi music plays */
+/* the soundtrack: our own songs (site/music, written by tools/music). ONE song plays, from the first tap on: through the menu, the countdown, the race, a retry and back. Nothing a race does starts, stops or
+   changes it. It is Skyline until the player picks another. Shuffle and In order change songs only when one has come to its end. If none can load, the built-in lo-fi music plays */
 const SONGS=[["apex","Apex","Electro",0.6,90.0,[13.125,28.125,45.0,75.0],0.1,5,1],["afterburn","Afterburn","Synthwave",0.6,64.0,[0.0,16.0,32.0],0.1,9,1],["first-light","First Light","Melodic house",0.6,62.43902,[0.0,15.6098,31.2195],0.1,9,1],["low-orbit","Low Orbit","Drum and bass",0.6,89.30233,[5.5814,16.7442,50.2326,72.5581],0.1,5,1],["concrete","Concrete","Hip-hop",0.6,80.0,[0.0,22.8571,45.7143],0.1,0,1],["overtake","Overtake","Midtempo bass",0.6,76.38447,[0.0,15.2769,30.5538],0.1,5,1],["neon-rain","Neon Rain","Synthwave",0.6,116.86957,[14.6087,62.6087,81.3913],0.1,11,1],["open-water","Open Water","Progressive house",0.6,92.16,[0.0,15.36,30.72],0.1,9,1],["last-train","Last Train","UK garage",0.6,86.66867,[9.028,28.8896,43.3343],0.1,4,1],["rooftop","Rooftop","Nu-disco",0.6,82.6304,[0.0,16.5261,33.0522],0.1,7,1],["final-sector","Final Sector","Dark electro",0.6,79.06559,[0.0,14.3756,28.7511],0.1,0,1],["night-shift","Night Shift","Tech house",0.6,113.85199,[45.5408],0.1,2,1],["skyline","Skyline","Menu, future bass",0.6,96.0,null,0.1,6,1],["embers","Embers","Menu, calm",0.6,85.33333,null,0.1,9,1],["quiet-hours","Quiet Hours","Menu, lo-fi",0.6,79.05882,null,0.1,9,1],["snow-glide","Snow Glide","Menu, calm",0.6,40,null,40,5]];/* file, name, feel, level, seconds of one loop, where it drops (none: a menu song) */
-const SONG_MODES=['Shuffle','In order','Repeat'],SGPAD=.1,SGTOP=.6,SONGK=f=>{const A=SONGS.map((_,i)=>i),l=A.filter(f);return l.length?l:A},RACEI=SONGK(i=>SONGS[i][5]),MENUI=SONGK(i=>!SONGS[i][5]);
-let songM=clamp(+store.get('dm-songm',0)||0,0,2),songI=-1,songSay=false,SG=null,songWant=0,songBad=0,musLp=null,musHp=null,musDk=null,songHold=false,songRace=-1,songMenu=(n=>{const f=w=>SONGS.findIndex(q=>q[0]===w&&!q[5]);return f(n)>=0?f(n):Math.max(0,f('skyline'))})(store.get('dm-songmenu','skyline')),songRuns=0,songMenuT=0,songPre=[{},{}],songNx=-1,songCue=-1,songGo=0,songLast=(l=>Array.isArray(l)?l:[])(store.get('dm-songl2',[]));
+const SONG_MODES=['Shuffle','In order','Repeat'],SGPAD=.1,SGTOP=.6,songNo=n=>SONGS.findIndex(q=>q[0]===n);
+let songM=clamp(+store.get('dm-songm',2),0,2),songI=-1,songSay=false,SG=null,songWant=0,songBad=0,musLp=null,musHp=null,musDk=null,songPre=[{i:-1},{i:-1}],songNx=-1,songLast=[],
+  /* what they picked before stays: a song of their own choice, a race song on repeat, or a menu song */
+  songCur=(()=>{for(const n of [store.get('dm-song',null),store.get('dm-songm',null)===2?store.get('dm-songr',null):null,store.get('dm-songmenu',null),'skyline'])if(n&&songNo(n)>=0)return songNo(n);return 0})();
+if(!(songM>=0))songM=2;
 const musGain=()=>musOn?musV/100*.9*(musTimer==='file'?1:.75):0;
 function musLevel(k=.4){if(musG)musG.gain.setTargetAtTime(musGain(),audio.currentTime,k)}
 function setMusic(v){musOn=v;store.set('dm-mus',v);musLevel();if(v)startMusic();else songTell()}
 function songMode(m){songM=m;store.set('dm-songm',m);soundUI()}
-/* the next race song: Afterburn opens every visit (or the song the player keeps on repeat). After that shuffle never brings back one of the last five */
-function songPick(d){const L=RACEI,k=Math.max(0,L.indexOf(songRace));if(songRace<0&&!d){const w=songM===2?store.get('dm-songr','afterburn'):'afterburn',i=L.find(i=>SONGS[i][0]===w);return i!=null?i:Math.max(0,L.find(i=>SONGS[i][0]==='afterburn')||L[0])}if(songM===2&&!d&&songRace>=0)return songRace;if(songM===1&&songRace>=0||d<0)return L[(k+(d||1)+L.length)%L.length];if(L.length<2)return L[0];const F=L.filter(i=>i!==songRace&&!songLast.slice(-Math.min(5,L.length-2)).includes(i));return F[Math.floor(Math.random()*F.length)]}
-/* two are kept ready: the menu's and the race's */
-const songBuf=i=>{const k=SONGS[i][5]?0:1;return songPre[k].i===i?songPre[k].p:(songPre[k]={i,p:fetch('music/'+SONGS[i][0]+'.mp3').then(r=>{if(!r.ok)throw new Error('music');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let c=audio;/* half the memory of a full-rate copy, and nothing you'd hear on a phone */try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,DET()>1?32000:24000)}catch(e){}const p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)}))}).p};
+/* the song after this one: the next in the list, or on shuffle one that hasn't played lately */
+function songPick(d){const n=SONGS.length,c=songI>=0?songI:songCur;if(n<2)return 0;if(songM===1||d<0)return(c+(d<0?-1:1)+n)%n;const F=SONGS.map((_,i)=>i).filter(i=>i!==c&&!songLast.slice(-Math.min(5,n-2)).includes(i));return F[Math.floor(Math.random()*F.length)]}
+/* two are kept: the one that plays and the one that comes next */
+const songBuf=i=>{let e=songPre.find(e=>e.i===i);if(e)return e.p;e=songPre.find(e=>e.i!==songI||e.i<0)||songPre[0];e.i=i;return e.p=fetch('music/'+SONGS[i][0]+'.mp3').then(r=>{if(!r.ok)throw new Error('music');return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{let c=audio;/* half the memory of a full-rate copy, and nothing you'd hear on a phone */try{c=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,DET()>1?32000:24000)}catch(e){}const p=c.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)}))};
 /* start song i, 'at' seconds into its loop, fading in over 'fade' */
-function songPlay(i,fade,at){const w=++songWant;songI=i;if(SONGS[i][5])songRace=i;songTell();
-  songBuf(i).then(buf=>{if(w!==songWant||!musG||musTimer!=='file')return;songBad=0;const q=SONGS[i],L=q[4],t=audio.currentTime+.02,old=SG,g=audio.createGain(),tg=audio.createGain(),src=[],off=typeof at==='function'?at():at||0,go=(o,to)=>{const n=audio.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=o;n.loopEnd=Math.min(buf.duration,o+L);n.connect(to);n.start(t,o+((off%L)+L)%L);src.push(n)};
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(q[3],t+fade);tg.gain.value=0;tg.connect(g);g.connect(musLp);if(q[8])go(q[6]||0,g);/* a finished mix: one part */else{go(q[5]?SGPAD:q[6]||0,g);if(q[5])go(L+SGTOP,tg)}SG={i,src,g,tg,t0:t,off,tv:-1,rv:1};
+function songPlay(i,fade,at){const w=++songWant,pb=songBuf(i);songI=i;songNx=-1;songTell();
+  pb.then(buf=>{if(w!==songWant||!musG||musTimer!=='file')return;songBad=0;const q=SONGS[i],L=q[4],t=audio.currentTime+.02,old=SG,g=audio.createGain(),tg=audio.createGain(),src=[],off=typeof at==='function'?at():at||0,go=(o,to)=>{const n=audio.createBufferSource();n.buffer=buf;n.loop=true;n.loopStart=o;n.loopEnd=Math.min(buf.duration,o+L);n.connect(to);n.start(t,o+((off%L)+L)%L);src.push(n)};
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(q[3],t+fade);tg.connect(g);g.connect(musLp);if(q[8])go(q[6]||0,g);/* a finished mix: one part */else{go(q[5]?SGPAD:q[6]||0,g);if(q[5])go(L+SGTOP,tg)}SG={i,src,g,tg,t0:t,off,end:t+L*Math.max(1,Math.round(150/L))-off};
     if(old){old.g.gain.cancelScheduledValues(t);old.g.gain.setTargetAtTime(0,t,fade/3);for(const n of old.src)n.stop(t+fade*1.6+.05);setTimeout(()=>{try{old.g.disconnect()}catch(e){}},(fade*1.6+.5)*1000)}
-    if(q[5]){songLast=[...songLast.filter(x=>x!==i),i].slice(-5);store.set('dm-songl2',songLast)}if(songSay){songSay=false;if(state==='run'||state==='count')toast('\u266a '+q[1],'#ffffff')}songTell()})
+    songLast=[...songLast.filter(x=>x!==i),i].slice(-5);if(songSay){songSay=false;if(state==='run'||state==='count')toast('\u266a '+q[1],'#ffffff')}songTell()})
     .catch(()=>{for(const e of songPre)if(e.i===i)e.i=-1;if(w!==songWant)return;if(++songBad<3){songPlay(songPick(1),fade);return}/* no songs to be had */try{musG.disconnect()}catch(e){}musG=null;musTimer=null;SG=null;songI=-1;startSynth();songTell()})}
-function songNext(d){if(!audio||!musOn)return;if(musTimer!=='file'){startMusic();return}songRuns=1;songNx=-1;songHold=state==='menu';const i=songPick(d);store.set('dm-songr',SONGS[i][0]);songPlay(i,.5)}
+function songSet(i){songCur=i;store.set('dm-song',SONGS[i][0]);songPlay(i,.6)}
+function songNext(d){if(!audio||!musOn)return;if(musTimer!=='file'){startMusic();return}songSet(songPick(d))}
 function startMusic(){if(!audio||musTimer||!musOn)return;
-  musG=audio.createGain();musG.gain.value=0;musDk=audio.createGain();musLp=audio.createBiquadFilter();musLp.type='lowpass';musLp.frequency.value=5000;musLp.Q.value=.4;musHp=audio.createBiquadFilter();musHp.type='highpass';musHp.frequency.value=10;musHp.Q.value=.6;musLp.connect(musHp).connect(musDk).connect(musG).connect(audio.destination);musTimer='file';musF={};musLevel(.5);songMenuT=0;
-  if(state==='menu'&&!songHold){/* a tap on Race lands here first: wait a moment, so the menu song isn't fetched for nothing */setTimeout(()=>{if(state==='menu'&&!songHold&&songI<0&&musTimer==='file')songPlay(songMenu,1.6)},350);/* the first race song is fetched while the menu is open, so a race never waits for it */if(!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>{if(songNx<0&&songRace<0&&musTimer==='file'){songNx=songPick(0);songBuf(songNx).catch(()=>{})}},1500)}else if(state!=='count')songPlay(songRace>=0?songRace:songPick(1),.8)}
-/* the countdown: the song is started so that its drop comes exactly on GO */
-function songGrid(){if(!SG&&songI<0&&!musG||musTimer!=='file'||!musOn)return;const same=songRace>=0&&(songHold||songM===2||songRuns%3!==0),i=same?songRace:songNx>=0?songNx:songPick(0);songRuns++;songNx=-1;songHold=false;const c=SONGS[i][5];if(!c){if(!SG||SG.i!==i)songPlay(i,.8);return}const cue=c[Math.floor(Math.random()*c.length)];songCue=cue;songPlay(i,.25,()=>cue-Math.max(0,state==='count'?countT:0)+(state==='run'?runT:0)-.02)}
-let musF={},songSt='';const musSet=(k,p,v,c)=>{if(musF[k]!==v){musF[k]=v;p.setTargetAtTime(v,now(),c)}};
-/* called on every picture: what the race does to the music */
-function musicMood(){if(!musLp||musTimer!=='file')return;
-  if(state!==songSt){const was=songSt;songSt=state;if(state==='count'&&!awayPause)songGrid();
-    /* the drop belongs on GO: a phone that stuttered through the countdown gets a clean cut to it */if(state==='run'&&was==='count')songGo=now()-runT;if(state==='run'&&was==='count'&&SG&&songCue>=0&&SONGS[SG.i][5]&&runT<.5){const L=SONGS[SG.i][4],cue=songCue,e=(((SG.off+now()-SG.t0-runT-songCue)%L)+L)%L;if(Math.min(e,L-e)>.07)songPlay(SG.i,.05,()=>cue+runT);songCue=-1}if(state==='menu')songMenuT=now()+1.6;if(state==='done'&&SG&&songRuns%3===0&&songM!==2&&!(navigator.connection&&navigator.connection.saveData)){/* the race is over: get the next song ready while nothing is moving */songNx=songPick(0);songBuf(songNx).catch(()=>{})}}
-  if(state==='menu'&&songMenuT&&now()>songMenuT){songMenuT=0;if(!songHold&&(songI<0||SONGS[songI][5]))songPlay(songMenu,2.2)}
-  const run=state==='run',race=SG&&SONGS[SG.i][5],sp=run?Math.hypot(vel.x,vel.z):0,q=run&&roadQ(pos.x,pos.z),last=run&&q.ok&&q.i/NS>.86&&cpNext>=CPS.length-1,bo=run&&boostT>0,v=clamp((sp-9)/26,0,1),up=v*v*(3-2*v);
-  if(race){const top=run?Math.round((bo?1.2:last?Math.max(.95,up):.12+.88*up)*20)/20:state==='count'?.5:state==='menu'?.9:.25;if(SG.tv!==top){const k=top>SG.tv?.35:.9;SG.tv=top;SG.tg.gain.setTargetAtTime(top,now(),bo?.06:k)}
-    const rate=last?1.035:1;if(SG.rv!==rate){SG.rv=rate;for(const n of SG.src)n.playbackRate.setTargetAtTime(rate,now(),rate>1?1.1:.25)}}
-  musSet('lp',musLp.frequency,run?(wasWet?600:sp<9&&runT>2?4200:18000):state==='count'?Math.round(700+(3-clamp(countT,0,3))*(3-clamp(countT,0,3))*520):state==='menu'?(race?18000:9000):2600,run?.12:.3);
-  musSet('hp',musHp.frequency,bo&&boostFx>.55?330:10,bo&&boostFx>.55?.07:.05);/* a hard landing, a knock or a boost gets a moment of room */const hit=run&&sndOn&&RL.hit>.45;musSet('dk',musDk.gain,state==='done'?.62:hit?.7:1,state==='done'?.2:hit?.025:.32)}
+  musG=audio.createGain();musG.gain.value=0;musDk=audio.createGain();musLp=audio.createBiquadFilter();musLp.type='lowpass';musLp.frequency.value=5000;musLp.Q.value=.4;musHp=audio.createBiquadFilter();musHp.type='highpass';musHp.frequency.value=10;musHp.Q.value=.6;musLp.connect(musHp).connect(musDk).connect(musG).connect(audio.destination);musTimer='file';musF={};musLevel(.5);songPlay(songI>=0?songI:songCur,1.2)}
+let musF={};const musSet=(k,p,v,c)=>{if(musF[k]!==v){musF[k]=v;p.setTargetAtTime(v,now(),c)}};
+/* called on every picture. A race never touches the song: it only steps back for a second or two under the finish sound, and sounds dull under water */
+let musDone=0;
+function musicMood(){if(!musLp||musTimer!=='file')return;const run=state==='run';
+  if(songM!==2&&SG&&SONGS.length>1){const left=SG.end-now();if(left<12&&songNx<0){songNx=songPick(1);songBuf(songNx).catch(()=>{})}if(left<1.4&&songNx>=0){SG.end=1/0;songPlay(songNx,1.4)}}
+  if(state==='done'){if(!musDone)musDone=now()+2.4}else musDone=0;
+  musSet('lp',musLp.frequency,run&&wasWet?700:18000,run&&wasWet?.12:.3);musSet('dk',musDk.gain,musDone&&now()<musDone?.6:1,musDone&&now()<musDone?.12:.6)}
 function songTell(){try{soundUI()}catch(e){}}
 function soundUI(){const pc=v=>v+'%';$('sfxV').value=sfxV;$('sfxVV').textContent=pc(sfxV);$('musV').value=musV;$('musVV').textContent=pc(musV);$('sfxVRow').hidden=!sndOn;for(const r of ['musVRow','songRow','songMRow','songLRow'])$(r).hidden=!musOn||r!=='musVRow'&&SONGS.length<2;
-  $('songNow').textContent=songI<0?'Starts when you race':SONGS[songI][1]+' \u00b7 '+SONGS[songI][2];$('bSongM').textContent=SONG_MODES[songM];const L=$('songList');
-  if(!L.children.length)SONGS.forEach((q,i)=>{const b=document.createElement('button'),ic=document.createElement('i'),t=document.createElement('span'),m=document.createElement('small');b.type='button';ic.setAttribute('aria-hidden','true');ic.append(...[0,1,2].map(()=>document.createElement('b')));t.textContent=q[1];m.textContent=q[2];t.append(m);b.append(ic,t);b.onclick=()=>{ensureAudio();if(musTimer==='file'){songHold=!!SONGS[i][5];songRuns=1;songNx=-1;if(SONGS[i][5])store.set('dm-songr',SONGS[i][0]);else{songMenu=i;store.set('dm-songmenu',SONGS[i][0])}songPlay(i,.5)}};L.append(b)});
+  $('songNow').textContent=songI<0?'Starts with your first tap':SONGS[songI][1]+' \u00b7 '+SONGS[songI][2];$('bSongM').textContent=SONG_MODES[songM];const L=$('songList');
+  if(!L.children.length)SONGS.forEach((q,i)=>{const b=document.createElement('button'),ic=document.createElement('i'),t=document.createElement('span'),m=document.createElement('small');b.type='button';ic.setAttribute('aria-hidden','true');ic.append(...[0,1,2].map(()=>document.createElement('b')));t.textContent=q[1];m.textContent=q[2];t.append(m);b.append(ic,t);b.onclick=()=>{ensureAudio();songCur=i;store.set('dm-song',SONGS[i][0]);if(musTimer==='file'&&songI!==i)songSet(i);else songTell()};L.append(b)});
   [...L.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===songI)))}
 function startSynth(){if(!audio||musTimer||!musOn)return;
   musG=audio.createGain();musG.gain.value=0;musG.gain.setTargetAtTime(musGain(),audio.currentTime,1.2);
@@ -7003,8 +7070,8 @@ function spray3(dt){stepPow(dt);if(!V3||state!=='run'||!grounded||!biome.winter)
       if(Math.random()<n*(.25+.9*f)*w)pow(pos.x+uz*s*.7,y+.15,pos.z-ux*s*.7,vel.x*.55+uz*s*(1.2+Math.random()*3.4),1.6+Math.random()*(1.5+3.2*f),vel.z*.55-ux*s*(1.2+Math.random()*3.4),.045+Math.random()*.075,.3+Math.random()*.4,1,.95)}}}
 function stepParticles(dt){track3();spray3(dt);
   if(state==='run'&&grounded&&!onRoad&&!(V3&&biome.winter)){const sp=Math.hypot(vel.x,vel.z);if(Math.random()<sp/40)emit(pos.x+(Math.random()-.5),pos.y-.8,pos.z+(Math.random()-.5),-vel.x*.1+(Math.random()-.5)*2,1+Math.random()*2,-vel.z*.1+(Math.random()-.5)*2,onDirt?biome.dirt:Math.random()<.5?biome.g1:biome.g3,.5+Math.random()*.4)}
-  for(let i=0;i<PN;i++){if(pL[i]<=0){if(pP[i*3+1]>-9000)pP[i*3+1]=-9999;continue}pL[i]-=dt;pV[i*3+1]-=12*dt;pP[i*3]+=pV[i*3]*dt;pP[i*3+1]+=pV[i*3+1]*dt;pP[i*3+2]+=pV[i*3+2]*dt}
-  pGeo.attributes.position.needsUpdate=true;pGeo.attributes.color.needsUpdate=true}
+  let some=false;for(let i=0;i<PN;i++){if(pL[i]<=0){if(pP[i*3+1]>-9000){pP[i*3+1]=-9999;some=true}continue}some=true;pL[i]-=dt;pV[i*3+1]-=12*dt;pP[i*3]+=pV[i*3]*dt;pP[i*3+1]+=pV[i*3+1]*dt;pP[i*3+2]+=pV[i*3+2]*dt}
+  if(some)pGeo.attributes.position.needsUpdate=pGeo.attributes.color.needsUpdate=true}   /* nothing in the air: nothing to send */
 for(let i=0;i<PN;i++)pP[i*3+1]=-9999;
 
 /* ---------- loop ---------- */
@@ -7019,7 +7086,15 @@ const FIXED_FROM='2026-12-20',SIM_DT=1/240,MAX_GAP=.1;let simAcc=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='run'&&fixedStep()&&!auto.on){state='count';awayPause=true;countT=3;lastBeep=4;$('count').textContent=''}}
   else if(awayPause&&state==='count')toast('Paused while you were away. Get ready\u2026','#ffffff')});
 const fixedStep=()=>dayKey>=FIXED_FROM;
+/* HOW MANY PICTURES. The race itself always runs at 240 steps a second, so this changes nothing about it. A 144 or 240 Hz screen used to be given 144 or 240 pictures a second, which is all a graphics card can do
+   and leaves nothing for a stream or a recording. Now a picture is only drawn when the last one is 9 ms old: 60 to 100 a second depending on the screen, unless the player asks for all. In the menu 30 are plenty, and a dozen once nobody touches it */
+const PACE={hz:60,last:0,L:[],in:0};for(const e of ['pointerdown','pointermove','keydown','wheel','touchstart'])addEventListener(e,()=>{PACE.in=performance.now()},{passive:true,capture:true});
+function paced(now){if(TOOL)return true;const iv=now-PACE.last;PACE.last=now;if(iv>2&&iv<60){PACE.L.push(iv);if(PACE.L.length>=40){const a=PACE.L.sort((x,y)=>x-y);PACE.hz=1000/a[a.length>>2];PACE.L=[]}}
+  if(drawn<0)return true;const busy=state==='run'||state==='count'||state==='done'&&now-PACE.in<20000||BC||CAMOV||FLY!=null;
+  if(busy||PV&&!$('shop').hidden)return FULLHZ&&!STREAM||now-last>(STREAM?12.9:9.2)||now<last;
+  const idle=!document.hasFocus()||now-PACE.in>25000;return now-last>(idle?83:32)-6}
 function frame(now){
+  if(WARM.busy||!paced(now)){requestAnimationFrame(frame);return}
   const raw=Math.max(0,(now-last)/1000),dt0=Math.min(.033,raw);last=now;
   /* test robots can fast-forward: several fixed 1/60 s steps per drawn frame */
   const fx=fixedStep()&&!auto.turbo&&(state==='run'||state==='count');
@@ -7717,7 +7792,7 @@ function refreshMenu(){loadSup();const d=dayDate(),today=dayOff===0;if(COS)cosPa
   $('sBest').textContent=fmt(bestOf(dayKey));
   if(document.activeElement!==$('nameIn'))$('nameIn').value=myName;
   const hasG=!!ghostData;$('bGhost').disabled=!hasG;$('bGhost').textContent=hasG?(ghostOn?'On':'Off'):'Finish once';
-  $('bQual').textContent=quality==='high'?'High':'Low';$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('tiltSRow').hidden=$('tiltRow').hidden||!tiltOn;$('tiltS').value=tiltS;$('tiltSV').textContent=TILT_N[tiltS-1];$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';soundUI();
+  $('bQual').textContent={auto:'Auto',high:'High',medium:'Medium',low:'Low'}[GFX];$('bQual').dataset.lvl=LVLN[LVL];$('bStream').textContent=STREAM?'On':'Off';$('bHz').textContent=FULLHZ&&!STREAM?'On':'Off';$('bHz').disabled=STREAM;$('hzRow').hidden=PACE.hz<83&&!FULLHZ;$('tiltRow').hidden=!(isTouch&&hasTilt());$('bAssist').textContent=assistOn?'On':'Off';$('bTilt').textContent=tiltOn?'On':'Off';$('tiltSRow').hidden=$('tiltRow').hidden||!tiltOn;$('tiltS').value=tiltS;$('tiltSV').textContent=TILT_N[tiltS-1];$('bSnd').textContent=sndOn?'On':'Off';$('bMus').textContent=musOn?'On':'Off';soundUI();
   refreshBoards();if(COS)cosMenuFill();teamSync()}
 function toMenu(){if(state==='run'){sendAttempt(false);track('quit_mid')}state='menu';awayPause=false;$('ctlTip').hidden=true;$('hud').hidden=true;$('touch').classList.remove('show');$('count').textContent='';placeAt(0);refreshMenu();show('menu')}
 function saveName(given){
@@ -8212,7 +8287,7 @@ function ideaInit(){if(!NET||!NET.call)return;NET.call('suggestions_open').then(
 function ideaKind(k){ideaK=k;for(const b of $('idea').querySelectorAll('.kd button')){const on=b.dataset.k===k;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}$('ideaT').placeholder=IDEA_PH[k]}
 function ideaCount(){const n=600-$('ideaT').value.length;$('ideaC').textContent=n;$('ideaC').style.color=n<40?'#b3261e':''}
 function openIdea(){$('ideaF').hidden=false;$('ideaOk').hidden=true;$('ideaE').textContent='';ideaKind(ideaK);$('ideaT').value=store.get('dm-idea','')||'';ideaCount();$('ideaH').value='';show('idea');track('idea_open')}
-function ideaFacts(){const u=navigator.userAgent||'';return{day:dayKey,device:isTouch?'phone':'computer',graphics:quality,browser:/Edg\//.test(u)?'Edge':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome\//.test(u)?'Chrome':/Safari/.test(u)?'Safari':'other'}}
+function ideaFacts(){const u=navigator.userAgent||'';return{day:dayKey,device:isTouch?'phone':'computer',graphics:quality+(LVL===2?' medium':'')+(GFX==='auto'?' (auto)':'')+(STREAM?' stream':'')+(SOFTGL?' no-gpu':''),browser:/Edg\//.test(u)?'Edge':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome\//.test(u)?'Chrome':/Safari/.test(u)?'Safari':'other'}}
 async function ideaSend(e){e.preventDefault();if(ideaBusy)return;const t=$('ideaT').value.trim(),err=$('ideaE');err.textContent='';if(t.length<5){err.textContent='Write a little more';$('ideaT').focus();return}
   /* only a program sees the field called ideaH (or a browser that fills in forms by itself). Nothing is sent, and it is said, so a person just presses Send once more */
   if($('ideaH').value){$('ideaH').value='';err.textContent='Not sent yet. Please press Send once more.';return}
@@ -8311,7 +8386,10 @@ $('bAcct').onclick=async()=>{const em=$('acctEmail').value.trim();if(!NET||!/^[^
     else $('acctNote').textContent='Check your email and tap the link to confirm. Your progress is then saved to it.'}
   catch(e){$('acctNote').textContent='Could not send the email right now. Try again later.'}$('bAcct').disabled=false};
 $('bGhost').onclick=()=>{ghostOn=!ghostOn;store.set('dm-ghostOn',ghostOn);refreshMenu()};
-$('bQual').onclick=()=>{quality=quality==='high'?'low':'high';store.set('dm-q',quality);store.set('dm-qman',quality==='high');prNow=PRBUD();rsCap=9;rsMs=rsLock=0;TIER.n=0;TIER.env=3;TIER.px=1;setPR();resize();loadDay()};
+const setGfx=g=>{GFX=g;store.set('dm-gfx',g);if(g==='auto')store.set('dm-lvl',0);store.set('dm-qman',g==='high');if(g!=='auto')store.set('dm-q',g==='low'?'low':'high');else{try{localStorage.removeItem('dm-q')}catch(e){}}lvlNext=lvlBad=0;const v=lvlOf();if(v!==LVL)setLvl(v);else{prNow=PRBUD();rsCap=9;rsMs=rsLock=0;setPR();resize();refreshMenu()}};
+$('bQual').onclick=()=>setGfx({auto:'low',low:'medium',medium:'high',high:'auto'}[GFX]);
+$('bStream').onclick=()=>{STREAM=!STREAM;store.set('dm-stream',STREAM);track(STREAM?'stream_on':'stream_off');const v=lvlOf();if(v!==LVL)setLvl(v);else{prNow=PRBUD();rsCap=9;setPR();resize();refreshMenu()}};
+$('bHz').onclick=()=>{FULLHZ=!FULLHZ;store.set('dm-hz',FULLHZ);refreshMenu()};
 const back=()=>show(state==='done'?'done':'menu');
 $('bPast').onclick=$('fPast').onclick=()=>{renderPast();show('past')};$('bPastBack').onclick=back;
 $('fHow').onclick=$('pHow').onclick=()=>show('how');$('bHowBack').onclick=back;
@@ -8595,9 +8673,10 @@ function cosSettings(){const S=$('settings'),R=id=>$(id).closest('.setrow');S.cl
   $('tiltNote').textContent='Steer by tilting your phone left and right instead of using the arrows.';row(tiltR,'Tilt to steer',$('tiltNote'),sw('bTilt'));
   row(tiltSR,'How much to tilt','Lower is calmer: you tilt further for a full turn.',tiltSV,{cls:'cs-sub',tail:tsr});$('tiltS').setAttribute('aria-labelledby',tiltSR.querySelector('.cs-l').id);$('tiltS').removeAttribute('aria-label');
   /* Graphics and sound: High / Low is a two-way choice, not on/off */
-  const seg=cosMk('div','cs-seg'),qH=cosMk('button',null,'High'),qL=cosMk('button',null,'Low');seg.setAttribute('role','group');seg.append(qH,qL);
-  qH.onclick=()=>{if(bQual.textContent.trim()==='Low')bQual.click()};qL.onclick=()=>{if(bQual.textContent.trim()!=='Low')bQual.click()};bQual.hidden=true;
-  row(qR,'Graphics','Low runs smoother on older phones. It turns off shadows.',seg,{tail:bQual});seg.setAttribute('aria-labelledby',qR.querySelector('.cs-l').id);
+  const seg=cosMk('div','cs-seg cs-seg4'),qB=['Auto','Low','Medium','High'].map(t=>{const b=cosMk('button',null,t);b.onclick=()=>{if(GFX!==t.toLowerCase())setGfx(t.toLowerCase())};return b}),qD=cosMk('small');seg.setAttribute('role','group');seg.append(...qB);bQual.hidden=true;
+  row(qR,'Graphics',qD,seg,{tail:bQual,cls:'cs-wide'});const stmR=R('bStream'),hzR=$('hzRow');
+  row(stmR,'Streamer mode','For streaming or recording while you play. Keeps the picture at about 60 a second and leaves your graphics card room for the stream. Medium graphics at most.',sw('bStream'));
+  row(hzR,'High refresh rate','Draws every picture your screen can show, not just 60 to 100 a second. Smoother, but much more work for your graphics card.',sw('bHz'));seg.setAttribute('aria-labelledby',qR.querySelector('.cs-l').id);
   row(sndR,'Sound effects','Bumps, checkpoints, coins and the crowd.',sw('bSnd'));
   const vol=(r,id,label)=>{const el=$(id),v=$(id+'V'),ts=el.parentElement;row(r,label,'',v,{cls:'cs-sub',tail:ts});el.setAttribute('aria-labelledby',r.querySelector('.cs-l').id);el.removeAttribute('aria-label')};
   const sfxVR=$('sfxVRow'),musVR=$('musVRow');vol(sfxVR,'sfxV','Effects volume');
@@ -8629,9 +8708,9 @@ function cosSettings(){const S=$('settings'),R=id=>$(id).closest('.setrow');S.cl
   const grp=(title,card)=>{const g=cosMk('section','cs-g'),hd=cosMk('h3','cs-gh');hd.id='csG'+(++n);hd.textContent=title;g.setAttribute('aria-labelledby',hd.id);g.append(hd,card);return g},
     card=(...rows)=>{const c=cosMk('div','cs-card');c.append(...rows);return c};
   /* anything else someone adds to the panel later is kept, just above Done */
-  const known=[h2,back,ctlR,asR,qR,sndR,musR,sfxVR,musVR,songR,songMR,songLR,ghR,stR,tiltR,tiltSR,remR,gR,codeR,acctR],extra=[...S.children].filter(el=>!known.includes(el));
+  const known=[h2,back,ctlR,asR,qR,stmR,hzR,sndR,musR,sfxVR,musVR,songR,songMR,songLR,ghR,stR,tiltR,tiltSR,remR,gR,codeR,acctR],extra=[...S.children].filter(el=>!known.includes(el));
   S.textContent='';
-  S.append(head,grp('Controls',card(ctlRows.gas,ctlRows.brake,ctlRows.jump,ctlR,asR,tiltR,tiltSR)),grp('Graphics',card(qR)),grp('Sound',card(sndR,sfxVR,musR,musVR)),grp('Songs',card(songR,songMR,songLR)),grp('Racing',card(ghR)),grp('Notifications',card(remR)),grp('Your progress',pc),grp('Privacy',card(stR)),...extra,back);
+  S.append(head,grp('Controls',card(ctlRows.gas,ctlRows.brake,ctlRows.jump,ctlR,asR,tiltR,tiltSR)),grp('Graphics',card(qR,stmR,hzR)),grp('Sound',card(sndR,sfxVR,musR,musVR)),grp('Songs',card(songR,songMR,songLR)),grp('Racing',card(ghR)),grp('Notifications',card(remR)),grp('Your progress',pc),grp('Privacy',card(stR)),...extra,back);
   S.addEventListener('scroll',()=>head.classList.toggle('sc',S.scrollTop>2),{passive:true});
   for(const id of ['fSet','pSet'])$(id).addEventListener('click',()=>{S.scrollTop=0;head.classList.remove('sc')});
   /* tap anywhere on a switch row to flip it, like a phone's own settings */
@@ -8639,7 +8718,7 @@ function cosSettings(){const S=$('settings'),R=id=>$(id).closest('.setrow');S.cl
   /* mirror the existing text ("On", "Off", "High", "Finish once", notes) into the switches, the choice and the group headings */
   const sync=()=>{for(const b of S.querySelectorAll('.csw')){const v=String(!b.disabled&&b.textContent.trim()==='On');if(b.getAttribute('aria-checked')!==v)b.setAttribute('aria-checked',v)}
     [...sg.children].forEach((b,i)=>{const v=String(i===songM);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)});
-    const hi=bQual.textContent.trim()!=='Low';qH.setAttribute('aria-pressed',String(hi));qL.setAttribute('aria-pressed',String(!hi));
+    for(const b of qB){const v=String(b.textContent===bQual.textContent.trim());if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}{const t=GFX==='auto'?'Auto follows what your device can do. Right now: '+LVLN[LVL]+'.':GFX==='low'?'No shadows and fewer details. The fastest.':GFX==='medium'?'Shadows and details, with a softer picture. A good middle.':'Everything on. For strong computers and phones.';if(qD.textContent!==t)qD.textContent=t}
     const gt=$('bGhost').disabled?'Finish today\u2019s track once, then race a see-through copy of your best run.':'Race a see-through copy of your best run. Tap a name on the leaderboard to race theirs.';if(ghD.textContent!==gt)ghD.textContent=gt;
     const tv=tiltSV.textContent;if($('tiltS').getAttribute('aria-valuetext')!==tv)$('tiltS').setAttribute('aria-valuetext',tv);
     const saved=/^Saved/.test(gNote.textContent)||/^Saved/.test(acctNote.textContent),pb=pi.querySelector('b'),pp=pi.querySelector('p'),
@@ -8661,11 +8740,18 @@ addEventListener('contextmenu',e=>e.preventDefault());
 /* closing the tab mid-race still counts that attempt for the nightly video */
 addEventListener('pagehide',()=>{if(state==='run'){sendAttempt(false);state='menu'}});
 
+/* no graphics card in use: say so once a day, with the way out. In Brave and Chrome it is one switch */
+function softSay(){if(store.get('dm-softsaid','')===todayKey())return;const b=document.createElement('div');b.id='softNote';b.setAttribute('role','status');const t=document.createElement('p'),x=document.createElement('button');
+  t.textContent='The game may run slowly: your browser isn\u2019t using your graphics card. In your browser\u2019s settings, search for \u201cgraphics acceleration\u201d, turn it on and restart the browser.';x.type='button';x.className='btn sm';x.textContent='OK';x.onclick=()=>{store.set('dm-softsaid',todayKey());b.remove()};b.append(t,x);document.body.append(b);track('no_gpu')}
+/* the graphics card can take its picture back (a driver restart, too many programs at once). three.js sets everything up again by itself; on Auto the next race is lighter */
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(TOOL)return;track('gpu_lost');if(GFX==='auto'&&LVL>1)store.set('dm-lvl',LVL-1);if(state==='run'){state='count';awayPause=true;countT=3;lastBeep=4}WARM.n++;WARM.busy=true});
+canvas.addEventListener('webglcontextrestored',()=>{if(TOOL)return;setTimeout(()=>{ENV2.full=true;SHD.q='';if(GFX==='auto'){LVL=0;const c=countT,st=state;setLvl(lvlOf());state=st;countT=c}else warmUp()},0)});
+
 /* ---------- boot ---------- */
 function start(data){
   if(data&&data.skin&&byId(data.skin)&&has(byId(data.skin)))skinId=data.skin;
   if(data&&data.trail&&byId(data.trail)&&has(byId(data.trail)))trailId=data.trail;
-  beatBanner();loadDay();applySkin();$('load').remove();introChal();setupTip();newVisitor();setupConsent();guestIntro();if($('fSave'))$('fSave').onsubmit=saveGuest;show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
+  if(!TOOL)canvas.classList.add('wait');beatBanner();loadDay();applySkin();warmUp();$('load').remove();if(SOFTGL)softSay();introChal();setupTip();newVisitor();setupConsent();guestIntro();if($('fSave'))$('fSave').onsubmit=saveGuest;show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
 /* Broadcast replay (used to film the daily video): many ghosts race together, the camera rides
    high behind the leader, and the top five carry name tags. */
 let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);

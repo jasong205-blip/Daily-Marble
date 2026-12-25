@@ -58,10 +58,10 @@ What has been settled about how the game looks and plays. If a new instruction f
 ## Music and sound in the game
 - Modern, professionally produced music people would play outside the game: electro, synthwave, melodic house, drum and bass, hip-hop and their neighbours. Never "game music", nothing that sounds synthetic, childish or like a casino.
 - Songs come from an open music model (`tools/music/SONGS-FROM-MODEL.md`). The owner listens before any song goes live.
-- Race music has energy; the menu is calm. **Afterburn** opens the racing on every visit; Rooftop, First Light and Neon Rain are the owner's other favourites. **Skyline** plays in the menu.
-- Every song has its own sound, and shuffle never brings back one of the last five.
-- The race plays the music: the drop lands on GO, a boost sweeps the low end away, a hard hit makes the music step back for a moment, the last stretch picks up the pace.
-- Quiet by default (25%), with separate sliders for music and effects.
+- **One song plays without a break**: menu, countdown, race, finish, retry and back. Nothing a race does starts, stops or changes it (Dec 25). It is **Skyline** until the player picks another. Only the short victory sound goes over it.
+- Every song has its own sound. Shuffle and In order are choices: they change songs only when one has ended, and shuffle never brings back one of the last five.
+- No racing song comes on by itself.
+- Quiet by default (15%), with separate sliders for music and effects. A volume somebody chose is never changed.
 - **Nothing sounds just because time passes.** No rolling, scratching, wind or air: the owner ruled it out for good. You hear the marble when it does something: jumps, lands, hits, boosts, checkpoints, the finish.
 - A landing sounds like what it lands on (road, snow, grass, wood).
 - **The Daily Marble signature** is four notes: low sol, do, re, sol. It is the countdown, the checkpoints and the finish. It has no third, so it fits every song; the game tunes it to the song that is playing.
