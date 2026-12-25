@@ -8,6 +8,8 @@ What has been settled about how the game looks and plays. If a new instruction f
 - **Any run that passes every checkpoint counts**, however fast. Shortcuts are allowed.
 - **Race first, name after** (Dec 2026): a newcomer races with one tap. A time only goes on the board once they pick a name on the finish screen. `GUEST_ON=false` brings the old way back.
 - **A win only counts on a day with at least 5 players.**
+- **Sharing** (Dec 2026): Challenge a friend opens a sheet. The link goes alone, because some apps drop the words when a picture comes along, and without the link there is no ghost. The results card is a picture of the real track at a checkpoint with the player's marble. **Neither the card nor the text ever shows a route or shortcut.**
+- **One reason to come back, in one card**: the results show the next streak reward, when the next track is there and the reminder. The menu tells once if somebody passed you, or how yesterday ended. One ask at a time.
 - **Color Teams**: six colours, the same as in the Color Cup videos. Shown only after a first finish and a name. Points come from finishing the day's track (3) and medals (+3, +2, +1); a team's best 5 count each day; a week is Monday to Sunday; a change starts the next day, once a week. Teams never affect speed, times, coins or items.
 - Phone controls: hold GAS on the right, arrows on the left, JUMP above them. GAS can be turned off in Settings and is on by default.
 - Every control can be moved, resized or hidden.

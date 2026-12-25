@@ -59,6 +59,11 @@ Only the choice is stored (`team_log`). `get_teams` works every point out from `
 ### The leaderboard
 `get_board` sends the last 14 days once, then every 20 seconds only what changed. Days with many racers send the best 300 (today) or 50 (earlier), plus you and your league; `lbMeta` holds the true numbers. If the database doesn't have `get_board` the game uses the older `get_lb`.
 
+### Challenge links
+`/beat/?t=TIME&d=DAY&g=PLAYER` is a small page of its own (`site/beat/`), so a chat shows an invitation with a picture. It passes everything on to the game as `/?beat=…&utm_source=challenge`, which opens that day's track with that player's ghost. The ghost is only in the link when the time is saved under a name.
+
+Counted: `share_open`, `share_tap`, `share_sent`, `share_copy`, `share_pic`, `share_save`, `share_wa`, `share_x`, `share_rd`, `share_fb`, then `src_challenge`, `challenge_ghost`, `chal_win`, `chal_lose`, `away_race`.
+
 ### A finished run
 `submit_run` checks that it's today's track, then `submit_ghost` stores the time and the recording. The game only finishes a run after every checkpoint.
 

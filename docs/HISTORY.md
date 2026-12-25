@@ -22,6 +22,7 @@ The full detail is in `git log`. Dates are 2026.
 | Dec 24 | Scripted races are never published or counted in the Color Cup again. A publisher that makes, checks, schedules and verifies three Shorts a day |
 | Dec 25 | The game stopped stuttering on computers: shaders are ready before the race, no more pictures than needed, Auto, Low, Medium and High graphics, and a streamer mode. One song plays from the menu through the race, at 15% |
 | Dec 25 | One official game: only dailymarble.net is connected, an old page asks for a refresh, and the database knows each day's official track. The results screen leads with Race again and Leaderboard. The page keeps answering while the track is built |
+| Dec 26 | Challenge a friend makes a results card with the real track and a link with its own page and picture. The results say what coming back tomorrow brings, the menu says what happened while you were away |
 
 ## Bugs worth remembering
 

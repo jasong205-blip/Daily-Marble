@@ -246,7 +246,10 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .crown{display:inline-flex;align-items:center;gap:2px;margin-left:5px;color:#a77a00;font-size:12px;font-weight:900;vertical-align:-1px}.crown::before{content:'';width:14px;height:14px;background:#e0a800;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z'/%3E%3C/svg%3E") center/contain no-repeat}
 .gname{width:100%;min-height:48px;font-size:17px;padding:0 14px;border-radius:10px;border:2px solid #d8d2c6;background:#fff;color:#13232b;font-weight:700;margin:0 0 4px}
 .gerr{min-height:20px;margin:2px 0 10px;color:#d8352a;font-weight:800;font-size:14px}
-.fstreak{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:#fff1e0;color:#b23c00;font-weight:900;font-size:14px}
+#tmw,#away{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#fff6e6;color:#16213a;text-align:left}#tmw[hidden],#away[hidden]{display:none}#away{background:#eef3ff;margin:0 0 12px}
+#tmw .ball{width:48px;height:48px;flex:none}.tmf{flex:none;width:34px;height:34px;display:grid;place-items:center;color:#a87400}.tmf svg{width:30px;height:30px}.tmt{flex:1;min-width:0}.tmt b{display:block;font-size:15.5px;font-weight:900;line-height:1.25}.tmt small{display:block;margin-top:3px;font-size:13px;font-weight:650;line-height:1.35;color:#5b5346}#away .tmt small{color:#4c5a78}
+#tmw .btn,#away .btn{flex:none;width:auto;min-height:44px;margin:0;padding:0 14px;font-size:13.5px}.tmo{flex:none;max-width:120px;font-size:12.5px;font-weight:700}.tmd2{display:flex;gap:5px;margin:6px 0 2px}.tmd2 i{width:20px;height:7px;border-radius:4px;background:#ecd9b4}.tmd2 i.on{background:#f08a1c}.tmt .prog{margin:7px 0 3px}
+@media(max-width:350px){#tmw{flex-wrap:wrap}#tmw .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.streak.due,.stk.due svg{animation:none}}
 .timer{text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.45),0 0 2px rgba(0,0,0,.6)}
 .tsub{text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 1px rgba(0,0,0,.9)}
@@ -657,6 +660,15 @@ body.tilt #pSteer{display:none}
 @media(hover:hover){.btn.lead:hover{background:var(--ink2)}.btn.q:hover{background:var(--paper3)}}
 #verBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 62px);z-index:30;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:14px;background:#16213a;color:#fff;font-size:14px;font-weight:700;line-height:1.3;box-shadow:0 10px 26px -8px rgba(8,16,36,.6)}#verBar[hidden]{display:none}
 #verBar button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--yel);color:#16213a;font:inherit;font-weight:900;cursor:pointer}
+/* share sheet */
+#shr{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:12px;background:rgba(10,18,40,.62)}#shr[hidden]{display:none}
+.shb{position:relative;width:min(400px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:18px 18px calc(14px + env(safe-area-inset-bottom,0px));border-radius:22px;background:#fff;color:#16213a;text-align:center;box-shadow:0 24px 60px -16px rgba(8,16,36,.7)}
+.shb h2{margin:0 40px 4px;font-size:22px;font-weight:900;line-height:1.2}.shb p{margin:0 6px 12px;font-size:14px;font-weight:650;line-height:1.35;color:#5b6881}
+.shx{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:#f1f5fb;color:#16213a;display:grid;place-items:center;cursor:pointer}
+.shc{display:flex;align-items:center;justify-content:center;height:clamp(150px,100dvh - 356px,400px);margin:0 auto 14px}.shc img{height:auto;width:auto;max-height:100%;max-width:100%;border-radius:14px;box-shadow:0 8px 24px -8px rgba(8,16,36,.45)}.shc span{font-size:14px;font-weight:700;color:#5b6881}.shc [hidden]{display:none}
+.shb .btn.go{width:100%;margin:0}.sh2,.sh4{display:grid;gap:8px;margin-top:10px}.sh2{grid-template-columns:1fr 1fr}.sh4{grid-template-columns:repeat(4,1fr)}.shb .btn.q{min-height:46px;font-size:14px;text-decoration:none;display:flex;align-items:center;justify-content:center}.sh4 .btn.q{font-size:12.5px;padding:0 2px}
+@media(max-height:560px) and (min-width:560px){.shb{width:min(640px,100%);padding-left:calc(18px + (100dvh - 60px)*.8 + 18px)!important;text-align:left}.shb h2{margin-left:0}.shb p{margin-left:0}.shc{position:absolute;left:18px;top:18px;height:calc(100dvh - 60px);width:calc((100dvh - 60px)*.8);margin:0}.shb .btn.q{min-height:44px}.sh4{grid-template-columns:1fr 1fr}.shb{min-height:calc(100dvh - 24px)}}
+@media(max-width:350px){.shb h2{font-size:20px;margin:4px 40px}.sh4 .btn.q{font-size:11.5px}.sh4{gap:5px}}
 /* crossfade icons with blur */
 .cfx{position:relative;width:20px;height:20px;flex:none}
 .cfx svg{position:absolute;inset:0;transition:opacity .28s var(--ease-out),filter .28s var(--ease-out),transform .28s var(--ease-out)}
@@ -1238,6 +1250,7 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
   <div class="mkick" id="mKick">Today's track</div>
   <h1 class="hd" id="hTitle">Let's roll</h1>
   <p class="mtag" id="mTag">A new track every day. Everyone races the same one. Fastest time wins.</p>
+  <section id="away" aria-label="While you were away" hidden></section>
   <button class="btn go" id="bPlay">Race now</button>
   <div class="two"><button class="btn shopb" id="bShop">Shop<span class="badge">New</span></button><button class="btn boardb" id="bBoard">Leaderboard</button></div>
   <button class="ideab" id="bIdea" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6.5 6.5 0 0 0-4 11.600c.7.6 1 1.200 1 2V17h6v-.4c0-.8.3-1.400 1-2A6.500 6.500 0 0 0 12 3z"/></svg>Suggest an idea or report a bug</button>
@@ -1273,8 +1286,8 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
     <p class="gerr" id="fSaveE" aria-live="polite"></p>
   </form>
   <div class="qrow"><button class="btn q chal" id="bCopy"><span class="cfx" aria-hidden="true"><svg class="i1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><svg class="i2" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="bCopyL">Challenge a friend</span></button><button class="btn q" id="bShop2"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9c-1.2-3.4-5.6-4.6-6-2.2-.3 1.9 3.2 2.2 6 2.2zM12 9c1.2-3.4 5.6-4.6 6-2.2.3 1.9-3.2 2.2-6 2.2z"/></svg><span>Shop</span></button><button class="btn q" id="bBack"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/></svg><span>Menu</span></button></div>
+  <section id="tmw" aria-label="Tomorrow" hidden></section>
   <section class="team" id="teamFin" aria-label="Color Teams" hidden></section>
-  <div id="fStreak"></div>
   <section class="hear" id="help" aria-labelledby="helpT" hidden><b id="helpT">Steering help kept you on the road</b><p class="helpp">Keep it on? You can change it in Settings any time.</p><div><button type="button" id="bHelpY">Keep it on</button><button type="button" id="bHelpN">Race without it</button></div></section>
   <section class="hear" id="hear" aria-labelledby="hearT" hidden><b id="hearT">How did you find us?</b><div id="hearB"></div></section>
   <div id="saveHint" hidden><b>Don't lose your progress</b><span>Get a save code so you can get your coins and marbles back on any device.</span><button class="btn sm dark" id="bSaveHint" style="width:auto">Get my save code</button></div>
@@ -1671,7 +1684,7 @@ const canvas=$('c');
 /* the browsers that film the videos and run the checks: they get every picture, at full quality, exactly when they ask for it (tests of the parts below set __DM_REAL) */
 const TOOL=navigator.webdriver===true&&!window.__DM_REAL;
 /* the game lives at dailymarble.net. A copy at any other address can be played, but isn't connected: no board, coins or shop there */
-const HOME='https://dailymarble.net',VER='22f7977cd99d',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
+const HOME='https://dailymarble.net',VER='5eb6b135cfa6',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
 if(COPY){window.DM_SUPABASE=null;if(/\.(netlify\.app|pages\.dev|vercel\.app)$/.test(location.hostname))location.replace(HOME+'/'+location.search+location.hash)}
 const SOFTGL=(()=>{if(window.__DM_SOFT!==undefined)return!!window.__DM_SOFT;if(TOOL)return false;try{const mk=o=>{const g=document.createElement('canvas').getContext('webgl',o);return g},g=mk({failIfMajorPerformanceCaveat:true}),bye=g=>{const e=g&&g.getExtension('WEBGL_lose_context');if(e)e.loseContext()};
   if(!g){const h=mk({});bye(h);return!!h}const e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';bye(g);return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)}catch(e){return false}})();
@@ -7287,7 +7300,7 @@ function netExtras(){
   {const k=todayKey();NET.call('my_coins',{p_day:k}).then(list=>{if(!Array.isArray(list)||!list.length)return;const got=store.get('dm-cg-'+k,[]);for(const i of list)if(!got.includes(i))got.push(i);store.set('dm-cg-'+k,got);
     if(dayKey===k){for(const c of COINS)if(got.includes(c.idx)&&!c.done){c.done=1;c.m.visible=false}COINS.got=got.length;if(state==='menu')refreshMenu()}}).catch(()=>{})}
   {const u=new URLSearchParams(location.search),src=(u.get('utm_source')||u.get('ref')||'').toLowerCase(),ref=(document.referrer||'').toLowerCase(),a=src+' '+ref;
-    const vid=/^\d{4}[mae]$/.test(u.get('v')||'')?u.get('v'):'';let k='direct';if(vid)k='youtube';else if(/tiktok/.test(a))k='tiktok';else if(/insta/.test(a))k='instagram';else if(/snapchat/.test(a))k='snapchat';else if(/facebook|fb\./.test(a))k='facebook';else if(/youtube/.test(a))k='youtube';else if(src==='video')k='video';else if(/google|bing|duckduckgo/.test(a))k='search';else if(ref&&!ref.startsWith(location.origin))k='other';
+    const vid=/^\d{4}[mae]$/.test(u.get('v')||'')?u.get('v'):'';let k='direct';if(vid)k='youtube';else if(src==='challenge')k='challenge';else if(/tiktok/.test(a))k='tiktok';else if(/insta/.test(a))k='instagram';else if(/snapchat/.test(a))k='snapchat';else if(/facebook|fb\./.test(a))k='facebook';else if(/youtube/.test(a))k='youtube';else if(src==='video')k='video';else if(/google|bing|duckduckgo/.test(a))k='search';else if(ref&&!ref.startsWith(location.origin))k='other';
     track('src_'+k);if(vid)track('vid_'+vid);   /* the address under each scheduled video says which one it was (day and place), so we can count the visits it brought */}
   if(standalone())track('from_home_screen');
   NET.call('has_save_code').then(v=>{store.set('dm-hascode',!!v);renderCodeRow()}).catch(()=>{});
@@ -7390,21 +7403,34 @@ function renderRem(){const on=store.get('dm-push',false)&&(!('Notification' in w
 $('bRem').onclick=async()=>{if(store.get('dm-push',false)){await disablePush();return}const r=await enablePush().catch(()=>'no');
   $('remNote').innerHTML=r==='ok'?'On. We’ll ping you when each new track is live.':r==='ios'?IOS_HINT:r==='denied'?'Notifications are blocked for this site. Allow them in your browser settings, then try again.':'This browser can’t do reminders.'};
 
-/* after a finish: one friendly ask at a time (reminders first, then a save code), never more than every few days */
-const leadTxt=()=>{const p=live()?placeText():'--',m=/^#(\d+)/.exec(p);return m&&+m[1]<=3?'You\u2019re '+p+' today. Come back to defend it. ':''};
+/* after a finish: one friendly ask at a time, never more than every few days (the reminder is part of the tomorrow card) */
 function renderAsk(){const el=$('fAsk');el.textContent='';if(!NET||dayKey!==todayKey())return;const fin=stats.fin||0,now=Date.now(),wait=3*864e5;
-  const remOk=(pushOK()||isIOS())&&!store.get('dm-push',false)&&now-store.get('dm-askRem',0)>wait&&fin>=(RACE1&&named()?1:2);
   const saveOk=!store.get('dm-hascode',false)&&now-store.get('dm-askSave',0)>wait&&(fin>=4||coins>=40);
   const card=(h)=>{const d=document.createElement('div');d.className='ask';d.innerHTML=h;el.append(d);return d};
-  if(remOk){const d=card(`Tomorrow is a new track<small>${leadTxt()}One message a day when it\u2019s live, nothing else. Turn it off any time.</small><div class="row">${isIOS()&&!standalone()?'':'<button class="btn sm go" data-a="rem">Remind me</button>'}<a class="btn sm${isIOS()&&!standalone()?' go':''}" data-a="cal" href="daily.ics">Add to calendar</a>${deferredInstall?'<button class="btn sm dark" data-a="inst">Add to home screen</button>':''}<button class="btn sm" data-a="no">Not now</button></div>`);
-    track('ask_rem');d.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;
-      if(a.dataset.a==='no'){store.set('dm-askRem',now);el.textContent='';return}
-      if(a.dataset.a==='cal'){store.set('dm-askRem',now+27*864e5);track('cal_add');return}
-      if(a.dataset.a==='inst'&&deferredInstall){deferredInstall.prompt();try{const c=await deferredInstall.userChoice;if(c&&c.outcome==='accepted')track('install')}catch(_){}deferredInstall=null;a.remove();return}
-      const r=await enablePush().catch(()=>'no');store.set('dm-askRem',now);
-      if(r==='ok')d.innerHTML='Reminders are on. See you tomorrow.';else if(r==='ios')d.innerHTML=IOS_HINT;else if(r==='denied')d.innerHTML='No problem. You can turn reminders on later in Settings.';else d.innerHTML='This browser can’t do reminders.'}}
-  else if(saveOk){const d=card(`Don’t lose your progress<small>Your ${coins} coins and ${owned.length} marbles and trails live on this browser. Get a save code to keep them if you switch phones or clear your browser.</small><div class="row"><button class="btn sm go" data-a="code">Get save code</button><button class="btn sm" data-a="no">Not now</button></div><div data-out></div>`);
+  if(saveOk){{const h=$('saveHint');if(h)h.hidden=true}const d=card(`Don’t lose your progress<small>Your ${coins} coins and ${owned.length} marbles and trails live on this browser. Get a save code to keep them if you switch phones or clear your browser.</small><div class="row"><button class="btn sm go" data-a="code">Get save code</button><button class="btn sm" data-a="no">Not now</button></div><div data-out></div>`);
     track('ask_save');d.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;store.set('dm-askSave',now);if(a.dataset.a==='no'){el.textContent='';return}d.querySelector('.row').remove();await makeCode(d.querySelector('[data-out]'))}}}
+
+/* ---------- tomorrow: why to come back, in one card. The next streak reward, how far it is, and when the next track is there ---------- */
+let tmwNew=0,tmwFrz=false;
+const nextStreak=n=>ITEMS.filter(i=>i.earn&&i.earn.type==='streak'&&i.earn.n>n&&!has(i)&&(!i.season||inSeason(i.season))&&goalOk(i.earn)).sort((a,b)=>a.earn.n-b.earn.n||(a.k==='m'?-1:1))[0];
+function renderTmw(){const el=$('tmw');if(!el)return;const on=dayKey===todayKey()&&bestOf(dayKey)!=null;el.hidden=!on;if(!on)return;
+  const n=Math.max(1,streakNow().n),it=nextStreak(n),d=nyNow();d.setHours(12,0,0,0);d.setDate(d.getDate()+1);const place=(biomeFor(keyOf(d),0)||{}).name||'',m=nyNow();m.setHours(24,0,0,0);const sec=Math.max(0,(m-nyNow())/1000),left=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m';
+  const goal=it?it.earn.n:0,more=goal-n,dots=goal&&goal<=7?'<div class="tmd2" aria-hidden="true">'+Array.from({length:goal},(_,k)=>'<i class="'+(k<n?'on':'')+(k===n-1&&tmwNew?' new':'')+'"></i>').join('')+'</div>':goal?'<div class="prog"><i style="width:'+Math.round(n/goal*100)+'%"></i></div>':'';
+  const ask=!store.get('dm-push',false)&&(pushOK()||isIOS())&&Date.now()-store.get('dm-askRem',0)>3*864e5&&NET,cal=isIOS()&&!standalone();
+  el.innerHTML=(it?'<span class="ball" style="'+thumb(it)+'"></span>':'<span class="tmf">'+FLAME+'</span>')+'<div class="tmt"><b>'+(it?(more===1?'Come back tomorrow for ':more+' more days for ')+escS(it.name):n+'-day streak')+'</b>'+dots+'<small>'+(it?n+(n===1?' day':' days')+' of your streak done. ':'')+(tmwFrz?'You earned a streak freeze: it covers a missed day. ':'')+'Next track in <span id="tmwT">'+left+'</span>'+(place?': '+escS(place):'')+'</small></div>'+(ask?(cal?'<a class="btn sm" id="tmwR" href="daily.ics">Add to calendar</a>':'<button class="btn sm" id="tmwR" type="button">Remind me</button>'):'');
+  if(ask){if(tmwNew)track('ask_rem');$('tmwR').onclick=async()=>{const b=$('tmwR');if(cal){store.set('dm-askRem',Date.now()+27*864e5);track('cal_add');return}
+    const q=await enablePush().catch(()=>'no');store.set('dm-askRem',Date.now());b.outerHTML='<small class="tmo">'+(q==='ok'?'Reminder on. See you tomorrow.':q==='ios'?IOS_HINT:q==='denied'?'No problem. You can turn it on later in Settings.':'This browser can’t do reminders.')+'</small>'}}}
+/* ---------- while you were away: somebody passed you today, or how yesterday ended. One line in the menu, only when there is news, once ---------- */
+let awayOff='';
+async function renderAway(){const el=$('away');if(!el)return;const k=todayKey(),y=yKey();if(lbState!=='live'||dayOff!==0||dayKey!==k||!named()){el.hidden=true;return}
+  const seen=store.get('dm-seen',{}),b=board(k),i=b.findIndex(e=>isMe(e.id));let key='',html='',go=null;
+  if(i>=0){const was=seen.k===k?seen.r:0,p=placeIn(k,b,i);if(was&&p>was&&i>0){const o=b[i-1],nm=(await names([o.id]))[o.id];key='p'+k+p;html='<b>'+escS(nm)+' passed you</b><small>You’re #'+p+' now, '+(b[i].t-o.t).toFixed(2)+' s behind.</small>';go=()=>raceGhost(o.id)}}
+  else{const yb=board(y),j=yb.findIndex(e=>isMe(e.id));if(j>=0){const p=placeIn(y,yb,j),n=racersOf(y,yb);key='y'+y;html=p===1?'<b>You won yesterday</b><small>#1 of '+n+'. Everyone starts from zero on today’s track. Defend it.</small>':'<b>Yesterday you finished #'+p+' of '+n+'</b><small>'+(yb[0].t&&j>0?(yb[j].t-yb[j-1].t).toFixed(2)+' s behind #'+(p-1)+'. ':'')+'New track, new chance.</small>'}}
+  if(!key||awayOff===key||seen.x===key){el.hidden=true;return}
+  el.innerHTML='<span class="tmf">'+(key[0]==='p'?'<svg viewBox="0 0 24 24" fill="none" stroke="#e3263b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>':COS_IC.cup)+'</span><div class="tmt">'+html+'</div>'+(go?'<button class="btn sm dark" type="button">Race them</button>':'');el.hidden=false;if(go)el.querySelector('button').onclick=()=>{track('away_race');awaySeen(key);go()};el.dataset.k=key}
+function awaySeen(key){awayOff=key;const s0=store.get('dm-seen',{});store.set('dm-seen',Object.assign(s0,{x:key}))}
+/* your place when you leave the results: what the next visit is compared with */
+function awayMark(){const k=todayKey();if(lbState!=='live'||dayKey!==k)return;const b=board(k),i=b.findIndex(e=>isMe(e.id));if(i<0)return;const s0=store.get('dm-seen',{}),p=placeIn(k,b,i);if(s0.k!==k||p<s0.r||state==='done')store.set('dm-seen',{k,r:p,x:s0.x})}
 
 /* ---------- yesterday's winner and today's leader, with a gold ghost to race ---------- */
 const yKey=()=>{const y=nyNow();y.setHours(12,0,0,0);y.setDate(y.getDate()-1);return keyOf(y)};
@@ -7563,7 +7589,8 @@ function refreshBoards(){
   $('live').hidden=!(live()&&today);$('liveN').textContent=runs.toLocaleString();$('liveL').textContent=runs===1?'run today':'runs today';
   $('sRacers').textContent=live()?String(racersOf(dayKey,b)):'--';$('sRank').textContent=live()&&mi>=0?'#'+placeIn(dayKey,b,mi):'--';{const pd=dayKey!==todayKey();$('sRacersL').textContent=pd?'Racers that day':'Racers today';$('sRankL').textContent=pd?'Rank that day':'Your rank'}
   if(!$('board').hidden){$('bdMedals').innerHTML=medalHtml();$('bdSum').textContent=summaryText(dayKey);fillBoard($('lbList'),dayKey,lbAll?1e9:10)}
-  if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();{const mn=$('fMedalNote');if(mn)mn.textContent=medalNote()}{const p=today?placeText():'--';$('fRank').textContent=today?p:wouldPlace(bestOf(dayKey));$('bBoard2S').textContent=!today?'Times from this day':p!=='--'&&$('fSave').hidden?'You’re '+p+' today':'Today’s fastest times'}renderClose();loadRef()}
+  if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();{const mn=$('fMedalNote');if(mn)mn.textContent=medalNote()}{const p=today?placeText():'--';$('fRank').textContent=today?p:wouldPlace(bestOf(dayKey));$('bBoard2S').textContent=!today?'Times from this day':p!=='--'&&$('fSave').hidden?'You’re '+p+' today':'Today’s fastest times'}renderClose();loadRef();awayMark();if($('tmw').hidden)renderTmw()}
+  if(!$('menu').hidden)renderAway();
   if(state==='menu'||state==='done')chaseAbove();
   applyFreezes();loadChallenge();renderStreak();renderChamp();if(!$('intro').hidden)introDemo();
   const lead=medalTimes()[0],bb=bestOf(dayKey);
@@ -7624,15 +7651,16 @@ function renderSecs(){const c=secCodes(),el=$('fSec');if(!c){el.innerHTML='';ret
 /* the shareable result, Wordle-style: map number and time, one square per section (purple = faster than the
    leader, green = within a quarter second, yellow = within 0.75 s, red = slower), place and streak, then the link.
    No track or route is given away. */
+let shLink='';
 function shareText(){const tm=TEAM_ON&&tmS&&tmS.me&&TM[tmS.me.team]?tmS.me.team:'',st=streakNow().n,pl=placeText(),bb=bestOf(dayKey),last=$('fTime').textContent,t=bb!=null?fmt(bb):last,today=dayKey===todayKey(),c=t===last?secCodes():null;   /* always your best time; the squares only when they belong to it */
-  const link=GAME_URL+'/?beat='+encodeURIComponent(t)+'&d='+dayKey+(myId&&/^[0-9a-f-]{36}$/i.test(myId)&&bb!=null&&(today||myGhost[dayKey])?'&g='+myId:'')+(tm?'&team='+tm:'');   /* friends race your ghost, and for your color */
+  const link=(/dailymarble\.net$/.test(GAME_URL)?GAME_URL+'/beat/?t=':GAME_URL+'/?beat=')+t+'&d='+dayKey+(myId&&/^[0-9a-f-]{36}$/i.test(myId)&&bb!=null&&(!RACE1||named())&&(today||myGhost[dayKey])?'&g='+myId:'')+(tm?'&team='+tm:'');   /* friends race your ghost, and for your color */
   const grid=c&&c.some(x=>x!=='n')?c.map(x=>SQ[x]).join(''):'';
   const place=pl!=='--'&&today?pl+' today':'';
   const md=today&&live()?medalOf(bestOf(dayKey)):-1;
-  return ['Daily Marble #'+mapNo(new Date(dayKey+'T12:00:00'))+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':'',tm?TM[tm][3]+' Team '+TM[tm][0]:''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
+  shLink=link;return ['Daily Marble #'+mapNo(new Date(dayKey+'T12:00:00'))+' '+(md>=0?MED[md][3]:'\u{1F3C1}')+' '+t,grid,[place,st>1?'\u{1F525} '+st+' days':'',tm?TM[tm][3]+' Team '+TM[tm][0]:''].filter(Boolean).join(' \u00B7 '),'Can you beat it? '+link].filter(Boolean).join('\n')}
 /* a friend's challenge link (?beat=0:31.418&d=2026-12-16): show it on the menu if it's for today's track */
-let challengeId=null,challengeDone=false,challengeName='';
-async function loadChallenge(){if(!challengeId||challengeDone||!db||!live()||dayKey!==(challengeDay||todayKey())||isMe(challengeId)||state==='run'||state==='count')return;challengeDone=true;
+let challengeId=null,challengeDone=false,challengeName='',chalBack=false;
+async function loadChallenge(){if(!challengeId||challengeDone||!db||lbState!=='live'||/* the name comes with the board */dayKey!==(challengeDay||todayKey())||isMe(challengeId)||state==='run'||state==='count')return;challengeDone=true;
   try{const sn=await db.doc('gh/'+challengeId).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;
     if(!gd){const b=$('beatBan'),nm0=(await names([challengeId]))[challengeId];if(nm0){challengeName=nm0;if(b)b.textContent=b.textContent.replace('Your friend',nm0);introChal(nm0,challengeT)}challengeId=null;return}
     const nm=(await names([challengeId]))[challengeId]||'Your friend';challengeName=nm;{const ce=board(dayKey).find(x=>x.id===challengeId);introChal(nm,ce?fmt(ce.t):null)}if(state==='run'||state==='count')return;ghostData=gd;ghostRate=10;ghostWho=challengeId;ghostOn=true;setGhostTag(nm);
@@ -7711,17 +7739,18 @@ function finish(){smoothSay();
   $('fUnl').innerHTML=fresh.length?`<div class="unl">Unlocked: ${fresh.join(', ')}. Equip it in Marbles.</div>`:'';
   const notes=[];if(clean)notes.push('Clean run: you never touched the grass.');if(airT>=1)notes.push(airT.toFixed(1)+' s in the air.');
   if(dayKey!==todayKey())notes.push('Older days are for practice; only today’s times go on the leaderboard.');
-  if(vsFriend){const fn=challengeName||'your friend',dd=vsFriend.t-t;notes.unshift(dd>0?'You beat '+fn+' by '+dd.toFixed(2)+'s. Send it back with Challenge a friend.':fn+' is still '+(-dd).toFixed(2)+'s ahead. Their ghost stays for your next run.');if(dd<=0){challengeId=vsFriend.id;challengeDone=false}}
+  if(vsFriend){const fn=challengeName||'your friend',dd=vsFriend.t-t;notes.unshift(dd>0?'You beat '+fn+' by '+dd.toFixed(2)+'s. Send it back with Challenge a friend.':fn+' is still '+(-dd).toFixed(2)+'s ahead. Their ghost stays for your next run.');if(dd<=0){challengeId=vsFriend.id;challengeDone=false}track(dd>0?'chal_win':'chal_lose');m.textContent=dd>0?'You beat '+fn+' by '+dd.toFixed(2)+'s':fn+' is '+(-dd).toFixed(2)+'s ahead';m.className=dd>0?'good':'bad';notes.shift()}
+  chalBack=!!(vsFriend&&vsFriend.t-t>0);$('bCopyL').textContent=chalBack?'Send it back':'Challenge a friend';
   {const lead=medalTimes()[0];if(!assistOn&&(stats.fin||0)<15&&lead!=null&&t>lead*1.7)notes.push('Finding the bends tricky? Turn on Steering help in Settings.')}
   $('fNote').textContent=notes.join(' ');
-  $('fStreak').innerHTML=grew?`<div class="fstreak">${grew===1?'Streak started: 1 day. Come back tomorrow.':grew+'-day streak. Keep it going tomorrow.'}${stats.frzNew?' You earned a streak freeze: it covers a day you miss.':''}</div>`:'';stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
+  tmwNew=grew;tmwFrz=!!stats.frzNew;renderTmw();stats.frzNew=0;if(grew>1)setTimeout(()=>SFX.unlock(),fresh.length?1700:700);
   refSec=null;refKey='';renderSecs();loadRef();renderAsk();saveCard();teamDraw();setTimeout(()=>teamSync(true),2600);
   track('race_finish');if(stats.fin===1)track('first_finish');if(stats.fin===3)track('finish_3');if(stats.fin===10)track('finish_10');
   $('touch').classList.remove('show');$('hud').hidden=true;hearAsk();helpAsk();show('done');refreshBoards();{const D=$('done');D.classList.remove('rv');void D.offsetWidth;D.classList.add('rv');clearTimeout(D._rv);D._rv=setTimeout(()=>D.classList.remove('rv'),1600)}}
 
 /* ---------- UI ---------- */
 const PANELS=['idea','intro','nameGate','menu','done','shop','board','past','how','settings','pixel','sup'];
-function show(id){if(id!=='intro')demoStop();if(verOld)verSay(id);PANELS.forEach(k=>$(k).hidden=k!==id);if(COS){document.documentElement.classList.toggle('cos-menu',id==='menu');if(!cosSky&&biome)cosPaint()}$('tops').hidden=!id;document.body.classList.toggle('focus',id==='nameGate');
+function show(id){if(id!=='intro')demoStop();else if(challengeId||challengeT){const b=$('beatBan');if(b)b.remove()}/* the card itself says who challenged them */if(id===null&&!$('away').hidden&&$('away').dataset.k)awaySeen($('away').dataset.k);if(verOld)verSay(id);PANELS.forEach(k=>$(k).hidden=k!==id);if(COS){document.documentElement.classList.toggle('cos-menu',id==='menu');if(!cosSky&&biome)cosPaint()}$('tops').hidden=!id;document.body.classList.toggle('focus',id==='nameGate');
   if(id!=='shop'&&pvId){pvId=null;pvArm=null;applySkin()}if(id!=='menu')$('mStick').classList.remove('on')}
 /* pulse to confirm: restart a short animation on an element */
 function pulse(el,green){if(!el)return;el.classList.remove('pulse','g');void el.offsetWidth;el.classList.add('pulse');if(green)el.classList.add('g');clearTimeout(el._pz);el._pz=setTimeout(()=>el.classList.remove('pulse','g'),700)}
@@ -7750,7 +7779,7 @@ function tickCountdown(){
     if(LOOK2&&!V3&&window.__DM_V3===undefined&&todayKey()>=V3_FROM&&!$('menu').hidden){let once=false;try{once=!sessionStorage.getItem('dm-v3r');sessionStorage.setItem('dm-v3r','1')}catch(e){}if(once){location.reload();return}}
     loadDay();return}
   if(dayOff!==0){const o=Math.round((Date.parse(dayKey+'T12:00:00Z')-Date.parse(todayKey()+'T12:00:00Z'))/864e5);if(o<0)dayOff=o;$('mCount').textContent='Practice';{const f=$('fNext');if(f)f.textContent=''}return}
-  const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000),left=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m';$('mCount').textContent=left;{const f=$('fNext');if(f)f.textContent=dayKey===todayKey()?'New track in '+left+'. Same track for everyone.':''}}
+  const n=nyNow(),m=new Date(n);m.setHours(24,0,0,0);const sec=Math.max(0,(m-n)/1000),left=Math.floor(sec/3600)+'h '+Math.floor(sec%3600/60)+'m';$('mCount').textContent=left;{const f=$('fNext');if(f)f.textContent='';const w=$('tmwT');if(w)w.textContent=left}}
 setInterval(tickCountdown,30000);
 function drawThumb(){const c=$('thumb').getContext('2d'),W=c.canvas.width;c.fillStyle='#16213a';c.fillRect(0,0,W,W);
   if(COS&&cosSky){const g=c.createLinearGradient(0,0,W*.4,W);g.addColorStop(0,cosSky.t1);g.addColorStop(1,cosSky.t2);c.fillStyle=g;c.fillRect(0,0,W,W)}
@@ -8448,9 +8477,66 @@ $('bSaveHint').onclick=()=>{store.set('dm-savehint',true);$('saveHint').hidden=t
 $('fBoard').onclick=()=>$('bBoard').onclick();
 $('bName').onclick=saveName;$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveName();e.target.blur()}});
 $('pastList').addEventListener('click',e=>{const b=e.target.closest('[data-off]');if(!b)return;dayOff=+b.dataset.off;loadDay();show('menu')});
-$('bCopy').onclick=async()=>{track('share_tap');const txt=shareText(),B=$('bCopy'),L=$('bCopyL'),ok=m=>{L.textContent=m;B.classList.add('done');pulse(B,true);clearTimeout(B._t);B._t=setTimeout(()=>{B.classList.remove('done');L.textContent='Challenge a friend'},1800)};
-  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text:txt});ok('Sent');return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(txt);ok('Link copied')}catch(e){$('fNote').textContent=txt}};
+$('bCopy').onclick=()=>{track('share_open');openShare()};
+
+/* ---------- the results card and the share sheet ----------
+   The picture is made by the game itself: today's real track at a checkpoint, with your marble on it. Only the road is on the little map: no route or shortcut is given away. */
+const SH={cv:null,blob:null,key:''};
+const shWait=(ms)=>new Promise(r=>setTimeout(r,ms));
+function trackPhoto(W,Hh){const out=document.createElement('canvas');out.width=W;out.height=Hh;if(!NS||!world)return out;
+  /* the checkpoint with the straightest road before it that no hill or tree hides */
+  let bi=0,bs=-1e9;for(let k=0;k<CPS.length-1;k++){const c=CPS[k];if(c<20)continue;let t=TX[c-14]*TX[c]+TZ[c-14]*TZ[c]-Math.abs(RH[c]-RH[c-12])*.06;const x=PX[c-13]+TZ[c-13]*1.6,z=PZ[c-13]-TX[c-13]*1.6;if(H(x,z)>RH[c-13]+1.2||BIGJ&&Math.abs(BIGJ.i-c)<24)t-=3;for(const J of KJ)if(Math.abs(J.i-c)<14)t-=1;for(let q=1;q<13;q++)t-=Math.max(0,RH[c-13+q]-(RH[c-13]+2.1+(RH[c]-RH[c-13]-2.1)*q/13)-.1)*.5;/* no hill crest in front of the gate, no ramp or gap where the road should be, nothing standing in the way */
+    for(let q=-14;q<5;q++){const y=H(PX[c+q],PZ[c+q])-RH[c+q];if(y>.35||y<-1)t-=1.5}{const K=Math.floor(x/10),K2=Math.floor(z/10);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const o of trees.get((K+a)+','+(K2+b))||[])if(Math.hypot(o.x-x,o.z-z)<(o.r||1)+2.2)t-=2}if(t>bs){bs=t;bi=c}}
+  const c=bi||Math.min(24,NS-1),a=c-13,m=c-8,V=(i,o,u)=>new THREE.Vector3(PX[i]+TZ[i]*o,RH[i]+u,PZ[i]-TX[i]*o),keep={p:cam.position.clone(),q:cam.quaternion.clone(),up:cam.up.clone(),f:cam.fov,a:cam.aspect,nr:cam.near,fr:cam.far,vw:cam.view?Object.assign({},cam.view):null,mp:marble.position.clone(),mv:marble.visible,pr:renderer.getPixelRatio(),sz:renderer.getSize(new THREE.Vector2()),gh:ghost.visible,tr:trail.visible,sa:skinAura&&skinAura.visible};
+  const beams=cpMeshes.map(q=>[q.beam.visible,q.arch.material.opacity]);
+  try{marble.position.copy(V(m,.9,R));marble.position.y=Math.max(marble.position.y,H(marble.position.x,marble.position.z)+R);marble.visible=true;ghost.visible=trail.visible=false;if(skinAura)skinAura.visible=false;cpMeshes.forEach(q=>{q.beam.visible=false;q.arch.material.opacity=1});
+    cam.up.set(0,1,0);cam.position.copy(V(a,1.7,2.1));{const g=H(cam.position.x,cam.position.z)+1.1;if(cam.position.y<g)cam.position.y=g}cam.lookAt(V(c+4,-.2,4.3));cam.fov=55;cam.view=null;/* the menu shifts the picture above its card */cam.near=.3;cam.far=Math.max(cam.far,1200);cam.aspect=W/Hh;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);cullTick(true);
+    try{if(LVL>1)envFaces([0,1,2,3,4,5],marble.position)}catch(e){}
+    renderer.setPixelRatio(1);renderer.setSize(W,Hh,false);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);out.getContext('2d').drawImage(renderer.domElement,0,0,W,Hh)}catch(e){}
+  finally{cam.position.copy(keep.p);cam.quaternion.copy(keep.q);cam.up.copy(keep.up);cam.fov=keep.f;cam.aspect=keep.a;cam.near=keep.nr;cam.far=keep.fr;cam.view=keep.vw;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);marble.position.copy(keep.mp);marble.visible=keep.mv;ghost.visible=keep.gh;trail.visible=keep.tr;if(skinAura)skinAura.visible=keep.sa;cpMeshes.forEach((q,k)=>{q.beam.visible=beams[k][0];q.arch.material.opacity=beams[k][1]});
+    renderer.setPixelRatio(keep.pr);renderer.setSize(keep.sz.x,keep.sz.y,false);resize();cullTick(true);try{renderer.render(scene,cam)}catch(e){}}
+  return out}
+async function makeCard(){const W=1080,Hh=1350,P=800,today=dayKey===todayKey(),last=$('fTime').textContent,bb=bestOf(dayKey),t=bb!=null?fmt(bb):last,pl=today?placeText():'--',md=today&&live()?medalOf(bb):-1,st=today?streakNow().n:0,it=byId(skinId)||byId('silver'),nm=myName||'';
+  const key=[dayKey,t,pl,md,st,skinId,nm].join('|');if(SH.key===key&&SH.blob)return SH.blob;
+  try{await Promise.race([Promise.all(['100px Anton','900 40px Archivo','700 40px Archivo'].map(f=>document.fonts.load(f))),shWait(1500)])}catch(e){}
+  const cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const g=cv.getContext('2d'),rr=(x,y,w,h,q)=>{g.beginPath();g.moveTo(x+q,y);g.arcTo(x+w,y,x+w,y+h,q);g.arcTo(x+w,y+h,x,y+h,q);g.arcTo(x,y+h,x,y,q);g.arcTo(x,y,x+w,y,q);g.closePath()},tx=(s0,x,y,f,c,al)=>{g.font=f;g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(s0,x,y)},fit=(s0,w,mk,sz)=>{while(sz>20){g.font=mk(sz);if(g.measureText(s0).width<=w)break;sz-=2}return mk(sz)};
+  const an=z=>z+'px Anton, Impact, sans-serif',ar=(z,w)=>(w||800)+' '+z+'px Archivo, system-ui, sans-serif';
+  g.fillStyle='#16213a';g.fillRect(0,0,W,Hh);g.drawImage(trackPhoto(W,P+40),0,0);
+  {const q=g.createLinearGradient(0,0,0,250);q.addColorStop(0,'rgba(10,20,48,.78)');q.addColorStop(1,'rgba(10,20,48,0)');g.fillStyle=q;g.fillRect(0,0,W,250)}
+  tx('DAILY MARBLE',56,118,an(76),'#ffffff');tx('MAP #'+mapNo(new Date(dayKey+'T12:00:00')),W-56,92,ar(36,900),'#ffffff','right');tx(biome.name,W-56,134,ar(30,700),'rgba(255,255,255,.88)','right');
+  g.fillStyle='#ffffff';rr(0,P-46,W,Hh-P+100,46);g.fill();
+  /* your time, big */
+  tx((nm?nm+'’s time':'My time')+(today?' today':''),64,P+34,fit((nm?nm+'’s time':'My time')+' today',560,z=>ar(z,800),36),'#5b6881');tx(t,58,P+192,fit(t,640,an,166),'#16213a');
+  let x=64;const chip=(txt,bg,fg)=>{g.font=ar(34,900);const w=g.measureText(txt).width+44;g.fillStyle=bg;rr(x,P+226,w,64,32);g.fill();tx(txt,x+22,P+270,ar(34,900),fg);x+=w+14};
+  if(pl!=='--')chip(pl.replace(' of ',' of '),'#16213a','#ffffff');if(md>=0)chip(['Gold','Silver','Bronze'][md],['#ffd23f','#cfd8e3','#e0a06a'][md],'#16213a');if(st>1)chip(st+'-day streak','#fff0dd','#b34700');
+  /* today's road, as the game's own little map draws it */
+  if(NS){const X=722,Y=P+2,S=294;g.fillStyle='#16213a';rr(X,Y,S,S,34);g.fill();let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(let i=0;i<NS;i++){const[u,v]=mm(PX[i],PZ[i]);u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}const k=(S-64)/Math.max(u1-u0,v1-v0),q=i=>{const[u,v]=mm(PX[i],PZ[i]);return[X+S/2+(u-(u0+u1)/2)*k,Y+S/2+(v-(v0+v1)/2)*k]};
+    g.lineCap=g.lineJoin='round';for(const[c,w]of[['rgba(255,255,255,.22)',26],['#ffffff',11]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let i=0;i<NS;i+=2){const p=q(i);i?g.lineTo(...p):g.moveTo(...p)}g.stroke()}const a=q(0),b=q(NS-1);for(const[p,c]of[[a,'#38e1ff'],[b,'#ffd23f']]){g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],13,0,7);g.fill()}}
+  g.fillStyle='#e3263b';rr(56,P+336,W-112,118,30);g.fill();tx('CAN YOU BEAT IT?',98,P+415,an(56),'#ffffff');tx('dailymarble.net',W-98,P+410,ar(42,900),'#ffffff','right');
+  tx('Same track for everyone today. Free in your browser.',W/2,P+508,ar(30,700),'#5b6881','center');
+  SH.cv=cv;SH.key=key;SH.blob=await new Promise(q=>cv.toBlob(q,'image/jpeg',.92));return SH.blob}
+const SHT=[['wa','WhatsApp',(t,u)=>'https://wa.me/?text='+encodeURIComponent(t)],['x','X',(t,u)=>'https://twitter.com/intent/tweet?text='+encodeURIComponent(t.replace(u,'').trim())+'&url='+encodeURIComponent(u)],['rd','Reddit',(t,u)=>'https://www.reddit.com/submit?url='+encodeURIComponent(u)+'&title='+encodeURIComponent('Can you beat '+$('fTime').textContent+' on today’s Daily Marble track?')],['fb','Facebook',(t,u)=>'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u)]];
+async function openShare(){let d=$('shr');if(!d){d=document.createElement('div');d.id='shr';d.innerHTML='<div class="shb" role="dialog" aria-modal="true" aria-labelledby="shT"><button class="shx" id="shX" type="button" aria-label="Close">'+COS_X+'</button><h2 id="shT">Challenge a friend</h2><p id="shP"></p><div class="shc"><img id="shI" alt="Your result card" hidden><span id="shL">Making your card…</span></div><button class="btn go" id="shGo" type="button">Send challenge</button><div class="sh2"><button class="btn q" id="shC" type="button">Copy link</button><button class="btn q" id="shS" type="button">Save picture</button></div><div class="sh4">'+SHT.map(q=>'<a class="btn q" data-s="'+q[0]+'" target="_blank" rel="noopener noreferrer">'+q[1]+'</a>').join('')+'</div></div>';document.body.append(d);
+    d.onclick=e=>{if(e.target===d)shClose()};$('shX').onclick=shClose;d.addEventListener('keydown',e=>{if(e.code==='Escape')shClose();e.stopPropagation()});
+    d.querySelectorAll('[data-s]').forEach(a=>a.addEventListener('click',()=>{track('share_tap');track('share_'+a.dataset.s)}))}
+  const txt=shareText(),u=shLink,hasG=u.includes('&g='),ok=(b,m)=>{const o=b.dataset.o||(b.dataset.o=b.textContent);b.textContent=m;clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=o},1800)};d._last=document.activeElement;
+  $('shP').textContent=dayKey!==todayKey()?'They get a link to this track.':hasG?'They get a link to today’s track and race against your ghost.':'They get a link to today’s track and your time to beat.'+(named()?'':' Save your name first and your ghost races them too.');
+  for(const q of SHT)d.querySelector('[data-s="'+q[0]+'"]').href=q[2](txt,u);
+  $('shI').hidden=true;$('shL').hidden=false;$('shL').textContent='Making your card…';d.hidden=false;$('shGo').focus({preventScroll:true});
+  const file=()=>SH.blob&&new File([SH.blob],'daily-marble-'+dayKey+'.jpg',{type:'image/jpeg'}),canF=()=>{try{return !!(navigator.canShare&&SH.blob&&navigator.canShare({files:[file()]}))}catch(e){return false}},copy=async b=>{try{await navigator.clipboard.writeText(txt);ok(b,'Copied')}catch(e){const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';d.append(a);a.select();let y=false;try{y=document.execCommand('copy')}catch(_){}a.remove();ok(b,y?'Copied':'Copy didn’t work')}};
+  const phone=!!navigator.share&&matchMedia('(pointer:coarse)').matches,png=()=>new Promise(q=>SH.cv.toBlob(q,'image/png')),cp=!phone&&!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
+  $('shC').textContent=$('shC').dataset.o=cp?'Copy picture':'Copy link';
+  $('shC').onclick=async()=>{track('share_tap');track('share_copy');if(!cp){copy($('shC'));return}if(!SH.blob)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':png()})]);ok($('shC'),'Copied')}catch(e){try{await navigator.clipboard.write([new ClipboardItem({'image/png':await png()})]);ok($('shC'),'Copied')}catch(_){ok($('shC'),'Use Save picture')}}};
+  const picF=()=>phone&&canF();$('shS').textContent=$('shS').dataset.o=phone?'Share picture':'Save picture';
+  $('shS').onclick=async()=>{if(!SH.blob)return;if(picF()){track('share_tap');track('share_pic');try{await navigator.share({files:[file()],text:txt});track('share_sent');ok($('shS'),'Sent');return}catch(e){if(e&&e.name==='AbortError')return}}
+    track('share_save');const a=document.createElement('a');a.href=URL.createObjectURL(SH.blob);a.download='daily-marble-'+dayKey+'.jpg';d.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok($('shS'),'Saved')};
+  /* the link goes alone: some apps drop the words when a picture comes along, and without the link there is no ghost to race. It shows its own picture in the chat */
+  $('shGo').onclick=async()=>{track('share_tap');if(phone){try{await navigator.share({text:txt});track('share_sent');ok($('shGo'),'Sent');return}catch(e){if(e&&e.name==='AbortError')return}}
+    copy($('shGo'))};
+  $('shGo').textContent=$('shGo').dataset.o=phone?'Send challenge':'Copy challenge';
+  await shWait(60);const b=await makeCard().catch(()=>null);if(d.hidden)return;if(!b){$('shL').textContent='The picture didn’t work here. The link still does.';return}
+  if(d._u)URL.revokeObjectURL(d._u);d._u=URL.createObjectURL(b);const im=$('shI');im.src=d._u;try{await im.decode()}catch(e){}im.hidden=false;$('shL').hidden=true}
+function shClose(){const d=$('shr');if(!d||d.hidden)return;d.hidden=true;try{d._last&&d._last.focus({preventScroll:true})}catch(e){}}
 
 /* ---------- Pixel Studio ---------- */
 let pxCol='#e0262f',pxTool='brush',pxMirror=false,pxUndo=[],pxWork=null,pxDown=false;
@@ -8494,6 +8580,7 @@ function stuckWatch(dt){const b=$('bCp');if(state!=='run'||auto.on){stuckT=0;stu
 function backToCp(){if(state!=='run')return;evAdd('recover');const back=cpNext?CPS[cpNext-1]:0;placeAt(back);wetT=0;snapCam();toast('Back to checkpoint','#ffd23f')}
 addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;keys[e.code]=true;if(e.code==='KeyN'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&audio&&musOn){songNext(1);songSay=true}
   const onBtn=!!(e.target&&e.target.closest&&e.target.closest('button,a,[role=button],[role=switch]')),racing=state==='run'||state==='count',res=state==='done'&&!$('done').hidden;
+  if($('shr')&&!$('shr').hidden)return;
   if((e.code.startsWith('Arrow')||e.code==='Space'||e.code==='Backspace')&&(racing||res&&e.code==='Space'&&!onBtn))e.preventDefault();
   if(e.repeat)return;
   if(e.code==='Space'){if(state==='done'){if(res&&!onBtn)startRun()}else jumpBuf=.15}
@@ -8820,7 +8907,7 @@ function startBroadcast(list,opt){stopBroadcast();
 /* attract mode: a brand-new visitor sees a real run of today's track rolling behind the intro
    (the friend who challenged them, or today's leader), looping, so it's obvious what the game is before reading a word */
 let demoBusy=false;const _dv=new THREE.Vector3();
-async function introDemo(){if(demoBusy||BC||$('intro').hidden||!db||!live()||dayKey!==todayKey()||state!=='menu')return;demoBusy=true;
+async function introDemo(){if(demoBusy||BC||$('intro').hidden||!db||lbState!=='live'||dayKey!==todayKey()||state!=='menu')return;demoBusy=true;
   try{const b=board(dayKey),ids=[...new Set([...(challengeId?[challengeId]:[]),...b.slice(0,3).map(e=>e.id)])];
     for(const id of ids){const sn=await db.doc('gh/'+id).get(),d=sn.exists?sn.data():null,gd=d&&d.day===dayKey?cleanGhost(d.d):null;if(!gd||gd.length<60)continue;
       const e=b.find(x=>x.id===id),nm=(await names([id]))[id]||'Racer';if($('intro').hidden||state!=='menu'||BC)return;

@@ -12,6 +12,7 @@
     "cost": "node cost.mjs",
     "board": "node board.mjs",
     "results": "node results.mjs",
+    "share": "node share.mjs",
     "boot": "node boot.mjs",
     "tracks": "node tracks.mjs",
     "guest": "node guest.mjs",
