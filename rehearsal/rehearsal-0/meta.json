@@ -1,116 +1,116 @@
 {
  "mode": "couch",
  "format": "couch",
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "sample": false,
  "exp": {
   "hook": "number"
  },
- "title": "Can anyone stop GREEN? 2 wins in a row \ud83d\udfe1\ud83d\udd34\ud83d\udfe2\ud83d\udd35\ud83d\udfe3\ud83d\udfe0 Marble Race",
- "caption": "Six runs on the same Daily Marble track, one color each. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
+ "title": "Can anyone stop GREEN? 2 wins in a row \ud83d\udfe0\ud83d\udfe1\ud83d\udd35\ud83d\udfe2\ud83d\udfe3\ud83d\udd34 Marble Race",
+ "caption": "Six runs on the same Daily Marble track, one color each. All of them took the same long shortcut. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
  "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
  "facts": {
-  "color": "Red",
-  "margin": 0.221,
-  "spreadHalf": 1.949,
+  "color": "Yellow",
+  "margin": 0.034,
+  "spreadHalf": 2.041,
   "stillIn": 3
  },
  "result": {
-  "color": "RED",
-  "by": 0.221,
+  "color": "YELLOW",
+  "by": 0.034,
   "ids": [
-   "2026-12-23:48.283",
-   "2026-12-23:48.504",
-   "2026-12-23:48.933",
-   "2026-12-23:49.867",
-   "2026-12-23:50.258",
-   "2026-12-23:50.663"
+   "2026-12-24:36.383",
+   "2026-12-24:36.417",
+   "2026-12-24:36.450",
+   "2026-12-24:36.938",
+   "2026-12-24:37.338",
+   "2026-12-24:39.742"
   ],
   "story": "streak"
  },
- "track": "2026-12-23",
+ "track": "2026-12-24",
  "order": [
   [
    "Red",
-   48.283
+   36.938
   ],
   [
    "Orange",
-   48.933
+   37.338
   ],
   [
    "Yellow",
-   48.504
+   36.383
   ],
   [
    "Green",
-   49.867
+   39.742
   ],
   [
    "Blue",
-   50.258
+   36.417
   ],
   [
    "Purple",
-   50.663
+   36.45
   ]
  ],
- "secs": 25.1,
+ "secs": 24.4,
  "cameras": [
   {
    "beat": "hook",
-   "angle": "grid -12/21 x0.86",
+   "angle": "grid 12/17 x0.86",
    "seen": 0.6,
    "worst": 0.57,
-   "size": 0.25,
+   "size": 0.26,
    "moved": 0
   },
   {
    "beat": "go",
    "angle": "grid -12/15 x0.86",
-   "seen": 0.63,
-   "worst": 0.58,
-   "size": 0.25,
+   "seen": 0.6,
+   "worst": 0.56,
+   "size": 0.24,
    "moved": 0
   },
   {
    "beat": "q1",
-   "angle": "back -20/16 x1",
-   "seen": 0.95,
-   "worst": 0.92,
-   "size": 0.26,
-   "moved": 0
+   "angle": "back -8/16 x0.86",
+   "seen": 0.82,
+   "worst": 0.62,
+   "size": 0.37,
+   "moved": -0.8
   },
   {
    "beat": "half",
-   "angle": "top 20/36 x1",
+   "angle": "top -8/36 x0.86",
    "seen": 0.95,
-   "worst": 0.92,
-   "size": 0.23,
+   "worst": 0.85,
+   "size": 0.25,
    "moved": 0
   },
   {
    "beat": "miracle",
-   "angle": "side 66/13 x0.86",
-   "seen": 0.9,
-   "worst": 0.77,
-   "size": 0.48,
-   "moved": 0.8
+   "angle": "side 24/26 x0.86",
+   "seen": 0.83,
+   "worst": 0.62,
+   "size": 0.32,
+   "moved": -1.6
   },
   {
    "beat": "line",
-   "angle": "back -14/13 x1",
+   "angle": "back -14/19 x0.86",
    "seen": 0.99,
-   "worst": 0.98,
-   "size": 0.59,
+   "worst": 0.95,
+   "size": 0.5,
    "moved": 0
   },
   {
    "beat": "photo",
-   "angle": "line -1",
-   "seen": 0.59,
-   "worst": 0.58,
-   "size": 0.89,
+   "angle": "line 1",
+   "seen": 0.92,
+   "worst": 0.9,
+   "size": 0.77,
    "moved": 0
   }
  ],
@@ -128,13 +128,13 @@
   ],
   [
    "half",
-   "L: Halfway, and Red is still there!",
-   "A: 1.9 seconds covers all six."
+   "L: Halfway, and it's Yellow in front now!",
+   "A: 2.0 seconds covers all six."
   ],
   [
    "miracle",
    "A: If you picked Green, you need a miracle.",
-   "L: But look at Orange and Yellow, side by side!"
+   "L: Yellow from Purple!"
   ],
   [
    "line",
@@ -144,7 +144,7 @@
   [
    "photo",
    "A: Still with yours? Watch the line...",
-   "L: Red! Red wins it!"
+   "L: Yellow! Yellow wins it!"
   ]
  ],
  "made": "couch"
