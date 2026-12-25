@@ -1,38 +1,40 @@
 {
   "mode": "original",
   "format": "pick",
-  "date": "2026-12-22",
-  "live": true,
-  "title": "Can anyone stop BLUE? 2 wins in a row 🔴🟣🟢🔵🟠🟡 Marble Race",
-  "caption": "Pick a color before the gate drops 🏁 4 real players' runs from today's Daily Marble track. Comment your color 👇 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
+  "date": "2026-12-23",
+  "live": false,
+  "title": "YELLOW and BLUE are tied at the top 🔴🟢🟣🟡🔵🟠 Marble Race Close Finish!",
+  "caption": "Pick a color before the gate drops 🏁 6 real players' runs from yesterday's Daily Marble track, decided by 0.19s. Comment your color 👇 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
   "result": {
     "color": "PURPLE",
-    "by": 4.61,
-    "track": "2026-12-22",
+    "by": 0.19,
+    "track": "2026-12-23",
     "ids": [
-      "Racer",
+      "haley",
       "ball",
-      "t malone",
-      "haley"
+      "Racer",
+      "char",
+      "sammy huttt",
+      "ImFotu"
     ],
-    "story": "streak"
+    "story": "tie"
   },
   "pin": "Which color did you pick? 👇 Race today's track free in your browser: dailymarble.net",
-  "music": "drive",
-  "seconds": 30.1,
+  "music": "glide",
+  "seconds": 29.5,
   "track": {
-    "name": "Alpenglow Dawn",
-    "km": 1.5,
+    "name": "Sugar Peak Noon",
+    "km": 2.1,
     "cps": 5,
-    "shortcuts": 4,
-    "hidden": 3,
+    "shortcuts": 2,
+    "hidden": 4,
     "secret": false,
-    "map": 356,
+    "map": 357,
     "winter": true,
     "feat": {
       "theme": null,
-      "boost": 6,
-      "big": false,
+      "boost": 4,
+      "big": true,
       "rollers": 0,
       "guest": null,
       "herd": "deer"
@@ -40,16 +42,16 @@
   },
   "top": [
     {
-      "name": "Racer",
-      "time": "31.88"
+      "name": "Hi_ImSyke",
+      "time": "29.71"
+    },
+    {
+      "name": "haley",
+      "time": "30.03"
     },
     {
       "name": "ball",
-      "time": "36.50"
-    },
-    {
-      "name": "t malone",
-      "time": "38.84"
+      "time": "30.22"
     }
   ]
 }
