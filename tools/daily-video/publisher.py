@@ -45,7 +45,7 @@ def what(day, slot):
     n = nth(day)
     if slot == 'morning': return ['studio-pick', 'pick'] if n % 2 == 0 else ['pick', 'studio-pick']      # every other day, so the two can be compared, and never the studio's pick on a day that ends with the couch (it could be the same race)
     if slot == 'afternoon': return ['studio-story', 'finish', 'pov']
-    e = PLAN['evening'][n % len(PLAN['evening'])]; return [e, 'couch', 'swarm'] if e != 'couch' else ['couch', 'swarm', 'finish']
+    e = PLAN['evening'][n % len(PLAN['evening'])]; return [e, 'couch', 'finish'] if e != 'couch' else ['couch', 'finish', 'pov']      # not 'swarm': it opens on empty snow when players cut across it
 def todo(t):
     S, today, o = state(), t.astimezone(NY).date(), []
     for ahead in (0, 1, 2):

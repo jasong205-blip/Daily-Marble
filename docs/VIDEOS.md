@@ -9,7 +9,7 @@ Everything runs on GitHub Actions. Nobody's computer needs to be on.
 |---|---|---|
 | 8:00 AM | Pick a Color with real runs from the day before | the other version of it |
 | 3:00 PM | A comeback or a photo finish from real runs | a finish, or a race from inside the marble |
-| 7:00 PM | A film from the private shelf, or The Couch (a real race on top) | The Couch, or every real run at once |
+| 7:00 PM | A film from the private shelf, or The Couch (a real race on top) | The Couch, or a photo finish |
 
 - Everything is filmed shortly after midnight and handed to YouTube with its exact minute. Four later runs fill gaps, check that each video really is public, and raise the alarm (a failed run sends an email, and an issue is opened) if not.
 - Each video is checked first: size, length, sound, black or frozen pictures, not the same video or race twice, never a scripted race or robot footage.
