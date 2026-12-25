@@ -1,0 +1,45 @@
+{
+ "mode": "original",
+ "format": "swarm",
+ "date": "2026-12-23",
+ "live": false,
+ "title": "Every run yesterday, at once",
+ "caption": "Every player's best run on yesterday's Daily Marble track, all racing at the same time. Silver came out on top. Where would you finish? Top 3 every day get a shoutout in our videos. #dailymarble #marblerace #satisfying #oddlysatisfying #gaming #fyp #foryou #race",
+ "result": null,
+ "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
+ "music": "glide",
+ "seconds": 25.3,
+ "track": {
+  "name": "Sugar Peak Noon",
+  "km": 2.1,
+  "cps": 5,
+  "shortcuts": 2,
+  "hidden": 4,
+  "secret": false,
+  "map": 357,
+  "winter": true,
+  "feat": {
+   "theme": null,
+   "boost": 4,
+   "big": true,
+   "rollers": 0,
+   "guest": null,
+   "herd": "deer"
+  }
+ },
+ "top": [
+  {
+   "name": "Silver",
+   "time": "29.71"
+  },
+  {
+   "name": "Red",
+   "time": "30.03"
+  },
+  {
+   "name": "Matador",
+   "time": "30.22"
+  }
+ ],
+ "made": "swarm"
+}
