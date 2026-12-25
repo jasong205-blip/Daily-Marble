@@ -1,26 +1,26 @@
 {
   "mode": "original",
   "format": "crown",
-  "date": "2026-12-21",
+  "date": "2026-12-25",
   "live": true,
-  "title": "MarbleIst took first place at 6:26 PM",
-  "caption": "Everyone who led on today's Daily Marble track, in the order they took over, racing each other: 12:01 AM ball, 6:26 PM MarbleIst. MarbleIst held on with 26.15s. Same track for everyone, a new one every day. Where would yours land? Top 3 every day get a shoutout in our videos. #dailymarble #leaderboard #marblerace #satisfying #gaming",
+  "title": "First place changed hands 4 times today",
+  "caption": "Everyone who led on today's Daily Marble track, in the order they took over, racing each other: 12:04 AM ball, 12:06 AM haley, 12:09 AM ball, 1:15 AM Blue Show, 1:53 AM Racer. Racer held on with 35.36s. Same track for everyone, a new one every day. Where would yours land? Top 3 every day get a shoutout in our videos. #dailymarble #leaderboard #marblerace #satisfying #gaming",
   "result": null,
   "pin": "Play free in your browser: dailymarble.net · a new track every day at midnight ET · top 3 every day get a shoutout",
   "music": "drive",
-  "seconds": 29,
+  "seconds": 35.6,
   "track": {
-    "name": "Alpenglow Dawn",
-    "km": 1.5,
+    "name": "Christmas Morning",
+    "km": 2,
     "cps": 5,
     "shortcuts": 3,
-    "hidden": 3,
+    "hidden": 4,
     "secret": false,
-    "map": 355,
+    "map": 359,
     "winter": true,
     "feat": {
       "theme": null,
-      "boost": 4,
+      "boost": 6,
       "big": false,
       "rollers": 0,
       "guest": null,
@@ -33,38 +33,50 @@
     "lines": [
       {
         "at": 0,
-        "text": "Today, it came down to one move."
+        "text": "Today, first place changed hands 4 times."
       },
       {
-        "at": 3.33,
-        "text": "12:01 AM. ball sets the time to beat."
+        "at": 4.07,
+        "text": "12:04 AM. ball takes first."
       },
       {
-        "at": 7.77,
-        "text": "And at 6:26 PM... MarbleIst."
+        "at": 8,
+        "text": "12:06 AM. Now it's haley."
       },
       {
-        "at": 20.95,
-        "text": "MarbleIst. 26.1 seconds. First place."
+        "at": 11.7,
+        "text": "12:09 AM. Now it's ball."
       },
       {
-        "at": 25.17,
-        "text": "A new track. A new day. Who takes it next?"
+        "at": 15.33,
+        "text": "1:15 AM. Blue Show goes faster."
+      },
+      {
+        "at": 19.17,
+        "text": "And at 1:53 AM... Racer."
+      },
+      {
+        "at": 27.82,
+        "text": "Racer. 35.4 seconds. First place."
+      },
+      {
+        "at": 31.84,
+        "text": "Tonight, the crown is up for grabs again."
       }
     ]
   },
   "top": [
     {
-      "name": "MarbleIst",
-      "time": "26.15"
+      "name": "Racer",
+      "time": "35.36"
     },
     {
       "name": "ball",
-      "time": "27.23"
+      "time": "36.24"
     },
     {
-      "name": "Racer",
-      "time": "28.54"
+      "name": "haley",
+      "time": "36.63"
     }
   ]
 }
