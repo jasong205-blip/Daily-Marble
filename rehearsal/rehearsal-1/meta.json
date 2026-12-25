@@ -1,0 +1,132 @@
+{
+ "mode": "pick",
+ "format": "studio-pick",
+ "date": "2026-12-23",
+ "sample": false,
+ "exp": {
+  "hook": "number"
+ },
+ "title": "YELLOW and BLUE are tied at the top \ud83d\udd34\ud83d\udfe0\ud83d\udfe2\ud83d\udfe3\ud83d\udd35\ud83d\udfe1 Marble Race",
+ "caption": "Six runs on the same Daily Marble track, one color each. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
+ "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
+ "facts": {
+  "color": "Blue",
+  "margin": 0.154,
+  "spreadHalf": 2.655,
+  "stillIn": 2
+ },
+ "result": {
+  "color": "BLUE",
+  "by": 0.154,
+  "ids": [
+   "2026-12-23:50.663",
+   "2026-12-23:50.817",
+   "2026-12-23:51.413",
+   "2026-12-23:52.217",
+   "2026-12-23:52.571",
+   "2026-12-23:53.008"
+  ],
+  "story": "tie"
+ },
+ "track": "2026-12-23",
+ "secs": 33.1,
+ "cameras": [
+  {
+   "beat": "hook",
+   "angle": "grid 0/17 x1",
+   "seen": 0.97,
+   "worst": 0.96,
+   "size": 0.13,
+   "moved": 0
+  },
+  {
+   "beat": "go",
+   "angle": "grid -12/11 x1",
+   "seen": 0.81,
+   "worst": 0.59,
+   "size": 0.15,
+   "moved": 0
+  },
+  {
+   "beat": "q1",
+   "angle": "back -32/16 x1",
+   "seen": 0.95,
+   "worst": 0.89,
+   "size": 0.21,
+   "moved": -1.6
+  },
+  {
+   "beat": "half",
+   "angle": "top -8/36 x1",
+   "seen": 0.92,
+   "worst": 0.89,
+   "size": 0.12,
+   "moved": 0
+  },
+  {
+   "beat": "miracle",
+   "angle": "side 38/13 x1",
+   "seen": 0.91,
+   "worst": 0.81,
+   "size": 0.27,
+   "moved": -0.8
+  },
+  {
+   "beat": "line",
+   "angle": "back -14/13 x1",
+   "seen": 0.99,
+   "worst": 0.98,
+   "size": 0.28,
+   "moved": 0
+  },
+  {
+   "beat": "photo",
+   "angle": "line -1",
+   "seen": 0.6,
+   "worst": 0.6,
+   "size": 0.34,
+   "moved": 0
+  }
+ ],
+ "script": [
+  [
+   "hook",
+   "L: Pick a color! Six marbles, one winner!",
+   "A: Yellow and Blue are level at the top of the Color Cup."
+  ],
+  [
+   "go",
+   "L: And they're racing! All six, right together."
+  ],
+  [
+   "q1",
+   "A: Blue leads early. Don't celebrate yet."
+  ],
+  [
+   "half",
+   "L: Halfway, and Blue is still there!",
+   "A: 2.7 seconds covers all six."
+  ],
+  [
+   "miracle",
+   "A: If you picked Red, you need a miracle.",
+   "L: Blue from Green!"
+  ],
+  [
+   "line",
+   "L: Two of them can still win it! Here they come...",
+   "L: Who's got it?"
+  ],
+  [
+   "photo",
+   "A: Still with yours? Watch the line...",
+   "L: Blue! Blue wins it!"
+  ],
+  [
+   "you",
+   "A: That's four wins for Blue. Now try beating it.",
+   "L: Race for your color! Dailymarble dot net, slash red, slash blue... you get it."
+  ]
+ ],
+ "made": "studio-pick"
+}
