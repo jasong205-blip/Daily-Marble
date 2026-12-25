@@ -14,7 +14,7 @@ import datetime, hashlib, json, os, re, subprocess, sys, time, urllib.error, url
 from zoneinfo import ZoneInfo
 NY, UTC = ZoneInfo('America/New_York'), datetime.timezone.utc; HERE = os.path.dirname(os.path.abspath(__file__)); D = datetime.date.fromisoformat
 PLAN = json.load(open(os.environ.get('SCHEDULE') or os.path.join(HERE, '../../data/schedule.json'))); STATE = os.environ.get('STATE', 'published.json')
-CARTOONS = {k for k in PLAN['evening'] if re.fullmatch(r'film\d+', k)}; sys.path.insert(0, HERE); from cup import SCRIPTED     # races written by code: never published
+CARTOONS = type('Films', (), {'__contains__': lambda _, k: bool(re.fullmatch(r'film\d+', str(k or '')))})(); sys.path.insert(0, HERE); from cup import SCRIPTED     # races written by code: never published
 OAUTH, API = os.environ.get('YT_OAUTH', 'https://oauth2.googleapis.com/token'), os.environ.get('YT_API', 'https://www.googleapis.com')
 def now(a=None): return datetime.datetime.fromisoformat(a.replace('Z', '+00:00')) if a else datetime.datetime.now(UTC)
 def state():
@@ -38,14 +38,38 @@ def films():
     try: return json.loads(shelf('object/shelf/films.json')), 'the shelf is private and ready'
     except Exception: return {}, 'films.json is not on the shelf'
 def nth(day): return (D(day) - D(PLAN['start'])).days if PLAN.get('start') else -1
-def active(day): return PLAN.get('status') == 'on' and 0 <= nth(day) < PLAN['days']
-def at(day, slot): h, m = map(int, PLAN['slots'][slot].split(':')); return datetime.datetime.combine(D(day), datetime.time(h, m), NY)
+def active(day): return PLAN.get('status') == 'on' and 0 <= nth(day) < (PLAN.get('days') or 10 ** 6)      # no 'days': it goes on until the owner says stop
+FIXED, TRY = 14, '21:00'      # the first two weeks are exactly what the owner approved. After that the evenings learn: 7 PM against 9 PM, and films against the sofa
+def learned():
+    """what the evenings have taught: views after a day, by hour and by kind. A side needs six videos before it counts"""
+    try: H = json.load(open(os.path.join(os.path.dirname(os.path.abspath(STATE)), 'yt.json'))).get('videos', {})
+    except Exception: return None, None
+    A, B = {}, {}
+    for k, s in state().items():
+        v = H.get(s.get('id') or '') or {}; sn = v.get('snaps') or []
+        if not k.endswith('/evening') or not sn or not s.get('at'): continue
+        a = now(s['at']); d = min((abs((U(x[0]) - a).total_seconds() / 3600 - 24), x[1]) for x in sn)
+        if d[0] < 7: A.setdefault(a.astimezone(NY).strftime('%H:00'), []).append(d[1]); B.setdefault('film' if s['format'] in CARTOONS else 'couch', []).append(d[1])
+    def best(X, a, b, f): m = {q: sorted(X[q])[len(X[q]) // 2] for q in (a, b) if len(X.get(q, [])) >= 6}; return None if len(m) < 2 else a if m[a] >= f * max(1, m[b]) else b if m[b] >= f * max(1, m[a]) else 'same'
+    return best(A, PLAN['slots']['evening'], TRY, 1.15), best(B, 'film', 'couch', 1.3)
+def U(x): x = now(x); return x if x.tzinfo else x.replace(tzinfo=UTC)
+def evening(day):
+    """(film or sofa, which film, what time)"""
+    n = nth(day)
+    if n < FIXED: return ('film', n // 2 + 1, PLAN['slots']['evening']) if n % 2 == 0 else ('couch', 0, PLAN['slots']['evening'])
+    H, K = learned(); S = state(); kind = lambda i: ('film' if i % 3 != 2 else 'couch') if K == 'film' else ('couch' if i % 3 != 2 else 'film') if K == 'couch' else ('film', 'couch')[i % 2]
+    if f'{day}/evening' in S and S[f'{day}/evening'].get('at'): e = S[f'{day}/evening']; return ('film' if e['format'] in CARTOONS else 'couch', int(e['format'][4:]) if e['format'] in CARTOONS else 0, now(e['at']).astimezone(NY).strftime('%H:%M'))
+    used = {int(s['format'][4:]) for s in S.values() if s.get('format') in CARTOONS}; free = (i for i in range(1, 10 ** 4) if i not in used); today = now(os.environ.get('NOW')).astimezone(NY).date()
+    for i in range(max(FIXED, (today - D(PLAN['start'])).days), n):      # film evenings still to come before this one each take one as well: always the lowest number not shown yet
+        if kind(i) == 'film' and f"{(D(PLAN['start']) + datetime.timedelta(days=i)).isoformat()}/evening" not in S: next(free)
+    return (kind(n), next(free) if kind(n) == 'film' else 0, PLAN['slots']['evening'] if H in ('same', PLAN['slots']['evening']) else TRY if H == TRY else (PLAN['slots']['evening'], TRY)[n // 2 % 2])
+def at(day, slot): h, m = map(int, (evening(day)[2] if slot == 'evening' else PLAN['slots'][slot]).split(':')); return datetime.datetime.combine(D(day), datetime.time(h, m), NY)
 def what(day, slot):
     """what belongs in a place: the first is the plan, the rest is what steps in if it can't be made"""
     n = nth(day)
     if slot == 'morning': return ['studio-pick', 'finish']      # the older 'pick' follows the wrong marble over the line when players cut across the snow
     if slot == 'afternoon': return ['studio-story', 'finish', 'pov']
-    e = PLAN['evening'][n % len(PLAN['evening'])]; return [e, 'couch', 'finish'] if e != 'couch' else ['couch', 'finish', 'pov']      # not 'swarm': it opens on empty snow when players cut across it
+    kind, k, _ = evening(day); return [f'film{k}', 'couch', 'finish'] if kind == 'film' else ['couch', 'finish', 'pov']      # not 'swarm': it opens on empty snow when players cut across it
 def todo(t):
     S, today, o = state(), t.astimezone(NY).date(), []
     for ahead in (0, 1, 2):
@@ -113,7 +137,7 @@ def words(m, k=''):
 class Unsure(Exception): pass
 def upload(f, m, when, tok, k=''):
     st = dict(privacyStatus='private', publishAt=when.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')) if when else dict(privacyStatus='public'); st.update(selfDeclaredMadeForKids=False, embeddable=True, containsSyntheticMedia=False)
-    b = json.dumps(dict(snippet=dict(title=m['title'], description=words(m, k), categoryId='20', defaultLanguage='en', defaultAudioLanguage='en', tags=['daily marble', 'marble race', 'browser game', 'racing game'] + (['animation'] if m['format'] in CARTOONS | {'couch'} else [])), status=st)).encode()
+    b = json.dumps(dict(snippet=dict(title=m['title'], description=words(m, k), categoryId='20', defaultLanguage='en', defaultAudioLanguage='en', tags=['daily marble', 'marble race', 'browser game', 'racing game'] + (['animation'] if m['format'] in CARTOONS or m['format'] == 'couch' else [])), status=st)).encode()
     h, _ = http(API + '/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', b, {'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4', 'X-Upload-Content-Length': str(os.path.getsize(f))}, 'POST')
     try: r = json.loads(http(h['Location'], open(f, 'rb').read(), {'Authorization': 'Bearer ' + tok, 'Content-Type': 'video/mp4'}, 'PUT', 900)[1])
     except RuntimeError as e:
@@ -232,5 +256,5 @@ if __name__ == '__main__':
     elif a[0] == 'store': shelf('object/shelf/' + a[2], open(a[1], 'rb').read(), 'text/markdown; charset=utf-8'); print('stored on the private shelf')
     elif a[0] == 'rehearse': b, e = check(a[1] + '/video.mp4', json.load(open(a[1] + '/meta.json')), {}); print(b or 'passes every check', '|', e and e['secs'], 'seconds | runs in the race:', e and (e['race'] or '-').count('/') + 1); sys.exit(1 if b else 0)
     elif a[0] == 'plan':
-        for n in range(PLAN['days']): d = (D(PLAN['start'] or '2026-01-05') + datetime.timedelta(days=n)).isoformat(); PLAN['start'] = PLAN['start'] or '2026-01-05'; print(d, D(d).strftime('%a'), *[f"{PLAN['slots'][s]} {what(d, s)[0]}" for s in PLAN['slots']], sep=' | ')
+        for n in range(PLAN.get('days') or 28): d = (D(PLAN['start'] or '2026-01-05') + datetime.timedelta(days=n)).isoformat(); PLAN['start'] = PLAN['start'] or '2026-01-05'; print(d, D(d).strftime('%a'), *[f"{PLAN['slots'][s]} {what(d, s)[0]}" for s in PLAN['slots']], sep=' | ')
     else: print(__doc__)

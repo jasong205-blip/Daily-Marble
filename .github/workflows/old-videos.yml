@@ -1,0 +1,22 @@
+# Old review videos in Supabase: what is there and what could be removed. Run by hand only.
+# With the box left empty it only prints the list and a confirm code (nothing changes). To remove exactly that list, run it again with the code.
+name: Old videos
+on:
+  workflow_dispatch:
+    inputs:
+      keep_days: { description: "Keep videos from the last N days", required: false, default: "7" }
+      confirm: { description: "Leave empty to only look. Paste the confirm code from that run to remove the list", required: false, default: "" }
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          KEEP_DAYS: ${{ github.event.inputs.keep_days }}
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: if [ -n "$CONFIRM" ]; then python3 tools/daily-video/retention.py --delete --confirm "$CONFIRM"; else python3 tools/daily-video/retention.py; fi

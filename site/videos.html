@@ -39,7 +39,7 @@ details.day .plan{margin-top:12px}
 </style></head><body>
 <header class="band"><nav><a class="home" href="./"><img src="icon-192.png" alt="" width="30" height="30">Play<span>&nbsp;the game</span></a><a href="stats.html">Stats</a></nav>
 <h1>Daily Marble videos</h1>
-<p class="sub">Post them top to bottom at the times shown (New York time). Each video says which track it shows: <span class="pill y">Yesterday's track</span> videos are recaps of the race that just ended; <span class="pill t">Today's track</span> videos show the race that's live right now. Tick <b>Posted</b> as you go (saved on this device). <b>No music</b> is the same video with game sounds only, for adding a trending sound in TikTok.</p></header>
+<p class="sub">Three videos a day, clean and without any app's watermark. <b>Download</b>, then <b>Copy TikTok text</b> or <b>Copy Instagram text</b>, and post. YouTube gets them by itself. Tick <b>Posted</b> as you go (saved on this device).</p></header>
 <div class="snow"><main id="list"><p class="none">Loading&hellip;</p></main></div>
 <script src="config.js"></script>
 <script>
@@ -53,6 +53,12 @@ const PLAN=[
   {mode:'creative-pm',time:'4 PM',h:16,name:'Day X devlog',track:'t',ready:'~3:30 PM'},
   {mode:'original',time:'6 PM',h:18,name:'Photo finish',track:'y',ready:'~1:30 AM'},
   {mode:'creative-eve',time:'8 PM',h:20,name:'Pick a marble (today so far)',track:'t',ready:'~8:30 PM'}];
+/* the three of the schedule, since December 28 2026 */
+const PLAN3=[
+  {mode:'yt-morning',time:'8 AM',h:8,name:'Pick a Color',track:'y',ready:'by about 4 AM',when:'TikTok 9 AM \u00b7 Instagram 11 AM'},
+  {mode:'yt-afternoon',time:'3 PM',h:15,name:'Comeback or photo finish',track:'y',ready:'by about 4 AM',when:'TikTok 4 PM \u00b7 Instagram 5 PM'},
+  {mode:'yt-evening',time:'7 PM',h:19,name:'Cartoon or The Couch',track:'y',ready:'The Couch by about 4 AM, a cartoon at about 8 PM',when:'TikTok 8 PM \u00b7 Instagram 9 PM'}];
+const planOf=(day,vids)=>day>='2026-12-28'||vids.some(v=>/^yt-/.test(v.mode))?PLAN3:PLAN;
 const EXTRA={'creative-reply':{time:'Any time',name:'Reply to a comment',track:'t'}};
 const list=document.getElementById('list');
 const base=window.DM_SUPABASE&&window.DM_SUPABASE.url?window.DM_SUPABASE.url+'/storage/v1/object/public/daily/':null;
@@ -79,25 +85,25 @@ function player(url,name){const b=el('button','play');b.type='button';b.setAttri
 function slot(post,p,v,isToday){
   const s=el('div','slot');const t=el('div','time');t.append(document.createTextNode(p.time));t.append(el('small',null,'ET'));s.append(t);
   const body=el('div','body');s.append(body);
-  if(v){const url=base+post+'/'+p.mode+'.mp4';body.append(player(url,p.name));
+  if(v){const url=base+post+'/'+p.mode+'.mp4',file='daily-marble-'+post+'-'+p.mode.replace('yt-','')+'.mp4';body.append(player(url,p.name));
     const info=el('div','info');body.append(info);
-    const meta=el('div','meta');meta.append(trackPill(post,p.track));info.append(meta);
+    const meta=el('div','meta');if(!/^film/.test(v.format||''))meta.append(trackPill(post,p.track));info.append(meta);
     info.append(el('h3',null,p.name+(v.title?' — '+v.title:'')));
-    info.append(el('p','cap',v.caption||''));
-    const b=el('div','btns');const a=el('a','dl','Download');a.href=url;a.download='daily-marble-'+post+'-'+p.mode+'.mp4';b.append(a);
+    info.append(el('p','cap',v.tiktok||v.caption||''));
+    const b=el('div','btns');const a=el('a','dl','Download');a.href=url+'?download='+file;a.download=file;b.append(a);
     if(v.nomusic){const n=el('a','dl','For TikTok (add a trending sound)');n.href=v.nomusic;n.download='daily-marble-'+post+'-'+p.mode+'-nomusic.mp4';n.title='Game sounds only. In TikTok tap Add sound and pick something from Trending.';b.prepend(n)}
-    b.append(copyBtn('Copy caption',v.caption||''));if(v.nomusic)info.append(el('p','tip','TikTok: post the no-music version, then tap Add sound → Trending and pick one that fits. YouTube gets the version with our music automatically.'));if(v.pin)b.append(copyBtn('Copy pinned comment',v.pin));info.append(b);
+    if(v.tiktok){b.append(copyBtn('Copy TikTok text',v.tiktok),copyBtn('Copy Instagram text',v.instagram));if(p.when)info.append(el('p','tip','Good times to post: '+p.when))}else b.append(copyBtn('Copy caption',v.caption||''));if(v.nomusic)info.append(el('p','tip','TikTok: post the no-music version, then tap Add sound → Trending and pick one that fits. YouTube gets the version with our music automatically.'));if(v.pin)b.append(copyBtn('Copy pinned comment',v.pin));info.append(b);
     const k='dm-posted-'+post+'-'+p.mode,lab=el('label','posted'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!store.get(k);
     lab.append(cb,document.createTextNode('Posted'));cb.onchange=()=>{store.set(k,cb.checked?'1':null);s.classList.toggle('done',cb.checked);s.dataset.posted=cb.checked?'1':'';if(s.parentElement&&s.parentElement.dataset.today)markNext(s.parentElement)};info.append(lab);
     if(cb.checked)s.classList.add('done');s.dataset.ready='1';s.dataset.posted=cb.checked?'1':''}
-  else{body.append(el('div','wait',isToday?'Not made yet\nusually ready '+(p.ready||'soon'):'Not made'));const info=el('div','info');const meta=el('div','meta');meta.append(trackPill(post,p.track));info.append(meta,el('h3',null,p.name));body.append(info)}
+  else{body.append(el('div','wait',isToday?'Not here yet. Usually ready '+(p.ready||'soon'):'Not made'));const info=el('div','info');const meta=el('div','meta');meta.append(trackPill(post,p.track));info.append(meta,el('h3',null,p.name));body.append(info)}
   return s}
 
 function dayPlan(post,vids,isToday){
   const plan=el('div','plan'),by={};for(const v of vids)by[v.mode]=v;
-  const slots=PLAN.map(p=>{const s=slot(post,p,by[p.mode],isToday);s.id=(isToday?'t-':'d'+post+'-')+p.mode;plan.append(s);return s});
+  const slots=planOf(post,vids).map(p=>{const s=slot(post,p,by[p.mode],isToday);s.id=(isToday?'t-':'d'+post+'-')+p.mode;plan.append(s);return s});
   for(const m in EXTRA)if(by[m])plan.append(slot(post,Object.assign({mode:m},EXTRA[m]),by[m],isToday));
-  for(const v of vids)if(!PLAN.some(p=>p.mode===v.mode)&&!EXTRA[v.mode])plan.append(slot(post,{mode:v.mode,time:'Any time',name:v.title||v.mode,track:'y'},v,isToday));
+  for(const v of vids)if(!planOf(post,vids).some(p=>p.mode===v.mode)&&!EXTRA[v.mode])plan.append(slot(post,{mode:v.mode,time:'Any time',name:v.title||v.mode,track:'y'},v,isToday));
   if(isToday){plan.dataset.today='1';markNext(plan)}
   return plan}
 function markNext(plan){plan.querySelectorAll('.slot').forEach(s=>{s.classList.remove('next');const f=s.querySelector('.flag');if(f)f.remove()});const nx=[...plan.querySelectorAll('.slot')].find(s=>s.dataset.ready&&!s.dataset.posted);if(nx){nx.classList.add('next');nx.querySelector('.time').append(el('span','flag','Up next'))}}
@@ -108,9 +114,9 @@ async function render(){
   const today=key(nyNow());list.innerHTML='';
   const head=el('div');head.append(el('h2',null,'Post today'));head.querySelector('h2').append(el('small',null,nice(today)));list.append(head);
   const vids=await fetchDay(today),plan=dayPlan(today,vids,true),gl=el('div','glance'),by={};for(const v of vids)by[v.mode]=v;
-  const paint=()=>{gl.innerHTML='';for(const p of PLAN){const a=el('a');a.href='#t-'+p.mode;const s=document.getElementById('t-'+p.mode)||plan.querySelector('#t-'+p.mode);
+  const paint=()=>{gl.innerHTML='';for(const p of planOf(today,vids)){const a=el('a');a.href='#t-'+p.mode;const s=document.getElementById('t-'+p.mode)||plan.querySelector('#t-'+p.mode);
       const posted=s&&s.dataset.posted,next=s&&s.classList.contains('next'),nm=el('span','nm');nm.append(el('span',null,p.name),trackPill(today,p.track));
-      a.append(el('b',null,p.time),nm,el('span','st'+(posted||!by[p.mode]?'':next?' nx':' ok'),posted?'Posted':by[p.mode]?(next?'Up next':'Ready'):'Ready '+p.ready));gl.append(a)}};
+      a.append(el('b',null,p.time),nm,el('span','st'+(posted||!by[p.mode]?'':next?' nx':' ok'),posted?'Posted':by[p.mode]?(next?'Up next':'Ready'):/^by|^The/.test(p.ready)?'Not here yet':'Ready '+p.ready));gl.append(a)}};
   list.append(gl,plan);paint();plan.addEventListener('change',()=>setTimeout(paint,0));
   const older=IDX.filter(d=>d<today).slice(0,10);
   if(older.length){list.append(el('h2',null,'Earlier days'));for(const d of older){const det=el('details','day');det.append(el('summary',null,nice(d)));det.addEventListener('toggle',async()=>{if(det.open&&!det.dataset.l){det.dataset.l=1;det.append(dayPlan(d,await fetchDay(d),false))}},{once:false});list.append(det)}}}

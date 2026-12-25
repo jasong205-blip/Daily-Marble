@@ -1,28 +1,12 @@
 {
  "status": "on",
  "start": "2026-12-28",
- "days": 14,
+ "days": null,
  "slots": {
   "morning": "08:00",
   "afternoon": "15:00",
   "evening": "19:00"
  },
- "evening": [
-  "film1",
-  "couch",
-  "film2",
-  "couch",
-  "film3",
-  "couch",
-  "film4",
-  "couch",
-  "film5",
-  "couch",
-  "film6",
-  "couch",
-  "film7",
-  "couch"
- ],
  "couch": {
   "text": "Top: six real runs on yesterday's Daily Marble track, one color each. Bottom: animated.",
   "pin": "Which one are you when your team plays?",
@@ -34,7 +18,14 @@
    "Never sit next to Red during a race 🔴",
    "6 marbles, 1 sofa, 1 photo finish 🛋️",
    "Yellow brought snacks. Nobody is eating 🟡",
-   "Watch their faces at the line 🔴🟠🟡🟢🔵🟣"
+   "Watch their faces at the line 🔴🟠🟡🟢🔵🟣",
+   "Orange always looks away too early 🟠",
+   "Green slept through the whole race. Again 🟢",
+   "Purple is not crying. Purple is watching a race 🟣",
+   "One of them is about to win. Look who doesn't know 🔴🔵",
+   "The quietest sofa in marble racing 🛋️",
+   "0 snacks left. 10 seconds to go 🟡",
+   "Which one are you when your team plays? 🔴🟠🟡🟢🔵🟣"
   ]
  },
  "social": {

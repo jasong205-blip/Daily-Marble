@@ -1,4 +1,5 @@
 """TikTok and Instagram Reels: the day's three checked videos, through Buffer (an official partner of both, free plan). Each platform gets its own words, hashtags and times.
+     python3 social.py page               puts the scheduled videos on the owner's download page, with words for TikTok and Instagram (always on)
      python3 social.py check              is the key right, are the two channels Daily Marble's own, and does Buffer still understand us? Posts nothing
      python3 social.py publish FOLDER     schedules what the publisher made and checked (FOLDER/<key>/), once per platform
      python3 social.py verify             did everything that was due really go out? Writes to alert.md if not
@@ -29,7 +30,7 @@ TAGS = dict(tiktok=dict(race='#marblerace #marblerun #pickacolor #satisfying #br
 def words(n, m):
     """the first line is the hook and has to work alone: both apps cut the rest off"""
     film = m['format'] in P.CARTOONS; hook = re.sub(r'\s*(Marble Race|Close Finish!|Photo Finish!)\s*', ' ', m['title']).strip(); body = re.sub(r'\s*#\w+', '', str(m.get('caption') or '')).strip(); body = re.split(r'(?<=[.!?])\s', body)[0]; ask_ = re.split(r'(?<=[.!?])\s', str(m.get('pin') or '').strip())[0]
-    ask_ = ask_ if ask_.endswith('?') else ('Which one are you?' if film else 'Which color did you pick?'); play = 'Free to play in your browser: dailymarble.net' if n == 'tiktok' else 'New track every day, free in your browser. dailymarble.net, link in bio 🏁'; tags = TAGS[n]['film' if film or m['format'] == 'couch' else 'race']
+    ask_ = ask_ if ask_.endswith('?') else ('Which one are you?' if film or m['format'] == 'couch' else 'Did you see that coming?' if m['format'] in ('hunt', 'duel', 'finish') else 'Which color did you pick?'); play = 'Free to play in your browser: dailymarble.net' if n == 'tiktok' else 'New track every day, free in your browser. dailymarble.net, link in bio 🏁'; tags = TAGS[n]['film' if film or m['format'] == 'couch' else 'race']
     if film and 'animated' not in body.lower(): body += ' Animated.'
     return '\n'.join([hook, ask_, play, tags]) if n == 'tiktok' else '\n\n'.join([hook, body, ask_, play, tags])
 def when(n, k, t):
@@ -39,9 +40,9 @@ def link(k):
     """Buffer fetches the film from the private shelf through an address that works for five days and that nobody can guess"""
     u = os.environ['SUPABASE_URL'].rstrip('/'); r = json.loads(P.shelf(f"object/sign/shelf/social/{k.replace('/', '-')}.mp4", json.dumps(dict(expiresIn=432000)).encode(), 'application/json')); return u + '/storage/v1' + r['signedURL']
 MAKE = 'mutation($i: CreatePostInput!) { createPost(input: $i) { __typename ... on PostActionSuccess { post { id status dueAt } } ... on MutationError { message } } }'
-def small(f):
+def small(f, rate='2500k'):
     """a lighter copy: both apps compress it again anyway, and the free plan's traffic is limited"""
-    o = f + '/social.mp4'; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f + '/video.mp4', '-c:v', 'libx264', '-preset', 'medium', '-crf', '24', '-maxrate', '2500k', '-bufsize', '5000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', o], check=True); return o
+    o = f + '/social.mp4'; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f + '/video.mp4', '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-maxrate', rate, '-bufsize', '9000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', o], check=True); return o
 def on(): return CFG.get('status') == 'on' and bool(KEY)
 def publish(folder, t):
     """takes the files the publisher just checked (published.json says which), and tries again with the copy on the shelf if a platform failed earlier"""
@@ -94,9 +95,32 @@ def check():
     def fields(t): return {f['name'] for f in ((ask('query($n: String!) { __type(name: $n) { inputFields { name } } }', n=t)['__type'] or {}).get('inputFields') or [])}
     lost = [f'{t}.{f}' for t, w in (('CreatePostInput', ('channelId', 'text', 'schedulingType', 'mode', 'dueAt', 'assets', 'metadata')),) for f in w if f not in fields(t)]
     print('fields missing at Buffer:', lost or 'none'); print('not connected yet:', ', '.join(miss) or 'nothing'); return 1 if miss or lost else 0
+def page(t):
+    """the owner's download page (videos.html): every scheduled video once, clean and light, with the words for TikTok and Instagram. Real races as soon as they are made, films only once they are public"""
+    S, bad, F = P.state(), [], None; u, key = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SERVICE_ROLE_KEY'].strip(); import cup
+    for k, y in S.items():
+        day, slot = k.split('/')
+        if not y.get('id') or y.get('page') or P.D(day) < t.astimezone(P.NY).date() - datetime.timedelta(days=2): continue
+        film = y['format'] in P.CARTOONS; f = y.get('folder') or ''
+        if film and not y.get('seen'): continue
+        try:
+            if film:
+                F = F if F is not None else P.films()[0]; m = dict(F[y['format']], caption=F[y['format']]['text'], format=y['format']); f = '/tmp/page-' + y['format']; os.makedirs(f, exist_ok=True); open(f + '/video.mp4', 'wb').write(P.shelf(f"object/shelf/{y['format']}.mp4"))
+            elif os.path.exists(f + '/video.mp4'): m = json.load(open(f + '/meta.json'))
+            else: continue
+            put = lambda path, data, ctype: P.http(f'{u}/storage/v1/object/daily/{path}', data, {'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': ctype, 'x-upsert': 'true', 'cache-control': '60'}, 'POST', 300)
+            put(f'{day}/yt-{slot}.mp4', open(small(f, '4500k'), 'rb').read(), 'video/mp4'); l = cup.read(u, f'{day}/videos.json') or {'date': day, 'videos': []}
+            e = dict(mode='yt-' + slot, title=m['title'], caption=P.words(m), tiktok=words('tiktok', m), instagram=words('instagram', m), pin=m.get('pin') or '', format=y['format'], url=f'{u}/storage/v1/object/public/daily/{day}/yt-{slot}.mp4'); l['videos'] = [v for v in l['videos'] if v.get('mode') != e['mode']] + [e]
+            put(f'{day}/videos.json', json.dumps(l, indent=1, ensure_ascii=False).encode(), 'application/json'); ix = cup.read(u, 'index.json') or []
+            if day not in ix: put('index.json', json.dumps(sorted(set(ix + [day]), reverse=True)[:60]).encode(), 'application/json')
+            if not film: cup.add(u, key, m, day, 'yt-' + slot)
+            y['page'] = 1; P.save(S); print(k, 'is on the download page')
+        except Exception as e: bad.append(f'{k}: the download page did not get it ({type(e).__name__}: {str(e)[:120]})')
+    return bad
 if __name__ == '__main__':
     a = sys.argv[1:] or ['help']; t = P.now(os.environ.get('NOW')) if os.environ.get('NOW') else P.now()
     if a[0] == 'check': sys.exit(check())
+    elif a[0] == 'page': b = page(t); open('alert.md', 'a').write(''.join(f'- {x}\n' for x in b)); print('\n'.join(b) or 'download page: up to date'); sys.exit(1 if b else 0)
     elif a[0] in ('publish', 'verify'):
         if not on(): print('TikTok and Instagram: switched off'); sys.exit(0)
         b = publish(a[1], t) if a[0] == 'publish' else verify(t); open('alert.md', 'a').write(''.join(f'- {x}\n' for x in b)); print('\n'.join(b) or 'all good'); sys.exit(1 if b else 0)
