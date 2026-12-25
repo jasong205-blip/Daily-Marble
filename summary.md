@@ -1,8 +1,8 @@
-# What's working on YouTube (2026-12-25T01:43Z)
+# What's working on YouTube (2026-12-25T02:38Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
-| country | 3 | 1024 | - | 740 |
+| country | 3 | 1024 | - | 821 |
 | color | 17 | 959.5 | 1121.0 | 1003 |
 | pov | 2 | 553.0 | 795 | 553.5 |
 | recap | 7 | 514.5 | 552.0 | 247 |

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T01:43Z",
+ "updated": "2026-12-25T02:38Z",
  "kinds": {
   "recap": {
    "n": 7,
@@ -54,8 +54,8 @@
    "n": 3,
    "median_24h": 1024,
    "median_72h": null,
-   "median_now": 740,
-   "score": 6.391
+   "median_now": 821,
+   "score": 6.426
   },
   "call": {
    "n": 1,
@@ -73,6 +73,14 @@
   }
  },
  "stories": {
+  "tie": {
+   "n": 2,
+   "median_now": 516.5
+  },
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
+  },
   "rematch": {
    "n": 1,
    "median_now": 344
@@ -80,14 +88,6 @@
   "leader": {
    "n": 7,
    "median_now": 912
-  },
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
-  },
-  "tie": {
-   "n": 2,
-   "median_now": 516.5
   },
   "streak": {
    "n": 1,
@@ -157,15 +157,15 @@
   }
  ],
  "weights": {
-  "recap": 0.716,
-  "chase": 0.438,
-  "color": 0.998,
-  "devlog": 0.372,
-  "finish": 0.313,
-  "pov": 0.945,
-  "crown": 0.211,
+  "recap": 0.708,
+  "chase": 0.433,
+  "color": 0.987,
+  "devlog": 0.368,
+  "finish": 0.31,
+  "pov": 0.935,
+  "crown": 0.209,
   "country": 1.0,
-  "call": 0.363,
-  "glowup": 0.266
+  "call": 0.359,
+  "glowup": 0.263
  }
 }
