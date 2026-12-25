@@ -27,6 +27,7 @@
         DEV_TEXT / DEV_SKINS (comma list of marble ids) instead of that day's data/devlog.json line
    Writes out/<OUTN>.mp4 (music + sounds), out/<OUTN>-nomusic.mp4 (sounds only, to add a trending sound in TikTok), out/<OUTN>.json */
 const { chromium } = require('playwright');
+const { onTrack } = require('./ontrack');
 const { clean: cleanName } = require('./names');
 let createClient; try { ({ createClient } = require('@supabase/supabase-js')) } catch (e) { }
 const fs = require('fs'), path = require('path'), { spawn, execFileSync } = require('child_process');
@@ -120,9 +121,10 @@ const fontFile = (pkg, file) => { for (const base of [ROOT, process.cwd(), __dir
     if (process.env.FAKE_GHOSTS) ATT = (JSON.parse(fs.readFileSync(process.env.FAKE_GHOSTS, 'utf8')).attempts || []).map((a, i) => Object.assign({ id: i + 1 }, a));
     else { const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
       /* the light columns for every attempt first; the paths only for the few runs the video shows */
-      const a = await sb.from('attempts').select('id,user_id,t,done,created_at').eq('day', DAY).order('id').limit(20000);
+      const a = await sb.from('attempts').select('id,user_id,t,done,created_at,x:d->0,z:d->2').eq('day', DAY).order('id').limit(20000);
       if (a.error) console.log('attempts:', a.error.message); else ATT = a.data || [];
       ATT.fetchPaths = async (ids) => { if (!ids.length) return; const r = await sb.from('attempts').select('id,d').in('id', ids); if (r.error) throw r.error; const m = new Map(r.data.map(x => [x.id, x.d])); for (const x of ATT) if (m.has(x.id)) x.d = m.get(x.id) } }
+    { const fp = ATT.fetchPaths, all = ATT.length; ATT = onTrack(ATT, G.map(g => ({ ghost: { d: g.d } }))); if (fp) ATT.fetchPaths = fp; if (ATT.length < all) console.log('attempts left out:', all - ATT.length, 'of', all) }   /* another track (an old copy of the game) */
     if (!ATT.fetchPaths) ATT.fetchPaths = async () => { };
   }
   const nameOf = uid => { const g = G.find(x => x.uid && x.uid === uid); return g ? g.name : 'Racer' };

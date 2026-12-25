@@ -7,6 +7,7 @@
    Without KOKORO_DIR the video is made with music only.
    Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SITE_DOMAIN, DAY, FAKE_GHOSTS, LOCAL_THREE, MAX_FRAMES, SHOTS */
 const { chromium } = require('playwright');
+const { onTrack, boardCards } = require('./ontrack');
 const { clean: cleanName } = require('./names');
 const scrub = o => { if (Array.isArray(o)) o.forEach(scrub); else if (o && typeof o === 'object') for (const k of Object.keys(o)) { if (k === 'name' && typeof o[k] === 'string') o[k] = cleanName(o[k]); else scrub(o[k]) } return o };
 let createClient; try { ({ createClient } = require('@supabase/supabase-js')) } catch (e) { }
@@ -74,7 +75,10 @@ function funFacts(E, day, max) {
     const k = await sb.rpc('get_day_cards', { p_day: DAY }); if (!k.error && k.data) cards = k.data;
     { const at = await sb.from('attempts').select('user_id,t,done,d').eq('day', DAY).limit(5000); if (!at.error && at.data && at.data.length) attempts = at.data;
       else { const a2 = await sb.rpc('get_day_attempts', { p_day: DAY, p_limit: 3000 }); if (!a2.error && a2.data) attempts = a2.data } }
-    const ev = await sb.rpc('get_day_events', { p_day: DAY }); if (!ev.error && ev.data) events = ev.data }
+    const ev = await sb.rpc('get_day_events', { p_day: DAY }); if (!ev.error && ev.data) events = ev.data;
+    const rn = await sb.from('runs').select('user_id,attempts').eq('day', DAY).not('best_t', 'is', null).limit(1000); ({ cards, sum } = boardCards(rows, rn.error ? null : rn.data, cards, sum)) }
+  /* attempts on another track (an old copy of the game) are left out, and the day's small facts too when there were any: they were counted together */
+  { const all = attempts.length; attempts = onTrack(attempts, rows); if (attempts.length < all) { console.log('attempts left out:', all - attempts.length, 'of', all); events = null } }
   scrub(rows); scrub(cards); scrub(events);
   const G = (rows || []).filter(r => r.ghost && Array.isArray(r.ghost.d) && r.ghost.d.length >= 30).map((r, i) => ({
     d: r.ghost.d, rate: 10, t: (r.ghost.d.length / 3 - 1) / 10, skin: r.skin || 'silver', name: (r.name || 'Racer').slice(0, 16), real: r.best_t, uid: r.user_id }));
