@@ -1,0 +1,107 @@
+{
+ "mode": "hunt",
+ "format": "hunt",
+ "date": "2026-12-23",
+ "sample": false,
+ "exp": {
+  "hook": "number"
+ },
+ "title": "BLUE is dead last with 20 seconds left \ud83d\udd35\ud83d\udd34\ud83d\udfe0\ud83d\udfe3\ud83d\udfe1\ud83d\udfe2 Marble Race",
+ "caption": "Six runs on the same Daily Marble track, all at once. Follow Blue. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
+ "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
+ "facts": {
+  "hero": "Blue",
+  "lowest": 6,
+  "finished": 1,
+  "passes": 2,
+  "secondsLeft": 19.7,
+  "behindLeader": 2.48
+ },
+ "result": null,
+ "track": "2026-12-23",
+ "secs": 28.6,
+ "cameras": [
+  {
+   "beat": "hook",
+   "angle": "back 14/15 x1",
+   "seen": 0.99,
+   "worst": 0.97,
+   "size": 0.31,
+   "moved": 0
+  },
+  {
+   "beat": "task",
+   "angle": "top -10/38 x1",
+   "seen": 0.98,
+   "worst": 0.88,
+   "size": 0.13,
+   "moved": 0.8
+  },
+  {
+   "beat": "pass0",
+   "angle": "back -18/13 x1",
+   "seen": 0.97,
+   "worst": 0.92,
+   "size": 0.24,
+   "moved": 0
+  },
+  {
+   "beat": "pass1",
+   "angle": "side 50/13 x1",
+   "seen": 0.79,
+   "worst": 0.72,
+   "size": 0.16,
+   "moved": 0
+  },
+  {
+   "beat": "line",
+   "angle": "back 16/12 x1",
+   "seen": 0.99,
+   "worst": 0.98,
+   "size": 0.27,
+   "moved": 0
+  },
+  {
+   "beat": "board",
+   "angle": "back 30/16 x1",
+   "seen": 0.99,
+   "worst": 0.98,
+   "size": 0.16,
+   "moved": 0
+  }
+ ],
+ "script": [
+  [
+   "hook",
+   "L: Dead last! Blue is dead last, with 20 seconds left!",
+   "A: Do not look away."
+  ],
+  [
+   "task",
+   "A: The leader is 2.5 seconds up the road. That is a long way back."
+  ],
+  [
+   "pass0",
+   "L: Past Purple! That's fourth place!"
+  ],
+  [
+   "pass1",
+   "L: Two in one go! Up to first!"
+  ],
+  [
+   "line",
+   "A: Nobody ahead now. Just... hold... on.",
+   "L: Blue wins it! From last to first!"
+  ],
+  [
+   "board",
+   "A: Five places, in the last 20 seconds. That's how you race this track."
+  ],
+  [
+   "you",
+   "L: New track every day, and everyone starts level.",
+   "A: How many places could you take?"
+  ]
+ ],
+ "made": "studio-story"
+}
