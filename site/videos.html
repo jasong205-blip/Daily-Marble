@@ -118,7 +118,8 @@ async function render(){
       const posted=s&&s.dataset.posted,next=s&&s.classList.contains('next'),nm=el('span','nm');nm.append(el('span',null,p.name),trackPill(today,p.track));
       a.append(el('b',null,p.time),nm,el('span','st'+(posted||!by[p.mode]?'':next?' nx':' ok'),posted?'Posted':by[p.mode]?(next?'Up next':'Ready'):/^by|^The/.test(p.ready)?'Not here yet':'Ready '+p.ready));gl.append(a)}};
   list.append(gl,plan);paint();plan.addEventListener('change',()=>setTimeout(paint,0));
-  const older=IDX.filter(d=>d<today).slice(0,10);
+  let kept=null;try{const r=await fetch(base+'kept.json?'+Date.now());if(r.ok)kept=await r.json()}catch(e){}
+  const older=IDX.filter(d=>d<today&&(!Array.isArray(kept)||kept.includes(d))).slice(0,10);   /* older ones are only on YouTube */
   if(older.length){list.append(el('h2',null,'Earlier days'));for(const d of older){const det=el('details','day');det.append(el('summary',null,nice(d)));det.addEventListener('toggle',async()=>{if(det.open&&!det.dataset.l){det.dataset.l=1;det.append(dayPlan(d,await fetchDay(d),false))}},{once:false});list.append(det)}}}
 async function load(){
   if(!base){list.innerHTML='';list.append(el('p','none','The site is not connected to Supabase.'));return}

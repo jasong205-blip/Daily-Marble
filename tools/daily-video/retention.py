@@ -3,6 +3,8 @@
      python3 retention.py                          the list, with a total and a confirm code
      python3 retention.py --delete --confirm CODE  removes exactly that list. The code changes if the list changes, so what you
                                                    approved is what goes. Never run this without the owner's clear yes.
+     python3 retention.py --auto                   every night (the owner approved this on Dec 25 2026): keeps the last two days always, and up to
+                                                   seven while they fit in ROOM. The free plan has 1 GB for everything
    Kept, always: every .json (stats, captions, YouTube ids, the cups), pictures, anything newer than KEEP_DAYS (default 7), and
    anything whose name isn't a dated video. Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, KEEP_DAYS"""
 import datetime, hashlib, json, os, re, sys, urllib.request
@@ -41,7 +43,26 @@ def plan(today=None):
     return go, keep, rows, cut
 def code(go): return hashlib.sha256('\n'.join(sorted(p for p, _ in go)).encode()).hexdigest()[:8]
 
+ROOM = 650_000_000
+def auto(today=None):
+    """newest days first: two always stay, more while there is room, never more than seven"""
+    global KEEP
+    today = today or datetime.datetime.now(datetime.timezone.utc).date(); days, total, stay = {}, 0, []
+    for top in ls(''):
+        if re.fullmatch(r'\d{4}-\d\d-\d\d', top['name']): days[top['name']] = sum((f.get('metadata') or {}).get('size', 0) for f in ls(top['name'] + '/') if MODE.match(f['name']))
+    for i, d in enumerate(sorted((d for d in days if days[d]), reverse=True)):
+        total += days[d]
+        if i >= 2 and (total > ROOM or i >= 7): break
+        stay.append(d)
+    if not stay: return []
+    KEEP = (today - datetime.date.fromisoformat(stay[-1])).days; go = plan(today)[0]
+    assert all(p[:10] < stay[-1] and MODE.match(p[11:]) for p, _ in go) and len(go) <= 200, 'this list does not look right: nothing removed'
+    for i in range(0, len(go), 100): call('DELETE', '/storage/v1/object/daily', {'prefixes': [p for p, _ in go[i:i + 100]]})
+    urllib.request.urlopen(urllib.request.Request(URL + '/storage/v1/object/daily/kept.json', data=json.dumps(stay).encode(), method='POST', headers={**H, 'x-upsert': 'true', 'cache-control': '60'}), timeout=60).read()      # the download page shows only these
+    print(f'review videos: {len(stay)} days kept ({sum(days[d] for d in stay) / 1e6:.0f} MB), {len(go)} old files removed'); return go
+
 if __name__ == '__main__':
+    if '--auto' in sys.argv: auto(); raise SystemExit(0)
     go, keep, rows, cut = plan(); mb = lambda b: f'{b / 1e6:8.1f} MB'
     print(f'Videos from before {cut} (older than {KEEP} days)\n\n  day              could go        kept   never posted to YouTube, so this is the only copy')
     for n, g, k, only in sorted(rows): print(f'  {n:<12}{mb(g)}{mb(k)}   {", ".join(only)}')

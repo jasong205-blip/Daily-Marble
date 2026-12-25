@@ -14,6 +14,12 @@ jobs:
       - name: Fetch the history so far
         run: |
           git clone -q --depth 1 -b analytics "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/an 2>/dev/null || (mkdir -p /tmp/an && cd /tmp/an && git init -q -b analytics)
+      - name: Old review videos go, so the free storage is enough (approved by the owner on Dec 25 2026)
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 tools/daily-video/retention.py --auto
       - name: Read the numbers
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

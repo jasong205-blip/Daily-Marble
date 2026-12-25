@@ -17,7 +17,7 @@ Everything runs on GitHub Actions. Nobody's computer needs to be on.
 - **The private shelf** is a storage bucket called `shelf` in Supabase, not public. It holds films made ahead (`film1.mp4`...), their titles (`films.json`) and the reports. Films, titles and stories that aren't out yet never go in this repository.
 - Every seven days a report goes on the shelf, and an issue says it's there. The address under each video carries its day and place (`?v=1228m`), which the game counts as `vid_1228m`.
 - While the schedule runs, the two workflows below rest, so the old formats don't come back by themselves.
-- **The owner's download page** is `dailymarble.net/videos.html`: the three videos of the day without any app's watermark, each with words for TikTok and Instagram (`social.py page`). Cartoons appear there once they are public.
+- **The owner's download page** is `dailymarble.net/videos.html`: the three videos of the day without any app's watermark, each with words for TikTok and Instagram (`social.py page`). Cartoons appear there once they are public. `retention.py --auto` (inside YouTube stats) keeps the last two to seven days of videos there: the free storage is 1 GB. Captions, stats and cups are never removed.
 - To rehearse with yesterday's real races, uploading nothing: Actions, Publisher, Run workflow.
 
 ## Only when the schedule is off
