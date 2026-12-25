@@ -12,6 +12,9 @@ First time on a computer: `cd tools/test && npm run setup`. If a browser can't b
 | `npm run fair` | From Dec 26, every graphics setting has exactly the same track and coins | about 1.5 minutes |
 | `npm run cost` | How much is drawn on High and Low (exact counts) | under a minute |
 | `npm run board` | The leaderboard, against a pretend database | under a minute |
+| `npm run results` | The results screen on four sizes, the leaderboard opening at your row, sharing, an old page asking for a refresh, copies at other addresses | 1.5 min |
+| `npm run boot` | Taps, turns and tab switches while the track is built break nothing, and it is the same track as built in one go | under a minute |
+| `npm run tracks` | Nothing to prove: writes the coming days' tracks to a file for the database | 3 min |
 | `npm run guest` | Race first, name after; nothing is posted without a name | about a minute |
 | `npm run teams` | Color Teams: hidden from newcomers, picking, changing, links from videos | about a minute |
 | `npm run adapt` | On High, the sharpness follows the device, and a phone saving its battery keeps its sharpness | about 20 seconds |

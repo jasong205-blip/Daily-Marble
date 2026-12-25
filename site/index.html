@@ -649,13 +649,16 @@ body.tilt #pSteer{display:none}
 .stickbar .sbin{padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 12px);background:linear-gradient(rgba(251,249,245,0),var(--paper) 30%);transform:translateY(100%);opacity:0;transition:transform .3s var(--ease-out),opacity .2s}
 .stickbar.on .sbin{transform:none;opacity:1}
 @media(min-width:601px){.stickbar{margin:0 -26px}.stickbar .sbin{padding:18px 26px 16px;border-radius:0 0 20px 20px}}
-/* finish screen: Race again leads, Challenge second, the rest quiet */
-.btn.chal{width:100%;margin-top:10px;gap:10px}
-.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}
-.btn.q{min-height:44px;background:transparent;border-color:transparent;box-shadow:none;color:var(--ink);font-size:14px;padding:0 6px}
-.btn.q:hover{background:var(--paper2)}
+/* finish screen: Race again leads, the leaderboard second, then three quiet ones side by side */
+.btn.lead{position:relative;width:100%;min-height:58px;margin-top:10px;gap:12px;background:var(--ink);border-color:var(--ink);color:#fff;border-radius:16px;font-size:18px;font-weight:900;box-shadow:none}
+.btn.lead span{display:flex;flex-direction:column;align-items:center;line-height:1.2;text-align:center}.btn.lead svg{position:absolute;left:18px;color:#ffd23f}#done{overflow-x:hidden}.btn.lead small{font-size:13px;font-weight:650;color:#c3d0ec}
+.qrow{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin:10px 0 12px}
+.btn.q{flex-direction:column;gap:5px;min-height:62px;background:var(--paper2);border-color:transparent;border-radius:14px;box-shadow:none;color:var(--ink);font-size:13px;line-height:1.15;padding:8px 4px;text-align:center}
+@media(hover:hover){.btn.lead:hover{background:var(--ink2)}.btn.q:hover{background:var(--paper3)}}
+#verBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 62px);z-index:30;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:14px;background:#16213a;color:#fff;font-size:14px;font-weight:700;line-height:1.3;box-shadow:0 10px 26px -8px rgba(8,16,36,.6)}#verBar[hidden]{display:none}
+#verBar button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--yel);color:#16213a;font:inherit;font-weight:900;cursor:pointer}
 /* crossfade icons with blur */
-.cfx{position:relative;width:18px;height:18px;flex:none}
+.cfx{position:relative;width:20px;height:20px;flex:none}
 .cfx svg{position:absolute;inset:0;transition:opacity .28s var(--ease-out),filter .28s var(--ease-out),transform .28s var(--ease-out)}
 .cfx .i2{opacity:0;filter:blur(4px);transform:scale(.55)}
 .done .cfx .i1{opacity:0;filter:blur(4px);transform:scale(.55)}
@@ -1033,7 +1036,6 @@ html.cos #done .cosBand .hd{color:#fff;font-size:clamp(40px,7vw,52px)}
 html.cos #done .cosBand .big{color:#fff;margin:4px 0 0;text-shadow:0 2px 0 rgba(0,0,0,.1),0 8px 22px rgba(0,0,0,.18)}
 html.cos #done .stats div{background:var(--c-ice);border:1.5px solid var(--c-line)}
 html.cos #done .medal{background:var(--c-ice)}
-html.cos #done .btn.chal{border:1.5px solid var(--c-line);box-shadow:0 2px 0 var(--c-line)}
 /* top chips: coins in gold */
 html.cos #pCoins{background:linear-gradient(180deg,#ffe48a,#f5b72a);border-color:rgba(255,255,255,.7);color:#3b2600;box-shadow:0 3px 10px -3px rgba(0,0,0,.3)}
 html.cos #pCoins .cn{box-shadow:inset 0 0 0 2px rgba(140,90,0,.6),0 0 0 1.5px rgba(255,255,255,.7)}
@@ -1051,7 +1053,10 @@ html.cos #pCoins .cn{box-shadow:inset 0 0 0 2px rgba(140,90,0,.6),0 0 0 1.5px rg
   html.cos #done .cosBand .hd{font-size:40px}
 }
 @media(max-width:600px) and (max-height:700px){html.cos #menu .cbTag{display:none}}
+@media(max-width:600px) and (max-height:640px){html.cos #done .cosBand{padding:12px 16px 30px;margin-bottom:8px}html.cos #done .cosBand .hd{font-size:30px}html.cos #done .cosBand .big{font-size:40px}html.cos #done .close{margin-top:8px;padding-top:9px;padding-bottom:9px}}
 @media(min-width:601px) and (max-height:540px){html.cos .cosBand{padding:14px 24px 34px;margin-bottom:10px}html.cos .cbTop{margin-bottom:8px}html.cos .cbTag{display:none}html.cos #menu .cosBand .hd,html.cos #done .cosBand .hd{font-size:36px}html.cos #intro .cosBand h1.ih{font-size:32px}html.cos .cbHills{height:30px}html.cos #done .cosBand .big{font-size:40px}}
+/* a phone turned sideways: title and time on one line, the two main buttons side by side */
+@media(min-width:601px) and (max-height:460px){html.cos #done .cosBand{padding:10px 24px 34px;margin-bottom:6px}html.cos #done .cosBand .hd,html.cos #done .cosBand .big{display:inline-block;font-size:32px;margin:2px 16px 0 0!important}html.cos #done .close{margin-top:6px}#done #bAgain,#done #bBoard2{display:inline-flex;vertical-align:top;width:calc(50% - 8px);margin-top:8px}#done #bAgain{margin-right:8px;padding:0 8px}#done .kgoal{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}#done #bBoard2{min-height:62px}#done .btn.lead svg{display:none}#done .kh{display:none}}
 @media(max-width:400px){html.cos #menu .cchips{gap:6px}html.cos #menu .cchips>div{padding:9px 9px 10px}html.cos #menu .cchips b{font-size:16px;gap:4px}html.cos .c-time b::before,html.cos .c-racers b::before{width:13px;height:13px}html.cos #menu .cchips .lab{font-size:11.5px}}
 @media(min-width:601px){html.cos #menu .cosHero{display:none}html.cos #menu{width:min(452px,calc(100% - 32px))}}
 @media(prefers-reduced-motion:reduce){html.cos .cbSnow,html.cos #bPlay::after,html.cos #bIntroGo::after{animation:none}html.cos #bPlay::after,html.cos #bIntroGo::after{display:none}
@@ -1261,11 +1266,13 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
   <div class="secs" id="fSec"></div>
   <div class="close" id="fClose" hidden></div>
   <button class="btn go" id="bAgain">Race again<span class="kh" style="font-size:11px;opacity:.8">&nbsp; Space</span></button>
+  <button class="btn lead" id="bBoard2"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.6M17 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 14v3.5M8.5 20.5h7l-.8-3h-5.4z"/></svg><span>Leaderboard<small id="bBoard2S">Today’s fastest times</small></span></button>
   <form class="gsave" id="fSave" hidden>
     <b id="fSaveT">Put your name on the board</b><small id="fSaveS">No email, no password.</small>
     <div class="row"><input id="fSaveIn" class="gname" maxlength="16" placeholder="Your racer name" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Your racer name"><button class="btn sm go" id="bFSave" type="submit">Save</button></div>
     <p class="gerr" id="fSaveE" aria-live="polite"></p>
   </form>
+  <div class="qrow"><button class="btn q chal" id="bCopy"><span class="cfx" aria-hidden="true"><svg class="i1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><svg class="i2" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="bCopyL">Challenge a friend</span></button><button class="btn q" id="bShop2"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5"/><path d="M12 9c-1.2-3.4-5.6-4.6-6-2.2-.3 1.9 3.2 2.2 6 2.2zM12 9c1.2-3.4 5.6-4.6 6-2.2.3 1.9-3.2 2.2-6 2.2z"/></svg><span>Shop</span></button><button class="btn q" id="bBack"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/></svg><span>Menu</span></button></div>
   <section class="team" id="teamFin" aria-label="Color Teams" hidden></section>
   <div id="fStreak"></div>
   <section class="hear" id="help" aria-labelledby="helpT" hidden><b id="helpT">Steering help kept you on the road</b><p class="helpp">Keep it on? You can change it in Settings any time.</p><div><button type="button" id="bHelpY">Keep it on</button><button type="button" id="bHelpN">Race without it</button></div></section>
@@ -1278,8 +1285,6 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
     <div><b id="fTries">0</b><span>Attempts</span></div>
     <div><b id="fRank">--</b><span id="fRankL">Place today</span></div>
   </div>
-  <button class="btn chal" id="bCopy"><span class="cfx" aria-hidden="true"><svg class="i1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><svg class="i2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="bCopyL">Challenge a friend</span></button>
-  <div class="qrow"><button class="btn q" id="bBoard2">Leaderboard</button><button class="btn q" id="bShop2">Shop</button><button class="btn q" id="bBack">Menu</button></div>
   <button class="ideab" id="bIdea2" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6.5 6.5 0 0 0-4 11.600c.7.6 1 1.200 1 2V17h6v-.4c0-.8.3-1.400 1-2A6.500 6.500 0 0 0 12 3z"/></svg>Suggest an idea or report a bug</button>
   <div id="fUnl"></div>
   <div id="fAsk"></div>
@@ -1665,6 +1670,9 @@ const canvas=$('c');
 /* A browser with graphics acceleration switched off (or a driver it doesn't trust) paints everything with the processor: ten to fifty times slower. Asked before the game starts, so it can start light and say so */
 /* the browsers that film the videos and run the checks: they get every picture, at full quality, exactly when they ask for it (tests of the parts below set __DM_REAL) */
 const TOOL=navigator.webdriver===true&&!window.__DM_REAL;
+/* the game lives at dailymarble.net. A copy at any other address can be played, but isn't connected: no board, coins or shop there */
+const HOME='https://dailymarble.net',VER='22f7977cd99d',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
+if(COPY){window.DM_SUPABASE=null;if(/\.(netlify\.app|pages\.dev|vercel\.app)$/.test(location.hostname))location.replace(HOME+'/'+location.search+location.hash)}
 const SOFTGL=(()=>{if(window.__DM_SOFT!==undefined)return!!window.__DM_SOFT;if(TOOL)return false;try{const mk=o=>{const g=document.createElement('canvas').getContext('webgl',o);return g},g=mk({failIfMajorPerformanceCaveat:true}),bye=g=>{const e=g&&g.getExtension('WEBGL_lose_context');if(e)e.loseContext()};
   if(!g){const h=mk({});bye(h);return!!h}const e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';bye(g);return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)}catch(e){return false}})();
 /* GRAPHICS. What the player chose: auto, high, medium or low. What is drawn: LVL 3 (high), 2 (medium), 1 (low). Auto starts high and remembers what the device could really keep up with.
@@ -3297,14 +3305,14 @@ function fwStep(dt){const F=FWX;if(!F||dt<=0)return;dt=Math.min(dt,.1);F.next-=d
     const a=F.L[i]/F.L0[i],f=1.4*a*a*(a>.9?(1-a)*10:1)*(.75+.25*Math.sin(F.L[i]*40+i));F.C[v]=F.B[v]*f;F.C[v+1]=F.B[v+1]*f;F.C[v+2]=F.B[v+2]*f}
   F.m.geometry.attributes.position.needsUpdate=true;F.m.geometry.attributes.color.needsUpdate=true}
 const _fwv=new THREE.Vector3();
-function buildWorld(key){BKEY=key;
+function* buildSteps(key){BKEY=key;
   /* materials may be arrays (multi-material landmarks): an array's .map is Array.prototype.map, so dispose each material on its own */
   if(world){world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isInstancedMesh&&o.dispatchEvent)o.dispatchEvent({type:'dispose'});for(const m of [].concat(o.material||[])){for(const k of ['map','normalMap','bumpMap','roughnessMap','alphaMap','emissiveMap'])if(m[k]&&m[k].dispose)m[k].dispose();m.dispose()}});for(const t of [GLT,GLTCT])if(t)t.dispose();   /* one that is used again is simply sent again */scene.remove(world)}
   world=new THREE.Group();scene.add(world);trees=new Map();cpMeshes=[];
   const E=dayEdit(key),seed=hashStr('daily-marble/'+key+(E.layout?'/'+E.layout:'')),r=rng(seed);
   biome=biomeFor(key,seed);if(LOOK2&&biome.sunDir)SUNDIR.set(...biome.sunDir).normalize();
   const n1=noise(r),n2=noise(r),n3=noise(r);
-  const M2=maps2(key);ROUTES=[];RTG=null;FEAT=[];GAL=null;YQ=1e9;MESHU=0;const G0=M2&&genTrack2(r,E.theme!==undefined?E.theme:THEME_ORDER[((m2Day(key)%10)+10)%10])||genTrack(r),wp=G0.wp;TRK=G0;
+  yield;const M2=maps2(key);ROUTES=[];RTG=null;FEAT=[];GAL=null;YQ=1e9;MESHU=0;const G0=M2&&genTrack2(r,E.theme!==undefined?E.theme:THEME_ORDER[((m2Day(key)%10)+10)%10])||genTrack(r),wp=G0.wp;TRK=G0;
 
   const curve=new THREE.CatmullRomCurve3(wp.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal');
   TLEN=curve.getLength();const n=Math.round(TLEN/2);const pts=curve.getSpacedPoints(n);NS=pts.length;
@@ -3340,13 +3348,13 @@ function buildWorld(key){BKEY=key;
   FD=new Float32Array(GN*GN);FI=new Int32Array(GN*GN);
   const cell=new Map(),ck=(a,b)=>a*4096+b;
   for(let i=0;i<NS;i++){const k=ck(Math.floor((PX[i]+HALF)/16),Math.floor((PZ[i]+HALF)/16));(cell.get(k)||cell.set(k,[]).get(k)).push(i)}
-  for(let gz=0;gz<GN;gz++)for(let gx=0;gx<GN;gx++){
+  yield;for(let gz=0;gz<GN;gz++){if(gz%32===31)yield;for(let gx=0;gx<GN;gx++){
     const x=gx*4-HALF,z=gz*4-HALF,cx=Math.floor((x+HALF)/16),cz=Math.floor((z+HALF)/16);let bd=1e18,bi=-1;
     for(let rr=0;rr<=6;rr++){if(bi>=0&&(rr-1)*16>Math.sqrt(bd))break;
       for(let a=-rr;a<=rr;a++)for(let b=-rr;b<=rr;b+=a===-rr||a===rr?1:2*rr){const L=cell.get(ck(cx+a,cz+b));if(!L)continue;
         for(const i of L){const d=(PX[i]-x)**2+(PZ[i]-z)**2;if(d<bd){bd=d;bi=i}}}}
-    FD[gz*GN+gx]=bi<0?200:Math.sqrt(bd);FI[gz*GN+gx]=bi}
-  if(TL){/* far cells: fill the distance in smoothly from their neighbours, so hills far from the road have no cut line */
+    FD[gz*GN+gx]=bi<0?200:Math.sqrt(bd);FI[gz*GN+gx]=bi}}
+  yield;if(TL){/* far cells: fill the distance in smoothly from their neighbours, so hills far from the road have no cut line */
     for(let k=0;k<GN*GN;k++)if(FI[k]<0)FD[k]=999;const lo=(k,q,d)=>{if(FD[q]+d<FD[k])FD[k]=FD[q]+d};
     for(let ps=0;ps<2;ps++){for(let z=1;z<GN;z++)for(let x=1;x<GN-1;x++){const k=z*GN+x;if(FI[k]<0){lo(k,k-1,4);lo(k,k-GN,4);lo(k,k-GN-1,5.66);lo(k,k-GN+1,5.66)}}for(let z=GN-2;z>=0;z--)for(let x=GN-2;x>0;x--){const k=z*GN+x;if(FI[k]<0){lo(k,k+1,4);lo(k,k+GN,4);lo(k,k+GN+1,5.66);lo(k,k+GN-1,5.66)}}}
     for(let z=0;z<GN;z++){lo(z*GN,z*GN+1,4);lo(z*GN+GN-1,z*GN+GN-2,4)}for(let x=0;x<GN;x++){lo(x,x+GN,4);lo((GN-1)*GN+x,(GN-2)*GN+x,4)}}
@@ -3376,7 +3384,7 @@ function buildWorld(key){BKEY=key;
       if(q.ok&&q.d<=HW+1.5+e)h=q.h;else if(fd0<48){const t=q.ok?sstep(HW+1.5+e,HW+9.5+e,q.d):1,rh=t<1?q.h+(s2At(SMH,x,z)-q.h)*t:s2At(SMH,x,z),d=t<1?q.d+(fd0-q.d)*t:fd0,ee=e+(s2At(SME,x,z)-e)*t;h=rh+(h-rh)*sstep(HW+1.5+ee,HW+26+ee,d)}
       return h}if(q.ok){let e=0;if(RO.length){const ro=RO[q.i];if(ro&&((x-PX[q.i])*TZ[q.i]-(z-PZ[q.i])*TX[q.i])*ro>0)e=Math.abs(ro)*TRAPF}if(q.d<HW+26+e)h=q.h+(h-q.h)*sstep(HW+1.5+e,HW+26+e,q.d)}
     return h};
-  if(TL){planRoutes(seed,(x,z)=>natural(x,z,fdAt(x,z)),3,ramps);CPS=gates2();planGallery(seed);if(!RTG&&GAL)RTG={D:new Float32Array(GN*GN).fill(99)};stampEdges()}
+  yield;if(TL){planRoutes(seed,(x,z)=>natural(x,z,fdAt(x,z)),3,ramps);CPS=gates2();planGallery(seed);if(!RTG&&GAL)RTG={D:new Float32Array(GN*GN).fill(99)};stampEdges()}
   /* dirt trails: worn paths across the grass where two parts of the road pass close together.
      Dirt is quicker than grass, so each one hints at a shortcut, and none of them skips a gate. */
   /* a shortcut may never skip a gate: if one sits inside its span, the gate slides just past it */
@@ -3489,8 +3497,8 @@ function buildWorld(key){BKEY=key;
     const far=(i,d)=>!SECRETS.some(o=>Math.abs(o.i-i)<d||Math.abs(o.j-i)<d)&&!JUMPS.some(o=>Math.abs(o.i-i)<d||Math.abs(o.j-i)<d)&&!TRAILS.some(t=>Math.abs(t.i-i)<d)&&!FEAT.some(p=>p.br&&Math.abs(p.br.k-i)<p.br.n+24||Math.abs(p.i-i)<d||Math.abs(p.j-i)<d)&&!(BIGJ&&(Math.abs(BIGJ.i-i)<34||Math.abs(BIGJ.j-i)<30))&&!KJ.some(K=>Math.abs(K.i-i)<90)&&!CPS.some(c=>i-c>-34&&i-c<16)&&!(ramps.crest&&i>ramps.crest[0]-14&&i<ramps.crest[1]+14);
     const tn=(a,b)=>Math.abs(angDiff(Math.atan2(TX[Math.min(NS-1,b)],TZ[Math.min(NS-1,b)]),Math.atan2(TX[a],TZ[a])));
     for(const [t1,t2] of [[.10,.45],[.16,.7]])for(let i=60;i<NS-70&&KJ.length<3;i+=5)if(tn(i-9,i+7)<t1&&tn(i,i+16)<t2*.6&&tn(i,i+30)<t2&&far(i,22)){const sd=side(i,1);if(sd)put(i,sd,0)}}
-  if(SM){buildSM();buildBH()}
-  /* rocks: smooth light "launch" rocks are part of the ground, so rolling over one fast throws
+  yield;if(SM){buildSM();yield;buildBH()}
+  yield;/* rocks: smooth light "launch" rocks are part of the ground, so rolling over one fast throws
      you into the air (great for clearing a corner, bad if you land in trees or water);
      dark jagged boulders are solid and stop you dead */
   ROCKS=new Map();const launch=[],bould=[];
@@ -3547,19 +3555,19 @@ function buildWorld(key){BKEY=key;
      R = how much sky each spot sees (valleys and slope feet darker), G = sun shadow from the terrain itself at any distance,
      plus a contact texture with a soft shadow under every tree, stretched away from the sun. The terrain shader then blends
      snow and rock per pixel from world-space noise, so nothing follows the triangle grid any more. */
-  if(LOOK2){const N1=SEG+1,stp=HALF*2/SEG,HY=new Float32Array(N1*N1);for(let i=0;i<N1*N1;i++)HY[i]=pos.getY(i);
+  yield;if(LOOK2){const N1=SEG+1,stp=HALF*2/SEG,HY=new Float32Array(N1*N1);for(let i=0;i<N1*N1;i++)HY[i]=pos.getY(i);
     const hAt=(x,z)=>{const fx=clamp((x+HALF)/stp,0,SEG-1.001),fz=clamp((z+HALF)/stp,0,SEG-1.001),c0=fx|0,r0=fz|0,u=fx-c0,v=fz-r0,i=r0*N1+c0;return (HY[i]*(1-u)+HY[i+1]*u)*(1-v)+(HY[i+N1]*(1-u)+HY[i+N1+1]*u)*v};
     const GN=DET()>1?384:DET()?256:192,data=new Uint8Array(GN*GN*4),sl=Math.max(.08,SUNDIR.y),sx=SUNDIR.x/Math.hypot(SUNDIR.x,SUNDIR.z),sz=SUNDIR.z/Math.hypot(SUNDIR.x,SUNDIR.z),tanE=SUNDIR.y/Math.hypot(SUNDIR.x,SUNDIR.z);
     const AZ=DET()>1?12:8,TXL=HALF*2/GN,HG=new Float32Array(GN*GN);for(let r=0;r<GN;r++)for(let c=0;c<GN;c++)HG[r*GN+c]=hAt(-HALF+(c+.5)*TXL,-HALF+(r+.5)*TXL);
     /* where to look, as whole steps on that map (it used to work out nine million heights between the points, a third of the time it took to build the track) */
     const looks=[...Array(AZ)].map((_,q)=>[3,6,12,24,48].map(d=>{const a=Math.round(Math.cos(q/AZ*6.283)*d/TXL),b=Math.round(Math.sin(q/AZ*6.283)*d/TXL);return[a,b,1/Math.max(TXL,Math.hypot(a,b)*TXL)]}));
-    for(let r=0;r<GN;r++)for(let c=0;c<GN;c++){const x=-HALF+(c+.5)/GN*HALF*2,z=-HALF+(r+.5)/GN*HALF*2,y=HG[r*GN+c];
+    for(let r=0;r<GN;r++){if(r%24===0)yield;for(let c=0;c<GN;c++){const x=-HALF+(c+.5)/GN*HALF*2,z=-HALF+(r+.5)/GN*HALF*2,y=HG[r*GN+c];
       let sky=0;for(let q=0;q<AZ;q++){const K=looks[q];let t=0;for(let k=0;k<5;k++){const e=K[k],a=c+e[0],b=r+e[1],v=(HG[(b<0?0:b>=GN?GN-1:b)*GN+(a<0?0:a>=GN?GN-1:a)]-y)*e[2];if(v>t)t=v}sky+=1/(1+t*t)}sky/=AZ;
       let sh=1;for(let d=4;d<260;d*=1.35){const m=(y+d*tanE)-hAt(x+sx*d,z+sz*d);sh=Math.min(sh,sstep(-1.5,2.5,m));if(sh<=0)break}
       /* near the track the baked hill shadow and valley darkening fade out: the banks, trees, props and road there are lit by the
          real sun and its shadow map, and the ground must match them, not sit in a separate painted shadow. Far away it stays, softened. */
       const w=sstep(HW+8,HW+45,fdAt(x,z));sh=1-(1-(.28+.72*sh))*w;sky=sky+(Math.max(sky,.8)-sky)*(1-w);
-      const k=(r*GN+c)*4;data[k]=Math.round(clamp(sky,0,1)*255);data[k+1]=Math.round(sh*255);data[k+2]=255;data[k+3]=255}
+      const k=(r*GN+c)*4;data[k]=Math.round(clamp(sky,0,1)*255);data[k+1]=Math.round(sh*255);data[k+2]=255;data[k+3]=255}}
     GLT=new THREE.DataTexture(data,GN,GN,THREE.RGBAFormat);GLT.magFilter=GLT.minFilter=THREE.LinearFilter;GLT.needsUpdate=true}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));GROUNDG=g;GROUNDSEG=SEG;
   if(LOOK2){GLTC=document.createElement('canvas');GLTC.width=GLTC.height=DET()>1?1024:512;GLTCT=new THREE.CanvasTexture(GLTC);GLTCT.flipY=false;GLTCT.minFilter=THREE.LinearFilter}
@@ -3567,7 +3575,7 @@ function buildWorld(key){BKEY=key;
     for(let i=0;i<9000;i++){const v=222+Math.floor(rr()*33),a=rr()*.8-.4,l=2+rr()*5,x0=rr()*w,y0=rr()*h;x.strokeStyle=`rgb(${v},${v},${v})`;x.lineWidth=1;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+Math.sin(a)*l,y0-Math.cos(a)*l);x.stroke()}}));
   detail.wrapS=detail.wrapT=THREE.RepeatWrapping;detail.repeat.set(HALF/2.5,HALF/2.5);detail.anisotropy=4;
   let groundMat;
-  if(LOOK2){/* snow with a real surface: wind-packed ripples and small bumps in a normal map, a faint sheen where the sun catches it */
+  yield;if(LOOK2){/* snow with a real surface: wind-packed ripples and small bumps in a normal map, a faint sheen where the sun catches it */
     const sn=new THREE.CanvasTexture(canvasTex(256,256,(x,w,h)=>{const im=x.createImageData(w,h),nn=noise(rng(53)),nb=noise(rng(54)),
         hgt=(a,b)=>.55*nn(a/22,b/22)+.3*nb(a/9+3,b/9)+.15*Math.sin((a*.9+b*.35)/6+nn(a/40,b/40)*3);
       for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=hgt(xx+1,yy)-hgt(xx-1,yy),dy=hgt(xx,yy+1)-hgt(xx,yy-1),k=(yy*w+xx)*4;im.data[k]=128+dx*110;im.data[k+1]=128+dy*110;im.data[k+2]=255;im.data[k+3]=255}x.putImageData(im,0,0)}));
@@ -3626,7 +3634,7 @@ function buildWorld(key){BKEY=key;
           #include <aomap_fragment>`)};
     groundMat.customProgramCacheKey=()=>(SMG?'dmgroundS'+DET()+(biome.sand?'s':''):V3G?'dmground3':'dmground2')+(V3T?'t':'')}
   else groundMat=new THREE.MeshLambertMaterial({vertexColors:true,map:detail});
-  const ground=new THREE.Mesh(g,groundMat);ground.receiveShadow=shadows;world.add(ground);if(LOOK2&&groundMat.userData.GU){groundMat.userData.GU.tGL.value=GLT;groundMat.userData.GU.tCT.value=GLTCT}if(LOOK2)world.add(farRange(seed));
+  yield;const ground=new THREE.Mesh(g,groundMat);ground.receiveShadow=shadows;world.add(ground);if(LOOK2&&groundMat.userData.GU){groundMat.userData.GU.tGL.value=GLT;groundMat.userData.GU.tCT.value=GLTCT}if(LOOK2)world.add(farRange(seed));
 
   const wn=new THREE.CanvasTexture(canvasTex(128,128,(x,w,h)=>{const im=x.createImageData(w,h),nn=noise(rng(91)),hgt=(a,b)=>nn(a/16,b/16)+.5*nn(a/8+7,b/8);
     for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const dx=hgt(xx+1,yy)-hgt(xx-1,yy),dy=hgt(xx,yy+1)-hgt(xx,yy-1),k=(yy*w+xx)*4;im.data[k]=128+dx*90;im.data[k+1]=128+dy*90;im.data[k+2]=255;im.data[k+3]=255}x.putImageData(im,0,0)}));
@@ -3651,7 +3659,7 @@ function buildWorld(key){BKEY=key;
     x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=9;x.lineJoin='round';
     for(const cy of [150,380]){x.beginPath();x.moveTo(36,cy+28);x.lineTo(64,cy-6);x.lineTo(92,cy+28);x.stroke()}});
   let roadTex=new THREE.CanvasTexture(roadCv),roadBump=null;roadTex.wrapT=THREE.RepeatWrapping;roadTex.anisotropy=8;
-  if(LOOK2){/* close-up asphalt: fine stone aggregate, two faint racing lines, crisp paint.
+  yield;if(LOOK2){/* close-up asphalt: fine stone aggregate, two faint racing lines, crisp paint.
       One canvas gives the colour, a second the bumps, so sun and lamps pick out the grain. 512x2048 over 28 m: about 1.4 cm a pixel. */
     const W2=512,H2=2048,SC=quality==='high'?1:.5;   /* drawn at 512x2048, stored at half size on phones */
     /* fresh, smooth circuit asphalt: fine even aggregate and only soft, large tonal drift. No patches, no cracks. */
@@ -3663,9 +3671,9 @@ function buildWorld(key){BKEY=key;
       x.fillStyle=bump?'#a8a8a8':'#eceef0';x.fillRect(16,0,20,H2);x.fillRect(W2-36,0,20,H2);
       if(!bump){for(let q=0;q<60;q++){const yy=r()*H2,xx=r()<.5?16+r()*20:W2-36+r()*20;x.fillStyle='rgba(58,62,69,.25)';x.fillRect(xx,yy,1.5+r()*3,1.5+r()*3)}
 }};
-    roadTex=new THREE.CanvasTexture(canvasTex(W2*SC,H2*SC,x=>{x.scale(SC,SC);paint(x,false)}));roadTex.wrapT=THREE.RepeatWrapping;roadTex.anisotropy=8;
+    roadTex=new THREE.CanvasTexture(canvasTex(W2*SC,H2*SC,x=>{x.scale(SC,SC);paint(x,false)}));roadTex.wrapT=THREE.RepeatWrapping;roadTex.anisotropy=8;yield;
     roadBump=new THREE.CanvasTexture(canvasTex(W2*SC,H2*SC,x=>{x.scale(SC,SC);paint(x,true)}));roadBump.wrapT=THREE.RepeatWrapping}
-  const hazCv=canvasTex(64,64,(x,w,h)=>{for(let i=-2;i<6;i++){x.fillStyle=i%2?'#ffd23f':'#1b1b1b';x.beginPath();x.moveTo(i*16,h);x.lineTo(i*16+16,h);x.lineTo(i*16+16+h,0);x.lineTo(i*16+h,0);x.fill()}});
+  yield;const hazCv=canvasTex(64,64,(x,w,h)=>{for(let i=-2;i<6;i++){x.fillStyle=i%2?'#ffd23f':'#1b1b1b';x.beginPath();x.moveTo(i*16,h);x.lineTo(i*16+16,h);x.lineTo(i*16+16+h,0);x.lineTo(i*16+h,0);x.fill()}});
   function ribbon(i0,i1,half,lift,tex,vLen){
     const cnt=i1-i0+1,P=new Float32Array(cnt*6),U=new Float32Array(cnt*4),I=[];
     for(let k=0;k<cnt;k++){const i=i0+k,lx=TZ[i],lz=-TX[i],y=RH[i]+lift;
@@ -3852,7 +3860,7 @@ function buildWorld(key){BKEY=key;
       const F3=[];for(const sd of [-1,1])for(let q=0;q<4;q++){const o=HW+1.75+rr()*.9,al=(rr()-.5)*1.9,x=PX[i]+TZ[i]*sd*o+TX[i]*al,z=PZ[i]-TX[i]*sd*o+TZ[i]*al,s=.42+rr()*.4,g=pkR(s*2.6,s*1.1,s*2.1,.85,det>1?12:8,6,.14,q+k);g.translate(x,Math.min(H(x,z),RH[i]+1)+s*.12,z);F3.push(g.toNonIndexed())}
       if(!noEdge(i,2)){const fm=new THREE.Mesh(join3(F3,false),snowM({amt:.7}));fm.receiveShadow=shadows;world.add(fm)}}});
   START_LAMPS=[];
-  if(LOOK2){/* start gantry: aluminium box-truss towers and beam like event rigging, concrete ballast, a printed banner on both faces,
+  yield;if(LOOK2){/* start gantry: aluminium box-truss towers and beam like event rigging, concrete ballast, a printed banner on both faces,
        an F1-style light pod with visors; on winter days a garland swagged under the beam with warm bulbs and bows, wreaths on the towers, snow along the top */
     const G=new THREE.Group(),B=pkB(),det=DET(),span=HW*2+3.4,yb=7.25,bh=1.15,bd=.66,al='#c9d0d8',al2='#a3acb6',sg=det>1?6:4,rc=.06,rb=.03,hw=.32,win=biome.winter,rib0=(biome.rib||['#c4182c'])[0],halo=[],C4=[[1,1],[1,-1],[-1,-1],[-1,1]];
     for(const sd of [-1,1]){const cx=sd*span/2;
@@ -3893,7 +3901,7 @@ function buildWorld(key){BKEY=key;
 
   /* ---------- LOOK2 landmarks: one hero landmark per day that the road keeps pointing at, plus the day's Christmas extras ---------- */
   LMCH=[];LMS=[];
-  if(LOOK2&&biome.winter){const rl=rng(seed^0x2f6b1d),VC=new THREE.MeshLambertMaterial({vertexColors:true}),VCS=new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x666666});
+  yield;if(LOOK2&&biome.winter){const rl=rng(seed^0x2f6b1d),VC=new THREE.MeshLambertMaterial({vertexColors:true}),VCS=new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x666666});
     const tid=biome.tid,rib=biome.rib||['#c4182c','#e8b54a'],metal=biome.metal||'#e8b54a',bulbC=biome.bulb||['#ffd28a'];
     const clear=(x,z,rad)=>{for(let a=-rad;a<=rad;a+=6)for(let b=-rad;b<=rad;b+=6)if(a*a+b*b<=rad*rad){const key=Math.floor((x+a)/8)+','+Math.floor((z+b)/8);(CLEARL.get(key)||CLEARL.set(key,[]).get(key)).push([x+a,z+b])}};
     const solid=(x,z,r,h,kind='cabin')=>{const key=Math.floor(x/10)+','+Math.floor(z/10);(trees.get(key)||trees.set(key,[]).get(key)).push({x,z,y:H(x,z),h,r,kind})};
@@ -4286,7 +4294,7 @@ function buildWorld(key){BKEY=key;
   /* trees: pines, spruces, oaks, birches and round broadleaf trees, tinted one by one */
   const rd=rng(seed^0x5bd1e995),want=1100,M=new THREE.Matrix4(),Qt=new THREE.Quaternion(),Sv=new THREE.Vector3(),Pv=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),tc=new THREE.Color();
   const TT=LOOK2&&biome.winter?['fir0','fir1','fir2','fir3']:['pine','spruce','oak','birch','round','snowpine'],TM={};
-  const S3=SM3(),FM3=V3&&DET()&&(biome.winter||S3)?firMat():null,FD3=FM3?FIRDEP():null,BK3=FM3?barkMat():null,LM3=S3?leafMat(!DET()):null,LD3=S3&&DET()?LEAFDEP():null;
+  yield;const S3=SM3(),FM3=V3&&DET()&&(biome.winter||S3)?firMat():null,FD3=FM3?FIRDEP():null,BK3=FM3?barkMat():null,LM3=S3?leafMat(!DET()):null,LD3=S3&&DET()?LEAFDEP():null;
   for(const t of TT){const[tg,cg,lg3]=treeParts(t);if(S3&&(t==='oak'||t==='birch'||t==='round')){TM[t]={lo:lg3,tr:new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({vertexColors:true}),want),cn:new THREE.InstancedMesh(cg,LM3,want),n:0};if(LD3)TM[t].cn.customDepthMaterial=LD3;continue}if(FM3){TM[t]={lo:lg3,tr:new THREE.InstancedMesh(tg,BK3,want),cn:new THREE.InstancedMesh(cg,FM3,want),n:0};TM[t].cn.customDepthMaterial=FD3;continue}TM[t]={tr:new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({vertexColors:true}),want),cn:new THREE.InstancedMesh(cg,sway(t==='pine'||t==='spruce'?FLAT({vertexColors:true}):new THREE.MeshLambertMaterial({vertexColors:true,side:t.startsWith('fir')?THREE.DoubleSide:THREE.FrontSide}),.004),want),n:0}}
   let tn=0;
   /* LOOK2: forests grow in stands. Blue-noise stand centres, 3-12 trees each, the big ones in the middle and saplings at the rim,
@@ -4456,9 +4464,9 @@ function buildWorld(key){BKEY=key;
           for(let z=0;z<(hi||FAIR()?3:1);z++){const t=rs(),l=.3+rs()*.7;if(S3c||z>=(hi?3:1))continue;const k=new THREE.ConeGeometry(.07+l*.05,l,5);k.rotateX(Math.PI);k.translate(A[0]+(B1[0]-A[0])*t,A[1]-l/2+(B1[1]-A[1])*t,A[2]+(B1[2]-A[2])*t);S.push(part(k,{col:'#cfe8f5'}))}}}
       for(const z of V3?[...split3(B,sc),...split3(S,sc,1)]:[new THREE.Mesh(merge(B),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})),new THREE.Mesh(merge(S),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))]){z.castShadow=z.receiveShadow=shadows;world.add(z)}world.add(new THREE.Mesh(merge(G3),new THREE.MeshBasicMaterial({vertexColors:true})),pkHalo(ha,'#ffcf8a',2.2))}}
   const STM=LOOK2?stoneMat():null;
-  if(LOOK2)drapeMounds();
-  if(FEAT.length||GAL)setPieces(STM);
-  for(let v=0;v<3;v++){
+  yield;if(LOOK2)drapeMounds();
+  yield;if(FEAT.length||GAL)setPieces(STM);
+  yield;for(let v=0;v<3;v++){
     const lg=rockGeo(v*3.7+1,2,.12,false,pale,biome.g2),bg=rockGeo(v*5.1+2,1,.35,true,dark,biome.g2);
     const ls=launch.filter(k=>!k.ramp).filter((_,i)=>i%3===v),bs=bould.filter((b,i)=>i%3===v&&!b.hide);
     if(LOOK2){/* each boulder with two or three pieces that broke off it, lying at its foot */
@@ -4479,7 +4487,7 @@ function buildWorld(key){BKEY=key;
   /* living ground cover: blade grass that moves in the wind, reeds at the water's edge, drifts of
      real-shaped wildflowers, bushes of many sizes, ferns, mushrooms, bees, butterflies and birds.
      Only bushes are solid; the marble rolls through everything else. */
-  {const hi=quality==='high',rc=rng(seed^0x2545f491),gc=new THREE.Color(),okAt=(x,z,minFd)=>{const fd=fdAt(x,z);if(fd<minFd||blockedAt(x,z,2.2))return null;const y=H(x,z);if(y<waterY+.5||rockAt(x,z)>.1||(biome.snowLine&&y>biome.snowLine+6))return null;return y};
+  yield;{const hi=quality==='high',rc=rng(seed^0x2545f491),gc=new THREE.Color(),okAt=(x,z,minFd)=>{const fd=fdAt(x,z);if(fd<minFd||blockedAt(x,z,2.2))return null;const y=H(x,z);if(y<waterY+.5||rockAt(x,z)>.1||(biome.snowLine&&y>biome.snowLine+6))return null;return y};
     const place=(im,i,x,y,z,s,sy,rot)=>{Qt.setFromAxisAngle(Y,rot);Sv.set(s,sy,s);Pv.set(x,y,z);M.compose(Pv,Qt,Sv);im.setMatrixAt(i,M)};
     /* SUMMER: split by area, each piece with its own bounds, so what is behind the camera isn't drawn and nothing (least of all a solid bush) vanishes because the
        middle of the map is out of view, which is all three.js r128 looks at for a big instanced mesh */
@@ -4570,13 +4578,13 @@ function buildWorld(key){BKEY=key;
      COINS.total=Math.min(want,uniq.length)+5;COINS.got=got.length}
   /* holiday dressing: snowfall, a lit tree at the start, snowmen and presents you can bowl over, and reindeer crossing the road */
   PROPS=[];DEER=[];SNOW=null;XMASB=null;CANES=null;CHIMNEYS=[];SLEIGH=null;
-  if(biome.winter){const rw=rng(seed^0x2c1b3c6d);
+  yield;if(biome.winter){const rw=rng(seed^0x2c1b3c6d);
     {const n=quality==='high'?1800:700,g=new THREE.BufferGeometry(),pos3=new Float32Array(n*3);for(let i=0;i<n;i++)pos3.set([(rw()-.5)*90,rw()*40,(rw()-.5)*90],i*3);if(FAIR())for(let i=n;i<1800;i++){rw();rw();rw()}/* same numbers used on every setting, or the herd and the snowmen move */g.setAttribute('position',new THREE.BufferAttribute(pos3,3));
       const flake=new THREE.CanvasTexture(canvasTex(32,32,(x)=>{const gr=x.createRadialGradient(16,16,0,16,16,15);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,32,32)}));
       const flM=new THREE.PointsMaterial({color:0xffffff,map:flake,size:.16,transparent:true,opacity:.95,depthWrite:false});if(LOOK2){flM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\ngl_PointSize*=smoothstep(2.5,7.,-mvPosition.z);')};flM.customProgramCacheKey=()=>'dmflake'}
       SNOW=new THREE.Points(g,flM);SNOW.frustumCulled=false;world.add(SNOW)}
     const ornC=LOOK2&&biome.rib?[biome.rib[0],biome.metal,biome.rib[1],biome.rib[0],biome.metal,'#f4f1ea']:['#e0122a','#ffd23f','#38e1ff','#5dff8a','#ff7ac8','#ffffff'];
-    for(const sd of [-1,1]){const i=6,x=PX[i]+TZ[i]*sd*(HW+5),z=PZ[i]-TX[i]*sd*(HW+5),y=H(x,z),t=new THREE.Group();
+    for(const sd of [-1,1]){yield;const i=6,x=PX[i]+TZ[i]*sd*(HW+5),z=PZ[i]-TX[i]*sd*(HW+5),y=H(x,z),t=new THREE.Group();
       if(LOOK2){/* the start trees: the kit's decorated tree (baubles on branch tips, fairy lights, garland, star, skirt, presents); 6 draws instead of 37.
            The old ornament loop drew 68 numbers from rw: burn them so everything placed after keeps its spot. */
         const xt=pkTree(8.4,{seed:77+sd*5,baub:36,lights:70,gifts:5});for(let k=0;k<68;k++)rw();xt.rotation.y=Math.atan2(PX[i]-x,PZ[i]-z);xt.position.set(x,y,z);world.add(xt);
@@ -4590,7 +4598,7 @@ function buildWorld(key){BKEY=key;
     const knock=(grp,x,z,r,kind)=>{grp.position.set(x,H(x,z),z);world.add(grp);PROPS.push({grp,x,z,r,kind,hit:0,parts:grp.children.map(c=>({o:c,p:c.position.clone(),q:c.quaternion.clone(),v:new THREE.Vector3(),w:new THREE.Vector3()}))})};
     const SNOWVC=V3?snowM({vc:1,amt:1.1}):new THREE.MeshPhongMaterial({vertexColors:true,specular:0x22262c,shininess:10}),SNOWM=V3?snowM({amt:1.1}):new THREE.MeshPhongMaterial({color:'#f5f8fb',specular:0x22262c,shininess:10}),white=new THREE.MeshLambertMaterial({color:'#fbfdff'}),coal=new THREE.MeshLambertMaterial({color:'#1a1a1a'}),carrot=new THREE.MeshLambertMaterial({color:'#ff7a1a'});
     const SK=[],hug=(g,x0,z0)=>{const pp=g.attributes.position,h0=H(x0,z0);for(let q=0;q<pp.count;q++)pp.setY(q,pp.getY(q)-h0+H(pp.getX(q),pp.getZ(q)));return g};   /* LOOK2: snow skirts under snowmen and presents (following the ground), one merged mesh */
-    if(!FE||FE.snowmen)for(let k=0;k<26;k++){const i=10+Math.floor(rw()*(NS-30)),sd=rw()<.5?-1:1,off=HW+1.2+rw()*3.5,x=PX[i]+TZ[i]*sd*off,z=PZ[i]-TX[i]*sd*off;if(fdAt(x,z)<HW+.8||H(x,z)<waterY+1||blockedAt(x,z,1))continue;
+    if(!FE||FE.snowmen)for(let k=0;k<26;k++){yield;const i=10+Math.floor(rw()*(NS-30)),sd=rw()<.5?-1:1,off=HW+1.2+rw()*3.5,x=PX[i]+TZ[i]*sd*off,z=PZ[i]-TX[i]*sd*off;if(fdAt(x,z)<HW+.8||H(x,z)<waterY+1||blockedAt(x,z,1))continue;
       if(LOOK2){/* hand-rolled snowman in three pieces, each one merged mesh (they still fly apart separately):
            base; body with coal buttons, forked twig arms (one waving in a knitted mitten) and a striped knit scarf with fringed tails;
            head with coal eyes and smile, a ridged carrot, and a top hat with a holly sprig or a bobble hat. A packed-snow skirt stays on the ground. */
@@ -4698,8 +4706,8 @@ function buildWorld(key){BKEY=key;
     if(!FE||FE.herd==='deer')for(let h=0;h<4;h++){const ci=offEdge(Math.floor(NS*(.14+h*.21+rw()*.06)),12),n=4+Math.floor(rw()*4);
       for(let k=0;k<n;k++){const d=deerMesh(rw);world.add(d);DEER.push({kind:'deer',m:d,ci,along:(k-n/2)*2.6+(rw()-.5)*1.5,lag:k*.35+rw()*.6,span:HW+14+rw()*6,speed:3+rw()*1.2,ph:h*7.3,hit:0,v:new THREE.Vector3(),w:new THREE.Vector3()})}}}
   GCOL=K=>{const c=g.attributes.color,p=g.attributes.position,o=new THREE.Color(0,0,0);let n=0;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=Math.hypot(x-K.x,z-K.z);if(d<24&&fdAt(x,z)>HW+1&&fdAt(x,z)<HW+12){o.r+=c.getX(i);o.g+=c.getY(i);o.b+=c.getZ(i);n++}}return n?o.multiplyScalar(1.02/n):null};
-  buildExtras(seed,shadows);if(V3&&biome.winter)detail3(seed,shadows);
-  if((BIGJ||KJ.length)&&v3P()){const H0=H;H=(x,z,lv)=>H0(x,z,lv)+(lv?0:leapH(x,z)+(KJ.length?kickH(x,z):0))}
+  yield;buildExtras(seed,shadows);yield;if(V3&&biome.winter)detail3(seed,shadows);
+  yield;if((BIGJ||KJ.length)&&v3P()){const H0=H;H=(x,z,lv)=>H0(x,z,lv)+(lv?0:leapH(x,z)+(KJ.length?kickH(x,z):0))}
   /* far scenery: a hazy mountain ring and slow clouds */
   {const N=160,P=[],Cc=[],I=[],far=new THREE.Color(biome.pine).lerp(new THREE.Color(biome.top),.35).lerp(new THREE.Color(biome.sky),.55),peakC=new THREE.Color(biome.snowLine?'#ffffff':biome.peak).lerp(new THREE.Color(biome.sky),.45),low=new THREE.Color(biome.g2).lerp(new THREE.Color(biome.sky),.55),rm=rng(seed^0x1234567);
     const hs=[];for(let i=0;i<N;i++)hs.push(70+rm()*60);for(let p=0;p<3;p++)for(let i=0;i<N;i++)hs[i]=(hs[(i+N-1)%N]+hs[i]*2+hs[(i+1)%N])/4;for(let k=0;k<9;k++){const c0=Math.floor(rm()*N),w=4+rm()*8,a=50+rm()*110;for(let j=-14;j<=14;j++){const i=(c0+j+N)%N;hs[i]+=a*Math.exp(-(j*j)/(w*w))}}
@@ -4740,7 +4748,7 @@ function buildWorld(key){BKEY=key;
       for(const [dx,dz] of [[-.55,7.4],[.55,7.4],[-.55,9.4],[.55,9.4],[0,11.6]]){const d=deerMesh(rs);d.scale.setScalar(.7);d.position.set(dx,0,dz);SLEIGH.add(d)}
       if(nose){nose.position.set(0,1.38,12.45);nose.scale.setScalar(1.3);const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)})),color:0xff3020,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.scale.setScalar(2.2);nose.add(gl)}
       const rein=new THREE.MeshBasicMaterial({color:0xe8c46a});for(const dx of [-.5,.5]){const r0=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,10.6),rein);r0.position.set(dx,1.05,6.4);SLEIGH.add(r0)}}}
-  if(LOOK2){/* the marble reflects a soft painted sky made once per track (today's sky, a bright horizon, a dark tree line, snow),
+  yield;if(LOOK2){/* the marble reflects a soft painted sky made once per track (today's sky, a bright horizon, a dark tree line, snow),
       blurred for rough finishes: it reads as polished and shiny, costs nothing while racing, and never flickers as the view changes */
     const nt=biome.night?.32:1,C=k=>'#'+new THREE.Color(biome[k]).multiplyScalar(nt).getHexString(),hz='#'+new THREE.Color(biome.sky).lerp(new THREE.Color('#ffffff'),.55).multiplyScalar(nt).getHexString();
     const cv=canvasTex(512,256,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,C('top'));gr.addColorStop(.3,C('sky'));gr.addColorStop(.47,hz);gr.addColorStop(.51,'#'+new THREE.Color(biome.sky).lerp(new THREE.Color('#7f8fa3'),.6).multiplyScalar(nt).getHexString());
@@ -4750,7 +4758,7 @@ function buildWorld(key){BKEY=key;
     const old=envTex;envTex=pmrem.fromScene(es,0).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;for(const m of bcMats.values()){m.envMap=envTex;m.needsUpdate=true}
     world.traverse(o=>{for(const m of [].concat(o.material||[]))if(m&&m.userData.menv){m.envMap=envTex;m.needsUpdate=true}});if(old)old.dispose();
     em.geometry.dispose();em.material.map.dispose();em.material.dispose();envLayers()}else{if(envTex)envTex.dispose();envTex=pmrem.fromScene(envScene,0.04).texture;marbleMat.envMap=envTex;marbleMat.needsUpdate=true;envAge=99;}
-  dbInit(shadows);farList();cullInit();
+  yield;dbInit(shadows);farList();cullInit();
   envMesh.geometry.dispose();envMesh.material.map.dispose();envMesh.material.dispose();
 
   /* minimap base */
@@ -4768,6 +4776,10 @@ function buildWorld(key){BKEY=key;
     x.strokeStyle='#fff';x.lineWidth=5;x.stroke();
     x.strokeStyle=biome.dirt;x.lineWidth=4;x.setLineDash([6,5]);for(const t of []){x.beginPath();t.forEach(([a,b],k)=>{const[u,v]=mm(a,b);k?x.lineTo(u,v):x.moveTo(u,v)});x.stroke()}x.setLineDash([])});
 }
+/* the track is built in steps, always in the same order and to the same result. In one go: buildWorld. When the page opens: with a breath in between,
+   so the page never stops answering and the loading picture keeps moving */
+function buildWorld(key){for(const _ of buildSteps(key));}
+async function buildSoft(key){let t=performance.now();for(const _ of buildSteps(key))if(performance.now()-t>20&&!document.hidden){await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});t=performance.now()}}
 let TRK=null;
 function mm(x,z){const u=x*miniB.c-z*miniB.s2,v=x*miniB.s2+z*miniB.c;return[128+(u-miniB.cu)*miniB.s,128+(v-miniB.cv)*miniB.s]}
 
@@ -6702,7 +6714,7 @@ const dayDate=()=>{const d=nyNow();d.setHours(12,0,0,0);d.setDate(d.getDate()+da
 const mapNo=d=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5)+1;
 function normalAt(x,z,o){const e=.6;o.set(H(x-e,z)-H(x+e,z),2*e,H(x,z-e)-H(x,z+e)).normalize();return o}
 
-function loadDay(){const d=dayDate();dayKey=keyOf(d);if(!LOOK2&&window.__DM_LOOK===undefined&&LOOK_DAY&&todayKey()>=LOOK_FROM){location.reload();return}buildWorld(dayKey);
+function loadDay(built){const d=dayDate();dayKey=keyOf(d);if(!LOOK2&&window.__DM_LOOK===undefined&&LOOK_DAY&&todayKey()>=LOOK_FROM){location.reload();return}if(built!==dayKey)buildWorld(dayKey);
   ghostData=myGhost[dayKey]||store.get('dm-ghost-'+dayKey,null);ghostRate=30;ghostWho=null;setGhostTag(bestOf(dayKey)!=null?'Your best '+fmt(bestOf(dayKey)):'Your best');chaseKey='';loadMyGhost();bestSplits=store.get('dm-splits-'+dayKey,null);placeAt(0);refreshMenu();if(!TOOL&&WARM.n)warmUp()}
 function placeAt(i){pos.set(PX[i],RH[i]+R+.2,PZ[i]);yaw=camYaw=Math.atan2(TX[i],TZ[i]);vel.set(TX[i],0,TZ[i]).multiplyScalar(i?10:0);marble.position.copy(pos);resetTrail();if(i)trkLift();else trkClear()}
 function paintCps(){cpMeshes.forEach((m,k)=>{const passed=k<cpNext,next=k===cpNext;
@@ -7461,7 +7473,7 @@ function postResult(t,ghostRec){
     const d=snap.exists?JSON.parse(JSON.stringify(snap.data())):{};const days=d.days&&typeof d.days==='object'?d.days:{};const o=days[k]||{};
     days[k]={t:typeof o.t==='number'?Math.min(o.t,t):t,n:(+o.n||0)+1,skin:sk,trail:tr};
     const newBest=days[k].t===t,nm=myName||(typeof d.name==='string'?d.name:'');await ref.set(nm?{days,name:nm}:{days});postNote='';
-    if(newBest&&ghostRec){const d10=[];for(let i=0;i<ghostRec.length;i+=9)d10.push(Math.round(ghostRec[i]*10)/10,Math.round(ghostRec[i+1]*10)/10,Math.round(ghostRec[i+2]*10)/10);await db.doc('gh/'+myId).set({day:k,t,d:d10})}}).catch(e=>{
+    if(newBest&&ghostRec){const d10=[];for(let i=0;i<ghostRec.length;i+=9)d10.push(Math.round(ghostRec[i]*10)/10,Math.round(ghostRec[i+1]*10)/10,Math.round(ghostRec[i+2]*10)/10);await db.doc('gh/'+myId).set({day:k,t,d:d10});if(NET)await runCheck(k,t)}}).catch(e=>{
     postNote=e&&e.code==='invalid_argument'?'Your time stays on this device: posting needs Contributor access to the game.':'Your time could not be posted right now.';if(NET&&!/No matching run/.test((e&&e.message)||''))coinToast('Your time was not saved: '+((e&&e.message)||'connection problem'));refreshBoards()})}
 async function names(ids){
   let ps={};const others=ids.filter(i=>!isMe(i)&&!i.startsWith('bot-')&&!(lbDocs.get(i)&&lbDocs.get(i).name));
@@ -7551,7 +7563,7 @@ function refreshBoards(){
   $('live').hidden=!(live()&&today);$('liveN').textContent=runs.toLocaleString();$('liveL').textContent=runs===1?'run today':'runs today';
   $('sRacers').textContent=live()?String(racersOf(dayKey,b)):'--';$('sRank').textContent=live()&&mi>=0?'#'+placeIn(dayKey,b,mi):'--';{const pd=dayKey!==todayKey();$('sRacersL').textContent=pd?'Racers that day':'Racers today';$('sRankL').textContent=pd?'Rank that day':'Your rank'}
   if(!$('board').hidden){$('bdMedals').innerHTML=medalHtml();$('bdSum').textContent=summaryText(dayKey);fillBoard($('lbList'),dayKey,lbAll?1e9:10)}
-  if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();{const mn=$('fMedalNote');if(mn)mn.textContent=medalNote()}$('fRank').textContent=dayKey===todayKey()?placeText():wouldPlace(bestOf(dayKey));renderClose();loadRef()}
+  if(!$('done').hidden){$('fMedals').innerHTML=medalHtml();{const mn=$('fMedalNote');if(mn)mn.textContent=medalNote()}{const p=today?placeText():'--';$('fRank').textContent=today?p:wouldPlace(bestOf(dayKey));$('bBoard2S').textContent=!today?'Times from this day':p!=='--'&&$('fSave').hidden?'You’re '+p+' today':'Today’s fastest times'}renderClose();loadRef()}
   if(state==='menu'||state==='done')chaseAbove();
   applyFreezes();loadChallenge();renderStreak();renderChamp();if(!$('intro').hidden)introDemo();
   const lead=medalTimes()[0],bb=bestOf(dayKey);
@@ -7709,7 +7721,7 @@ function finish(){smoothSay();
 
 /* ---------- UI ---------- */
 const PANELS=['idea','intro','nameGate','menu','done','shop','board','past','how','settings','pixel','sup'];
-function show(id){if(id!=='intro')demoStop();PANELS.forEach(k=>$(k).hidden=k!==id);if(COS){document.documentElement.classList.toggle('cos-menu',id==='menu');if(!cosSky&&biome)cosPaint()}$('tops').hidden=!id;document.body.classList.toggle('focus',id==='nameGate');
+function show(id){if(id!=='intro')demoStop();if(verOld)verSay(id);PANELS.forEach(k=>$(k).hidden=k!==id);if(COS){document.documentElement.classList.toggle('cos-menu',id==='menu');if(!cosSky&&biome)cosPaint()}$('tops').hidden=!id;document.body.classList.toggle('focus',id==='nameGate');
   if(id!=='shop'&&pvId){pvId=null;pvArm=null;applySkin()}if(id!=='menu')$('mStick').classList.remove('on')}
 /* pulse to confirm: restart a short animation on an element */
 function pulse(el,green){if(!el)return;el.classList.remove('pulse','g');void el.offsetWidth;el.classList.add('pulse');if(green)el.classList.add('g');clearTimeout(el._pz);el._pz=setTimeout(()=>el.classList.remove('pulse','g'),700)}
@@ -7717,7 +7729,22 @@ function pulse(el,green){if(!el)return;el.classList.remove('pulse','g');void el.
 {const vis={play:true},upd=()=>{const on=!$('menu').hidden&&!vis.play;$('mStick').classList.toggle('on',on);if(on)$('bPlay2').textContent=$('bPlay').textContent};
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const e of es)vis.play=e.isIntersecting;upd()},{root:$('menu'),threshold:0,rootMargin:COS&&innerWidth<=600?'-72px 0px 0px 0px':'0px'});io.observe($('bPlay'))}
   $('bPlay2').onclick=()=>$('bPlay').click()}
+/* a page that stayed open, or came from the browser's memory, can be older than the game: then it asks for a refresh (between races only) */
+let verOld=COPY,verAt=Date.now();
+function verSay(id){let b=$('verBar');if(!verOld){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('div');b.id='verBar';b.setAttribute('role','status');const t=document.createElement('span'),go=document.createElement('button');t.textContent=COPY?'This is an old copy. Times count at dailymarble.net.':'Daily Marble was updated. Refresh so your times count.';go.textContent=COPY?'Play there':'Refresh';
+    go.onclick=()=>{if(COPY){try{window.top.location.href=HOME}catch(e){location.href=HOME}}else{try{sessionStorage.setItem('dm-ver',String(verOld))}catch(e){}location.reload()}};b.append(t,go);document.body.append(b)}
+  b.hidden=!(id==='menu'||id==='done')}
+async function verCheck(now){if(TOOL||VER==='dev'||verOld||!now&&Date.now()-verAt<6e5)return;verAt=Date.now();
+  try{const q=await fetch('version.json?'+verAt.toString(36),{cache:'no-store'}),v=q.ok?(await q.json()).v:'';let seen='';try{seen=sessionStorage.getItem('dm-ver')||''}catch(e){}
+    if(/^[0-9a-f]{12}$/.test(v)&&v!==VER&&v!==seen){verOld=v;verSay(PANELS.find(k=>!$(k).hidden))}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
+/* the server ranks a new best once it fits the day's official track. One that doesn't is held there for a look, and set aside on this device, so the next real one counts */
+async function runCheck(k,t){const r=await NET.call('my_run_ok',{p_day:k,p_t:t}).catch(()=>null);if(!r||r.ok!==false)return;
+  if(r.why!=='site'&&bestOf(k)===t){store.set('dm-aside-'+k,{t,rec:store.get('dm-ghost-'+k,null)});for(const n of ['best','ghost','splits'])store.set('dm-'+n+'-'+k,null);delete myBest[k];delete myGhost[k];if(k===dayKey){bestSplits=null;if(!ghostWho)ghostData=null}}
+  coinToast('That time isn’t ranked yet: it doesn’t match today’s official track, so it is being checked.');verCheck(true);refreshBoards()}
 function tickCountdown(){
+  if(state==='menu'||state==='done')verCheck(todayKey()!==dayKey&&dayOff===0);
   if(dayOff===0&&state==='menu'&&todayKey()!==dayKey){
     /* the detailed look is chosen when the page opens: someone still here from the day before it starts gets one fresh load, from the menu only */
     if(LOOK2&&!V3&&window.__DM_V3===undefined&&todayKey()>=V3_FROM&&!$('menu').hidden){let once=false;try{once=!sessionStorage.getItem('dm-v3r');sessionStorage.setItem('dm-v3r','1')}catch(e){}if(once){location.reload();return}}
@@ -8390,7 +8417,7 @@ $('pCoins').onclick=()=>{tab='c';$('bShop').onclick()};
 $('bShop').onclick=$('bShop2').onclick=e=>{ensureAudio();track('shop_open');sheet=null;if(COS){if(e)tab=shopOpenTab();fetchOffers()}renderShop();show('shop');$('shop').scrollTop=0};$('bShopBack').onclick=()=>{sheet=null;show(state==='done'?'done':'menu')};$('bShopX').onclick=()=>{sheet=null;if(state==='done')toMenu();else show('menu')};
 $('lbQ').addEventListener('input',()=>{lbQ=$('lbQ').value;refreshBoards()});
 $('bBoard').onclick=()=>{lbAll=false;lbQ='';$('lbQ').value='';show('board');renderLeagues();$('bdDay').textContent=(dayKey===todayKey()?'Today · ':'')+$('mDate').textContent+' · Map '+$('mNo').textContent;refreshBoards()};
-$('bBoard2').onclick=$('bBoard').onclick;$('bBoardBack').onclick=()=>{show(state==='done'?'done':'menu')};
+$('bBoard2').onclick=async()=>{$('bBoard').onclick();$('board').scrollTop=0;await fillBoard($('lbList'),dayKey,10);const m=$('lbList').querySelector('.lbr.me'),P=$('board');if(!m||P.hidden)return;const a=m.getBoundingClientRect(),b=P.getBoundingClientRect();if(a.bottom>b.bottom-12||a.top<b.top)P.scrollTop+=a.top-b.top-(b.height-a.height)/2};$('bBoardBack').onclick=()=>{show(state==='done'?'done':'menu')};
 for(const id of ['lbList'])$(id).addEventListener('click',e=>{if(e.target.closest('[data-more]')){lbAll=!lbAll;refreshBoards();return}const b=e.target.closest('[data-gid]');if(b)raceGhost(b.dataset.gid,b)});
 const k0=()=>todayKey();
 $('bSnd').onclick=()=>{ensureAudio();setSound(!sndOn);refreshMenu()};
@@ -8766,10 +8793,10 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(TOOL)return
 canvas.addEventListener('webglcontextrestored',()=>{if(TOOL)return;setTimeout(()=>{SHD.q='';WARM.busy=false;const c=countT,st=state,p=pos.clone(),v=vel.clone(),y=yaw,n=cpNext,t=runT,k=rec,sp=splits;setLvl(lvlOf());/* the track is built again, the race goes on where it was */state=st;countT=c;pos.copy(p);vel.copy(v);yaw=camYaw=y;cpNext=n;runT=t;rec=k;splits=sp;snapCam()},0)});
 
 /* ---------- boot ---------- */
-function start(data){
+async function start(data){
   if(data&&data.skin&&byId(data.skin)&&has(byId(data.skin)))skinId=data.skin;
   if(data&&data.trail&&byId(data.trail)&&has(byId(data.trail)))trailId=data.trail;
-  if(!TOOL)canvas.classList.add('wait');beatBanner();loadDay();applySkin();warmUp();$('load').remove();if(SOFTGL)softSay();introChal();setupTip();newVisitor();setupConsent();guestIntro();if($('fSave'))$('fSave').onsubmit=saveGuest;show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
+  if(!TOOL)canvas.classList.add('wait');beatBanner();if(TOOL)loadDay();else{const k=dayKey=keyOf(dayDate());await buildSoft(k);loadDay(k)}applySkin();warmUp();$('load').remove();if(SOFTGL)softSay();introChal();setupTip();newVisitor();setupConsent();guestIntro();if($('fSave'))$('fSave').onsubmit=saveGuest;show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
 /* Broadcast replay (used to film the daily video): many ghosts race together, the camera rides
    high behind the leader, and the top five carry name tags. */
 let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);

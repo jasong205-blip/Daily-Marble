@@ -1,15 +1,10 @@
+# The game lives at https://dailymarble.net (GitHub Pages). A Netlify site connected to this repository only sends its visitors there.
 [build]
   publish = "site"
   command = ""
 
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-
-[[headers]]
-  for = "/config.js"
-  [headers.values]
-    Cache-Control = "no-cache"
+[[redirects]]
+  from = "/*"
+  to = "https://dailymarble.net/:splat"
+  status = 301
+  force = true

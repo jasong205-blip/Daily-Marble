@@ -14,7 +14,9 @@
 
 **Don't switch the repository to private without a plan.** On GitHub's free plan that takes the website offline, and the video jobs would use far more than the free minutes.
 
-Netlify is no longer used. `netlify.toml` is a leftover and does nothing.
+**dailymarble.net is the only official address.** A copy of the game at any other address isn't connected to the board, coins or shop and points here. Netlify is no longer used: a Netlify site connected to this repository only redirects here (`netlify.toml`).
+
+Every build has a version. The page compares its own with `/version.json` when it comes back into view and every 10 minutes in the menu, and asks for a refresh when it is old.
 
 ## Secrets: names only, never values
 
@@ -26,6 +28,8 @@ Netlify is no longer used. `netlify.toml` is a leftover and does nothing.
 In the code on purpose, because they're public by design: the Supabase address and publishable key (`site/config.js`) and the public half of the reminders key.
 
 ## Releasing
+After each release the "tracks" part of "Deploy website" works out the next 90 tracks from the released game and hands them to the database, so a time is always compared with the track that is really live. If only that part fails, the site is fine: run it again.
+
 See "Before anything goes to main" in `CLAUDE.md`. "Deploy website" runs only when `game/`, `site/`, `build.py`, `legal.py` or the deploy file change. Changing `docs/`, `tools/`, `supabase/` or `CLAUDE.md` doesn't touch the live site.
 
 The best time to release something that starts "tomorrow" is the afternoon or evening before, with its date switch set to tomorrow.
@@ -57,7 +61,7 @@ All files here were run by Dec 22, 2026, and both payment functions are deployed
 |---|---|---|
 | Daily video | 12:20 AM | Last night's three videos |
 | Creative video | 6:05 AM, 12:05, 3:05 and 8:05 PM | One Short each |
-| Daily push | 8:41 AM | "Today's track is live" to players who asked, plus visitor stats |
+| Daily push | 8:41 AM | "Today's track is live" to players who asked, plus visitor stats. Fails (so GitHub writes an email) when the database knows fewer than 20 coming tracks or a time is waiting for the owner's look |
 | Site check | hourly | Fails, and GitHub emails the owner, if the site is down |
 | YouTube stats | every 6 hours | View counts, saved on the `analytics` branch |
 

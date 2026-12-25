@@ -1,5 +1,5 @@
 """Build the website from the game file: python3 build.py  ->  site/index.html"""
-import re,os
+import re,os,hashlib,json
 src=open(os.path.join(os.path.dirname(__file__),'..','daily-marble','index.html') if not os.path.exists('game/index.html') else 'game/index.html').read()
 cut=src.index('<canvas id="c">')
 head,body=src[:cut],src[cut:]
@@ -24,7 +24,9 @@ out=f"""<!doctype html>
 </body></html>
 """
 out=out.replace('<title>Daily Marble</title>','<title>Daily Marble: free marble racing game, new track every day</title>',1)
-os.makedirs('site',exist_ok=True);open('site/index.html','w').write(out)
+ver=hashlib.sha256(out.encode()).hexdigest()[:12]   # the page knows its version, and version.json says which one is current
+assert out.count("VER='dev'")==1;out=out.replace("VER='dev'",f"VER='{ver}'")
+os.makedirs('site',exist_ok=True);open('site/version.json','w').write(json.dumps({'v':ver})+'\n');open('site/index.html','w').write(out)
 open('site/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://dailymarble.net/sitemap.xml\n')
 open('site/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>https://dailymarble.net/{u}</loc><changefreq>{c}</changefreq></url>\n' for u,c in (('','daily'),('terms.html','yearly'),('privacy.html','yearly'),('refunds.html','yearly')))+'</urlset>\n')
 if not os.path.exists('site/config.js'):open('site/config.js','w').write("/* Filled in once the Supabase project exists: window.DM_SUPABASE={url:'https://xxxx.supabase.co',key:'sb_publishable_...'} */\nwindow.DM_SUPABASE=null;\n")

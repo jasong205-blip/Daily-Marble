@@ -20,3 +20,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           SITE_URL: https://dailymarble.net
+      - name: Enough tracks ahead in the database
+        if: always()
+        run: node tools/push/tracks.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
