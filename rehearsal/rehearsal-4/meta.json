@@ -1,0 +1,45 @@
+{
+ "mode": "original",
+ "format": "finish",
+ "date": "2026-12-23",
+ "live": false,
+ "title": "0.32 seconds for first place",
+ "caption": "Blue vs Red: 0.32 seconds apart for first place on yesterday's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
+ "result": null,
+ "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
+ "music": "drive",
+ "seconds": 26.6,
+ "track": {
+  "name": "Sugar Peak Noon",
+  "km": 2.1,
+  "cps": 5,
+  "shortcuts": 2,
+  "hidden": 4,
+  "secret": false,
+  "map": 357,
+  "winter": true,
+  "feat": {
+   "theme": null,
+   "boost": 4,
+   "big": true,
+   "rollers": 0,
+   "guest": null,
+   "herd": "deer"
+  }
+ },
+ "top": [
+  {
+   "name": "Blue",
+   "time": "29.71"
+  },
+  {
+   "name": "Red",
+   "time": "30.03"
+  },
+  {
+   "name": "Matador",
+   "time": "30.22"
+  }
+ ],
+ "made": "finish"
+}
