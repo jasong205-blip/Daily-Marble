@@ -1,58 +1,196 @@
 {
- "mode": "original",
- "format": "pick",
- "date": "2026-12-23",
- "live": false,
- "title": "YELLOW and BLUE are tied at the top \ud83d\udd34\ud83d\udfe2\ud83d\udfe3\ud83d\udfe1\ud83d\udd35\ud83d\udfe0 Marble Race Close Finish!",
- "caption": "Pick a color before the gate drops \ud83c\udfc1 6 real players' runs from yesterday's Daily Marble track, decided by 0.19s. Comment your color \ud83d\udc47 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
- "result": {
-  "color": "PURPLE",
-  "by": 0.19,
-  "track": "2026-12-23",
-  "ids": [
-   "2026-12-23:30.033",
-   "2026-12-23:30.221",
-   "2026-12-23:30.938",
-   "2026-12-23:31.254",
-   "2026-12-23:32.167",
-   "2026-12-23:33.079"
+ "mode": "pickone",
+ "format": "pickone",
+ "date": "2026-12-25",
+ "sample": false,
+ "engine": 2,
+ "address": true,
+ "title": "4 marbles. 2 seconds to choose",
+ "caption": "Four real runs from the Daily Marble track of Dec 25, all at once. No spoilers: write your color before the line. #marblerace #dailymarble #racing",
+ "pin": "Color in the comments BEFORE the end.",
+ "facts": {
+  "order": [
+   "Yellow",
+   "Green",
+   "Purple",
+   "Orange"
   ],
-  "story": "tie"
+  "margin": 0.088,
+  "changes": 7,
+  "level": 12
  },
- "pin": "Which color did you pick? \ud83d\udc47 Race today's track free in your browser: dailymarble.net",
- "music": "glide",
- "seconds": 29.5,
- "track": {
-  "name": "Sugar Peak Noon",
-  "km": 2.1,
-  "cps": 5,
-  "shortcuts": 2,
-  "hidden": 4,
-  "secret": false,
-  "map": 357,
-  "winter": true,
-  "feat": {
-   "theme": null,
-   "boost": 4,
-   "big": true,
-   "rollers": 0,
-   "guest": null,
-   "herd": "deer"
-  }
+ "result": {
+  "ids": [
+   "2026-12-25:36.633",
+   "2026-12-25:36.721",
+   "2026-12-25:36.763",
+   "2026-12-25:37.221"
+  ],
+  "won": "Yellow"
  },
- "top": [
+ "track": "2026-12-25",
+ "live": false,
+ "order": [
+  [
+   "Yellow",
+   36.633
+  ],
+  [
+   "Green",
+   36.721
+  ],
+  [
+   "Purple",
+   36.763
+  ],
+  [
+   "Orange",
+   37.221
+  ]
+ ],
+ "secs": 17.8,
+ "fps": 60,
+ "cameras": [
   {
-   "name": "Silver",
-   "time": "29.71"
+   "shot": "hook",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 180,
+    "up": 3.2,
+    "side": 0
+   }
   },
   {
-   "name": "Purple",
-   "time": "30.03"
+   "shot": "go",
+   "variant": 1,
+   "hidden": 0.08,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 4.4,
+    "side": -1
+   }
   },
   {
-   "name": "Blue",
-   "time": "30.22"
+   "shot": "tie",
+   "variant": 13,
+   "hidden": 0.51,
+   "lens": 0,
+   "out": 0.3,
+   "used": {
+    "az": -70,
+    "up": 2.6,
+    "side": 2.4
+   }
+  },
+  {
+   "shot": "mid",
+   "variant": 19,
+   "hidden": 0.04,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 45,
+    "up": 20.9,
+    "side": 0
+   }
+  },
+  {
+   "shot": "chase",
+   "variant": 2,
+   "hidden": 0.05,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 5.1,
+    "side": 2
+   }
+  },
+  {
+   "shot": "line",
+   "variant": 16,
+   "hidden": 0,
+   "lens": 0.17,
+   "out": 0,
+   "used": {
+    "az": 180,
+    "up": 4.7,
+    "side": 2
+   }
+  },
+  {
+   "shot": "table",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 120,
+    "up": 3.4,
+    "side": 0
+   }
+  },
+  {
+   "shot": "end",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 180,
+    "up": 3.8,
+    "side": 0
+   }
   }
  ],
- "made": "pick"
+ "voices": {
+  "hook-0": 1,
+  "go-0": 1,
+  "tie-0": 1,
+  "mid-0": 1,
+  "chase-0": 1,
+  "line-0": 1,
+  "table-0": 1,
+  "end-0": 1
+ },
+ "script": [
+  [
+   "hook",
+   "L: Trust your gut. Pick one!"
+  ],
+  [
+   "go",
+   "L: Go go go! Straight into the snow!"
+  ],
+  [
+   "tie",
+   "A: This is way too close."
+  ],
+  [
+   "mid",
+   "L: Oh! Purple found something!"
+  ],
+  [
+   "chase",
+   "L: Last chance to change your mind."
+  ],
+  [
+   "line",
+   "L: It's Yellow! It was always Yellow!"
+  ],
+  [
+   "table",
+   "A: If you had Orange, we need to talk."
+  ],
+  [
+   "end",
+   "L: Same four? Or a new pick?"
+  ]
+ ],
+ "made": "pickone"
 }
