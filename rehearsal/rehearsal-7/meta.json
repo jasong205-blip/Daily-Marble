@@ -1,0 +1,152 @@
+{
+ "mode": "couch",
+ "format": "couch",
+ "date": "2026-12-25",
+ "sample": false,
+ "exp": {
+  "hook": "number"
+ },
+ "title": "PURPLE leads the Color Cup with 5 wins \ud83d\udfe1\ud83d\udfe0\ud83d\udd35\ud83d\udfe3\ud83d\udfe2\ud83d\udd34 Marble Race",
+ "caption": "Six runs on the same Daily Marble track, one color each. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
+ "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
+ "facts": {
+  "color": "Red",
+  "margin": 0.063,
+  "spreadHalf": 2.046,
+  "stillIn": 1
+ },
+ "result": {
+  "color": "RED",
+  "by": 0.063,
+  "ids": [
+   "2026-12-25:52.633",
+   "2026-12-25:52.696",
+   "2026-12-25:52.788",
+   "2026-12-25:52.871",
+   "2026-12-25:54.079",
+   "2026-12-25:54.175"
+  ],
+  "story": "leader"
+ },
+ "track": "2026-12-25",
+ "flight": false,
+ "order": [
+  [
+   "Red",
+   52.633
+  ],
+  [
+   "Orange",
+   52.696
+  ],
+  [
+   "Yellow",
+   52.788
+  ],
+  [
+   "Green",
+   54.079
+  ],
+  [
+   "Blue",
+   52.871
+  ],
+  [
+   "Purple",
+   54.175
+  ]
+ ],
+ "secs": 24.2,
+ "cameras": [
+  {
+   "beat": "hook",
+   "angle": "grid 12/21 x0.86",
+   "seen": 0.66,
+   "worst": 0.62,
+   "size": 0.28,
+   "moved": 0
+  },
+  {
+   "beat": "go",
+   "angle": "grid 12/15 x0.86",
+   "seen": 0.81,
+   "worst": 0.72,
+   "size": 0.31,
+   "moved": 0
+  },
+  {
+   "beat": "q1",
+   "angle": "back 20/22 x1",
+   "seen": 0.94,
+   "worst": 0.8,
+   "size": 0.41,
+   "moved": 1.6
+  },
+  {
+   "beat": "half",
+   "angle": "top 20/44 x1",
+   "seen": 1,
+   "worst": 1,
+   "size": 0.2,
+   "moved": 0
+  },
+  {
+   "beat": "miracle",
+   "angle": "side 24/19 x1",
+   "seen": 0.97,
+   "worst": 0.93,
+   "size": 0.39,
+   "moved": 0.8
+  },
+  {
+   "beat": "line",
+   "angle": "back -14/26 x0.86",
+   "seen": 0.87,
+   "worst": 0.58,
+   "size": 0.52,
+   "moved": 0
+  },
+  {
+   "beat": "photo",
+   "angle": "line -1",
+   "seen": 0.7,
+   "worst": 0.65,
+   "size": 0.65,
+   "moved": 0
+  }
+ ],
+ "script": [
+  [
+   "hook"
+  ],
+  [
+   "go",
+   "L: And they're racing! All six, right together."
+  ],
+  [
+   "q1",
+   "A: Yellow leads early. Don't celebrate yet."
+  ],
+  [
+   "half",
+   "L: Halfway, and Yellow is still there!",
+   "A: 2.0 seconds covers all six."
+  ],
+  [
+   "miracle",
+   "A: If you picked Green, you need a miracle.",
+   "L: Red from Yellow!"
+  ],
+  [
+   "line",
+   "L: Here they come...",
+   "L: Who's got it?"
+  ],
+  [
+   "photo",
+   "A: Still with yours? Watch the line...",
+   "L: Red! Red wins it!"
+  ]
+ ],
+ "made": "couch"
+}
