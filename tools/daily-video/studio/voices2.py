@@ -61,7 +61,7 @@ def norm(ws):
                 s += '.'; i += 1
                 while i < len(ws) and ws[i] in ONE and ONE[ws[i]] < 10: s += str(ONE[ws[i]]); i += 1
             o.append(s)
-        else: o.append({'kilometers': 'kilometres', 'meters': 'metres', 'meter': 'metre', 'okay': 'ok', 'gonna': 'going', 'colour': 'color', 'around': 'round', 'see': 'c', 'sea': 'c', 'be': 'b', 'bee': 'b', 'alright': 'right', 'hey': 'a', 'eh': 'a', 'math': 'maths', 'til': 'until', 'sec': 'second', 'secs': 'seconds'}.get(w, w)); i += 1
+        else: o.append({'kilometers': 'kilometres', 'meters': 'metres', 'meter': 'metre', 'okay': 'ok', 'gonna': 'going', 'colour': 'color', 'around': 'round', 'see': 'c', 'sea': 'c', 'be': 'b', 'bee': 'b', 'alright': 'right', 'hey': 'a', 'eh': 'a', 'math': 'maths', 'their': 'there', 'til': 'until', 'sec': 'second', 'secs': 'seconds'}.get(w, w)); i += 1
     o = [w for w in o if w not in ('uh', 'um', 'oh', 'ooh', 'ah', 'hmm', 'mm', 'huh', 'whoa', 'ha', 'haha')]      # sounds, not words: the recogniser writes them or leaves them out
     o = [w for i, w in enumerate(o) if not i or w != o[i - 1] or w[0].isdigit()]      # 'no no no' may be heard as two or four
     j = 0
