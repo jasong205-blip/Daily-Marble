@@ -104,7 +104,7 @@ def what(day, slot):
 # The stories (studio/tales.js) and where they belong. A story is only filmed when that day's races really tell it, so each place has several, in another order every day. No two places share one: a kind is never seen twice a day.
 # '@today' is filmed from the races of the day itself; everything else from the day before, which is finished. A place without a good story stays empty on purpose: nothing is made just to fill it
 # The owner's favourites, and what makes people take part, stand in the list twice: they get two days out of three
-POOL = {'morning': ['corner', 'pauseit', 'soclose', 'comeback'], 'late': ['twoways', 'guess', 'twoways'], 'afternoon': ['perfect@today', 'perfect'], 'night': ['pickone', 'duel', 'pickone']} if FIXEDHOURS else {}
+POOL = {'morning': ['corner', 'soclose', 'corner', 'comeback'], 'late': ['twoways', 'guess', 'twoways'], 'afternoon': ['perfect@today', 'perfect'], 'night': ['pickone', 'duel', 'pickone']} if FIXEDHOURS else {}
 def visits():
     """how many people each video's own address brought to the game. Our own anonymous counts; never printed"""
     u, k = os.environ.get('SUPABASE_URL', '').rstrip('/'), os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '').strip()

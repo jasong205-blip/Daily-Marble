@@ -7,7 +7,7 @@ Everything runs on GitHub Actions. Nobody's computer needs to be on.
 
 | New York | Stories that can stand there | Races of |
 |---|---|---|
-| 8:00 AM | `corner` (which line?), `pauseit`, `soclose`, `comeback` | the day before |
+| 8:00 AM | `corner` (which line? A, B or C) every other day, `soclose`, `comeback` | the day before |
 | 11:00 AM | `twoways` two days out of three, `guess` | the day before |
 | 3:00 PM | `perfect` | the day itself, filmed about 10 AM, or the day before |
 | 7:00 PM | a cartoon from the private shelf, or The Couch | - / the day before |
@@ -16,6 +16,7 @@ Everything runs on GitHub Actions. Nobody's computer needs to be on.
 - **The order changes every day** (`ranked()` in `publisher.py`): and once a kind has three videos, what works comes first (`taught()`): how many stayed past the first seconds, how much they watched, likes, comments and shares, how many came to play, and views after a day. Every third day the others get their turn.
 - **The first day** counts what the older system already posted or scheduled for it (`taken()`): each of those takes the place nearest to it, so the day never has more than five. `publisher.py older` shows it.
 - **Better cartoons**: `film3b.mp4` on the shelf goes before `film3.mp4`. The first version stays and steps in without it.
+- `pauseit` (stop the film on the line) is in `tales.js` but not in the schedule: the check for visible marbles holds it back, rightly. It needs a closer camera first.
 - **No filler.** A story is filmed only when that day's recordings really tell it. If none does, the place stays empty on purpose (`none.txt`), which is not an alarm.
 - **Checks before every upload**: size, sound, length, no black or frozen picture, not like an earlier film, not the same race twice, every time in the game's own records, the right winner, every spoken line heard back word for word, marbles visible.
 - **The report** comes every 14 days: views after a day, how many stayed past the first seconds, how much they watched (over 100% means again), shares, comments, subscribers, visits to the game. From the fourth full day it compares the two added places (11 AM, 10 PM) with the first three.

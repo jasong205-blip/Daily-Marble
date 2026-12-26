@@ -15,7 +15,7 @@ on:
     paths: [data/schedule.json]
   workflow_dispatch:
     inputs:
-      rehearse: { description: "what to film and check with yesterday's real races, uploading nothing. Places separated by ;", required: true, default: "corner,soclose;twoways;perfect@today,perfect;pickone,duel;pauseit;guess;couch" }
+      rehearse: { description: "what to film and check with yesterday's real races, uploading nothing. Places separated by ;", required: true, default: "corner,soclose;twoways;perfect@today,perfect;pickone,duel;guess;couch" }
 permissions:
   contents: write
   issues: write

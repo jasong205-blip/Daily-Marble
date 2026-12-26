@@ -63,6 +63,7 @@ def norm(ws):
             o.append(s)
         else: o.append({'kilometers': 'kilometres', 'meters': 'metres', 'meter': 'metre', 'okay': 'ok', 'gonna': 'going', 'colour': 'color', 'around': 'round', 'see': 'c', 'sea': 'c', 'be': 'b', 'bee': 'b', 'alright': 'right', 'hey': 'a', 'eh': 'a', 'math': 'maths', 'til': 'until', 'sec': 'second', 'secs': 'seconds'}.get(w, w)); i += 1
     o = [w for w in o if w not in ('uh', 'um', 'oh', 'ooh', 'ah', 'hmm', 'mm', 'huh', 'whoa', 'ha', 'haha')]      # sounds, not words: the recogniser writes them or leaves them out
+    o = [w for i, w in enumerate(o) if not i or w != o[i - 1] or w[0].isdigit()]      # 'no no no' may be heard as two or four
     j = 0
     while j + 1 < len(o):   # "one seventy three" is heard as 173
         if o[j].isdigit() and 0 < int(o[j]) < 10 and o[j + 1].split('.')[0].isdigit() and 10 <= float(o[j + 1]) < 100 and '.' not in o[j]: o[j:j + 2] = [o[j] + o[j + 1]]
@@ -104,7 +105,9 @@ def times(words, H, secs):
         i = j
     return [[round(max(0, x), 3), round(max(0, y), 3)] for x, y in T]
 out = {}
+plain = lambda t: re.sub(r'\b[A-Z]{2,}\b', lambda m: m[0].capitalize() if not re.search(r'\w\W*$', t[:m.start()]) else m[0].lower(), t)      # words in capitals are spelled out or bent by the voice
 for l in json.load(open(sys.argv[1])):
+    l['text'] = plain(l['text'])
     want = norm(re.sub(r'\[[a-z ]+\]', '', l['text']).split()); best = None; who = l.get('voice', 'leo') + '-' + (l.get('mood') or 'fun'); warm = {'hype': .9, 'fun': .85, 'tense': .8, 'dry': .7}.get(l.get('mood'), .8)
     for k in range(l.get('takes', 3) + 2):
         if k >= l.get('takes', 3) and best and best[0] > .985: break
