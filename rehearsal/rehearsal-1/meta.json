@@ -1,125 +1,193 @@
 {
- "mode": "duel",
- "format": "duel",
- "date": "2026-12-24",
+ "mode": "twoways",
+ "format": "twoways",
+ "date": "2026-12-25",
  "sample": false,
- "exp": {
-  "hook": "number"
- },
- "title": "0.03 seconds between them. Who got it?",
- "caption": "Red against Blue on one Daily Marble track, side by side from their own recordings. It took a photo to decide it. All of them took the same long shortcut. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
- "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
+ "engine": 2,
+ "address": true,
+ "title": "Red took the road. Big mistake",
+ "caption": "Two real runs on the Daily Marble track of Dec 25. Both rolled through every checkpoint. #marblerace #dailymarble #shortcut",
+ "pin": "Which one would you have been?",
  "facts": {
-  "winner": "Red",
-  "loser": "Blue",
-  "margin": 0.033,
-  "times": [
-   36.417,
-   36.45
+  "meters": [
+   1333,
+   2007
   ],
-  "leadChanges": 5,
-  "biggestLead": 2.084,
-  "place": 8
+  "loop": [
+   173,
+   472
+  ],
+  "times": [
+   35.3583,
+   48.158
+  ],
+  "apart": 12.8
  },
- "result": null,
- "track": "2026-12-24",
+ "result": {
+  "ids": [
+   "2026-12-25:35.358",
+   "2026-12-25:48.158"
+  ],
+  "won": "Blue"
+ },
+ "track": "2026-12-25",
+ "live": false,
  "order": [
   [
-   "Red",
-   36.417
+   "Blue",
+   35.358
   ],
   [
-   "Blue",
-   36.45
+   "Red",
+   48.158
   ]
  ],
- "secs": 28.7,
+ "secs": 21.1,
+ "fps": 60,
  "cameras": [
   {
-   "beat": "hook",
-   "angle": "back 24/13 x1",
-   "seen": 0.83,
-   "worst": 0.47,
-   "size": 0.22,
-   "moved": 0
+   "shot": "hook",
+   "variant": 0,
+   "hidden": 0.22,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "beat": "grid",
-   "angle": "grid -8/11 x1",
-   "seen": 0.98,
-   "worst": 0.89,
-   "size": 0.23,
-   "moved": 0
+   "shot": "split",
+   "variant": 1,
+   "hidden": 0,
+   "lens": 0.02,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": -1.4
+   }
   },
   {
-   "beat": "swing",
-   "angle": "top 2/30 x1",
-   "seen": 0.97,
-   "worst": 0.91,
-   "size": 0.14,
-   "moved": 0
+   "shot": "split",
+   "variant": 4,
+   "hidden": 0.14,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 18,
+    "up": 3,
+    "side": -1.4
+   }
   },
   {
-   "beat": "turn",
-   "angle": "side 20/12 x1",
-   "seen": 0.95,
-   "worst": 0.9,
-   "size": 0.28,
-   "moved": 1.6
+   "shot": "map",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "beat": "line",
-   "angle": "back -14/12 x0.86",
-   "seen": 0.99,
-   "worst": 0.99,
-   "size": 0.21,
-   "moved": 0
+   "shot": "across",
+   "variant": 6,
+   "hidden": 0,
+   "lens": 0.07,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 1.8,
+    "side": 2.2
+   }
   },
   {
-   "beat": "photo",
-   "angle": "line -1",
-   "seen": 0.86,
-   "worst": 0.8,
-   "size": 0.7,
-   "moved": 0
+   "shot": "home",
+   "variant": 0,
+   "hidden": 0.17,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 2.6,
+    "side": 2
+   }
+  },
+  {
+   "shot": "where",
+   "variant": 2,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 15,
+    "side": 0
+   }
+  },
+  {
+   "shot": "end",
+   "variant": 0,
+   "hidden": 0.08,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 4.3,
+    "side": 2.2
+   }
   }
  ],
+ "voices": {
+  "hook-0": 1,
+  "split-0": 1,
+  "split-1": 1,
+  "map-0": 1,
+  "across-0": 1,
+  "across-1": 1,
+  "across-2": 1,
+  "home-0": 1,
+  "where-0": 1,
+  "where-1": 1,
+  "end-0": 1
+ },
  "script": [
   [
    "hook",
-   "L: Three hundredths!",
-   "A: That is all that splits these two."
+   "L: Blue? Blue?! Hello?"
   ],
   [
-   "grid",
-   "L: Red. Blue. Same track, same start line.",
-   "L: And they're away!"
+   "split",
+   "A: Same track. Very different plans.",
+   "L: Blue, you genius!"
   ],
   [
-   "swing",
-   "L: Oh, Blue has found something! 2.1 seconds clear!",
-   "A: That should be enough, you know."
+   "map",
+   "L: Now this bit. The road goes all the way round."
   ],
   [
-   "turn",
-   "L: Red is back in front!",
-   "A: Is there enough road left for Blue?"
+   "across",
+   "L: Blue says no thanks!",
+   "A: You can't just do that!",
+   "L: It counts. I checked."
   ],
   [
-   "line",
-   "L: Here's the line...",
-   "L: Too close to call!"
+   "home",
+   "L: Goodnight, everybody. Blue!"
   ],
   [
-   "photo",
-   "A: We need the photo. Watch the line...",
-   "L: It's Red! By three hundredths!"
+   "where",
+   "A: And... Red?",
+   "L: Red is doing its best, okay?"
   ],
   [
-   "you",
-   "L: One new track a day, the same for everyone.",
-   "A: So where would you finish?"
+   "end",
+   "A: So the road is more of a suggestion."
   ]
  ],
- "made": "studio-story"
+ "made": "twoways"
 }
