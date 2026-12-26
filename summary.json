@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T13:25Z",
+ "updated": "2026-12-26T19:17Z",
  "kinds": {
   "recap": {
    "n": 8,
@@ -80,13 +80,13 @@
   }
  },
  "stories": {
+  "leader": {
+   "n": 8,
+   "median_now": 1004.0
+  },
   "tie": {
    "n": 5,
    "median_now": 170
-  },
-  "streak": {
-   "n": 1,
-   "median_now": 1002
   },
   "rematch": {
    "n": 1,
@@ -96,9 +96,9 @@
    "n": 2,
    "median_now": 852.5
   },
-  "leader": {
-   "n": 8,
-   "median_now": 1004.0
+  "streak": {
+   "n": 1,
+   "median_now": 1002
   }
  },
  "top": [
