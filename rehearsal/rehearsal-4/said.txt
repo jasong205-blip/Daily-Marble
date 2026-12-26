@@ -1,1 +1,2 @@
-passes every check | 26.6 seconds | runs in the race: 1
+winner checked: 3 times, all in the records of 2026-12-25
+['marbles are hidden in: hook, two, three, end'] | 11.3 seconds | runs in the race: 3

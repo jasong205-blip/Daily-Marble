@@ -1,45 +1,135 @@
 {
- "mode": "original",
- "format": "finish",
- "date": "2026-12-23",
- "live": false,
- "title": "0.32 seconds for first place",
- "caption": "Blue vs Red: 0.32 seconds apart for first place on yesterday's Daily Marble track. Real runs by real players. Who are you picking? Top 3 every day get a shoutout in our videos. #dailymarble #photofinish #marblerace #satisfying #gaming #fyp #foryou #close #race",
- "result": null,
- "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
- "music": "drive",
- "seconds": 26.6,
- "track": {
-  "name": "Sugar Peak Noon",
-  "km": 2.1,
-  "cps": 5,
-  "shortcuts": 2,
-  "hidden": 4,
-  "secret": false,
-  "map": 357,
-  "winter": true,
-  "feat": {
-   "theme": null,
-   "boost": 4,
-   "big": true,
-   "rollers": 0,
-   "guest": null,
-   "herd": "deer"
-  }
+ "mode": "pauseit",
+ "format": "pauseit",
+ "date": "2026-12-25",
+ "sample": false,
+ "engine": 2,
+ "address": true,
+ "title": "Pause it exactly on the line. 3 levels",
+ "caption": "Three real finishes from the Daily Marble track of Dec 25: one slowed down, one at real speed, one sped up. #marblerace #dailymarble #challenge",
+ "pin": "Which level got you?",
+ "facts": {
+  "times": [
+   36.238,
+   36.2375,
+   35.3583
+  ]
  },
- "top": [
+ "result": {
+  "ids": [
+   "2026-12-25:36.238",
+   "2026-12-25:36.237",
+   "2026-12-25:35.358"
+  ]
+ },
+ "track": "2026-12-25",
+ "live": false,
+ "order": [
+  [
+   "Orange",
+   36.238
+  ],
+  [
+   "Blue",
+   36.237
+  ],
+  [
+   "Green",
+   35.358
+  ]
+ ],
+ "secs": 11.3,
+ "fps": 60,
+ "cameras": [
   {
-   "name": "Blue",
-   "time": "29.71"
+   "shot": "hook",
+   "variant": 0,
+   "hidden": 1,
+   "lens": 0,
+   "out": 0.31,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "name": "Red",
-   "time": "30.03"
+   "shot": "two",
+   "variant": 0,
+   "hidden": 0.6,
+   "lens": 0,
+   "out": 0.31,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "name": "Matador",
-   "time": "30.22"
+   "shot": "three",
+   "variant": 0,
+   "hidden": 0.54,
+   "lens": 0,
+   "out": 0.38,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
+  },
+  {
+   "shot": "answer",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
+  },
+  {
+   "shot": "end",
+   "variant": 0,
+   "hidden": 1,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   }
  ],
- "made": "finish"
+ "voices": {
+  "hook-0": 1,
+  "two-0": 1,
+  "three-0": 1,
+  "answer-0": 1,
+  "end-0": 1
+ },
+ "script": [
+  [
+   "hook",
+   "L: Pause it exactly on the line!"
+  ],
+  [
+   "two",
+   "A: That was the baby one."
+  ],
+  [
+   "three",
+   "L: Last one. Don't blink."
+  ],
+  [
+   "answer",
+   "A: This one. This exact picture!"
+  ],
+  [
+   "end",
+   "A: Screenshot, or it didn't happen."
+  ]
+ ],
+ "made": "pauseit"
 }
