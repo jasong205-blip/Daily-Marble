@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-26T07:37Z",
+ "updated": "2026-12-26T13:25Z",
  "kinds": {
   "recap": {
    "n": 8,
    "median_24h": 179,
    "median_72h": 857,
    "median_now": 206.5,
-   "score": 5.107
+   "score": 5.127
   },
   "chase": {
    "n": 2,
@@ -18,9 +18,9 @@
   "color": {
    "n": 20,
    "median_24h": 939,
-   "median_72h": 1099,
+   "median_72h": 1067.5,
    "median_now": 1013.0,
-   "score": 6.124
+   "score": 6.133
   },
   "devlog": {
    "n": 2,
@@ -33,7 +33,7 @@
    "n": 3,
    "median_24h": 6,
    "median_72h": 351,
-   "median_now": 353,
+   "median_now": 354,
    "score": 3.576
   },
   "pov": {
@@ -61,7 +61,7 @@
    "n": 2,
    "median_24h": 31.0,
    "median_72h": 47,
-   "median_now": 31.5,
+   "median_now": 32.5,
    "score": 3.342
   },
   "glowup": {
@@ -75,30 +75,30 @@
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 45,
-   "score": 3.829
+   "median_now": 56,
+   "score": 4.043
   }
  },
  "stories": {
-  "rematch": {
-   "n": 1,
-   "median_now": 346
+  "tie": {
+   "n": 5,
+   "median_now": 170
   },
   "streak": {
    "n": 1,
    "median_now": 1002
   },
-  "leader": {
-   "n": 8,
-   "median_now": 988.0
+  "rematch": {
+   "n": 1,
+   "median_now": 346
   },
   "drought": {
    "n": 2,
    "median_now": 852.5
   },
-  "tie": {
-   "n": 5,
-   "median_now": 164
+  "leader": {
+   "n": 8,
+   "median_now": 1004.0
   }
  },
  "top": [
@@ -152,7 +152,7 @@
   },
   {
    "title": "Every few seconds a country is OUT \ud83c\uddfa\ud83c\uddf8\ud83c\uddf5\ud83c\uddf1\ud83c\udde7\ud83c\uddf7\ud83c\uddf9\ud83c\udded\ud83c\uddf5\ud83c\uddf0\ud83c\udde8\ud83c\udded\ud83c\uddf5\ud83c\udded Country Marble Race #3",
-   "views": 1048,
+   "views": 1086,
    "day": "2026-12-24",
    "id": "bCpxtVU51wg"
   },
@@ -164,9 +164,9 @@
   }
  ],
  "weights": {
-  "recap": 0.617,
+  "recap": 0.622,
   "chase": 0.423,
-  "color": 0.887,
+  "color": 0.89,
   "devlog": 0.359,
   "finish": 0.303,
   "pov": 0.913,
@@ -174,6 +174,6 @@
   "country": 1.0,
   "call": 0.264,
   "glowup": 0.15,
-  "swarm": 0.347
+  "swarm": 0.387
  }
 }
