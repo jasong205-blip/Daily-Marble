@@ -1,0 +1,142 @@
+{
+ "mode": "soclose",
+ "format": "soclose",
+ "date": "2026-12-25",
+ "sample": false,
+ "engine": 2,
+ "address": true,
+ "title": "One job. It had one job.",
+ "caption": "One real run from the Daily Marble track of Dec 25, just as it was driven. It got there in the end: 1:19.67. #marblerace #dailymarble #fail",
+ "pin": "Left or right? What would you have done?",
+ "facts": {
+  "meters": 10,
+  "tree": true,
+  "stuck": 6.2,
+  "speedIn": 142,
+  "time": 79.675
+ },
+ "result": {
+  "ids": [
+   "2026-12-25:79.675"
+  ]
+ },
+ "track": "2026-12-25",
+ "live": false,
+ "order": [
+  [
+   "Green",
+   79.675
+  ]
+ ],
+ "secs": 11,
+ "fps": 60,
+ "cameras": [
+  {
+   "shot": "hook",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 4.4,
+    "side": 2.5
+   }
+  },
+  {
+   "shot": "bang",
+   "variant": 1,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 2.4,
+    "side": -11
+   }
+  },
+  {
+   "shot": "stuck",
+   "variant": 12,
+   "hidden": 0.33,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 70,
+    "up": 3,
+    "side": -2
+   }
+  },
+  {
+   "shot": "stuck2",
+   "variant": 1,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": -150,
+    "up": 6.5,
+    "side": 0
+   }
+  },
+  {
+   "shot": "free",
+   "variant": 0,
+   "hidden": 0.17,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 2.2,
+    "side": 2
+   }
+  },
+  {
+   "shot": "end",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 5.4,
+    "side": 3.4
+   }
+  }
+ ],
+ "voices": {
+  "hook-0": 1,
+  "bang-0": 1,
+  "stuck2-0": 1,
+  "free-0": 1,
+  "free-1": 1,
+  "end-0": 1
+ },
+ "script": [
+  [
+   "hook",
+   "L: Nothing can go wrong now."
+  ],
+  [
+   "bang",
+   "A: Oh my god, the tree!"
+  ],
+  [
+   "stuck"
+  ],
+  [
+   "stuck2",
+   "L: Is it... parked?"
+  ],
+  [
+   "free",
+   "L: It's out! Go!",
+   "A: That still counts!"
+  ],
+  [
+   "end",
+   "A: That could never be me."
+  ]
+ ],
+ "made": "soclose"
+}
