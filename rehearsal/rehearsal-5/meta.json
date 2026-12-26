@@ -1,45 +1,169 @@
 {
- "mode": "original",
- "format": "swarm",
- "date": "2026-12-23",
- "live": false,
- "title": "Every run yesterday, at once",
- "caption": "Every player's best run on yesterday's Daily Marble track, all racing at the same time. Silver came out on top. Where would you finish? Top 3 every day get a shoutout in our videos. #dailymarble #marblerace #satisfying #oddlysatisfying #gaming #fyp #foryou #race",
- "result": null,
- "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
- "music": "glide",
- "seconds": 25.3,
- "track": {
-  "name": "Sugar Peak Noon",
-  "km": 2.1,
-  "cps": 5,
-  "shortcuts": 2,
-  "hidden": 4,
-  "secret": false,
-  "map": 357,
-  "winter": true,
-  "feat": {
-   "theme": null,
-   "boost": 4,
-   "big": true,
-   "rollers": 0,
-   "guest": null,
-   "herd": "deer"
-  }
+ "mode": "guess",
+ "format": "guess",
+ "date": "2026-12-25",
+ "sample": false,
+ "engine": 2,
+ "address": true,
+ "title": "Guess before the clock stops",
+ "caption": "Two real runs from the Daily Marble track of Dec 25, lined up at the same checkpoint: one by road, one not. #marblerace #dailymarble #shortcut",
+ "pin": "What did you guess?",
+ "facts": {
+  "options": [
+   1,
+   4,
+   7
+  ],
+  "saved": 7.4,
+  "meters": [
+   170,
+   458
+  ],
+  "stretch": 4
  },
- "top": [
+ "result": {
+  "ids": [
+   "2026-12-25:39.150",
+   "2026-12-25:48.104"
+  ]
+ },
+ "track": "2026-12-25",
+ "live": false,
+ "order": [
+  [
+   "Blue",
+   39.15
+  ],
+  [
+   "Green",
+   48.104
+  ]
+ ],
+ "secs": 16.8,
+ "fps": 60,
+ "cameras": [
   {
-   "name": "Silver",
-   "time": "29.71"
+   "shot": "hook",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3.4,
+    "side": 1.6
+   }
   },
   {
-   "name": "Red",
-   "time": "30.03"
+   "shot": "map",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "name": "Matador",
-   "time": "30.22"
+   "shot": "race",
+   "variant": 14,
+   "hidden": 0,
+   "lens": 0.02,
+   "out": 0,
+   "used": {
+    "az": 120,
+    "up": 5.1,
+    "side": 1.4
+   }
+  },
+  {
+   "shot": "race",
+   "variant": 5,
+   "hidden": 0.05,
+   "lens": 0.04,
+   "out": 0,
+   "used": {
+    "az": -18,
+    "up": 3,
+    "side": -1.4
+   }
+  },
+  {
+   "shot": "wait",
+   "variant": 4,
+   "hidden": 0,
+   "lens": 0.02,
+   "out": 0,
+   "used": {
+    "az": 18,
+    "up": 3.6,
+    "side": -2
+   }
+  },
+  {
+   "shot": "answer",
+   "variant": 14,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 120,
+    "up": 5.1,
+    "side": 2
+   }
+  },
+  {
+   "shot": "end",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0.14,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 4.2,
+    "side": 2.2
+   }
   }
  ],
- "made": "swarm"
+ "voices": {
+  "hook-0": 1,
+  "map-0": 1,
+  "map-1": 1,
+  "race-0": 1,
+  "race-1": 1,
+  "wait-0": 1,
+  "answer-0": 1,
+  "end-0": 1
+ },
+ "script": [
+  [
+   "hook",
+   "L: It just left the road. Is that even worth it?"
+  ],
+  [
+   "map",
+   "A: Long way round. Or... not.",
+   "L: Commit to it!"
+  ],
+  [
+   "race",
+   "L: Same gate, same moment. Go!",
+   "A: Blue's done! Tick, tick, tick..."
+  ],
+  [
+   "wait",
+   "L: Any day now, Green..."
+  ],
+  [
+   "answer",
+   "A: The answer is C!"
+  ],
+  [
+   "end",
+   "L: Got it? Then go and use it."
+  ]
+ ],
+ "made": "guess"
 }
