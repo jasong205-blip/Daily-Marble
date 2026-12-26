@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-26T01:39Z",
+ "updated": "2026-12-26T07:37Z",
  "kinds": {
   "recap": {
    "n": 8,
    "median_24h": 179,
    "median_72h": 857,
    "median_now": 206.5,
-   "score": 5.057
+   "score": 5.107
   },
   "chase": {
    "n": 2,
@@ -16,11 +16,11 @@
    "score": 4.228
   },
   "color": {
-   "n": 19,
+   "n": 20,
    "median_24h": 939,
    "median_72h": 1099,
-   "median_now": 1024,
-   "score": 6.258
+   "median_now": 1013.0,
+   "score": 6.124
   },
   "devlog": {
    "n": 2,
@@ -47,22 +47,22 @@
    "n": 2,
    "median_24h": 40.0,
    "median_72h": 52,
-   "median_now": 41.0,
+   "median_now": 42.0,
    "score": 3.683
   },
   "country": {
    "n": 3,
    "median_24h": 1024,
    "median_72h": 1041,
-   "median_now": 1030,
+   "median_now": 1043,
    "score": 6.501
   },
   "call": {
    "n": 2,
-   "median_24h": 46,
-   "median_72h": null,
-   "median_now": 29.5,
-   "score": 3.208
+   "median_24h": 31.0,
+   "median_72h": 47,
+   "median_now": 31.5,
+   "score": 3.342
   },
   "glowup": {
    "n": 2,
@@ -75,14 +75,22 @@
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 30,
-   "score": 3.434
+   "median_now": 45,
+   "score": 3.829
   }
  },
  "stories": {
+  "rematch": {
+   "n": 1,
+   "median_now": 346
+  },
+  "streak": {
+   "n": 1,
+   "median_now": 1002
+  },
   "leader": {
-   "n": 7,
-   "median_now": 1035
+   "n": 8,
+   "median_now": 988.0
   },
   "drought": {
    "n": 2,
@@ -90,15 +98,7 @@
   },
   "tie": {
    "n": 5,
-   "median_now": 160
-  },
-  "streak": {
-   "n": 1,
-   "median_now": 1002
-  },
-  "rematch": {
-   "n": 1,
-   "median_now": 346
+   "median_now": 164
   }
  },
  "top": [
@@ -151,29 +151,29 @@
    "id": "qCKc0vWScJk"
   },
   {
-   "title": "Which country is the last one left? \ud83c\uddf3\ud83c\uddf1\ud83c\uddf5\ud83c\udded\ud83c\udde7\ud83c\uddf7\ud83c\udde9\ud83c\uddea\ud83c\udde8\ud83c\udde6\ud83c\uddfa\ud83c\uddf8\ud83c\udde6\ud83c\uddf9 Country Marble Race #1",
-   "views": 1041,
-   "day": "2026-12-22",
-   "id": "mDxRGQjuFis"
+   "title": "Every few seconds a country is OUT \ud83c\uddfa\ud83c\uddf8\ud83c\uddf5\ud83c\uddf1\ud83c\udde7\ud83c\uddf7\ud83c\uddf9\ud83c\udded\ud83c\uddf5\ud83c\uddf0\ud83c\udde8\ud83c\udded\ud83c\uddf5\ud83c\udded Country Marble Race #3",
+   "views": 1048,
+   "day": "2026-12-24",
+   "id": "bCpxtVU51wg"
   },
   {
-   "title": "New track! RED leads the Color Cup with 4 wins \ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34\ud83d\udfe2\ud83d\udd35 Marble Race Photo Finish!",
-   "views": 1038,
-   "day": "2026-12-20",
-   "id": "77vPslgSamc"
+   "title": "Which country is the last one left? \ud83c\uddf3\ud83c\uddf1\ud83c\uddf5\ud83c\udded\ud83c\udde7\ud83c\uddf7\ud83c\udde9\ud83c\uddea\ud83c\udde8\ud83c\udde6\ud83c\uddfa\ud83c\uddf8\ud83c\udde6\ud83c\uddf9 Country Marble Race #1",
+   "views": 1043,
+   "day": "2026-12-22",
+   "id": "mDxRGQjuFis"
   }
  ],
  "weights": {
-  "recap": 0.605,
+  "recap": 0.617,
   "chase": 0.423,
-  "color": 0.927,
+  "color": 0.887,
   "devlog": 0.359,
   "finish": 0.303,
   "pov": 0.913,
   "crown": 0.321,
   "country": 1.0,
-  "call": 0.244,
+  "call": 0.264,
   "glowup": 0.15,
-  "swarm": 0.279
+  "swarm": 0.347
  }
 }
