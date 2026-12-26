@@ -87,7 +87,7 @@ try: P = json.load(open(os.path.join(OUT, 'published.json')))
 except Exception: P = {}
 for k, q in P.items():
     if not q.get('id') or datetime.datetime.fromisoformat(q['at']) > NOW: continue
-    f = q['format']; V.setdefault(q['id'], {'snaps': []}).update({'day': k.split('/')[0], 'mode': 'schedule-' + k.split('/')[1], 'kind': 'color' if f in ('pick', 'studio-pick') else 'cartoon' if f not in ('couch', 'finish', 'pov', 'swarm', 'duel', 'hunt') else f, 'format': f, 'title': q.get('title', ''), **({'traits': q['traits']} if q.get('traits') else {})})
+    f = q['format']; V.setdefault(q['id'], {'snaps': []}).update({'day': k.split('/')[0], 'mode': 'schedule-' + k.split('/')[1], 'kind': 'color' if f in ('pick', 'studio-pick') else 'cartoon' if re.fullmatch(r'film\d+', f) else f, 'format': f, 'title': q.get('title', ''), **({'traits': q['traits']} if q.get('traits') else {})})
 
 got = {}
 if KEY:

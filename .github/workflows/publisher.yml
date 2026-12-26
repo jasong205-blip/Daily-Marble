@@ -1,17 +1,21 @@
 name: Publisher
-# Three Shorts a day during the schedule in data/schedule.json, and nothing at all outside it (tools/daily-video/publisher.py has the rules).
+# The day's Shorts (five places since December 28 2026) during the schedule in data/schedule.json, and nothing at all outside it (tools/daily-video/publisher.py has the rules).
+# A change of data/schedule.json on main (the owner's yes) starts a run at once, so the first video goes out at the next place in the schedule and not a day later.
 # The night run films the day's real races hours ahead and gives YouTube the exact minute. The later runs fill only what is missing, check that each video really is public,
 # and raise the alarm if not: the run fails (GitHub sends an email) and an issue is opened for the owner. No Claude session and no computer is needed.
 on:
   schedule:
-    - cron: "20 5 * * *"    # 00:20 New York: the day's three, and the next film two days early
+    - cron: "20 5 * * *"    # 00:20 New York: the day's films but one, and the next cartoon two days early. The late video of the day before is public?
     - cron: "40 9 * * *"    # 04:40: second chance for all of them, before the first one is due
-    - cron: "10 15 * * *"   # 10:10: the morning video is public? second chance for the afternoon
-    - cron: "20 20 * * *"   # 15:20: the afternoon video is public? last chance for the evening
-    - cron: "50 0 * * *"    # 19:50: the evening video is public?
+    - cron: "10 15 * * *"   # 10:10: the morning video is public? "Beat this time" for 3 PM is filmed now, with today's best time so far
+    - cron: "20 20 * * *"   # 15:20: the late morning and afternoon videos are public? last chance for the evening
+    - cron: "50 0 * * *"    # 19:50: the evening video is public? last chance for 10 PM
+  push:
+    branches: [main]
+    paths: [data/schedule.json]
   workflow_dispatch:
     inputs:
-      rehearse: { description: "what to film and check with yesterday's real races, uploading nothing. Places separated by ;", required: true, default: "studio-pick;pick;studio-story;couch" }
+      rehearse: { description: "what to film and check with yesterday's real races, uploading nothing. Places separated by ;", required: true, default: "corner,soclose;twoways;perfect@today,perfect;pickone,duel;pauseit;guess;couch" }
 permissions:
   contents: write
   issues: write
@@ -25,14 +29,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
-        env: { REHEARSE: "${{ github.event.inputs.rehearse }}" }
+        env: { REHEARSE: "${{ github.event.inputs.rehearse }}", SUPABASE_SERVICE_ROLE_KEY: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" }
         run: |
           P="python3 tools/daily-video/publisher.py"; export TZ=America/New_York; D=$(date +%F); REPORT=
-          if [ -n "$REHEARSE" ]; then ON=rehearse; MAKE=$(python3 -c "import json,sys;print(json.dumps([dict(key='rehearsal/%d'%i,dir='rehearsal-%d'%i,slot='rehearsal',formats=f,race_day=sys.argv[2]) for i,f in enumerate(sys.argv[1].split(';'))]))" "$REHEARSE" "$(date -d yesterday +%F)")
+          if [ -n "$REHEARSE" ]; then ON=rehearse; MAKE=$(python3 -c "import json,sys;print(json.dumps([dict(key='rehearsal/%d'%i,dir='rehearsal-%d'%i,slot='rehearsal',formats=f,race_day=sys.argv[2] if set(f.split(',')) & {'soclose','twoways','perfect','pickone','perfect@today','corner','duel','comeback','guess','pauseit'} else sys.argv[3]) for i,f in enumerate(sys.argv[1].split(';'))]))" "$REHEARSE" "$D" "$(date -d yesterday +%F)")
           else
             ON=$($P active "$D"); [ "$ON" = yes ] || ON=$($P active "$(date -d tomorrow +%F)"); MAKE='[]'
             if [ "${{ github.event.schedule }}" = "10 15 * * *" ]; then REPORT=$($P reportday "$D"); fi
-            if [ "$ON" = yes ]; then git clone -q --depth 1 -b analytics "https://github.com/${{ github.repository }}.git" /tmp/an; [ -f /tmp/an/published.json ] || echo '{}' > /tmp/an/published.json; MAKE=$(STATE=/tmp/an/published.json $P make); elif [ -n "$REPORT" ]; then ON=report; fi
+            if [ "$ON" = yes ]; then git clone -q --depth 1 -b analytics "https://github.com/${{ github.repository }}.git" /tmp/an; [ -f /tmp/an/published.json ] || echo '{}' > /tmp/an/published.json; $P fetch watch.json /tmp/an/watch.json || true; MAKE=$(STATE=/tmp/an/published.json $P make); elif [ -n "$REPORT" ]; then ON=report; fi
           fi
           echo "on=$ON" >> $GITHUB_OUTPUT; echo "make=$MAKE" >> $GITHUB_OUTPUT; echo "report=$REPORT" >> $GITHUB_OUTPUT; echo "schedule: $ON"; echo "$MAKE"
   make:
@@ -49,16 +53,21 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: "voice\ncb", key: voices-v2 }
       - name: Tools
         run: |
           for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break; sleep 20; done
-          pip install --quiet numpy kokoro-onnx==0.6.1 soundfile
+          pip install --quiet numpy kokoro-onnx==0.6.1 soundfile librosa==0.11.0 tokenizers==0.21.4 faster-whisper==1.2.0
           for i in 1 2 3; do npm i --no-save playwright@1.48.2 @supabase/supabase-js@2.45.4 @fontsource/anton@5.0.8 @fontsource/archivo-black@5.0.8 @fontsource/jetbrains-mono@5.0.18 three@0.128.0 && npx playwright install --with-deps chromium && break; sleep 20; done
           echo "LOCAL_THREE=$PWD/node_modules/three/build/three.min.js" >> $GITHUB_ENV
-          mkdir -p voice && for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -fsSL --retry 5 --retry-all-errors -o voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+          mkdir -p voice && for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s voice/$f ] || curl -fsSL --retry 5 --retry-all-errors -o voice/$f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+          # the commentators (Chatterbox Turbo, MIT licence) and the listener that checks every word (Whisper, MIT licence). Kept between runs
+          mkdir -p cb/onnx cb/fw; H=https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/main; for f in language_model_q4 embed_tokens_q4 conditional_decoder_q4 speech_encoder_q4; do for e in onnx onnx_data; do [ -s cb/onnx/$f.$e ] || curl -fsSL --retry 5 --retry-all-errors -o cb/onnx/$f.$e $H/onnx/$f.$e; done; done; [ -s cb/tokenizer.json ] || curl -fsSL --retry 5 --retry-all-errors -o cb/tokenizer.json $H/tokenizer.json
+          for f in config.json model.bin tokenizer.json vocabulary.txt; do [ -s cb/fw/$f ] || curl -fsSL --retry 5 --retry-all-errors -o cb/fw/$f https://huggingface.co/Systran/faster-whisper-base.en/resolve/main/$f; done
           python3 build.py
       - name: Film
-        env: { SUPABASE_SERVICE_ROLE_KEY: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}", KOKORO_DIR: voice }
+        env: { SUPABASE_SERVICE_ROLE_KEY: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}", KOKORO_DIR: voice, CB_DIR: cb }
         run: bash tools/daily-video/make.sh "${{ matrix.place.formats }}" "${{ matrix.place.race_day }}" "made/${{ matrix.place.dir }}"
       - name: Rehearsal, the checks
         if: needs.plan.outputs.on == 'rehearse'
@@ -82,7 +91,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Rehearsal, would YouTube take it, and is the shelf ready
         if: needs.plan.outputs.on == 'rehearse'
-        run: python3 tools/daily-video/publisher.py shelf || true; python3 tools/daily-video/social.py check || true; python3 tools/daily-video/publisher.py knock
+        run: python3 tools/daily-video/publisher.py shelf || true; python3 tools/daily-video/publisher.py older || true; python3 tools/daily-video/social.py check || true; python3 tools/daily-video/publisher.py knock
       - uses: actions/download-artifact@v4
         if: needs.plan.outputs.on == 'yes'
         with: { pattern: place-*, path: made, merge-multiple: true }
@@ -103,7 +112,12 @@ jobs:
           # the owner's download page (dailymarble.net/videos.html), with words for TikTok and Instagram, and the Color Cup. Films go there once they are public
           python3 tools/daily-video/social.py page || bad=1
           python3 tools/daily-video/social.py publish made || bad=1; python3 tools/daily-video/social.py verify || bad=1; cat alert.md >> /tmp/alert.md; $KEEP || bad=1; echo "bad=$bad" >> $GITHUB_OUTPUT
-      - name: The weekly report, on the private shelf
+      - name: What viewers watched, for tomorrow's choice of stories (once a day, private)
+        if: github.event.schedule == '10 15 * * *' && needs.plan.outputs.on == 'yes'
+        continue-on-error: true
+        env: { YT_STATS_CLIENT_ID: "${{ secrets.YT_STATS_CLIENT_ID }}", YT_STATS_CLIENT_SECRET: "${{ secrets.YT_STATS_CLIENT_SECRET }}", YT_STATS_REFRESH_TOKEN: "${{ secrets.YT_STATS_REFRESH_TOKEN }}" }
+        run: python3 tools/daily-video/ytretention.py /tmp/an/yt.json /tmp/watch.json > /dev/null 2>&1 && [ "$(stat -c %s /tmp/watch.json)" -gt 50 ] && python3 tools/daily-video/publisher.py store /tmp/watch.json watch.json || true
+      - name: The report every 14 days, on the private shelf
         if: needs.plan.outputs.report != ''
         env: { YT_STATS_CLIENT_ID: "${{ secrets.YT_STATS_CLIENT_ID }}", YT_STATS_CLIENT_SECRET: "${{ secrets.YT_STATS_CLIENT_SECRET }}", YT_STATS_REFRESH_TOKEN: "${{ secrets.YT_STATS_REFRESH_TOKEN }}" }      # reads only, and is not the uploader's
         run: |

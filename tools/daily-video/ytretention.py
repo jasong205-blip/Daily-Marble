@@ -24,7 +24,11 @@ def main():
             print('YouTube statistics: connected,', 'and it can only read' if not more else 'but it can do more than read', '|', 'videos found' if there else 'NO VIDEOS: is it the right channel?'); return 0 if there else 1
         ids = list(json.load(open(sys.argv[1])).get('videos', {}))
         for i in range(0, len(ids), 100):
-            for x in ask(tok['access_token'], metrics='views,averageViewDuration,averageViewPercentage,subscribersGained,shares', dimensions='video', filters='video==' + ','.join(ids[i:i + 100])): out[x.pop('video')] = x
+            for m in ('views,engagedViews,averageViewDuration,averageViewPercentage,subscribersGained,shares,comments,likes', 'views,averageViewDuration,averageViewPercentage,subscribersGained,shares,comments,likes', 'views,averageViewDuration,averageViewPercentage,subscribersGained,shares'):      # the most Google will give in one question
+                try: R = ask(tok['access_token'], metrics=m, dimensions='video', filters='video==' + ','.join(ids[i:i + 100])); break
+                except urllib.error.HTTPError as e:
+                    if e.code != 400 or m.count(',') < 5: raise
+            for x in R: out[x.pop('video')] = x
         print('watch data for', len(out), 'videos'); return 0
     except urllib.error.HTTPError as e: print('YouTube statistics: Google said no:', e.code, why(e)); return 1
     except Exception as e: print('YouTube statistics: could not be read:', type(e).__name__); return 1
