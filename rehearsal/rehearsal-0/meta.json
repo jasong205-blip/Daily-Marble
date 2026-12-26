@@ -1,36 +1,23 @@
 {
- "mode": "corner",
- "format": "corner",
+ "mode": "soclose",
+ "format": "soclose",
  "date": "2026-12-25",
  "sample": false,
  "engine": 2,
  "address": true,
- "title": "Pick a line before they go",
- "caption": "Three real runs from the Daily Marble track of Dec 25, lined up at the same checkpoint so they reach it at the same moment. #marblerace #dailymarble #racing",
- "pin": "Did you get it right?",
+ "title": "One job. It had one job.",
+ "caption": "One real run from the Daily Marble track of Dec 25, just as it was driven. It got there in the end: 1:19.67. #marblerace #dailymarble #fail",
+ "pin": "Left or right? What would you have done?",
  "facts": {
-  "stretch": 1,
-  "legs": [
-   [
-    "Green",
-    5.9
-   ],
-   [
-    "Yellow",
-    9.2
-   ],
-   [
-    "Purple",
-    10.4
-   ]
-  ],
-  "answer": "A"
+  "meters": 10,
+  "tree": true,
+  "stuck": 6.2,
+  "speedIn": 142,
+  "time": 79.675
  },
  "result": {
   "ids": [
-   "2026-12-25:36.633",
-   "2026-12-25:50.871",
-   "2026-12-25:47.958"
+   "2026-12-25:79.675"
   ]
  },
  "track": "2026-12-25",
@@ -38,18 +25,10 @@
  "order": [
   [
    "Green",
-   36.633
-  ],
-  [
-   "Purple",
-   50.871
-  ],
-  [
-   "Yellow",
-   47.958
+   79.675
   ]
  ],
- "secs": 12.9,
+ "secs": 11,
  "fps": 60,
  "cameras": [
   {
@@ -60,56 +39,56 @@
    "out": 0,
    "used": {
     "az": 0,
-    "up": 3,
-    "side": 0
+    "up": 4.4,
+    "side": 2.5
    }
   },
   {
-   "shot": "go",
-   "variant": 21,
-   "hidden": 0.53,
+   "shot": "bang",
+   "variant": 1,
+   "hidden": 0,
    "lens": 0,
    "out": 0,
    "used": {
     "az": 0,
+    "up": 2.4,
+    "side": -11
+   }
+  },
+  {
+   "shot": "stuck",
+   "variant": 12,
+   "hidden": 0.26,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 70,
+    "up": 3,
+    "side": -2
+   }
+  },
+  {
+   "shot": "stuck2",
+   "variant": 5,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 132,
     "up": 6.5,
     "side": 0
    }
   },
   {
-   "shot": "mid",
+   "shot": "free",
    "variant": 0,
-   "hidden": 0,
+   "hidden": 0.11,
    "lens": 0,
    "out": 0,
    "used": {
     "az": 0,
-    "up": 3,
-    "side": 0
-   }
-  },
-  {
-   "shot": "best",
-   "variant": 14,
-   "hidden": 0,
-   "lens": 0,
-   "out": 0,
-   "used": {
-    "az": 120,
-    "up": 5.4,
+    "up": 2.2,
     "side": 2
-   }
-  },
-  {
-   "shot": "why",
-   "variant": 0,
-   "hidden": 0,
-   "lens": 0,
-   "out": 0,
-   "used": {
-    "az": 0,
-    "up": 3,
-    "side": 0
    }
   },
   {
@@ -120,44 +99,44 @@
    "out": 0,
    "used": {
     "az": 0,
-    "up": 3,
-    "side": 0
+    "up": 5.4,
+    "side": 3.4
    }
   }
  ],
  "voices": {
   "hook-0": 1,
-  "go-0": 1,
-  "mid-0": 1,
-  "best-0": 1,
-  "why-0": 1,
+  "bang-0": 1,
+  "stuck2-0": 1,
+  "free-0": 1,
+  "free-1": 1,
   "end-0": 1
  },
  "script": [
   [
    "hook",
-   "L: A, B or C? Don't get this wrong."
+   "L: Nothing can go wrong now."
   ],
   [
-   "go",
-   "A: And... they split!"
+   "bang",
+   "A: Oh my god, the tree!"
   ],
   [
-   "mid",
-   "L: My money's on Purple. ...Hmm."
+   "stuck"
   ],
   [
-   "best",
-   "A: Green! I knew it. ...I didn't."
+   "stuck2",
+   "L: Is it... parked?"
   ],
   [
-   "why",
-   "L: Purple took the scenic route."
+   "free",
+   "L: It's out! Go!",
+   "A: That still counts!"
   ],
   [
    "end",
-   "A: Now go and drive it."
+   "A: That could never be me."
   ]
  ],
- "made": "corner"
+ "made": "soclose"
 }
