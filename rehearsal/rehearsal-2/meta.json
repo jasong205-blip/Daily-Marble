@@ -1,158 +1,178 @@
 {
- "mode": "pick",
- "format": "studio-pick",
- "date": "2026-12-24",
+ "mode": "perfect",
+ "format": "perfect",
+ "date": "2026-12-25",
  "sample": false,
- "exp": {
-  "hook": "number"
- },
- "title": "Can anyone stop GREEN? 2 wins in a row \ud83d\udd34\ud83d\udfe2\ud83d\udfe3\ud83d\udfe0\ud83d\udfe1\ud83d\udd35 Marble Race",
- "caption": "Six runs on the same Daily Marble track, one color each. All of them took the same long shortcut. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
- "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
+ "engine": 2,
+ "address": true,
+ "title": "What if one marble did all the best bits?",
+ "caption": "Daily Marble track of Dec 25. The fastest real run of the day: 35.36. Everybody's best stretches added up would make 32.74, which nobody has driven. #marblerace #dailymarble #speedrun",
+ "pin": "Which stretch is your best one?",
  "facts": {
-  "color": "Green",
-  "margin": 0.034,
-  "spreadHalf": 2.041,
-  "stillIn": 3
+  "best": 35.3583,
+  "dream": 32.737,
+  "stretch": 5,
+  "faster": 1.1,
+  "place": 6
  },
  "result": {
-  "color": "GREEN",
-  "by": 0.034,
   "ids": [
-   "2026-12-24:36.383",
-   "2026-12-24:36.417",
-   "2026-12-24:36.450",
-   "2026-12-24:36.938",
-   "2026-12-24:37.338",
-   "2026-12-24:39.742"
-  ],
-  "story": "streak"
+   "2026-12-25:35.358",
+   "2026-12-25:48.104"
+  ]
  },
- "track": "2026-12-24",
+ "track": "2026-12-25",
+ "live": false,
  "order": [
   [
-   "Red",
-   39.742
-  ],
-  [
-   "Orange",
-   37.338
+   "Purple",
+   35.358
   ],
   [
    "Yellow",
-   36.45
-  ],
-  [
-   "Green",
-   36.383
-  ],
-  [
-   "Blue",
-   36.938
-  ],
-  [
-   "Purple",
-   36.417
+   48.104
   ]
  ],
- "secs": 31.8,
+ "secs": 17.4,
+ "fps": 60,
  "cameras": [
   {
-   "beat": "hook",
-   "angle": "grid -12/21 x1",
-   "seen": 0.99,
-   "worst": 0.99,
-   "size": 0.13,
-   "moved": 0
+   "shot": "hook",
+   "variant": 0,
+   "hidden": 0.19,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 1.6,
+    "side": 10
+   }
   },
   {
-   "beat": "go",
-   "angle": "grid 0/11 x1",
-   "seen": 0.78,
-   "worst": 0,
-   "size": 0.13,
-   "moved": 0
+   "shot": "but",
+   "variant": 14,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 120,
+    "up": 5.1,
+    "side": 2
+   }
   },
   {
-   "beat": "q1",
-   "angle": "back 20/29 x0.86",
-   "seen": 0.87,
-   "worst": 0.75,
-   "size": 0.12,
-   "moved": 0.8
+   "shot": "race",
+   "variant": 23,
+   "hidden": 0,
+   "lens": 0.04,
+   "out": 0,
+   "used": {
+    "az": -40,
+    "up": 3,
+    "side": 1.4
+   }
   },
   {
-   "beat": "half",
-   "angle": "top -8/36 x1",
-   "seen": 0.94,
-   "worst": 0.88,
-   "size": 0.13,
-   "moved": 0
+   "shot": "race",
+   "variant": 22,
+   "hidden": 0.07,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 40,
+    "up": 3,
+    "side": -1.4
+   }
   },
   {
-   "beat": "miracle",
-   "angle": "side 24/13 x0.86",
-   "seen": 0.93,
-   "worst": 0.86,
-   "size": 0.25,
-   "moved": 0.8
+   "shot": "cut",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "beat": "line",
-   "angle": "back 26/13 x1",
-   "seen": 0.92,
-   "worst": 0.59,
-   "size": 0.26,
-   "moved": 0
+   "shot": "gain",
+   "variant": 16,
+   "hidden": 0,
+   "lens": 0.13,
+   "out": 0,
+   "used": {
+    "az": 180,
+    "up": 5.8,
+    "side": 2.2
+   }
   },
   {
-   "beat": "photo",
-   "angle": "line 1",
-   "seen": 0.99,
-   "worst": 0.99,
-   "size": 0.42,
-   "moved": 0
+   "shot": "sum",
+   "variant": 2,
+   "hidden": 0.3,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": -30,
+    "up": 22.5,
+    "side": 0
+   }
+  },
+  {
+   "shot": "end",
+   "variant": 0,
+   "hidden": 0.57,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 1.6,
+    "side": 10
+   }
   }
  ],
+ "voices": {
+  "hook-0": 1,
+  "but-0": 1,
+  "race-0": 1,
+  "cut-0": 1,
+  "gain-0": 1,
+  "sum-0": 1,
+  "sum-1": 1,
+  "end-0": 1
+ },
  "script": [
   [
    "hook",
-   "L: Pick a color! Six marbles, one winner!",
-   "A: Green has won the last two. Can anyone stop them?"
+   "L: The best of the day. And it's real."
   ],
   [
-   "go",
-   "L: And they're racing! All six, right together."
+   "but",
+   "A: But look what happens here."
   ],
   [
-   "q1",
-   "A: Blue leads early. Don't celebrate yet."
+   "race",
+   "L: Same gate, same moment. Go!"
   ],
   [
-   "half",
-   "L: Halfway, and it's Green in front now!",
-   "A: 2.0 seconds covers all six."
+   "cut",
+   "A: Look at that line!"
   ],
   [
-   "miracle",
-   "A: If you picked Red, you need a miracle.",
-   "L: Green from Yellow!"
+   "gain",
+   "L: That's huge! And it came sixth!"
   ],
   [
-   "line",
-   "L: Three of them can still win it! Here they come...",
-   "L: Who's got it?"
+   "sum",
+   "A: So what if one marble did all the best bits?",
+   "L: Now that is fast."
   ],
   [
-   "photo",
-   "A: Still with yours? Watch the line...",
-   "L: Green! Green wins it!"
-  ],
-  [
-   "you",
-   "A: That's four wins for Green. Now try beating it.",
-   "L: New track every day. Dailymarble dot net."
+   "end",
+   "L: Your move."
   ]
  ],
- "made": "studio-pick"
+ "made": "perfect"
 }
