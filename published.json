@@ -26,7 +26,15 @@
   "page": 1
  },
  "2026-12-26/afternoon": {
-  "uploading": "2026-12-26T16:52+00:00",
-  "format": "perfect"
+  "id": "APnGqggyGzY",
+  "at": "2026-12-26T20:00+00:00",
+  "format": "perfect",
+  "traits": null,
+  "planned": "perfect@today",
+  "made": "2026-12-26T16:52+00:00",
+  "folder": "made/2026-12-26-afternoon",
+  "hash": "000000ffffffff3e0000b7f5feff20000000efc0e0ffffff0000c3fffffffc00030307071f073f1e0000ccfffffffc000000ffffffff000000000387ffffff3f",
+  "race": "2026-12-25:2026-12-25:35.358/2026-12-25:48.104",
+  "secs": 17.4
  }
 }
