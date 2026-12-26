@@ -1,36 +1,36 @@
 {
-  "date": "2026-12-25",
-  "race_day": "2026-12-24",
+  "date": "2026-12-26",
+  "race_day": "2026-12-25",
   "posted": false,
   "videos": [
     {
       "mode": "recap",
-      "title": "Watch 37 marbles race at the same time Marble Race",
-      "caption": "Every attempt on yesterday's Daily Marble track at once, then only the best runs: 7 players, 37 races, one track. Racer won with 0:32.146. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.",
+      "title": "12 players. 58 tries. This run won Marble Race",
+      "caption": "Every attempt on yesterday's Daily Marble track at once, then only the best runs: 12 players, 58 races, one track. Racer won with 0:35.358. A new track drops every day, free on phone or computer. Link in bio. #dailymarble #marblerace #marblerun #gaming #satisfying #oddlysatisfying #fyp #foryou #browsergame #race Top 3 every day get a shoutout in our videos.",
       "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
       "format": "recap",
       "race": false,
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-25/recap.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-26/recap.mp4"
     },
     {
       "mode": "chase",
-      "title": "Can anyone stop GREEN? 2 wins in a row \ud83d\udd35\ud83d\udfe1\ud83d\udd34\ud83d\udfe0\ud83d\udfe3\ud83d\udfe2 Marble Race",
-      "caption": "Pick a color before the gate drops \ud83c\udfc1 6 real players' runs from yesterday's Daily Marble track. Comment your color \ud83d\udc47 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
+      "title": "Can anyone stop PURPLE? 3 wins in a row \ud83d\udfe2\ud83d\udfe1\ud83d\udd35\ud83d\udfe3\ud83d\udfe0\ud83d\udd34 Marble Race Close Finish!",
+      "caption": "Pick a color before the gate drops \ud83c\udfc1 6 real players' runs from yesterday's Daily Marble track, decided by 0.15s. Comment your color \ud83d\udc47 Top 3 every day get a shoutout in our videos. #marblerace #pickacolor #satisfying #marblerun #dailymarble",
       "pin": "Which color did you pick? \ud83d\udc47 Race today's track free in your browser: dailymarble.net",
       "format": "pick",
       "race": true,
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-25/chase.mp4",
-      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-25/chase-nomusic.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-26/chase.mp4",
+      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-26/chase-nomusic.mp4"
     },
     {
       "mode": "original",
-      "title": "Try 1 vs try 9: 8.33 seconds faster",
-      "caption": "Racer's first finished run on yesterday's Daily Marble track vs their best, 8 tries later: 8.33 seconds faster. Real runs, same player. Your try 1 starts today, free in your browser. Top 3 every day get a shoutout in our videos. #dailymarble #glowup #progress #marblerace #satisfying",
+      "title": "First place changed hands 4 times yesterday",
+      "caption": "Everyone who led on yesterday's Daily Marble track, in the order they took over, racing each other: 12:04 AM ball, 12:06 AM haley, 12:09 AM ball, 1:15 AM Blue Show, 1:53 AM Racer. Racer held on with 35.36s. Same track for everyone, a new one every day. Where would yours land? Top 3 every day get a shoutout in our videos. #dailymarble #leaderboard #marblerace #satisfying #gaming",
       "pin": "Play free in your browser: dailymarble.net \u00b7 a new track every day at midnight ET \u00b7 top 3 every day get a shoutout",
-      "format": "glowup",
+      "format": "crown",
       "race": false,
-      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-25/original.mp4",
-      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-25/original-nomusic.mp4"
+      "url": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-26/original.mp4",
+      "nomusic": "https://bqfsordkbbfsdnuyqwtd.supabase.co/storage/v1/object/public/daily/2026-12-26/original-nomusic.mp4"
     }
   ]
 }
