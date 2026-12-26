@@ -1,151 +1,163 @@
 {
- "mode": "couch",
- "format": "couch",
- "date": "2026-12-24",
+ "mode": "corner",
+ "format": "corner",
+ "date": "2026-12-25",
  "sample": false,
- "exp": {
-  "hook": "number"
- },
- "title": "Can anyone stop GREEN? 2 wins in a row \ud83d\udfe0\ud83d\udfe1\ud83d\udd35\ud83d\udfe2\ud83d\udfe3\ud83d\udd34 Marble Race",
- "caption": "Six runs on the same Daily Marble track, one color each. All of them took the same long shortcut. No spoilers here: comment your color before the line. New track every day at dailymarble.net, free in your browser. Race today, you could be in tomorrow's video. #marblerace #dailymarble #racing",
- "pin": "Your turn: dailymarble.net. New track every day, everyone starts level.",
+ "engine": 2,
+ "address": true,
+ "title": "Pick a line before they go",
+ "caption": "Three real runs from the Daily Marble track of Dec 25, lined up at the same checkpoint so they reach it at the same moment. #marblerace #dailymarble #racing",
+ "pin": "Did you get it right?",
  "facts": {
-  "color": "Yellow",
-  "margin": 0.034,
-  "spreadHalf": 2.041,
-  "stillIn": 3
+  "stretch": 1,
+  "legs": [
+   [
+    "Green",
+    5.9
+   ],
+   [
+    "Yellow",
+    9.2
+   ],
+   [
+    "Purple",
+    10.4
+   ]
+  ],
+  "answer": "A"
  },
  "result": {
-  "color": "YELLOW",
-  "by": 0.034,
   "ids": [
-   "2026-12-24:36.383",
-   "2026-12-24:36.417",
-   "2026-12-24:36.450",
-   "2026-12-24:36.938",
-   "2026-12-24:37.338",
-   "2026-12-24:39.742"
-  ],
-  "story": "streak"
+   "2026-12-25:36.633",
+   "2026-12-25:50.871",
+   "2026-12-25:47.958"
+  ]
  },
- "track": "2026-12-24",
+ "track": "2026-12-25",
+ "live": false,
  "order": [
   [
-   "Red",
-   36.938
-  ],
-  [
-   "Orange",
-   37.338
-  ],
-  [
-   "Yellow",
-   36.383
-  ],
-  [
    "Green",
-   39.742
-  ],
-  [
-   "Blue",
-   36.417
+   36.633
   ],
   [
    "Purple",
-   36.45
+   50.871
+  ],
+  [
+   "Yellow",
+   47.958
   ]
  ],
- "secs": 24.4,
+ "secs": 12.9,
+ "fps": 60,
  "cameras": [
   {
-   "beat": "hook",
-   "angle": "grid 12/17 x0.86",
-   "seen": 0.6,
-   "worst": 0.57,
-   "size": 0.26,
-   "moved": 0
+   "shot": "hook",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "beat": "go",
-   "angle": "grid -12/15 x0.86",
-   "seen": 0.6,
-   "worst": 0.56,
-   "size": 0.24,
-   "moved": 0
+   "shot": "go",
+   "variant": 21,
+   "hidden": 0.53,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 6.5,
+    "side": 0
+   }
   },
   {
-   "beat": "q1",
-   "angle": "back -8/16 x0.86",
-   "seen": 0.82,
-   "worst": 0.62,
-   "size": 0.37,
-   "moved": -0.8
+   "shot": "mid",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "beat": "half",
-   "angle": "top -8/36 x0.86",
-   "seen": 0.95,
-   "worst": 0.85,
-   "size": 0.25,
-   "moved": 0
+   "shot": "best",
+   "variant": 14,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 120,
+    "up": 5.4,
+    "side": 2
+   }
   },
   {
-   "beat": "miracle",
-   "angle": "side 24/26 x0.86",
-   "seen": 0.83,
-   "worst": 0.62,
-   "size": 0.32,
-   "moved": -1.6
+   "shot": "why",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   },
   {
-   "beat": "line",
-   "angle": "back -14/19 x0.86",
-   "seen": 0.99,
-   "worst": 0.95,
-   "size": 0.5,
-   "moved": 0
-  },
-  {
-   "beat": "photo",
-   "angle": "line 1",
-   "seen": 0.92,
-   "worst": 0.9,
-   "size": 0.77,
-   "moved": 0
+   "shot": "end",
+   "variant": 0,
+   "hidden": 0,
+   "lens": 0,
+   "out": 0,
+   "used": {
+    "az": 0,
+    "up": 3,
+    "side": 0
+   }
   }
  ],
+ "voices": {
+  "hook-0": 1,
+  "go-0": 1,
+  "mid-0": 1,
+  "best-0": 1,
+  "why-0": 1,
+  "end-0": 1
+ },
  "script": [
   [
-   "hook"
+   "hook",
+   "L: A, B or C? Don't get this wrong."
   ],
   [
    "go",
-   "L: And they're racing! All six, right together."
+   "A: And... they split!"
   ],
   [
-   "q1",
-   "A: Red leads early. Don't celebrate yet."
+   "mid",
+   "L: My money's on Purple. ...Hmm."
   ],
   [
-   "half",
-   "L: Halfway, and it's Yellow in front now!",
-   "A: 2.0 seconds covers all six."
+   "best",
+   "A: Green! I knew it. ...I didn't."
   ],
   [
-   "miracle",
-   "A: If you picked Green, you need a miracle.",
-   "L: Yellow from Purple!"
+   "why",
+   "L: Purple took the scenic route."
   ],
   [
-   "line",
-   "L: Three of them can still win it! Here they come...",
-   "L: Who's got it?"
-  ],
-  [
-   "photo",
-   "A: Still with yours? Watch the line...",
-   "L: Yellow! Yellow wins it!"
+   "end",
+   "A: Now go and drive it."
   ]
  ],
- "made": "couch"
+ "made": "corner"
 }
