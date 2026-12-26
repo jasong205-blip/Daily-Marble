@@ -64,7 +64,7 @@ def look_for_films():
             off += 1000
     for b in B:
         F = walk(b['name'], ''); hit = [f for f in F if re.search(r'film', f[0], re.I)]; n += len(hit)
-        print(f"bucket {b['name']} ({'public' if b.get('public') else 'private'}, limit {round((b.get('file_size_limit') or 0) / 1e6) or 'none'} MB): {len(F)} files, {len(hit)} with 'film' in the name"); [print(f'     {p}  {z / 1e6:.1f} MB  {c}') for p, z, c in hit]
+        print(f"bucket {b['name']} ({'public' if b.get('public') else 'private'}, limit {round((b.get('file_size_limit') or 0) / 1e6) or 'none'} MB): {len(F)} files, {len(hit)} with 'film' in the name, {sum(f[1] for f in F) / 1e6:.0f} MB in all"); [print(f'     {p}  {z / 1e6:.1f} MB  {c}') for p, z, c in hit]
     print(n, 'in all. The automation takes them only from: shelf/film<number>b.mp4')
 def channel(days=3):
     """the channel as YouTube itself sees it: every upload of the last days, public or waiting, and whether anything is there twice or unknown to our lists"""
