@@ -1,171 +1,179 @@
 {
- "updated": "2026-12-25T19:23Z",
+ "updated": "2026-12-26T01:39Z",
  "kinds": {
   "recap": {
    "n": 8,
    "median_24h": 179,
    "median_72h": 857,
-   "median_now": 205.5,
-   "score": 4.884
+   "median_now": 206.5,
+   "score": 5.057
   },
   "chase": {
    "n": 2,
    "median_24h": 588.5,
    "median_72h": 804.0,
-   "median_now": 805.5,
+   "median_now": 806.5,
    "score": 4.228
   },
   "color": {
    "n": 19,
    "median_24h": 939,
    "median_72h": 1099,
-   "median_now": 1023,
-   "score": 6.092
+   "median_now": 1024,
+   "score": 6.258
   },
   "devlog": {
    "n": 2,
    "median_24h": 243.5,
    "median_72h": 407.0,
-   "median_now": 407.0,
+   "median_now": 408.0,
    "score": 3.896
   },
   "finish": {
    "n": 3,
    "median_24h": 6,
    "median_72h": 351,
-   "median_now": 352,
+   "median_now": 353,
    "score": 3.576
   },
   "pov": {
    "n": 2,
    "median_24h": 553.0,
    "median_72h": 795,
-   "median_now": 553.5,
+   "median_now": 554.5,
    "score": 6.212
   },
   "crown": {
    "n": 2,
-   "median_24h": 50,
-   "median_72h": null,
-   "median_now": 37.5,
-   "score": 3.575
+   "median_24h": 40.0,
+   "median_72h": 52,
+   "median_now": 41.0,
+   "score": 3.683
   },
   "country": {
    "n": 3,
-   "median_24h": 651.0,
-   "median_72h": null,
-   "median_now": 1008,
-   "score": 6.493
+   "median_24h": 1024,
+   "median_72h": 1041,
+   "median_now": 1030,
+   "score": 6.501
   },
   "call": {
    "n": 2,
    "median_24h": 46,
    "median_72h": null,
-   "median_now": 28.5,
-   "score": 3.168
+   "median_now": 29.5,
+   "score": 3.208
   },
   "glowup": {
-   "n": 1,
+   "n": 2,
    "median_24h": 26,
    "median_72h": null,
-   "median_now": 31,
-   "score": 3.296
+   "median_now": 16.5,
+   "score": 1.994
+  },
+  "swarm": {
+   "n": 1,
+   "median_24h": null,
+   "median_72h": null,
+   "median_now": 30,
+   "score": 3.434
   }
  },
  "stories": {
-  "rematch": {
-   "n": 1,
-   "median_now": 344
-  },
   "leader": {
    "n": 7,
-   "median_now": 1034
-  },
-  "streak": {
-   "n": 1,
-   "median_now": 1003
+   "median_now": 1035
   },
   "drought": {
    "n": 2,
-   "median_now": 851.5
+   "median_now": 852.5
   },
   "tie": {
    "n": 5,
-   "median_now": 58
+   "median_now": 160
+  },
+  "streak": {
+   "n": 1,
+   "median_now": 1002
+  },
+  "rematch": {
+   "n": 1,
+   "median_now": 346
   }
  },
  "top": [
   {
    "title": "RED leads the Color Cup with 5 wins \ud83d\udd35\ud83d\udd34\ud83d\udfe2\ud83d\udfe1\ud83d\udfe0\ud83d\udfe3 Marble Race",
-   "views": 1260,
+   "views": 1261,
    "day": "2026-12-20",
    "id": "-E4gkswiD-0"
   },
   {
    "title": "Which color wins? \ud83d\udfe1\ud83d\udfe2\ud83d\udd34\ud83d\udd35\ud83d\udfe3\ud83d\udfe0 Today's real runs Close Finish!",
-   "views": 1244,
+   "views": 1248,
    "day": "2026-12-17",
    "id": "e3CGgjLxsfc"
   },
   {
    "title": "Can anyone stop RED? 3 wins in a row \ud83d\udd35\ud83d\udfe2\ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34 Marble Race",
-   "views": 1201,
+   "views": 1202,
    "day": "2026-12-19",
    "id": "VbHnc4Nxliw"
   },
   {
    "title": "RED and YELLOW are tied at the top \ud83d\udfe0\ud83d\udfe2\ud83d\udfe1\ud83d\udd34\ud83d\udfe3\ud83d\udd35 Marble Race Photo Finish!",
-   "views": 1192,
+   "views": 1193,
    "day": "2026-12-19",
    "id": "Ul808e0hGBM"
   },
   {
    "title": "YELLOW leads the Color Cup with 2 wins \ud83d\udfe1\ud83d\udd35\ud83d\udfe3\ud83d\udfe0\ud83d\udfe2\ud83d\udd34 Marble Race",
-   "views": 1159,
+   "views": 1160,
    "day": "2026-12-18",
    "id": "Klfp-xjUips"
   },
   {
    "title": "New track! YELLOW and RED are tied at the top \ud83d\udd34\ud83d\udd35\ud83d\udfe1\ud83d\udfe2\ud83d\udfe3\ud83d\udfe0 Marble Race Photo Finish!",
-   "views": 1133,
+   "views": 1134,
    "day": "2026-12-19",
    "id": "oLu3F7UwKmU"
   },
   {
    "title": "Day 352 New Track Marble Race \ud83d\udd35\ud83d\udfe0\ud83d\udfe3\ud83d\udd34\ud83d\udfe1\ud83d\udfe2 Photo Finish!",
-   "views": 1113,
+   "views": 1117,
    "day": "2026-12-18",
    "id": "uQjEt4SGdLo"
   },
   {
    "title": "New track! RED leads the Color Cup with 5 wins \ud83d\udfe2\ud83d\udd35\ud83d\udfe1\ud83d\udd34\ud83d\udfe0\ud83d\udfe3 Marble Race Close Finish!",
-   "views": 1100,
+   "views": 1102,
    "day": "2026-12-22",
    "id": "qCKc0vWScJk"
   },
   {
    "title": "Which country is the last one left? \ud83c\uddf3\ud83c\uddf1\ud83c\uddf5\ud83c\udded\ud83c\udde7\ud83c\uddf7\ud83c\udde9\ud83c\uddea\ud83c\udde8\ud83c\udde6\ud83c\uddfa\ud83c\uddf8\ud83c\udde6\ud83c\uddf9 Country Marble Race #1",
-   "views": 1040,
+   "views": 1041,
    "day": "2026-12-22",
    "id": "mDxRGQjuFis"
   },
   {
    "title": "New track! RED leads the Color Cup with 4 wins \ud83d\udfe3\ud83d\udfe1\ud83d\udfe0\ud83d\udd34\ud83d\udfe2\ud83d\udd35 Marble Race Photo Finish!",
-   "views": 1037,
+   "views": 1038,
    "day": "2026-12-20",
    "id": "77vPslgSamc"
   }
  ],
  "weights": {
-  "recap": 0.566,
-  "chase": 0.424,
-  "color": 0.88,
-  "devlog": 0.36,
+  "recap": 0.605,
+  "chase": 0.423,
+  "color": 0.927,
+  "devlog": 0.359,
   "finish": 0.303,
-  "pov": 0.915,
-  "crown": 0.303,
+  "pov": 0.913,
+  "crown": 0.321,
   "country": 1.0,
-  "call": 0.238,
-  "glowup": 0.258
+  "call": 0.244,
+  "glowup": 0.15,
+  "swarm": 0.279
  }
 }
