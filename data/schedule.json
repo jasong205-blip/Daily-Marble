@@ -1,11 +1,21 @@
 {
  "status": "on",
- "start": "2026-12-28",
+ "start": "2026-12-26",
+ "from": "2026-12-26T11:00",
  "days": null,
+ "trim": {
+  "film2": 0.6,
+  "film4": 0.6,
+  "film5": 1.1,
+  "film6": 0.6,
+  "film7": 1.1
+ },
  "slots": {
   "morning": "08:00",
+  "late": "11:00",
   "afternoon": "15:00",
-  "evening": "19:00"
+  "evening": "19:00",
+  "night": "22:00"
  },
  "couch": {
   "text": "Top: six real runs on yesterday's Daily Marble track, one color each. Bottom: animated.",
