@@ -2,6 +2,7 @@
  "status": "on",
  "start": "2026-12-26",
  "from": "2026-12-26T11:00",
+ "note": "New York time. The first place that is ours",
  "days": null,
  "trim": {
   "film2": 0.6,

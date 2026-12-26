@@ -105,6 +105,10 @@ def what(day, slot):
 # '@today' is filmed from the races of the day itself; everything else from the day before, which is finished. A place without a good story stays empty on purpose: nothing is made just to fill it
 # The owner's favourites, and what makes people take part, stand in the list twice: they get two days out of three
 POOL = {'morning': ['corner', 'soclose', 'corner', 'comeback'], 'late': ['twoways', 'guess', 'twoways'], 'afternoon': ['perfect@today', 'perfect'], 'night': ['pickone', 'duel', 'pickone']} if FIXEDHOURS else {}
+def known(p):
+    """numbers from a file, or none: a missing or broken file never stops a video"""
+    try: q = json.load(open(p)); return q if isinstance(q, dict) else {}
+    except Exception: return {}
 def visits():
     """how many people each video's own address brought to the game. Our own anonymous counts; never printed"""
     u, k = os.environ.get('SUPABASE_URL', '').rstrip('/'), os.environ.get('SUPABASE_SERVICE_ROLE_KEY', '').strip()
@@ -116,7 +120,7 @@ def taught():
     """what viewers think of each kind, against the typical film of ours (1 is average). Counted: how many stayed past the first seconds, how much of it they watched, likes, comments and shares, how many came to play, and views after a day.
     A kind needs three videos before it counts, and few videos move it only a little"""
     if 'x' in _L: return _L['x']
-    d = os.path.dirname(os.path.abspath(STATE)); rd = lambda f: json.load(open(os.path.join(d, f))) if os.path.exists(os.path.join(d, f)) else {}; H, W, G = rd('yt.json').get('videos', {}), rd('watch.json'), {}; X = None
+    d = os.path.dirname(os.path.abspath(STATE)); H, W, G = known(os.path.join(d, 'yt.json')).get('videos') or {}, known(os.path.join(d, 'watch.json')), {}; X = None
     for k, s in state().items():
         sn = (H.get(s.get('id') or '') or {}).get('snaps') or []
         if not s.get('at') or not sn: continue
@@ -389,11 +393,11 @@ if __name__ == '__main__':
         except Exception as e: L = {}
         there = [k for k in F if L.get(k + '.mp4', 0) > 300_000]; print('films there:', len(there), '| improved versions:', sum(L.get(k + 'b.mp4', 0) > 300_000 for k in F), '| still missing:', ', '.join(k for k in F if k not in there) or 'none'); sys.exit(0 if there else 1)
     elif a[0] in ('publish', 'verify'): b = publish(a[1], now(a[2] if len(a) > 2 else None)) if a[0] == 'publish' else verify(now(a[1] if len(a) > 1 else None)); alert(b); sys.exit(1 if b else 0)
-    elif a[0] == 'report': rd = lambda p: json.load(open(p)) if os.path.exists(p) else {}; print(full(rd(a[1]), rd(a[2]) if len(a) > 2 else {}, now(a[3] if len(a) > 3 else None)))
+    elif a[0] == 'report': rd = known; print(full(rd(a[1]), rd(a[2]) if len(a) > 2 else {}, now(a[3] if len(a) > 3 else None)))
     elif a[0] == 'reportday': n = nth(a[1]); print(n if n >= 14 and n % 14 == 0 and PLAN.get('status') == 'on' else '')
     elif a[0] == 'knock': sys.exit(knock(now()))
     elif a[0] == 'fetch':      # a private note from the shelf (what viewers watched), for the choice of tomorrow's stories. Its numbers are never printed
-        try: open(a[2], 'wb').write(shelf('object/shelf/' + a[1])); print('fetched')
+        try: b = shelf('object/shelf/' + a[1]); open(a[2], 'wb').write(b); print('fetched')      # read first: a miss leaves no empty file behind
         except Exception: print('nothing there yet')
     elif a[0] == 'store': shelf('object/shelf/' + a[2], open(a[1], 'rb').read(), 'text/markdown; charset=utf-8'); print('stored on the private shelf')
     elif a[0] == 'rehearse': address(a[1] + '/video.mp4'); b, e = check(a[1] + '/video.mp4', json.load(open(a[1] + '/meta.json')), {}); b += WARN; print(b or 'passes every check', '|', e and e['secs'], 'seconds | runs in the race:', e and (e['race'] or '-').count('/') + 1); sys.exit(1 if b else 0)
