@@ -45,6 +45,41 @@ def better(k):
         try: _B['l'] = {o['name'] for o in json.loads(shelf('object/list/shelf', json.dumps(dict(prefix='', limit=200)).encode(), 'application/json')) if (o.get('metadata') or {}).get('size', 0) > 300_000}
         except Exception: _B['l'] = set()
     return k + 'b' if k + 'b.mp4' in _B['l'] else None
+def look_for_films():
+    """where are the films? Every bucket of this project, every folder, anything with 'film' in its name. Only such names are printed: the log is public"""
+    u = os.environ.get('SUPABASE_URL', '').rstrip('/'); game = re.search(r'https://(\w+)\.supabase\.co', open(os.path.join(HERE, '../../site/config.js')).read()); mine = re.search(r'https://(\w+)\.supabase\.co', u)
+    print('the project is', 'the one the game uses' if game and mine and game[1] == mine[1] else 'NOT the one the game uses'); n = 0
+    try: B = json.loads(shelf('bucket'))
+    except Exception as e: print('the buckets could not be listed:', type(e).__name__, getattr(e, 'code', '')); return
+    def walk(b, prefix, deep=0):
+        o, off = [], 0
+        while True:
+            L = json.loads(shelf(f'object/list/{b}', json.dumps(dict(prefix=prefix, limit=1000, offset=off, sortBy=dict(column='name', order='asc'))).encode(), 'application/json'))
+            for q in L:
+                p = prefix + q['name']
+                if q.get('id') is None:      # a folder
+                    if deep < 4: o += walk(b, p + '/', deep + 1)
+                else: o.append((p, (q.get('metadata') or {}).get('size', 0), q.get('created_at', '')[:16]))
+            if len(L) < 1000: return o
+            off += 1000
+    for b in B:
+        F = walk(b['name'], ''); hit = [f for f in F if re.search(r'film', f[0], re.I)]; n += len(hit)
+        print(f"bucket {b['name']} ({'public' if b.get('public') else 'private'}, limit {round((b.get('file_size_limit') or 0) / 1e6) or 'none'} MB): {len(F)} files, {len(hit)} with 'film' in the name"); [print(f'     {p}  {z / 1e6:.1f} MB  {c}') for p, z, c in hit]
+    print(n, 'in all. The automation takes them only from: shelf/film<number>b.mp4')
+def channel(days=3):
+    """the channel as YouTube itself sees it: every upload of the last days, public or waiting, and whether anything is there twice or unknown to our lists"""
+    import ytread
+    if not ytread.available(): print('CANNOT LOOK: no sign-in that may read the channel'); return 1
+    V = ytread.uploads(60); t = now(); S = {s['id']: k for k, s in state().items() if s.get('id')}
+    for d in range(days + 1):
+        day = (t.astimezone(NY).date() - datetime.timedelta(days=d)).isoformat()
+        try: S.update({i: f'{day}/{m} (older system)' for m, i in json.loads(http(f"{os.environ['SUPABASE_URL'].rstrip('/')}/storage/v1/object/public/daily/{day}/yt.json?t={time.time()}")[1]).items()})
+        except Exception: pass
+    seen, twice = {}, 0; new = [v for v in V.values() if now(v['snippet']['publishedAt']) > t - datetime.timedelta(days=days)]
+    for v in sorted(new, key=lambda v: v['status'].get('publishAt') or v['snippet']['publishedAt']):
+        st = v['status']; at = now(st.get('publishAt') or v['snippet']['publishedAt']).astimezone(NY); dup = v['snippet']['title'] in seen; twice += dup; seen[v['snippet']['title']] = 1
+        print(f"{at:%b %d %I:%M %p} | {'PUBLIC' if st['privacyStatus'] == 'public' else 'waiting' if st.get('publishAt') else st['privacyStatus'].upper()} | {S.get(v['id'], 'NOT IN OUR LISTS')} | {st.get('uploadStatus')}{' ' + st['rejectionReason'] if st.get('rejectionReason') else ''} | {v['snippet']['title'][:60]}{'  <- SAME TITLE TWICE' if dup else ''}")
+    lost = [k for i, k in S.items() if i not in V and (k.split('/')[0] > (t - datetime.timedelta(days=days)).date().isoformat())]; print(len(new), 'uploads in', days, 'days |', twice, 'titles twice | in our lists but not on the channel:', ', '.join(lost) or 'none'); return 0
 def nth(day): return (D(day) - D(PLAN['start'])).days if PLAN.get('start') else -1
 def active(day): return PLAN.get('status') == 'on' and 0 <= nth(day) < (PLAN.get('days') or 10 ** 6)      # no 'days': it goes on until the owner says stop
 def begun(day, slot): return not PLAN.get('from') or at(day, slot) >= datetime.datetime.fromisoformat(PLAN['from']).replace(tzinfo=NY)      # 'from': the first place of the first day (New York time). Earlier places of that day belong to whatever ran before
@@ -307,13 +342,18 @@ def publish(folder, t):
         if not keep(): bad.append(f'{k}: uploaded, but the list could not be saved')
     return bad + list(dict.fromkeys(WARN))
 def verify(t):
-    S, bad = state(), []; due = {k: s for k, s in S.items() if s.get('id') and not s.get('seen') and now(s['at']) < t - datetime.timedelta(minutes=20)}; key = os.environ.get('YT_API_KEY', '').strip()
-    if due and key:
-        r = {i['id']: i for a in range(0, len(due), 50) for i in json.loads(http(f"{API}/youtube/v3/videos?part=status,snippet,statistics&id={','.join([s['id'] for s in due.values()][a:a + 50])}&key={key}")[1]).get('items', [])}
-        for k, s in due.items():
-            i = r.get(s['id'])
-            if i and i['status']['privacyStatus'] == 'public': s['seen'] = t.isoformat(timespec='minutes'); s['public'] = i['snippet']['publishedAt']; s['title'] = i['snippet']['title']; print(k, 'is public since', s['public'])
-            else: bad.append(f"{k}: {s['format']} should be public but isn't. Look for it in YouTube Studio")
+    """is what should be public public, and does what is scheduled still have its minute? Looked up at YouTube itself"""
+    import ytread; S, bad = state(), []; mine = {k: s for k, s in S.items() if s.get('id') and not s.get('seen')}
+    if mine and not ytread.available(): print('CANNOT LOOK: there is no sign-in that may read the channel, so nobody has checked whether the videos are public')
+    elif mine:
+        try: r = ytread.videos([s['id'] for s in mine.values()], 'status,snippet')
+        except Exception as e: r = None; print('YouTube could not be asked:', type(e).__name__, getattr(e, 'code', ''))
+        for k, s in mine.items() if r is not None else ():
+            i, due = r.get(s['id']), now(s['at']) < t - datetime.timedelta(minutes=20); st = (i or {}).get('status', {})
+            if st.get('privacyStatus') == 'public': s['seen'] = t.isoformat(timespec='minutes'); s['public'] = i['snippet']['publishedAt']; s['title'] = i['snippet']['title']; print(k, 'is public since', s['public'])
+            elif due: bad.append(f"{k}: {s['format']} should be public but isn't. Look for it in YouTube Studio")
+            elif st.get('publishAt') and abs(now(st['publishAt']) - now(s['at'])) < datetime.timedelta(minutes=2): print(k, 'is waiting at YouTube for', st['publishAt'])
+            elif all(ytread._keys()[0]): bad.append(f'{k}: {s["format"]} has no time at YouTube any more. Look for it in YouTube Studio')
         save(S)
     for back in range(2):                                                                                # places that were left empty
         day = (t.astimezone(NY).date() - datetime.timedelta(days=back)).isoformat()
@@ -392,6 +432,8 @@ if __name__ == '__main__':
         try: L = {o['name']: (o.get('metadata') or {}).get('size', 0) for o in json.loads(shelf('object/list/shelf', json.dumps(dict(prefix='', limit=200)).encode(), 'application/json'))}
         except Exception as e: L = {}
         there = [k for k in F if L.get(k + '.mp4', 0) > 300_000]; print('films there:', len(there), '| improved versions:', sum(L.get(k + 'b.mp4', 0) > 300_000 for k in F), '| still missing:', ', '.join(k for k in F if k not in there) or 'none'); sys.exit(0 if there else 1)
+    elif a[0] == 'films': look_for_films()
+    elif a[0] == 'channel': sys.exit(channel())
     elif a[0] in ('publish', 'verify'): b = publish(a[1], now(a[2] if len(a) > 2 else None)) if a[0] == 'publish' else verify(now(a[1] if len(a) > 1 else None)); alert(b); sys.exit(1 if b else 0)
     elif a[0] == 'report': rd = known; print(full(rd(a[1]), rd(a[2]) if len(a) > 2 else {}, now(a[3] if len(a) > 3 else None)))
     elif a[0] == 'reportday': n = nth(a[1]); print(n if n >= 14 and n % 14 == 0 and PLAN.get('status') == 'on' else '')

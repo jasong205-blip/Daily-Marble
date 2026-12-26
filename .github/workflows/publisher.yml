@@ -86,7 +86,7 @@ jobs:
     if: always() && needs.plan.outputs.on != 'no' && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    env: { SUPABASE_SERVICE_ROLE_KEY: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}", YT_CLIENT_ID: "${{ secrets.YT_CLIENT_ID }}", YT_CLIENT_SECRET: "${{ secrets.YT_CLIENT_SECRET }}", YT_REFRESH_TOKEN: "${{ secrets.YT_REFRESH_TOKEN }}", YT_API_KEY: "${{ secrets.YT_API_KEY }}", BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}", GH_TOKEN: "${{ github.token }}" }
+    env: { SUPABASE_SERVICE_ROLE_KEY: "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}", YT_CLIENT_ID: "${{ secrets.YT_CLIENT_ID }}", YT_CLIENT_SECRET: "${{ secrets.YT_CLIENT_SECRET }}", YT_REFRESH_TOKEN: "${{ secrets.YT_REFRESH_TOKEN }}", YT_API_KEY: "${{ secrets.YT_API_KEY }}", YT_STATS_CLIENT_ID: "${{ secrets.YT_STATS_CLIENT_ID }}", YT_STATS_CLIENT_SECRET: "${{ secrets.YT_STATS_CLIENT_SECRET }}", YT_STATS_REFRESH_TOKEN: "${{ secrets.YT_STATS_REFRESH_TOKEN }}", BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}", GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v4
       - name: Rehearsal, would YouTube take it, and is the shelf ready

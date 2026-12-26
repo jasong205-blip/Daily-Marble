@@ -16,14 +16,13 @@ def get(path, default):
         with urllib.request.urlopen(f'{URL}/storage/v1/object/public/daily/{path}?t={time.time()}', timeout=30) as r: return json.loads(r.read())
     except Exception: return default
 
-KEY = os.environ.get('YT_API_KEY', '').strip()
+import ytread; KEY = ytread.available()
 def api(ids):
-    """Exact numbers from the YouTube Data API (needs only a free API key, secret YT_API_KEY): 1 quota unit per 50 videos."""
+    """Exact numbers from the YouTube Data API (ytread.py): 1 quota unit per 50 videos."""
     out = {}
     for i in range(0, len(ids), 50):
-        u = 'https://www.googleapis.com/youtube/v3/videos?part=statistics,contentDetails,snippet&id=' + ','.join(ids[i:i + 50]) + '&key=' + KEY
-        with urllib.request.urlopen(u, timeout=30) as r: js = json.loads(r.read())
-        for it in js.get('items', []):
+        for it in ytread.videos(ids[i:i + 50], 'statistics,contentDetails,snippet,status').values():
+            if it.get('status', {}).get('privacyStatus', 'public') != 'public': continue      # still waiting for its minute: no views to count
             st, cd = it.get('statistics', {}), it.get('contentDetails', {})
             m = re.match(r'PT(?:(\d+)M)?(?:(\d+)S)?', cd.get('duration', '') or '')
             out[it['id']] = {'views': int(st.get('viewCount', 0)), 'likes': int(st['likeCount']) if 'likeCount' in st else None,
