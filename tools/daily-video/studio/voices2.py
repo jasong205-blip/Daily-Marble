@@ -69,6 +69,15 @@ def norm(ws):
         if o[j].isdigit() and 0 < int(o[j]) < 10 and o[j + 1].split('.')[0].isdigit() and 10 <= float(o[j + 1]) < 100 and '.' not in o[j]: o[j:j + 2] = [o[j] + o[j + 1]]
         else: j += 1
     return o
+def same(want, got):
+    """'four' and 'for', 'two' and 'to', 'one' and 'won' sound the same: where a number is missing and its twin was heard, that is the number"""
+    got = list(got)
+    for d, tw in (('4', ('for', 'fore')), ('2', ('to', 'too')), ('1', ('won',)), ('8', ('ate',))):
+        for _ in range(want.count(d) - got.count(d)):
+            k = next((i for i, w in enumerate(got) if w in tw and want.count(w) < got.count(w)), None)
+            if k is None: break
+            got[k] = d
+    return got
 def hear(a, sr):
     import librosa
     x = librosa.resample(np.asarray(a, np.float32), orig_sr=sr, target_sr=16000); L = [w for s in W.transcribe(x, language='en', beam_size=3, word_timestamps=True, condition_on_previous_text=False)[0] for w in (s.words or [])]; return [(w.word.strip(), w.start, w.end) for w in L]
@@ -109,14 +118,14 @@ plain = lambda t: re.sub(r'\b[A-Z]{2,}\b', lambda m: m[0].capitalize() if not re
 for l in json.load(open(sys.argv[1])):
     l['text'] = plain(l['text'])
     want = norm(re.sub(r'\[[a-z ]+\]', '', l['text']).split()); best = None; who = l.get('voice', 'leo') + '-' + (l.get('mood') or 'fun'); warm = {'hype': .9, 'fun': .85, 'tense': .8, 'dry': .7}.get(l.get('mood'), .8)
-    for k in range(l.get('takes', 3) + 2):
-        if k >= l.get('takes', 3) and best and best[0] > .985: break
+    for k in range(l.get('takes', 3) + 5):      # three takes, five more if none of them is right
+        if k >= l.get('takes', 3) and best and best[0] > (.985 if k < l.get('takes', 3) + 2 else .93): break
         try: a = trim(say(l['text'], who, 11 + k * 7 + sum(map(ord, l['id'] + l['text'])) % 997, warm), 24000); a = tight(a, 24000, len(' '.join(want)), l.get('mood'))
         except Exception as e: print('take failed', l['id'], e); continue
-        secs = len(a) / 24000; H = hear(a, 24000); got = norm([w[0] for w in H]); r = difflib.SequenceMatcher(None, want, got, autojunk=False).ratio(); nums = lambda q: [x for x in q if any(c.isdigit() for c in x)]; c = difflib.SequenceMatcher(None, ''.join(want), ''.join(got), autojunk=False).ratio(); r = 1.0 if c > .97 else max(r, c - .06)      # 'good night' is 'goodnight'
+        secs = len(a) / 24000; H = hear(a, 24000); got = norm([w[0] for w in H]); got = same(want, got); r = difflib.SequenceMatcher(None, want, got, autojunk=False).ratio(); nums = lambda q: [x for x in q if any(c.isdigit() for c in x)]; c = difflib.SequenceMatcher(None, ''.join(want), ''.join(got), autojunk=False).ratio(); r = 1.0 if c > .97 else max(r, c - .06)      # 'good night' is 'goodnight'
         r -= .5 * (nums(want) != nums(got))
         pace = len(' '.join(want)) / max(.3, secs); fun = lively(a, 24000); score = r * 100 + (min(24, fun) * .5 if l.get('mood') != 'dry' else -abs(fun - 13) * .3) - max(0, 11 - pace) * 1.5 - max(0, pace - 24) * 2; print(f"  {l['id']} take {k + 1}: right {r:.2f} pitch {fun:.0f} pace {pace:.0f} {secs:.1f}s | {' '.join(w[0] for w in H)}")
         if not best or (r > .985, score) > (best[0] > .985, best[1]): best = (r, score, a, H, secs)
-    if not best or best[0] < .8: a, sr = kok(re.sub(r'\[[a-z ]+\]', '', l['text']), {'mia': 'af_heart', 'max': 'am_onyx'}.get(l.get('voice'), 'am_fenrir'), 1.12, 1.05); a = trim(a, sr); H = hear(a, sr); best = (1, 0, a, H, len(a) / sr); print('  ', l['id'], 'said by the plain voice')
+    if not best or best[0] < .9: a, sr = kok(re.sub(r'\[[a-z ]+\]', '', l['text']), {'mia': 'af_heart', 'max': 'am_onyx'}.get(l.get('voice'), 'am_fenrir'), 1.12, 1.05); a = trim(a, sr); H = hear(a, sr); best = (1, 0, a, H, len(a) / sr); print('  ', l['id'], 'said by the plain voice')
     r, _, a, H, secs = best; sf.write(f"{O}/{l['id']}.wav", a, 24000); out[l['id']] = dict(secs=round(secs, 3), words=times([w for w in re.sub(r'\[[a-z ]+\]', '', l['text']).split() if bare(w)], H, secs), heard=' '.join(w[0] for w in H), ok=round(r, 3))
 json.dump(out, open(O + '/voices.json', 'w'), indent=1); bad = [k for k, v in out.items() if v['ok'] < .985]; print(len(out), 'lines,', len(bad), 'to look at:', bad)
