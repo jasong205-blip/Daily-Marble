@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-27T01:39Z",
+ "updated": "2026-12-27T07:35Z",
  "kinds": {
   "recap": {
    "n": 9,
    "median_24h": 171.0,
    "median_72h": 552.0,
    "median_now": 164,
-   "score": 4.89
+   "score": 4.952
   },
   "chase": {
    "n": 2,
@@ -17,10 +17,10 @@
   },
   "color": {
    "n": 20,
-   "median_24h": 921,
-   "median_72h": 1067.5,
-   "median_now": 1012.5,
-   "score": 6.139
+   "median_24h": 917.5,
+   "median_72h": 1036,
+   "median_now": 1012.0,
+   "score": 6.15
   },
   "devlog": {
    "n": 2,
@@ -40,7 +40,7 @@
    "n": 2,
    "median_24h": 553.0,
    "median_72h": 553.5,
-   "median_now": 554.0,
+   "median_now": 554.5,
    "score": 6.212
   },
   "crown": {
@@ -48,7 +48,7 @@
    "median_24h": 40.0,
    "median_72h": 52,
    "median_now": 31,
-   "score": 2.821
+   "score": 3.255
   },
   "country": {
    "n": 3,
@@ -68,32 +68,43 @@
    "n": 2,
    "median_24h": 14.0,
    "median_72h": 31,
-   "median_now": 16.5,
+   "median_now": 17.5,
    "score": 2.197
   },
   "swarm": {
    "n": 1,
    "median_24h": 67,
    "median_72h": null,
-   "median_now": 69,
+   "median_now": 70,
    "score": 4.22
   },
   "twoways": {
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 659,
-   "score": 6.492
+   "median_now": 664,
+   "score": 6.5
   },
   "perfect": {
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 47,
-   "score": 3.871
+   "median_now": 55,
+   "score": 4.025
+  },
+  "pickone": {
+   "n": 1,
+   "median_24h": null,
+   "median_72h": null,
+   "median_now": 10,
+   "score": 2.398
   }
  },
  "stories": {
+  "leader": {
+   "n": 8,
+   "median_now": 1002.0
+  },
   "tie": {
    "n": 5,
    "median_now": 165
@@ -102,17 +113,13 @@
    "n": 1,
    "median_now": 346
   },
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
-  },
   "streak": {
    "n": 1,
    "median_now": 1002
   },
-  "leader": {
-   "n": 8,
-   "median_now": 1002.5
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
   }
  },
  "top": [
@@ -153,20 +160,20 @@
    "id": "oLu3F7UwKmU"
   },
   {
+   "title": "Every few seconds a country is OUT \ud83c\uddfa\ud83c\uddf8\ud83c\uddf5\ud83c\uddf1\ud83c\udde7\ud83c\uddf7\ud83c\uddf9\ud83c\udded\ud83c\uddf5\ud83c\uddf0\ud83c\udde8\ud83c\udded\ud83c\uddf5\ud83c\udded Country Marble Race #3",
+   "views": 1124,
+   "day": "2026-12-24",
+   "id": "bCpxtVU51wg"
+  },
+  {
    "title": "Day 352 New Track Marble Race \ud83d\udd35\ud83d\udfe0\ud83d\udfe3\ud83d\udd34\ud83d\udfe1\ud83d\udfe2 Photo Finish!",
    "views": 1114,
    "day": "2026-12-18",
    "id": "uQjEt4SGdLo"
   },
   {
-   "title": "Every few seconds a country is OUT \ud83c\uddfa\ud83c\uddf8\ud83c\uddf5\ud83c\uddf1\ud83c\udde7\ud83c\uddf7\ud83c\uddf9\ud83c\udded\ud83c\uddf5\ud83c\uddf0\ud83c\udde8\ud83c\udded\ud83c\uddf5\ud83c\udded Country Marble Race #3",
-   "views": 1108,
-   "day": "2026-12-24",
-   "id": "bCpxtVU51wg"
-  },
-  {
    "title": "New track! RED leads the Color Cup with 5 wins \ud83d\udfe2\ud83d\udd35\ud83d\udfe1\ud83d\udd34\ud83d\udfe0\ud83d\udfe3 Marble Race Close Finish!",
-   "views": 1102,
+   "views": 1101,
    "day": "2026-12-22",
    "id": "qCKc0vWScJk"
   },
@@ -178,18 +185,19 @@
   }
  ],
  "weights": {
-  "recap": 0.566,
+  "recap": 0.58,
   "chase": 0.423,
-  "color": 0.892,
+  "color": 0.895,
   "devlog": 0.359,
   "finish": 0.303,
   "pov": 0.913,
-  "crown": 0.188,
+  "crown": 0.251,
   "country": 1.0,
   "call": 0.264,
   "glowup": 0.15,
   "swarm": 0.421,
-  "twoways": 0.997,
-  "perfect": 0.355
+  "twoways": 1.0,
+  "perfect": 0.383,
+  "pickone": 0.15
  }
 }
