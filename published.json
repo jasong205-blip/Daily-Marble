@@ -45,7 +45,15 @@
   "title": "What if one marble did all the best bits?"
  },
  "2026-12-27/morning": {
-  "uploading": "2026-12-27T08:08+00:00",
-  "format": "corner"
+  "id": "od4hXhWPFLg",
+  "at": "2026-12-27T13:00+00:00",
+  "format": "corner",
+  "traits": null,
+  "planned": "soclose",
+  "made": "2026-12-27T08:08+00:00",
+  "folder": "made/2026-12-27-morning",
+  "hash": "0000e3ffffffbf0000001cc0eaf0f8fc0000e3f3f7ffff000000c3ffffffff000000e7ffffffc0000000c1ffffffff000000e7ffffffff000000c7ffff818f00",
+  "race": "2026-12-26:2026-12-26:34.038/2026-12-26:52.150/2026-12-26:56.921",
+  "secs": 13.2
  }
 }
