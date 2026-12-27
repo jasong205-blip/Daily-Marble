@@ -1,20 +1,20 @@
-# What's working on YouTube (2026-12-26T21:47Z)
+# What's working on YouTube (2026-12-27T01:39Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
 | country | 3 | 1024 | 661.5 | 1042 |
-| twoways | 1 | - | - | 624 |
+| twoways | 1 | - | - | 659 |
 | pov | 2 | 553.0 | 553.5 | 554.0 |
 | color | 20 | 921 | 1067.5 | 1012.5 |
 | recap | 9 | 171.0 | 552.0 | 164 |
 | chase | 2 | 588.5 | 804.0 | 805.5 |
-| swarm | 1 | 67 | - | 67 |
+| swarm | 1 | 67 | - | 69 |
 | devlog | 2 | 243.5 | 407.0 | 407.5 |
-| crown | 2 | 40.0 | 52 | 41.0 |
+| perfect | 1 | - | - | 47 |
 | finish | 3 | 6 | 351 | 353 |
-| perfect | 1 | - | - | 31 |
 | call | 2 | 31.0 | 47 | 32.0 |
-| glowup | 2 | 26 | - | 16.5 |
+| crown | 3 | 40.0 | 52 | 31 |
+| glowup | 2 | 14.0 | 31 | 16.5 |
 
 ## Top videos
 
