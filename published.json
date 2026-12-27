@@ -86,7 +86,15 @@
   "secs": 30.7
  },
  "2026-12-27/afternoon": {
-  "uploading": "2026-12-27T16:52+00:00",
-  "format": "perfect"
+  "id": "IgDO4vRScv8",
+  "at": "2026-12-27T20:00+00:00",
+  "format": "perfect",
+  "traits": null,
+  "planned": "perfect@today",
+  "made": "2026-12-27T16:52+00:00",
+  "folder": "made/2026-12-27-afternoon",
+  "hash": "0003c3c0ffef01000000e7eff7ff200000e4fff1e000fff50000c3f9ffffff0000ff3f0018fcff0000030187e0fcfc6c003f3f1f09c5810000fcff0fff95e700",
+  "race": "2026-12-26:2026-12-26:30.188/2026-12-26:34.038",
+  "secs": 18.0
  }
 }
