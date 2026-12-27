@@ -55,5 +55,9 @@
   "hash": "0000e3ffffffbf0000001cc0eaf0f8fc0000e3f3f7ffff000000c3ffffffff000000e7ffffffc0000000c1ffffffff000000e7ffffffff000000c7ffff818f00",
   "race": "2026-12-26:2026-12-26:34.038/2026-12-26:52.150/2026-12-26:56.921",
   "secs": 13.2
+ },
+ "2026-12-27/late": {
+  "uploading": "2026-12-27T08:08+00:00",
+  "format": "guess"
  }
 }
