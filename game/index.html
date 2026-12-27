@@ -656,6 +656,19 @@ body.tilt #pSteer{display:none}
 .shx{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:#f1f5fb;color:#16213a;display:grid;place-items:center;cursor:pointer}
 .shc{display:flex;align-items:center;justify-content:center;height:clamp(150px,100dvh - 356px,400px);margin:0 auto 14px}.shc img{height:auto;width:auto;max-height:100%;max-width:100%;border-radius:14px;box-shadow:0 8px 24px -8px rgba(8,16,36,.45)}.shc span{font-size:14px;font-weight:700;color:#5b6881}.shc [hidden]{display:none}
 .shb .btn.go{width:100%;margin:0}.sh2,.sh4{display:grid;gap:8px;margin-top:10px}.sh2{grid-template-columns:1fr 1fr}.sh4{grid-template-columns:repeat(4,1fr)}.shb .btn.q{min-height:46px;font-size:14px;text-decoration:none;display:flex;align-items:center;justify-content:center}.sh4 .btn.q{font-size:12.5px;padding:0 2px}
+/* the purchase, in the middle of the screen over a dark background: what it costs, what you have, what is left */
+#buyPop{position:fixed;inset:0;z-index:72;display:grid;place-items:center;padding:12px;background:rgba(10,18,40,.66)}#buyPop[hidden]{display:none}
+.bpc{width:min(380px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;border-radius:22px;background:#fff;color:#16213a;box-shadow:0 24px 60px -16px rgba(8,16,36,.7);outline:0;touch-action:pan-y}
+html.cos #buyPop .sheet,#buyPop .sheet{margin:0;border:0;border-radius:0;box-shadow:none;background:none;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.bp{text-align:center}.bp .bpa{display:grid;place-items:center;height:84px;margin-bottom:8px}.bp .bpa .qball,.bp .bpa .ball{width:80px;height:80px;margin:0}.bp .bpa .qball{font-size:40px}.bp .bpa .tr{width:140px}
+.bp h2{margin:0;font:900 21px/1.2 Archivo,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.bp dl{margin:14px 0 10px;border:1px solid #dfe5f1;border-radius:14px;overflow:hidden;text-align:left}.bp dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;font-size:15px}.bp dl div+div{border-top:1px solid #e8ecf5}
+.bp dt{font-weight:700;color:#4a5878}.bp dd{margin:0;font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.bp dl .lft{background:#f1f5fd}.bp dl .lft dd{font-size:19px}.bp dl .no dd{color:#b3172c}
+.bp .note{display:block;margin:0 0 14px}.bp .btn{width:100%;min-height:50px;margin:0}.bp .btn+.btn{margin-top:9px}
+@media(max-height:620px){html.cos #buyPop .bp,#buyPop .bp{padding:14px 16px}.bp .bpa{height:56px;margin-bottom:4px}.bp .bpa .qball,.bp .bpa .ball{width:54px;height:54px}.bp .bpa .qball{font-size:27px}.bp dl{margin:10px 0 8px}.bp dl div{padding:8px 13px}.bp .note{margin-bottom:10px}.bp .btn{min-height:46px}}
+@media(max-height:460px){.bpc{width:min(560px,100%)}.bp .bpa{display:none}.bp h2{font-size:19px}.bp dl{display:grid;grid-template-columns:repeat(3,1fr)}.bp dl div{flex-direction:column;align-items:flex-start;gap:3px}.bp dl div+div{border-top:0;border-left:1px solid #e8ecf5}.bp{display:grid;grid-template-columns:1fr 1.6fr;column-gap:10px}.bp h2,.bp dl,.bp .note{grid-column:1/-1}.bp .btn.go{grid-column:2;grid-row:4}.bp .btn+.btn{grid-column:1;grid-row:4;margin-top:0}}
+#buyPop .sheet:not(.bp):not(.reveal):not(.reveal5){text-align:center}
+@media(prefers-reduced-motion:no-preference){#buyPop:not([hidden]) .bpc{animation:bpin .16s ease-out}@keyframes bpin{from{opacity:0;transform:scale(.96)}}}
 @media(max-height:560px) and (min-width:560px){.shb{width:min(640px,100%);padding-left:calc(18px + (100dvh - 60px)*.8 + 18px)!important;text-align:left}.shb h2{margin-left:0}.shb p{margin-left:0}.shc{position:absolute;left:18px;top:18px;height:calc(100dvh - 60px);width:calc((100dvh - 60px)*.8);margin:0}.shb .btn.q{min-height:44px}.sh4{grid-template-columns:1fr 1fr}.shb{min-height:calc(100dvh - 24px)}}
 @media(max-width:350px){.shb h2{font-size:20px;margin:4px 40px}.sh4 .btn.q{font-size:11.5px}.sh4{gap:5px}}
 /* crossfade icons with blur */
@@ -1306,6 +1319,7 @@ html.cos .pill{background:linear-gradient(180deg,rgba(22,36,72,.56),rgba(12,20,4
   <button class="btn dark" id="bBoardBack" style="margin-top:14px">Back</button>
 </section>
 
+<div id="buyPop" hidden><div class="bpc" role="dialog" aria-modal="true" aria-label="Purchase" tabindex="-1"></div></div>
 <div id="mapBig" hidden><div class="mbg" id="mapBg"></div><div class="mcard" id="mapCard" role="dialog" aria-modal="true" aria-label="Track map"><canvas id="mapCv" width="720" height="720"></canvas><div class="mcap"><div><b id="mapT">Track</b><small id="mapS"></small></div><button class="xb" id="bMapX" aria-label="Close the map"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="mleg"><span><i class="lg-s"></i>Start</span><span><i class="lg-c"></i>Checkpoint</span><span><i class="lg-f"></i>Finish</span><span><i class="lg-r"></i>Ramp</span><span><i class="lg-b"></i>Boost</span></div><p class="mnote2">Shortcuts are hidden. Find them yourself.</p></div></div>
 <div id="consent" role="region" aria-label="Privacy choices" hidden><p>Daily Marble saves your progress on this device and counts anonymous gameplay stats to improve the game. No ads, no tracking cookies. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p><div class="cbtns"><button class="btn sm" id="bConsEss">Essential only</button><button class="btn sm dark" id="bConsOk">OK</button></div></div>
 <section class="panel" id="sup" hidden>
@@ -2549,7 +2563,7 @@ function hitProps(){for(const p of PROPS){if(p.hit)continue;const dx=pos.x-p.x,d
   for(const d of DEER){if(d.hit)continue;const dp=deerAt(d,runT,_dp),dx=pos.x-dp.x,dz=pos.z-dp.z;if(dx*dx+dz*dz>(R+.85)**2)continue;const gy=H(dp.x,dp.z);if(pos.y>gy+3)continue;
     d.hit=1;d.m.position.set(dp.x,gy,dp.z);d.v.set(vel.x*.8,8+Math.hypot(vel.x,vel.z)*.25,vel.z*.8);d.w.set(Math.random()*10-5,Math.random()*6-3,Math.random()*10-5);
     vel.multiplyScalar(d.kind==='moose'?.6:.78);if(d.kind==='deer')stats.deer=(stats.deer||0)+1;evAdd(d.kind||'deer');SFX.thud();burst(dp.x,gy+1,dp.z,['#ffffff',d.kind==='sheep'?'#f4f1ea':'#c9a27a'],18,4);toast(d.kind==='moose'?'Moose on the loose!':d.kind==='sheep'?'Baa!':'Oh deer!','#ffd23f')}
-  for(const c of COINS){if(c.done)continue;const dx=pos.x-c.x,dy=pos.y-c.y,dz=pos.z-c.z;if(dx*dx+dy*dy+dz*dz>2.1*2.1)continue;c.done=1;c.m.visible=false;addCoins(1);evAdd('coin');if(dayKey===todayKey()&&COINS.length>=10&&COINS.every(q=>q.done)&&stats.acDay!==dayKey){stats.acDay=dayKey;stats.allcoins=(stats.allcoins||0)+1;store.set('dm-stats',stats);toast('All 10 coins found!','#ffd23f')}if(NET)NET.coin(dayKey,c.idx).then(r=>{if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins);renderCoins()}}).catch(()=>NET.profile().then(applyProfile).catch(()=>{}));stats.coinsFound=(stats.coinsFound||0)+1;store.set('dm-stats',stats);const got=store.get('dm-cg-'+dayKey,[]);if(!got.includes(c.idx)){got.push(c.idx);store.set('dm-cg-'+dayKey,got)}COINS.got=got.length;SFX.coin();burst(c.x,c.y,c.z,['#ffd23f','#fff6c0'],22,5);toast('+1 coin  '+COINS.got+'/'+COINS.total,'#ffd23f')}
+  for(const c of COINS){if(c.done)continue;const dx=pos.x-c.x,dy=pos.y-c.y,dz=pos.z-c.z;if(dx*dx+dy*dy+dz*dz>2.1*2.1)continue;c.done=1;c.m.visible=false;addCoins(1);evAdd('coin');if(dayKey===todayKey()&&COINS.length>=10&&COINS.every(q=>q.done)&&stats.acDay!==dayKey){stats.acDay=dayKey;stats.allcoins=(stats.allcoins||0)+1;store.set('dm-stats',stats);toast('All 10 coins found!','#ffd23f')}if(NET)NET.coin(dayKey,c.idx).then(r=>{if(r&&typeof r.coins==='number'){walNew();coins=r.coins;store.set('dm-coins',coins);renderCoins()}}).catch(()=>NET.profile().then(applyProfile).catch(()=>{}));stats.coinsFound=(stats.coinsFound||0)+1;store.set('dm-stats',stats);const got=store.get('dm-cg-'+dayKey,[]);if(!got.includes(c.idx)){got.push(c.idx);store.set('dm-cg-'+dayKey,got)}COINS.got=got.length;SFX.coin();burst(c.x,c.y,c.z,['#ffd23f','#fff6c0'],22,5);toast('+1 coin  '+COINS.got+'/'+COINS.total,'#ffd23f')}
   for(const sp of SECRETS){if(!grounded)continue;const dx=pos.x-sp.x,dz=pos.z-sp.z;if(dx*dx+dz*dz>2.6*2.6||Math.hypot(vel.x,vel.z)<6||jumpCD>0)continue;
     const T=1.35,tx=PX[sp.j]-pos.x,tz=PZ[sp.j]-pos.z,ty=RH[sp.j]+R-pos.y;vel.set(tx/T,(ty+.5*32*T*T)/T,tz/T);jumpCD=.6;grounded=false;SFX.launch();puff(18);toast('Secret launch!','#c9a6ff');stats.secrets=(stats.secrets||0)+1;evAdd('secret')}
   /* the big jump: full speed lands on the road far ahead, slower falls short */
@@ -6519,6 +6533,7 @@ function flairAct(act,id){
   else if(act==='fpv'){const isS=fSub==='s',it=isS?nfById(id):NBS.find(m=>m.id===id),mine=isS?(!id||nfHas(it)):nbHas(it);
     if(isS&&mine){fPaint(id);fPv=null;fArm=null}else if(mine){flairSetB(id||null);fPv=null;fArm=null;shopPulse=true}else{fPv=fPv===id?null:id;fArm=null}}
   else if(act==='fbuy'){const it=nfById(id);if(!it||!it.coin||nfHas(it))return;
+    if(COS){if(NET&&!FLS.srv)return;if(!shopBusy)sheet={id,fl:1};renderShop();return}
     if(fArm===id&&!armed())return;if(fArm!==id){fArm=id;armAt=Date.now();fArmP=typeof priceOf==='function'?priceOf(it):it.coin;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}fArm=null;
     const c=typeof priceOf==='function'?priceOf(it):it.coin,dl=typeof isDeal==='function'&&isDeal(it);if(c!==fArmP){fArmP=c;renderShop();toastShop('The price just changed. Check it and try again.');return}if(coins<c){tab='c';renderShop();return}
     const got=()=>{fPv=null;fPaint(id);SFX.buy();shopPulse=true};
@@ -7738,6 +7753,7 @@ function finish(){smoothSay();
 /* ---------- UI ---------- */
 const PANELS=['idea','intro','nameGate','menu','done','shop','board','past','how','settings','pixel','sup'];
 function show(id){if(id!=='intro')demoStop();else if(challengeId||challengeT){const b=$('beatBan');if(b)b.remove()}/* the card itself says who challenged them */if(id===null&&!$('away').hidden&&$('away').dataset.k)awaySeen($('away').dataset.k);if(verOld)verSay(id);PANELS.forEach(k=>$(k).hidden=k!==id);if(COS){document.documentElement.classList.toggle('cos-menu',id==='menu');if(!cosSky&&biome)cosPaint()}$('tops').hidden=!id;document.body.classList.toggle('focus',id==='nameGate');
+  if(id!=='shop')popDraw();
   if(id!=='shop'&&pvId){pvId=null;pvArm=null;applySkin()}if(id!=='menu')$('mStick').classList.remove('on')}
 /* pulse to confirm: restart a short animation on an element */
 function pulse(el,green){if(!el)return;el.classList.remove('pulse','g');void el.offsetWidth;el.classList.add('pulse');if(green)el.classList.add('g');clearTimeout(el._pz);el._pz=setTimeout(()=>el.classList.remove('pulse','g'),700)}
@@ -7884,7 +7900,14 @@ const PACKS2=[{id:'pack-1',n:200,usd:1.99},{id:'pack-2',n:550,usd:4.99,tag:'+10%
 if(COS&&!window.DM_SUPABASE)PACKS=PACKS2;
 const coinTag=n=>`<i class="cn"></i>${n}`;
 let coinsShown=null;function renderCoins(){if(coinsShown!=null&&coins>coinsShown){pulse($('pCoins'));pulse(document.querySelector('.hcoin'))}coinsShown=coins;for(const id of ['coinN','hCoins'])$(id).textContent=coins;const w=$('shopBody').querySelector('.wallet b');if(w)w.innerHTML=coinTag(coins);if(COS){const c=$('shopBody').querySelector('.cwal b');if(c&&c.textContent!==fmtN(coins)){c.textContent=fmtN(coins);shopHtml=null}}}
-function addCoins(n){coins=Math.max(0,coins+n);store.set('dm-coins',coins);renderCoins()}
+/* THE BALANCE LIVES ON THE SERVER. This page only shows it, and never sends one. It is asked for when the page loads, whenever the shop opens, when you come back to the game, and now and then
+   while the shop is open. An answer that is older than something that happened since (a coin, a purchase) is thrown away, so an old number never replaces a new one */
+let walNo=0,walAsk=null,walLast=0;const walNew=()=>{walNo++};
+function syncWallet(gap=3000){if(!NET||walAsk||shopBusy||state==='run'||state==='count'||Date.now()-walLast<gap)return;walLast=Date.now();const n=walNo;
+  walAsk=NET.profile().then(p=>{if(!p||typeof p.coins!=='number'||n!==walNo||shopBusy)return;coins=p.coins|0;store.set('dm-coins',coins);if(Array.isArray(p.owned)){owned=[...new Set(p.owned)];store.set('dm-owned',owned)}renderCoins();if(COS)shopLater()}).catch(()=>{}).finally(()=>{walAsk=null})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncWallet()});for(const e of ['pageshow','focus','online'])addEventListener(e,()=>syncWallet());
+setInterval(()=>{if(!document.hidden&&!$('shop').hidden)syncWallet(15000)},20000);
+function addCoins(n){walNew();coins=Math.max(0,coins+n);store.set('dm-coins',coins);renderCoins()}
 /* ---------- storefront (COS) ----------
    Flags any item can carry (all optional, read only by the new storefront):
      rarity:'Common'|'Rare'|'Epic'|'Legendary'  else its mystery tier, else its price tier (100 Common, 200 Rare, 300 Epic, 500+ Legendary)
@@ -7997,7 +8020,7 @@ function shopLater(){if($('shop').hidden){shopWait=0;return}shopWait=1;clearTime
   const B=$('shopBody'),a=document.activeElement,k=a&&B.contains(a)&&a.dataset.act?[a.dataset.act,a.dataset.id]:null,X=[...B.querySelectorAll('.skins.row,.mstrip')].map(e=>e.scrollLeft);renderShop();
   [...B.querySelectorAll('.skins.row,.mstrip')].forEach((e,i)=>{if(X[i])e.scrollLeft=X[i]});
   if(k&&!B.contains(document.activeElement)){const e=[...B.querySelectorAll('[data-act]')].find(e=>e.dataset.act===k[0]&&e.dataset.id===k[1]);if(e)e.focus({preventScroll:true})}},shopHold?120:30)}
-{const S=$('shop'),down=()=>{shopHold=Date.now()},up=()=>{setTimeout(()=>{shopHold=0},100)};S.addEventListener('pointerdown',down,true);S.addEventListener('touchstart',down,{capture:true,passive:true});for(const e of ['pointerup','pointercancel','touchend','touchcancel'])addEventListener(e,up,{capture:true,passive:true})}
+{const S=$('shop'),down=()=>{shopHold=Date.now()},up=()=>{setTimeout(()=>{shopHold=0},100)};S.addEventListener('pointerdown',down,true);S.addEventListener('touchstart',down,{capture:true,passive:true});$('buyPop').addEventListener('pointerdown',down,true);for(const e of ['pointerup','pointercancel','touchend','touchcancel'])addEventListener(e,up,{capture:true,passive:true})}
 function renderShop(){if(COS)return renderShopCos();
   if(pvId&&has(byId(pvId))){pvId=null;pvArm=null;shopPulse=true}
   const sk=byId(skinId),tr=byId(trailId),sh=pvId?byId(pvId):null,mb=sh&&sh.k!=='t'?sh:sk;
@@ -8146,6 +8169,23 @@ function pvBarCos(s){if(!s.price&&!isSpot(s))return pvBar(s).replace('<b>',`<b><
   return`<div class="sbar"${r?` data-r="${r}"`:''}><button class="sbx" data-act="pvx" aria-label="Stop previewing">${XI}</button><div class="sbt"><b><i></i><span>${s.name}</span></b><small>${d?`<s>${fmtN(d.was)}</s> `:''}${coinTag(fmtN(c))} · ${ok?`you'll have ${fmtN(coins-c)} left`:`you need ${fmtN(c-coins)} more`}</small></div>${ok?`<button class="btn sm go${arm?' arm':''}" data-act="pvbuy" data-id="${s.id}">${arm?'Confirm':'Buy'}</button>`:`<button class="btn sm go" data-act="tab" data-id="c">Get coins</button>`}</div>`}
 /* the website without its server yet (or a sign-in that failed): nothing is bought, nothing is pretended */
 const shopAway=()=>!NET&&!!window.DM_SUPABASE&&!!window.supabase;
+/* THE PURCHASE POPUP. Confirming, waiting and the reward all happen here, in the middle of the screen, wherever the shop is scrolled to. A tap that comes right after the popup
+   changed was meant for what stood there before: it does nothing, so nobody confirms, cancels or skips a reward by accident */
+let popWas='',popSt='',popAt=0,popFrom=null,popGone=0;
+function buyInfo(id){if(id.startsWith('box5-')){const b=offersToday().box5,m=id.slice(5)==='m';return b&&{t:`Open ${b.n} Mystery ${m?'Marbles':'Contrails'}?`,c:b.price,art:`<span class="qball${m?'':' qt'}">?</span>`,n:`One at a time they'd cost ${fmtN(b.n*BOXCOST)}. `}}
+  if(id.startsWith('box-')){const m=id.slice(4)==='m';return{t:`Open a Mystery ${m?'Marble':'Contrail'}?`,c:BOXCOST,art:`<span class="qball${m?'':' qt'}">?</span>`,n:''}}
+  const s=shopItem(id);return s&&{t:`Buy ${isStyle(s)?'the '+s.name+' name style':s.name}?`,c:priceOf(s),art:isStyle(s)?'':pic(s),n:''}}
+function popHtml(){if(sheet.wait||sheet.many||sheet.reveal||!sheet.id||sheet.id.startsWith('pack-'))return sheetHtml();
+  const q=buyInfo(sheet.id);if(!q)return'';if(sheet.shown==null)sheet.shown=q.c;const c=sheet.shown,ok=coins>=c,row=(k,v,x)=>`<div${x?` class="${x}"`:''}><dt>${k}</dt><dd>${coinTag(fmtN(v))}</dd></div>`;
+  return`<div class="sheet bp">${q.art?`<div class="bpa">${q.art}</div>`:''}<h2>${q.t}</h2><dl>${row('Price',c)}${row('Current balance',coins)}${ok?row('Remaining balance',coins-c,'lft'):row('You still need',c-coins,'lft no')}</dl><span class="note">${ok?`${q.n}${fmtN(c)} coins is about ${money(c*PACKS[0].usd/PACKS[0].n)} in coin packs.`:'Find coins hidden on today\u2019s map, or grab a pack.'}</span>${ok?'<button class="btn go" data-act="confirm">Confirm Purchase</button>':'<button class="btn go" data-act="tab" data-id="c">Get coins</button>'}<button class="btn" data-act="close">Cancel</button></div>`}
+function popDraw(){const P=$('buyPop'),C=P.firstElementChild,h=sheet&&!sheet.info&&!$('shop').hidden?popHtml():'';
+  if(!h){if(!P.hidden){P.hidden=true;popGone=Date.now();popWas=popSt='';C.innerHTML='';const b=popFrom;popFrom=null;if(b){const e=[...$('shopBody').querySelectorAll('[data-act]')].find(e=>e.dataset.act===b[0]&&e.dataset.id===b[1]);if(e)setTimeout(()=>e.isConnected&&e.focus({preventScroll:true}),0)}}return}
+  const st=sheet.wait?'wait':sheet.many||sheet.reveal?'got'+!!sheet.spinning:sheet.id;if(st!==popSt){popSt=st;popAt=Date.now()}if(h!==popWas){popWas=h;C.innerHTML=h}
+  if(P.hidden){const a=document.activeElement;popFrom=a&&a.dataset&&a.dataset.act&&$('shopBody').contains(a)?[a.dataset.act,a.dataset.id]:null;P.hidden=false;C.scrollTop=0;C.focus({preventScroll:true})}}
+const popStuck=()=>!sheet||sheet.wait||sheet.spinning;
+{const P=$('buyPop'),C=P.firstElementChild;P.addEventListener('click',e=>{if(Date.now()-popAt<400)return;if(e.target===P){if(!popStuck()){sheet=null;renderShop()}return}shopTap(e)});
+  addEventListener('keydown',e=>{if(P.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!popStuck()){sheet=null;renderShop()}}
+    else if(e.key==='Tab'){const l=[...C.querySelectorAll('button')],i=l.indexOf(document.activeElement);e.preventDefault();if(l.length)l[(i+(e.shiftKey?(i<0?0:-1):1)+l.length)%l.length].focus()}},true)}
 /* ONE PURCHASE AT A TIME. From the tap until the server's answer is known, no second one starts, whatever else is tapped. */
 let shopBusy=false;const BUY_WAIT=20000;
 /* asks the server, but never forever. If the answer doesn't come, the wallet is looked at: it is the truth. Resolves with the answer, or {lost:1,...} with what the wallet says happened */
@@ -8168,7 +8208,7 @@ function renderShopCos(){
   let h=`<div class="stop"><div class="shd"><h2 class="hd">Shop</h2><button class="cwal" data-act="tab" data-id="c" aria-label="${fmtN(coins)} coins. Get coins"><i class="cn"></i><b>${fmtN(coins)}</b><span class="plus" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button><button class="xb" data-act="shopx" aria-label="Close shop">${XI}</button></div>`;
   h+=`<div class="ctabs" role="tablist">${SHOP_TABS.map(([k,n])=>`<button class="ctab${tab===k?' on':''}" data-act="tab" data-id="${k}" role="tab" aria-selected="${tab===k}">${n}</button>`).join('')}</div></div><div class="tbody${enter?' enter':''}">`;
   if(!NET)h+=shopAway()?`<p class="test">Connecting to the shop\u2026 Your coins and items are safe.</p>`:`<p class="test">Test mode: payments aren't connected yet. Coin packs are free and everything stays on this device.</p>`;
-  if(sheet)h+=sheetHtml();
+  popDraw();if(sheet&&sheet.info)h+=sheetHtml();
   let sid;
   if(tab==='f'){h+=featuredCos(sh);const s=sh||featItem();sid=s&&s.k!=='t'?s.id:undefined}
   else if(tab==='c')h+=coinsCos();
@@ -8314,13 +8354,15 @@ if(COS){const st=document.createElement('style');st.textContent=`
 .ecmany .ball{width:44px;height:44px}.ecmany .tr{width:100%;max-width:60px}.ecmany .rar{font-size:9px;padding:1px 5px}.ecmany .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ecmany small{font-size:10px;color:var(--soft)}
 .qball.sm{width:44px;height:44px;font-size:22px;justify-self:center}
 .skin .ecn{display:block;max-width:100%;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.25;color:var(--orangeD)}`;document.head.append(st)}
-$('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;let act=b.dataset.act;const id=b.dataset.id;
+function shopTap(e){const b=e.target.closest('[data-act]');if(!b)return;let act=b.dataset.act;const id=b.dataset.id;
   if(COS){if(act==='tab'){fPv=null;fArm=null}if(/^f(sub|pv|x|buy|undo|reset|all)$/.test(act)){flairAct(act,id);return}}
   if(act==='pv'){pvId=pvId===id?null:id;pvArm=null;sheet=null;applySkin(pvId);renderShop();return}
   if(act==='pvx'){pvId=null;pvArm=null;applySkin();renderShop();return}
   if(act==='pvbox'){pvId=null;pvArm=null;applySkin();tab='x';box=id;sheet=null;renderShop();$('shop').scrollTop=0;return}
+  if(act==='pvbuy'&&COS){if(!shopBusy)sheet={id};renderShop();return}
   if(act==='pvbuy'){if(pvArm===id&&!armed())return;if(pvArm!==id){pvArm=id;armAt=Date.now();if(COS)pvArmP=priceOf(shopItem(id));renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}pvArm=null;sheet={id};if(COS)sheet.shown=pvArmP;act='confirm'}
   if(act==='shopx'){$('bShopX').click();return}
+  if(act==='hbuy'&&COS){pvId=id;if(!shopBusy)sheet={id};applySkin(id);renderShop();return}
   if(act==='hbuy'){pvId=id;pvArm=id;armAt=Date.now();pvArmP=priceOf(shopItem(id));sheet=null;applySkin(id);renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}
   if((act==='tab'||act==='box'||act==='smode')&&pvId){pvId=null;pvArm=null;applySkin()}
   const keep=sheet&&(sheet.wait||sheet.spinning)?sheet:null;   /* looking around doesn't lose a box that is just being opened */
@@ -8340,22 +8382,24 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
     if(shopBusy){sheet={wait:1};renderShop();return}
     if(!sheet||!sheet.id)return;
     if(shopAway()){sheet=null;renderShop();toastShop('Still connecting to the shop. Nothing was bought. Try again in a moment, or reload the page.',6000);return}
-    if(COS&&sheet&&sheet.shown!=null){const it=shopItem(sheet.id);if(it&&priceOf(it)!==sheet.shown){sheet={id:sheet.id};renderShop();toastShop('The price just changed (a new day started). Check it and try again.');return}}   /* never charge a price the player wasn't shown */
-    if(NET){const id=sheet.id;sheet={wait:1};shopBusy=true;renderShop();
-      const done=r=>{shopBusy=false;if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
+    if(COS&&sheet&&sheet.shown!=null&&!sheet.id.startsWith('pack-')){const it=buyInfo(sheet.id);if(!it||it.c!==sheet.shown){sheet=it?{id:sheet.id,fl:sheet.fl}:null;renderShop();toastShop('The price just changed (a new day started). Check it and try again.',5000);return}
+      if(it&&coins<it.c){renderShop();return}}   /* never charge a price the player wasn't shown */
+    if(NET){const id=sheet.id,fl=sheet.fl;sheet={wait:1};shopBusy=true;renderShop();
+      const done=r=>{shopBusy=false;walNew();if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
       const fail=e=>{shopBusy=false;NET.profile().then(applyProfile).catch(()=>{});sheet=null;renderShop();toastShop(e&&e.message&&!/^TypeError|fetch|network/i.test(e.message)?e.message:'That didn\u2019t go through. Please try again.',6000);if(/can.t be bought|deal has ended|spotlight has moved/i.test((e&&e.message)||''))ecFetch()};
       if(id.startsWith('pack-')){setTimeout(()=>{shopBusy=false},20000);track('pack_click');store.set('dm-paybase',coins);const tab=EMBED?window.open('','_blank'):null;NET.checkout(id).then(r=>{if(r&&r.url){if(tab){tab.location.href=r.url;shopBusy=false;sheet=null;renderShop();toastShop('Checkout opened in a new tab. Your coins arrive when you come back.')}else{shopBusy=false;location.href=r.url}}else{if(tab)tab.close();fail()}}).catch(e=>{if(tab)tab.close();fail(e)})}
       else if(id.startsWith('box-'))buyCall('open_box',{p_kind:id.slice(4)},BOXCOST).then(r=>{done(r);if(r&&r.lost)return boxFound(r,1);ecSince(id.slice(4),r);if(!byId(r.item))return boxNew();track('box_open');stats.boxes=(stats.boxes||0)+1;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});revealOne(r.item,r.dup)}).catch(fail);
       else if(id.startsWith('box5-'))buyCall('open_box5',{p_kind:id.slice(5)},(offersToday().box5||BOX5).price).then(r=>{done(r);if(r&&r.lost)return boxFound(r,5);ecSince(id.slice(5),r);track('box_open');track('box5_open');stats.boxes=(stats.boxes||0)+5;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});const l=(r&&r.items||[]).map((x,k)=>({id:x,dup:!!(r.dups&&r.dups[k])})).filter(x=>byId(x.id));if(l.length)revealMany(l);else boxNew()}).catch(e=>{fetchOffers();fail(e)});
-      else{const it=shopItem(id),dl=isDeal(it),sp=!dl&&isSpot(it);buyCall(dl?'buy_deal':sp?'buy_spotlight':'buy_item',{p_item:id},priceOf(it),id).then(r=>{done(r);track('buy_item');if(dl)track('buy_deal');if(sp)track('buy_spotlight');equipAny(id);sheet=null;SFX.buy();renderShop()}).catch(e=>{if(dl||sp)fetchOffers();fail(e)})}
+      else{const it=shopItem(id),dl=isDeal(it),sp=!dl&&isSpot(it);buyCall(dl?'buy_deal':sp?'buy_spotlight':'buy_item',{p_item:id},priceOf(it),id).then(r=>{done(r);track('buy_item');if(dl)track('buy_deal');if(sp)track('buy_spotlight');if(fl){track('buy_flair');fPv=null;fPaint(id);shopPulse=true}else equipAny(id);sheet=null;SFX.buy();renderShop()}).catch(e=>{if(dl||sp)fetchOffers();fail(e)})}
       return}
     if(sheet.id.startsWith('pack-')){const p=PACKS.find(q=>q.id===sheet.id),fo=COS&&packOffer(),bo=fo?Math.min(p.n,fo.cap):0;addCoins(p.n+bo);if(bo){store.set('dm-fpb-used',true);if(typeof EC==='object'&&EC)EC.first=null}sheet=null;SFX.buy();toastShop('+'+(COS?fmtN(p.n+bo):p.n)+' coins'+(bo?' (first-pack bonus)':''))}
     else if(sheet.id.startsWith('box5-')){const b5=offersToday().box5,kind=sheet.id.slice(5);if(!b5||coins<b5.price){renderShop();return}addCoins(-b5.price);stats.boxes=(stats.boxes||0)+b5.n;store.set('dm-stats',stats);const l=[];for(let k=0;k<b5.n;k++){const s=rollMystery(kind),dup=owned.includes(s.id);if(!dup)owned.push(s.id);l.push({id:s.id,dup})}store.set('dm-owned',owned);revealMany(l);return}
     else if(sheet.id.startsWith('box-')){if(coins<BOXCOST){sheet={id:sheet.id};renderShop();return}addCoins(-BOXCOST);stats.boxes=(stats.boxes||0)+1;store.set('dm-stats',stats);const s=rollMystery(sheet.id.slice(4)),dup=owned.includes(s.id);if(!dup){owned.push(s.id);store.set('dm-owned',owned)}sheet={reveal:s.id,spinning:true,dup};SFX.spin(1.3);
       setTimeout(()=>{if(sheet&&sheet.reveal===s.id){sheet.spinning=false;SFX.reveal(s.myst);if(dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}
-    else{const it=shopItem(sheet.id),c=priceOf(it);if(coins<c){renderShop();return}addCoins(-c);owned.push(sheet.id);store.set('dm-owned',owned);equipAny(sheet.id);sheet=null;SFX.buy()}}
+    else{const it=shopItem(sheet.id),c=priceOf(it);if(coins<c){renderShop();return}addCoins(-c);owned.push(sheet.id);store.set('dm-owned',owned);if(sheet.fl){fPv=null;fPaint(sheet.id);shopPulse=true}else equipAny(sheet.id);sheet=null;SFX.buy()}}
   renderShop();
-  if(sheet){const el=$('shopBody').querySelector('.sheet');el&&el.scrollIntoView({block:'nearest'})}});
+  if(sheet){const el=$('shopBody').querySelector('.sheet');el&&el.scrollIntoView({block:'nearest'})}}
+$('shopBody').addEventListener('click',e=>{if(Date.now()-popGone>350)shopTap(e)});   /* the rest of a flurry of taps doesn't go through to the shop behind */
 
 /* everyone needs a racer name before their first race */
 /* RACE FIRST: a newcomer races straight away and picks a name afterwards, on the finish screen, if they want their time on the board. Until then the time
@@ -8473,7 +8517,7 @@ $('bGateBack').onclick=()=>{gateThen=null;refreshMenu();show('menu')};
 $('bPlay').onclick=playGated;$('bAgain').onclick=playGated;
 $('bBack').onclick=toMenu;$('bMenu').onclick=toMenu;$('bRestart').onclick=startRun;
 $('pCoins').onclick=()=>{tab='c';$('bShop').onclick()};
-$('bShop').onclick=$('bShop2').onclick=e=>{ensureAudio();track('shop_open');sheet=null;if(COS){if(e)tab=shopOpenTab();fetchOffers()}renderShop();show('shop');$('shop').scrollTop=0};$('bShopBack').onclick=()=>{sheet=null;show(state==='done'?'done':'menu')};$('bShopX').onclick=()=>{sheet=null;if(state==='done')toMenu();else show('menu')};
+$('bShop').onclick=$('bShop2').onclick=e=>{ensureAudio();track('shop_open');sheet=null;if(COS){if(e)tab=shopOpenTab();fetchOffers()}renderShop();show('shop');syncWallet(1500);$('shop').scrollTop=0};$('bShopBack').onclick=()=>{sheet=null;show(state==='done'?'done':'menu')};$('bShopX').onclick=()=>{sheet=null;if(state==='done')toMenu();else show('menu')};
 $('lbQ').addEventListener('input',()=>{lbQ=$('lbQ').value;refreshBoards()});
 $('bBoard').onclick=()=>{lbAll=false;lbQ='';$('lbQ').value='';show('board');renderLeagues();$('bdDay').textContent=(dayKey===todayKey()?'Today · ':'')+$('mDate').textContent+' · Map '+$('mNo').textContent;refreshBoards()};
 $('bBoard2').onclick=async()=>{$('bBoard').onclick();$('board').scrollTop=0;await fillBoard($('lbList'),dayKey,10);const m=$('lbList').querySelector('.lbr.me'),P=$('board');if(!m||P.hidden)return;const a=m.getBoundingClientRect(),b=P.getBoundingClientRect();if(a.bottom>b.bottom-12||a.top<b.top)P.scrollTop+=a.top-b.top-(b.height-a.height)/2};$('bBoardBack').onclick=()=>{show(state==='done'?'done':'menu')};
