@@ -10,7 +10,10 @@
   "hash": "0c0e8080fffffe3e0080c0e3fffffffe000087ffffffff000000ffefffbf01000060fff7ff3f3b00000083fff7ffff000060e0f0f1f3ff6200fffffe2880fe00",
   "race": "2026-12-25:2026-12-25:35.358/2026-12-25:48.158",
   "secs": 21.4,
-  "page": 1
+  "page": 1,
+  "seen": "2026-12-27T01:44+00:00",
+  "public": "2026-12-26T16:00:15Z",
+  "title": "Red took the road. Big mistake"
  },
  "2026-12-26/night": {
   "id": "Zuob_PAHSv0",
@@ -36,6 +39,9 @@
   "hash": "000000ffffffff3e0000b7f5feff20000000efc0e0ffffff0000c3fffffffc00030307071f073f1e0000ccfffffffc000000ffffffff000000000387ffffff3f",
   "race": "2026-12-25:2026-12-25:35.358/2026-12-25:48.104",
   "secs": 17.4,
-  "page": 1
+  "page": 1,
+  "seen": "2026-12-27T01:44+00:00",
+  "public": "2026-12-26T20:00:18Z",
+  "title": "What if one marble did all the best bits?"
  }
 }
