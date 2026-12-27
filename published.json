@@ -58,7 +58,10 @@
   "hash": "0000e3ffffffbf0000001cc0eaf0f8fc0000e3f3f7ffff000000c3ffffffff000000e7ffffffc0000000c1ffffffff000000e7ffffffff000000c7ffff818f00",
   "race": "2026-12-26:2026-12-26:34.038/2026-12-26:52.150/2026-12-26:56.921",
   "secs": 13.2,
-  "page": 1
+  "page": 1,
+  "seen": "2026-12-27T16:52+00:00",
+  "public": "2026-12-27T13:00:08Z",
+  "title": "Would you have taken this corner right?"
  },
  "2026-12-27/late": {
   "id": "WqG5d9yG3Eg",
@@ -71,7 +74,10 @@
   "hash": "0000e7efffff8300000083e1ffffff0000008781ffffff00f0c066e0fffffff00000ffe1073ffffa00000018183fffff30e0c8e0803f3fd10077ff7f1f0f2700",
   "race": "2026-12-26:2026-12-26:30.187/2026-12-26:56.921",
   "secs": 16.9,
-  "page": 1
+  "page": 1,
+  "seen": "2026-12-27T16:52+00:00",
+  "public": "2026-12-27T16:00:27Z",
+  "title": "2, 5, 8 seconds? Guess the gap"
  },
  "2026-12-27/evening": {
   "id": "9AGijQkN8Fs",
@@ -95,6 +101,7 @@
   "folder": "made/2026-12-27-afternoon",
   "hash": "0003c3c0ffef01000000e7eff7ff200000e4fff1e000fff50000c3f9ffffff0000ff3f0018fcff0000030187e0fcfc6c003f3f1f09c5810000fcff0fff95e700",
   "race": "2026-12-26:2026-12-26:30.188/2026-12-26:34.038",
-  "secs": 18.0
+  "secs": 18.0,
+  "page": 1
  }
 }
