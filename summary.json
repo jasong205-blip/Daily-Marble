@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-27T13:28Z",
+ "updated": "2026-12-27T19:17Z",
  "kinds": {
   "recap": {
    "n": 9,
-   "median_24h": 171.0,
-   "median_72h": 552.0,
+   "median_24h": 163,
+   "median_72h": 247,
    "median_now": 164,
-   "score": 4.975
+   "score": 5.01
   },
   "chase": {
    "n": 2,
@@ -18,8 +18,8 @@
   "color": {
    "n": 20,
    "median_24h": 917.5,
-   "median_72h": 1035.5,
-   "median_now": 1012.0,
+   "median_72h": 1035,
+   "median_now": 1013.5,
    "score": 6.15
   },
   "devlog": {
@@ -48,7 +48,7 @@
    "median_24h": 40.0,
    "median_72h": 52,
    "median_now": 31,
-   "score": 3.335
+   "score": 3.379
   },
   "country": {
    "n": 3,
@@ -75,58 +75,65 @@
    "n": 1,
    "median_24h": 67,
    "median_72h": null,
-   "median_now": 76,
+   "median_now": 80,
    "score": 4.22
   },
   "twoways": {
    "n": 1,
-   "median_24h": null,
+   "median_24h": 716,
    "median_72h": null,
-   "median_now": 700,
-   "score": 6.553
+   "median_now": 716,
+   "score": 6.575
   },
   "perfect": {
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 68,
-   "score": 4.234
+   "median_now": 75,
+   "score": 4.331
   },
   "pickone": {
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 12,
-   "score": 2.565
+   "median_now": 14,
+   "score": 2.708
   },
   "corner": {
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 1,
-   "score": 0.693
+   "median_now": 56,
+   "score": 4.043
+  },
+  "guess": {
+   "n": 1,
+   "median_24h": null,
+   "median_72h": null,
+   "median_now": 58,
+   "score": 4.078
   }
  },
  "stories": {
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
-  },
   "streak": {
    "n": 1,
    "median_now": 1002
   },
-  "rematch": {
-   "n": 1,
-   "median_now": 346
+  "leader": {
+   "n": 8,
+   "median_now": 1002.0
   },
   "tie": {
    "n": 5,
    "median_now": 165
   },
-  "leader": {
-   "n": 8,
-   "median_now": 1002.0
+  "rematch": {
+   "n": 1,
+   "median_now": 346
+  },
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
   }
  },
  "top": [
@@ -168,7 +175,7 @@
   },
   {
    "title": "Every few seconds a country is OUT \ud83c\uddfa\ud83c\uddf8\ud83c\uddf5\ud83c\uddf1\ud83c\udde7\ud83c\uddf7\ud83c\uddf9\ud83c\udded\ud83c\uddf5\ud83c\uddf0\ud83c\udde8\ud83c\udded\ud83c\uddf5\ud83c\udded Country Marble Race #3",
-   "views": 1126,
+   "views": 1130,
    "day": "2026-12-24",
    "id": "bCpxtVU51wg"
   },
@@ -192,20 +199,21 @@
   }
  ],
  "weights": {
-  "recap": 0.576,
-  "chase": 0.416,
-  "color": 0.881,
-  "devlog": 0.353,
-  "finish": 0.298,
-  "pov": 0.899,
-  "crown": 0.259,
-  "country": 0.984,
-  "call": 0.26,
+  "recap": 0.581,
+  "chase": 0.414,
+  "color": 0.875,
+  "devlog": 0.351,
+  "finish": 0.296,
+  "pov": 0.893,
+  "crown": 0.264,
+  "country": 0.978,
+  "call": 0.258,
   "glowup": 0.15,
-  "swarm": 0.415,
+  "swarm": 0.412,
   "twoways": 1.0,
-  "perfect": 0.417,
-  "pickone": 0.153,
-  "corner": 0.15
+  "perfect": 0.434,
+  "pickone": 0.17,
+  "corner": 0.378,
+  "guess": 0.385
  }
 }
