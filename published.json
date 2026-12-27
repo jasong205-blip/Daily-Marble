@@ -67,5 +67,9 @@
   "hash": "0000e7efffff8300000083e1ffffff0000008781ffffff00f0c066e0fffffff00000ffe1073ffffa00000018183fffff30e0c8e0803f3fd10077ff7f1f0f2700",
   "race": "2026-12-26:2026-12-26:30.187/2026-12-26:56.921",
   "secs": 16.9
+ },
+ "2026-12-27/evening": {
+  "uploading": "2026-12-27T08:08+00:00",
+  "format": "film1"
  }
 }
