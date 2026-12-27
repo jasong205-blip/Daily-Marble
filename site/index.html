@@ -1684,7 +1684,7 @@ const canvas=$('c');
 /* the browsers that film the videos and run the checks: they get every picture, at full quality, exactly when they ask for it (tests of the parts below set __DM_REAL) */
 const TOOL=navigator.webdriver===true&&!window.__DM_REAL;
 /* the game lives at dailymarble.net. A copy at any other address can be played, but isn't connected: no board, coins or shop there */
-const HOME='https://dailymarble.net',VER='5eb6b135cfa6',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
+const HOME='https://dailymarble.net',VER='e14d626ee4ba',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
 if(COPY){window.DM_SUPABASE=null;if(/\.(netlify\.app|pages\.dev|vercel\.app)$/.test(location.hostname))location.replace(HOME+'/'+location.search+location.hash)}
 const SOFTGL=(()=>{if(window.__DM_SOFT!==undefined)return!!window.__DM_SOFT;if(TOOL)return false;try{const mk=o=>{const g=document.createElement('canvas').getContext('webgl',o);return g},g=mk({failIfMajorPerformanceCaveat:true}),bye=g=>{const e=g&&g.getExtension('WEBGL_lose_context');if(e)e.loseContext()};
   if(!g){const h=mk({});bye(h);return!!h}const e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';bye(g);return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)}catch(e){return false}})();
@@ -6175,12 +6175,14 @@ function ecTake(o){if(!o||typeof o!=='object'||!o.day)return;const L=o.ladder||{
   EC.first=o.first_pack&&+o.first_pack.cap>0?{cap:+o.first_pack.cap}:null;EC.box=o.box&&typeof o.box==='object'?o.box:null;
   const v=+L.v>=2?2:1;EC.since=v===2&&/^\d{4}-\d\d-\d\d$/.test(L.since||'')?L.since:null;store.set('dm-econ',{v,since:EC.since});
   if(EC.packs)PACKS=EC.packs;EC.box5=o.box5&&+o.box5.price>0?{n:+o.box5.n||5,price:+o.box5.price}:null;
-  ecApply(v);if(!$('shop').hidden)renderShop()}
-function ecFetch(){if(!COS||!NET)return;EC.asked=Date.now();NET.call('get_shop_today').then(ecTake).catch(()=>{})}
+  ecApply(v);shopLater()}
+/* one question at a time: whoever asks while an answer is on its way gets the same answer */
+let shopAsk=null;const askShop=()=>shopAsk||(shopAsk=NET.call('get_shop_today').finally(()=>{shopAsk=null}));
+function ecFetch(){if(!COS||!NET)return;EC.asked=Date.now();askShop().then(ecTake).catch(()=>{})}
 /* ladder 2 from the last visit applies at once; a first switch (it needs a snapshot) waits until the page has finished starting */
 if(COS){const c=store.get('dm-econ',null),pv=/[?&]econ=2/.test(location.search)||window.__DM_ECON===2;
   if(pv)EC.since=keyOf(nyNow());else if(c&&c.v===2&&/^\d{4}-\d\d-\d\d$/.test(c.since||''))EC.since=c.since;
-  if(pv||c&&c.v===2){if(KEPT2)ecApply(2);else setTimeout(()=>{ecApply(2);if(!$('shop').hidden)renderShop()},0)}}
+  if(pv||c&&c.v===2){if(KEPT2)ecApply(2);else setTimeout(()=>{ecApply(2);shopLater()},0)}}
 /* what this device had earned under the old goals is noted before any server reply, so a new phone can't unlock things at the old, easier goals */
 if(COS&&!KEPT2)setTimeout(()=>{if(KEPT2)return;const k=[];for(const id in ACH){try{if(earned(ACH[id]))k.push(id)}catch(e){}}store.set('dm-kept2',k);KEPT2=new Set(k)},0);
 /* test mode: preview the first-pack offer with ?cos=1&fpb=1 (the server decides it for real) */
@@ -6532,7 +6534,7 @@ function flairAct(act,id){
   else if(act==='fpv'){const isS=fSub==='s',it=isS?nfById(id):NBS.find(m=>m.id===id),mine=isS?(!id||nfHas(it)):nbHas(it);
     if(isS&&mine){fPaint(id);fPv=null;fArm=null}else if(mine){flairSetB(id||null);fPv=null;fArm=null;shopPulse=true}else{fPv=fPv===id?null:id;fArm=null}}
   else if(act==='fbuy'){const it=nfById(id);if(!it||!it.coin||nfHas(it))return;
-    if(fArm!==id){fArm=id;fArmP=typeof priceOf==='function'?priceOf(it):it.coin;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}fArm=null;
+    if(fArm===id&&!armed())return;if(fArm!==id){fArm=id;armAt=Date.now();fArmP=typeof priceOf==='function'?priceOf(it):it.coin;renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}fArm=null;
     const c=typeof priceOf==='function'?priceOf(it):it.coin,dl=typeof isDeal==='function'&&isDeal(it);if(c!==fArmP){fArmP=c;renderShop();toastShop('The price just changed. Check it and try again.');return}if(coins<c){tab='c';renderShop();return}
     const got=()=>{fPv=null;fPaint(id);SFX.buy();shopPulse=true};
     if(NET){if(!FLS.srv||FLS.busy)return;FLS.busy=true;(dl?buyDeal(id):NET.buy(id)).then(r=>{FLS.busy=false;if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins();
@@ -7288,7 +7290,7 @@ function applyProfile(p){if(!p)return;{const row=$('acctRow');row.hidden=!(windo
   if(typeof p.pixels==='string'&&p.pixels.length===PXW*PXH*7)pxData=p.pixels.match(/.{7}/g);
   profSeen=true;try{applyFreezes()}catch(e){}
   if(COS)try{flairProfile(p)}catch(e){}
-  renderCoins();if(!$('shop').hidden)renderShop();
+  renderCoins();if(COS)shopLater();else if(!$('shop').hidden)renderShop();
   {const base=store.get('dm-paybase',null);if(location.search.includes('paid=1'))history.replaceState(null,'',location.pathname);if(base!=null&&(p.coins|0)>base){store.set('dm-paybase',null);toast('Coins added. Thank you!','#ffd23f')}}}
 /* ---------- visitor stats: simple counts of what players do, stored in our own database ---------- */
 const trackQ=[];
@@ -7896,7 +7898,7 @@ let PACKS=[{id:'pack-1',n:100,usd:.99},{id:'pack-2',n:550,usd:4.99,tag:'+10% bon
 const PACKS2=[{id:'pack-1',n:200,usd:1.99},{id:'pack-2',n:550,usd:4.99,tag:'+10% bonus'},{id:'pack-3',n:1200,usd:9.99,tag:'+20% bonus'},{id:'pack-4',n:2600,usd:19.99,tag:'Best value'}];
 if(COS&&!window.DM_SUPABASE)PACKS=PACKS2;
 const coinTag=n=>`<i class="cn"></i>${n}`;
-let coinsShown=null;function renderCoins(){if(coinsShown!=null&&coins>coinsShown){pulse($('pCoins'));pulse(document.querySelector('.hcoin'))}coinsShown=coins;for(const id of ['coinN','hCoins'])$(id).textContent=coins;const w=$('shopBody').querySelector('.wallet b');if(w)w.innerHTML=coinTag(coins);if(COS){const c=$('shopBody').querySelector('.cwal b');if(c)c.textContent=fmtN(coins)}}
+let coinsShown=null;function renderCoins(){if(coinsShown!=null&&coins>coinsShown){pulse($('pCoins'));pulse(document.querySelector('.hcoin'))}coinsShown=coins;for(const id of ['coinN','hCoins'])$(id).textContent=coins;const w=$('shopBody').querySelector('.wallet b');if(w)w.innerHTML=coinTag(coins);if(COS){const c=$('shopBody').querySelector('.cwal b');if(c&&c.textContent!==fmtN(coins)){c.textContent=fmtN(coins);shopHtml=null}}}
 function addCoins(n){coins=Math.max(0,coins+n);store.set('dm-coins',coins);renderCoins()}
 /* ---------- storefront (COS) ----------
    Flags any item can carry (all optional, read only by the new storefront):
@@ -7947,14 +7949,14 @@ const dealable=s=>(s.k==='m'||s.k==='t')&&s.price&&!s.myst&&!s.free&&!s.custom&&
 const dealStyles=()=>typeof NFS!=='undefined'&&Array.isArray(NFS)?NFS.filter(f=>f.coin>0&&f.coin<800&&!f.earn):[];   /* bought name styles under 800 (the holographic 800s stay out) */
 let OFFERS=null,offAsk=0,offMemo=null;
 const fpbLocal=()=>typeof EC==='object'&&EC?EC.first||null:(window.__DM_FPB===1||/[?&]fpb=1/.test(location.search))&&!store.get('dm-fpb-used',false)?{cap:1200}:null;   /* test mode: preview with ?fpb=1 */
-function offersToday(){if(!COS)return null;const day=keyOf(nyNow()),mk=day+'|'+(NET?JSON.stringify(OFFERS):'L'+(stats.boxes||0)+JSON.stringify(fpbLocal()));if(offMemo&&offMemo.k===mk)return offMemo.v;const v={deal:null,spot:null,box5:null,first:null,box:null};
+function offersToday(){if(!COS)return null;const day=keyOf(nyNow()),mk=day+'|'+(NET?JSON.stringify(OFFERS):shopAway()?'-':'L'+(stats.boxes||0)+JSON.stringify(fpbLocal()));if(offMemo&&offMemo.k===mk)return offMemo.v;const v={deal:null,spot:null,box5:null,first:null,box:null};
   if(NET){const o=OFFERS&&OFFERS.day===day?OFFERS:null;
     if(o&&o.deal){const s=shopItem(o.deal.item),was=+o.deal.cost,now=+o.deal.price;if(s&&(s.k==='m'||s.k==='t'||isStyle(s))&&now>0&&now<was)v.deal={s,was,now}}
     if(o&&o.spotlight){const s=byId(o.spotlight.item),pr=+o.spotlight.price;if(s&&s.myst&&pr>0)v.spot={s,price:pr,until:o.spotlight.until||null}}
     if(o&&o.box5&&+o.box5.price>0)v.box5={n:+o.box5.n||5,price:+o.box5.price};
     if(o&&o.first_pack)v.first={cap:+o.first_pack.cap||1200};
     if(o&&o.box)v.box={nodup:!!o.box.nodup,pity:+o.box.pity||0,since:o.box.since||{}}}
-  else{const pool=[...ITEMS.filter(dealable),...dealStyles()].sort((a,b)=>hashStr('deal|'+a.id)-hashStr('deal|'+b.id)||(a.id<b.id?-1:1));   /* the server's order: _fnv('deal|'||id), id */if(pool.length){const s=pool[((dayNo(day)%pool.length)+pool.length)%pool.length],c=coinCost(s);v.deal={s,was:c,now:dealPrice(c)}}
+  else if(!shopAway()){const pool=[...ITEMS.filter(dealable),...dealStyles()].sort((a,b)=>hashStr('deal|'+a.id)-hashStr('deal|'+b.id)||(a.id<b.id?-1:1));   /* the server's order: _fnv('deal|'||id), id */if(pool.length){const s=pool[((dayNo(day)%pool.length)+pool.length)%pool.length],c=coinCost(s);v.deal={s,was:c,now:dealPrice(c)}}
     const sp=ITEMS.filter(s=>s.myst==='Legendary').sort((a,b)=>hashStr('spot|'+a.id)-hashStr('spot|'+b.id)||(a.id<b.id?-1:1));if(sp.length)v.spot={s:sp[featWin()%sp.length],price:SPOT_PRICE,until:null};
     v.box5=BOX5;v.first=fpbLocal();
     if(typeof ecRoll==='function')v.box={nodup:true,pity:40,since:Object.assign({m:0,t:0},stats.lsince||{})};   /* the economy update's fair boxes, played on this device */
@@ -7966,8 +7968,8 @@ const isDeal=s=>{const d=dealToday();return!!(d&&s&&d.s===s)};
 const isSpot=s=>{const d=spotToday();return!!(d&&s&&d.s===s)};
 const priceOf=s=>isDeal(s)?dealToday().now:isSpot(s)?spotToday().price:coinCost(s);   /* what buying it costs right now */
 function packOffer(){const o=offersToday();return o&&o.first}   /* {cap} when this player's first pack gets double coins */
-function fetchOffers(){if(!COS||!NET||typeof NET.call!=='function')return;offAsk=Date.now();const was=JSON.stringify(OFFERS),set=o=>{OFFERS=o;if(JSON.stringify(OFFERS)!==was&&!$('shop').hidden)renderShop()};
-  NET.call('get_shop_today').then(o=>{if(o&&typeof o==='object'&&o.day&&typeof ecTake==='function'){try{EC.asked=Date.now();ecTake(o)}catch(e){}}set(o&&typeof o==='object'&&o.day?o:null)}).catch(()=>NET.call('get_deal').then(d=>set(d&&typeof d==='object'&&typeof d.item==='string'?{day:d.day,deal:{item:d.item,cost:d.cost,price:d.deal}}:null)).catch(()=>set(null)))}
+function fetchOffers(){if(!COS||!NET||typeof NET.call!=='function')return;offAsk=Date.now();const was=JSON.stringify(OFFERS),set=o=>{OFFERS=o;if(JSON.stringify(OFFERS)!==was)shopLater()};
+  askShop().then(o=>{if(o&&typeof o==='object'&&o.day&&typeof ecTake==='function'){try{EC.asked=Date.now();ecTake(o)}catch(e){}}set(o&&typeof o==='object'&&o.day?o:null)}).catch(()=>NET.call('get_deal').then(d=>set(d&&typeof d==='object'&&typeof d.item==='string'?{day:d.day,deal:{item:d.item,cost:d.cost,price:d.deal}}:null)).catch(()=>set(null)))}
 const buyDeal=id=>NET.call('buy_deal',{p_item:id});
 const buySpotlight=id=>NET.call('buy_spotlight',{p_item:id});
 const buyBoxBundle=kind=>NET.openBox5?NET.openBox5(kind):NET.call('open_box5',{p_kind:kind});   /* the economy update's wrapper also keeps the Legendary count */
@@ -8001,6 +8003,16 @@ function boxHtml(kind){
   let h=ecOwn()?ecBoxHtml(kind,pool,found,title):`<div class="mys"><div class="qball${kind==='t'?' qt':''}">?</div><div><b>${title}</b><p>${found} of ${pool.length} found · only from this box · every open is a fresh random roll, so duplicates can happen</p><button class="btn sm go" data-act="buy" data-id="box-${kind}">Open for ${coinTag(BOXCOST)}</button></div></div>`;
   for(const tier of TIERS)h+=section(`<span class="rar r-${tier}">${tier}</span> ${Math.round(ODDS[tier]*100)}% chance`,pool.filter(s=>s.myst===tier));
   return h}
+/* THE SHOP DRAWS ITSELF ONLY WHEN SOMETHING CHANGED. Answers from the server (wallet, offers) come in while somebody is about to tap: drawing everything again would swap the
+   button under the finger, and the browser then drops the tap. So those go through shopLater(): several answers make one drawing, the same picture is not drawn twice, and
+   nothing is replaced while a finger is down. What the player does themselves still draws at once (renderShop). */
+let armAt=0;const armed=()=>Date.now()-armAt>=350;   /* 'Buy' becomes 'Confirm' in the same place: the second half of a double tap doesn't confirm */
+let shopHtml=null,shopRoot=null,shopHold=0,shopWait=0,shopMsg=null;
+function shopLater(){if($('shop').hidden){shopWait=0;return}shopWait=1;clearTimeout(shopLater.t);shopLater.t=setTimeout(()=>{if(!shopWait)return;if(shopHold&&Date.now()-shopHold<4000){shopLater();return}shopWait=0;if($('shop').hidden)return;
+  const B=$('shopBody'),a=document.activeElement,k=a&&B.contains(a)&&a.dataset.act?[a.dataset.act,a.dataset.id]:null,X=[...B.querySelectorAll('.skins.row,.mstrip')].map(e=>e.scrollLeft);renderShop();
+  [...B.querySelectorAll('.skins.row,.mstrip')].forEach((e,i)=>{if(X[i])e.scrollLeft=X[i]});
+  if(k&&!B.contains(document.activeElement)){const e=[...B.querySelectorAll('[data-act]')].find(e=>e.dataset.act===k[0]&&e.dataset.id===k[1]);if(e)e.focus({preventScroll:true})}},shopHold?120:30)}
+{const S=$('shop'),down=()=>{shopHold=Date.now()},up=()=>{setTimeout(()=>{shopHold=0},100)};S.addEventListener('pointerdown',down,true);S.addEventListener('touchstart',down,{capture:true,passive:true});for(const e of ['pointerup','pointercancel','touchend','touchcancel'])addEventListener(e,up,{capture:true,passive:true})}
 function renderShop(){if(COS)return renderShopCos();
   if(pvId&&has(byId(pvId))){pvId=null;pvArm=null;shopPulse=true}
   const sk=byId(skinId),tr=byId(trailId),sh=pvId?byId(pvId):null,mb=sh&&sh.k!=='t'?sh:sk;
@@ -8124,6 +8136,13 @@ function boxCos(kind){const pool=ITEMS.filter(s=>s.myst&&s.k===kind),found=pool.
   for(const tier of [...TIERS].reverse()){const l=pool.filter(s=>s.myst===tier);h+=sectionC(`<span class="rar r-${tier}">${tier}</span> ${Math.round(ODDS[tier]*100)}% chance${l.length?` <span class="each">${pct(ODDS[tier]/l.length)} each</span>`:''}`,l)}
   return h}
 /* five boxes at once: the five results in a row, each tappable to use it */
+/* the answer got lost on the way, but the box was opened: show what is new in the wallet */
+function revealOne(id,dup){sheet={reveal:id,spinning:true,dup};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.reveal===id){sheet.spinning=false;SFX.reveal(byId(id).myst);if(dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}
+function boxFound(r,n){const l=(r.got||[]).filter(x=>byId(x)&&byId(x).myst).map(x=>({id:x,dup:false}));track('box_open');stats.boxes=(stats.boxes||0)+n;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});
+  if(l.length===1&&n===1)revealOne(l[0].id,false);else if(l.length)revealMany(l);else{sheet=null;renderShop()}
+  if(l.length<n)toastShop(l.length?'The connection dropped for a moment. The other '+(n-l.length)+' were duplicates.':'The connection dropped for a moment. Your box was opened: it was a duplicate of something you already have.',9000)}
+/* an item this page doesn't know yet, because it was open since before an update */
+function boxNew(){sheet=null;renderShop();toastShop('You got something brand new! Reload the page to see it.',9000)}
 function revealMany(l){sheet={many:l,spinning:true};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.many===l){sheet.spinning=false;const best=[...TIERS].reverse().find(t=>l.some(x=>byId(x.id).myst===t))||'Common';SFX.reveal(best);if(l.every(x=>x.dup))setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}
 const PILE=[[[18,2]],[[18,4]],[[6,5],[30,3]],[[0,6],[24,4],[48,5]]];   /* coin stacks per pack: [left px, coins] */
 /* what a pack buys, worked out from live prices: the usual price of each rarity among the marbles on sale now, and the pack's
@@ -8140,6 +8159,22 @@ function coinsCos(){let h='';const tp=tierPrices();
 function pvBarCos(s){if(!s.price&&!isSpot(s))return pvBar(s).replace('<b>',`<b><i></i><span>`).replace('</b>','</span></b>').replace('class="sbar"',`class="sbar"${rarityOf(s)?` data-r="${rarityOf(s)}"`:''}`);
   const c=priceOf(s),ok=coins>=c,arm=pvArm===s.id,d=isDeal(s)?dealToday():null,r=rarityOf(s);
   return`<div class="sbar"${r?` data-r="${r}"`:''}><button class="sbx" data-act="pvx" aria-label="Stop previewing">${XI}</button><div class="sbt"><b><i></i><span>${s.name}</span></b><small>${d?`<s>${fmtN(d.was)}</s> `:''}${coinTag(fmtN(c))} · ${ok?`you'll have ${fmtN(coins-c)} left`:`you need ${fmtN(c-coins)} more`}</small></div>${ok?`<button class="btn sm go${arm?' arm':''}" data-act="pvbuy" data-id="${s.id}">${arm?'Confirm':'Buy'}</button>`:`<button class="btn sm go" data-act="tab" data-id="c">Get coins</button>`}</div>`}
+/* the website without its server yet (or a sign-in that failed): nothing is bought, nothing is pretended */
+const shopAway=()=>!NET&&!!window.DM_SUPABASE&&!!window.supabase;
+/* ONE PURCHASE AT A TIME. From the tap until the server's answer is known, no second one starts, whatever else is tapped. */
+let shopBusy=false;const BUY_WAIT=20000;
+/* asks the server, but never forever. If the answer doesn't come, the wallet is looked at: it is the truth. Resolves with the answer, or {lost:1,...} with what the wallet says happened */
+async function buyCall(fn,args,price,want){const had=new Set(owned),c0=coins,ctl=typeof AbortController==='function'?new AbortController():null;let late=false,slow=setTimeout(()=>{if(sheet&&sheet.wait){sheet.slow=1;renderShop()}},5000);
+  const ask=()=>{const q=NET.sb.rpc(fn,args);return ctl&&q.abortSignal?q.abortSignal(ctl.signal):q};
+  try{const to=new Promise((_,no)=>setTimeout(()=>{late=true;if(ctl)ctl.abort();no(new Error('late'))},BUY_WAIT));
+    let{data,error}=await Promise.race([ask(),to]);
+    if(error&&/^PGRST30/.test(error.code||'')){await Promise.race([NET.sb.auth.refreshSession(),to]);({data,error}=await Promise.race([ask(),to]))}   /* the sign-in had run out while the page slept: nothing was bought, ask again */
+    if(error){const net=late||!error.code||/fetch|network|abort|load failed/i.test(error.message||'');if(!net)throw Object.assign(new Error(error.code==='P0001'?error.message:'The shop had a problem ('+error.code+'). No coins were taken. Please try again.'),{said:1,code:error.code});throw new Error('net')}return data}
+  catch(e){if(e&&e.said)throw e;
+    for(let i=0;i<4;i++){await new Promise(k=>setTimeout(k,i?2500:900));let p=null;try{p=await Promise.race([NET.profile(),new Promise((_,no)=>setTimeout(no,8000))])}catch(_){}
+      if(p&&Array.isArray(p.owned)){const got=p.owned.filter(x=>!had.has(x));if(want?p.owned.includes(want):(p.coins|0)<=c0-price||got.some(x=>byId(x)&&byId(x).myst))return{lost:1,coins:p.coins|0,owned:p.owned,got};throw Object.assign(new Error('The connection dropped. No coins were taken. Please try again.'),{said:1,p})}}
+    throw Object.assign(new Error('The shop can\u2019t be reached right now. If it went through, your item is safe in your collection. Reload the page to see it.'),{said:1})}
+  finally{clearTimeout(slow)}}
 function renderShopCos(){
   if(pvId&&has(byId(pvId))){pvId=null;pvArm=null;shopPulse=true}
   if(!SHOP_TABS.some(t=>t[0]===tab))tab='f';
@@ -8147,7 +8182,7 @@ function renderShopCos(){
   const old=$('shopBody').querySelector('.ctabs'),oldX=old?old.scrollLeft:0;
   let h=`<div class="stop"><div class="shd"><h2 class="hd">Shop</h2><button class="cwal" data-act="tab" data-id="c" aria-label="${fmtN(coins)} coins. Get coins"><i class="cn"></i><b>${fmtN(coins)}</b><span class="plus" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button><button class="xb" data-act="shopx" aria-label="Close shop">${XI}</button></div>`;
   h+=`<div class="ctabs" role="tablist">${SHOP_TABS.map(([k,n])=>`<button class="ctab${tab===k?' on':''}" data-act="tab" data-id="${k}" role="tab" aria-selected="${tab===k}">${n}</button>`).join('')}</div></div><div class="tbody${enter?' enter':''}">`;
-  if(!NET)h+=`<p class="test">Test mode: payments aren't connected yet. Coin packs are free and everything stays on this device.</p>`;
+  if(!NET)h+=shopAway()?`<p class="test">Connecting to the shop\u2026 Your coins and items are safe.</p>`:`<p class="test">Test mode: payments aren't connected yet. Coin packs are free and everything stays on this device.</p>`;
   if(sheet)h+=sheetHtml();
   let sid;
   if(tab==='f'){h+=featuredCos(sh);const s=sh||featItem();sid=s&&s.k!=='t'?s.id:undefined}
@@ -8181,7 +8216,9 @@ function renderShopCos(){
       h+=sectionC('More challenges',ez(eG.filter(i=>!i.season&&!CH_GROUPS.some(g=>g[1].includes(i.earn.type)))))}}
   h+='</div>';
   if(sh)h+=pvBarCos(sh);
-  $('shopBody').innerHTML=h;
+  shopWait=0;
+  const same=h.replace('<div class="tbody enter">','<div class="tbody">');if(same===shopHtml&&shopRoot&&shopRoot===$('shopBody').querySelector('.stop')){if(shopPulse){shopPulse=false;pulse($('shopNow'),true)}return}   /* the same picture: leave every button where it is */
+  $('shopBody').innerHTML=h;shopHtml=same;shopRoot=$('shopBody').querySelector('.stop');shopSay();
   pvAttach($('shopBody').querySelector('.pvc'),sid);if(shopPulse){shopPulse=false;pulse($('shopNow'),true)}
   {const tb=$('shopBody').querySelector('.ctabs'),on=tb&&tb.querySelector('.on');if(tb&&on){tb.scrollLeft=oldX;const a=tb.getBoundingClientRect(),b=on.getBoundingClientRect();if(b.left<a.left+8||b.right>a.right-8){const x=tb.scrollLeft+b.left-a.left-(a.width-b.width)/2;if(enter&&tb.scrollTo&&!matchMedia('(prefers-reduced-motion: reduce)').matches)tb.scrollTo({left:x,behavior:'smooth'});else tb.scrollLeft=x}
     const fe=()=>tb.classList.toggle('end',tb.scrollLeft+tb.clientWidth>=tb.scrollWidth-4);tb.addEventListener('scroll',fe,{passive:true});fe()}}
@@ -8207,7 +8244,7 @@ function pvTick(dt){if(!PV||!PV.cv||!PV.cv.isConnected||PV.bad>2)return;PV.ms.ro
     renderer.readRenderTargetPixels(PV.rt,0,0,PV.S,PV.S,PV.buf);const S=PV.S,row=S*4,d=PV.img.data;for(let y=0;y<S;y++)d.set(PV.buf.subarray((S-1-y)*row,(S-y)*row),y*row);PV.ctx.putImageData(PV.img,0,0);
     const bx=PV.cv.parentNode;if(bx&&!bx.classList.contains('live'))bx.classList.add('live')}catch(e){PV.bad++}}
 function sheetHtml(){
-  if(sheet.wait)return`<div class="sheet"><p><b>One moment...</b></p></div>`;
+  if(sheet.wait)return`<div class="sheet"><p><b>One moment...</b>${sheet.slow?'<br><span class="note">Your connection is slow. Still waiting for the shop, please don\u2019t close the page.</span>':''}</p></div>`;
   if(ecOwn()&&sheet.many)return ecManyHtml();if(ecOwn()&&sheet.id&&/^(pack-|box5-)/.test(sheet.id))return ecSheetHtml();
   if(sheet.many){if(sheet.spinning)return`<div class="sheet reveal"><div class="qball spin">?</div><b>Opening ${sheet.many.length} boxes...</b></div>`;
     return`<div class="sheet reveal5"><b>You got</b><div class="r5">${sheet.many.map(x=>{const s=byId(x.id),r=rarityOf(s);return`<button class="r5c" data-act="equipNew" data-id="${s.id}" data-r="${r}"><span class="sart">${pic(s)}</span><span class="rb">${r}</span><b>${s.name}</b><small>${x.dup?'Already had it':'New'}</small></button>`}).join('')}</div><p class="note">Tap one to use it.</p><button class="btn sm" data-act="close">Close</button></div>`}
@@ -8226,7 +8263,10 @@ function sheetHtml(){
   const s0=isBox?{name:kind==='m'?'a Mystery Marble':'a Mystery Contrail'}:shopItem(sheet.id),s=isStyle(s0)?{name:'the '+s0.name+' name style'}:s0,cost=isBox?BOXCOST:priceOf(s0);if(COS&&!isBox)sheet.shown=cost;
   if(coins<cost)return`<div class="sheet"><p><b>${s.name} costs ${coinTag(cost)}</b><br><span class="note">You have ${coins}. You need ${cost-coins} more coins. Find them hidden on today's map, or grab a pack.</span></p><div class="row"><button class="btn sm go" data-act="tab" data-id="c">Get coins</button><button class="btn sm" data-act="close">Cancel</button></div></div>`;
   return`<div class="sheet"><p><b>${isBox?'Open':'Buy'} ${s.name} for ${coinTag(cost)}?</b><br><span class="note">You have ${coins} coins.${COS?` ${fmtN(cost)} coins is about ${money(cost*PACKS[0].usd/PACKS[0].n)} in coin packs.`:''}</span></p><div class="row"><button class="btn sm go" data-act="confirm">${isBox?'Open':'Buy'}</button><button class="btn sm" data-act="close">Cancel</button></div></div>`}
-function toastShop(t){const n=document.createElement('p');n.className='unl';n.textContent=t;const st=$('shopBody').querySelector('.stop');if(st)st.after(n);else $('shopBody').prepend(n);setTimeout(()=>n.remove(),1800)}
+function shopSay(){const o=$('shopBody').querySelector('.unl');if(o)o.remove();const m=shopMsg;if(!m)return;if(Date.now()>=m.till){shopMsg=null;return}
+  const n=document.createElement('p');n.className='unl';n.textContent=m.t;n.setAttribute('role','status');const st=$('shopBody').querySelector('.stop');if(st)st.after(n);else $('shopBody').prepend(n)}
+/* a message lives on its own: drawing the shop again doesn't take it away. What went wrong stays longer */
+function toastShop(t,ms=1800){shopMsg={t,till:Date.now()+ms};shopSay();setTimeout(()=>{if(shopMsg&&Date.now()>=shopMsg.till-30){shopMsg.till=0;shopSay()}},ms)}
 function rollMystery(kind){if(COS)return ecRoll(kind);
   const x=Math.random();let acc=0,tier='Common';for(const t of [...TIERS].reverse()){acc+=ODDS[t];if(x<acc){tier=t;break}}
   const l=ITEMS.filter(s=>s.myst===tier&&s.k===kind);return l[Math.floor(Math.random()*l.length)]}
@@ -8294,30 +8334,35 @@ $('shopBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]'
   if(act==='pv'){pvId=pvId===id?null:id;pvArm=null;sheet=null;applySkin(pvId);renderShop();return}
   if(act==='pvx'){pvId=null;pvArm=null;applySkin();renderShop();return}
   if(act==='pvbox'){pvId=null;pvArm=null;applySkin();tab='x';box=id;sheet=null;renderShop();$('shop').scrollTop=0;return}
-  if(act==='pvbuy'){if(pvArm!==id){pvArm=id;if(COS)pvArmP=priceOf(shopItem(id));renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}pvArm=null;sheet={id};if(COS)sheet.shown=pvArmP;act='confirm'}
+  if(act==='pvbuy'){if(pvArm===id&&!armed())return;if(pvArm!==id){pvArm=id;armAt=Date.now();if(COS)pvArmP=priceOf(shopItem(id));renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}pvArm=null;sheet={id};if(COS)sheet.shown=pvArmP;act='confirm'}
   if(act==='shopx'){$('bShopX').click();return}
-  if(act==='hbuy'){pvId=id;pvArm=id;pvArmP=priceOf(shopItem(id));sheet=null;applySkin(id);renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}
+  if(act==='hbuy'){pvId=id;pvArm=id;armAt=Date.now();pvArmP=priceOf(shopItem(id));sheet=null;applySkin(id);renderShop();pulse($('shopBody').querySelector('.sbar .btn'),true);return}
   if((act==='tab'||act==='box'||act==='smode')&&pvId){pvId=null;pvArm=null;applySkin()}
-  if(act==='tab'){if(COS&&tab!==id)$('shop').scrollTop=0;tab=id;sheet=null}
-  else if(act==='box'){box=id;sheet=null}
-  else if(act==='smode'){smode=id;sheet=null}
+  const keep=sheet&&(sheet.wait||sheet.spinning)?sheet:null;   /* looking around doesn't lose a box that is just being opened */
+  if(act==='tab'){if(COS&&tab!==id)$('shop').scrollTop=0;tab=id;sheet=keep}
+  else if(act==='box'){box=id;sheet=keep}
+  else if(act==='smode'){smode=id;sheet=keep}
   else if(act==='equip'){equip(id);pvId=null;pvArm=null;shopPulse=true}
   else if(act==='equipNew'){equip(id);sheet=null}
   else if(act==='color'){paintColor=b.dataset.c;store.set('dm-paint',paintColor);applySkin()}
+  else if(act==='buy'&&(shopBusy||keep)){if(!keep)sheet={wait:1}}
   else if(act==='buy'){sheet={id};const it=COS&&shopItem(id);if(it)sheet.shown=priceOf(it)}
   else if(act==='info')sheet={info:id};
   else if(act==='close')sheet=null;
   else if(act==='studio'){openStudio();return}
   else if(act==='confirm'&&ecOwn()&&sheet&&sheet.id&&(sheet.id.startsWith('box5-')||!NET&&sheet.id.startsWith('pack-'))){ecConfirm(sheet.id);return}
   else if(act==='confirm'){
+    if(shopBusy){sheet={wait:1};renderShop();return}
+    if(!sheet||!sheet.id)return;
+    if(shopAway()){sheet=null;renderShop();toastShop('Still connecting to the shop. Nothing was bought. Try again in a moment, or reload the page.',6000);return}
     if(COS&&sheet&&sheet.shown!=null){const it=shopItem(sheet.id);if(it&&priceOf(it)!==sheet.shown){sheet={id:sheet.id};renderShop();toastShop('The price just changed (a new day started). Check it and try again.');return}}   /* never charge a price the player wasn't shown */
-    if(NET){const id=sheet.id;sheet={wait:1};renderShop();
-      const done=r=>{if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
-      const fail=e=>{NET.profile().then(applyProfile).catch(()=>{});sheet=null;renderShop();toastShop((e&&e.message)||'That didn’t go through. Try again.');if(/can.t be bought|deal has ended|spotlight has moved/i.test((e&&e.message)||''))ecFetch()};
-      if(id.startsWith('pack-')){track('pack_click');store.set('dm-paybase',coins);const tab=EMBED?window.open('','_blank'):null;NET.checkout(id).then(r=>{if(r&&r.url){if(tab){tab.location.href=r.url;sheet=null;renderShop();toastShop('Checkout opened in a new tab. Your coins arrive when you come back.')}else location.href=r.url}else{if(tab)tab.close();fail()}}).catch(e=>{if(tab)tab.close();fail(e)})}
-      else if(id.startsWith('box-'))NET.openBox(id.slice(4)).then(r=>{done(r);track('box_open');stats.boxes=(stats.boxes||0)+1;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});sheet={reveal:r.item,spinning:true,dup:r.dup};SFX.spin(1.3);renderShop();setTimeout(()=>{if(sheet&&sheet.reveal===r.item){sheet.spinning=false;SFX.reveal(byId(r.item).myst);if(r.dup)setTimeout(()=>SFX.dup(),700);renderShop()}},1300)}).catch(fail);
-      else if(id.startsWith('box5-'))buyBoxBundle(id.slice(5)).then(r=>{done(r);track('box_open');track('box5_open');stats.boxes=(stats.boxes||0)+5;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});const l=(r&&r.items||[]).map((x,k)=>({id:x,dup:!!(r.dups&&r.dups[k])})).filter(x=>byId(x.id));revealMany(l)}).catch(e=>{fetchOffers();fail(e)});
-      else{const it=shopItem(id),dl=isDeal(it),sp=!dl&&isSpot(it);(dl?buyDeal(id):sp?buySpotlight(id):NET.buy(id)).then(r=>{done(r);track('buy_item');if(dl)track('buy_deal');if(sp)track('buy_spotlight');equipAny(id);sheet=null;SFX.buy();renderShop()}).catch(e=>{if(dl||sp)fetchOffers();fail(e)})}
+    if(NET){const id=sheet.id;sheet={wait:1};shopBusy=true;renderShop();
+      const done=r=>{shopBusy=false;if(r&&typeof r.coins==='number'){coins=r.coins;store.set('dm-coins',coins)}if(r&&Array.isArray(r.owned)){owned=r.owned;store.set('dm-owned',owned)}renderCoins()};
+      const fail=e=>{shopBusy=false;NET.profile().then(applyProfile).catch(()=>{});sheet=null;renderShop();toastShop(e&&e.message&&!/^TypeError|fetch|network/i.test(e.message)?e.message:'That didn\u2019t go through. Please try again.',6000);if(/can.t be bought|deal has ended|spotlight has moved/i.test((e&&e.message)||''))ecFetch()};
+      if(id.startsWith('pack-')){setTimeout(()=>{shopBusy=false},20000);track('pack_click');store.set('dm-paybase',coins);const tab=EMBED?window.open('','_blank'):null;NET.checkout(id).then(r=>{if(r&&r.url){if(tab){tab.location.href=r.url;shopBusy=false;sheet=null;renderShop();toastShop('Checkout opened in a new tab. Your coins arrive when you come back.')}else{shopBusy=false;location.href=r.url}}else{if(tab)tab.close();fail()}}).catch(e=>{if(tab)tab.close();fail(e)})}
+      else if(id.startsWith('box-'))buyCall('open_box',{p_kind:id.slice(4)},BOXCOST).then(r=>{done(r);if(r&&r.lost)return boxFound(r,1);ecSince(id.slice(4),r);if(!byId(r.item))return boxNew();track('box_open');stats.boxes=(stats.boxes||0)+1;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});revealOne(r.item,r.dup)}).catch(fail);
+      else if(id.startsWith('box5-'))buyCall('open_box5',{p_kind:id.slice(5)},(offersToday().box5||BOX5).price).then(r=>{done(r);if(r&&r.lost)return boxFound(r,5);ecSince(id.slice(5),r);track('box_open');track('box5_open');stats.boxes=(stats.boxes||0)+5;store.set('dm-stats',stats);NET.stats(stats).catch(()=>{});const l=(r&&r.items||[]).map((x,k)=>({id:x,dup:!!(r.dups&&r.dups[k])})).filter(x=>byId(x.id));if(l.length)revealMany(l);else boxNew()}).catch(e=>{fetchOffers();fail(e)});
+      else{const it=shopItem(id),dl=isDeal(it),sp=!dl&&isSpot(it);buyCall(dl?'buy_deal':sp?'buy_spotlight':'buy_item',{p_item:id},priceOf(it),id).then(r=>{done(r);track('buy_item');if(dl)track('buy_deal');if(sp)track('buy_spotlight');equipAny(id);sheet=null;SFX.buy();renderShop()}).catch(e=>{if(dl||sp)fetchOffers();fail(e)})}
       return}
     if(sheet.id.startsWith('pack-')){const p=PACKS.find(q=>q.id===sheet.id),fo=COS&&packOffer(),bo=fo?Math.min(p.n,fo.cap):0;addCoins(p.n+bo);if(bo){store.set('dm-fpb-used',true);if(typeof EC==='object'&&EC)EC.first=null}sheet=null;SFX.buy();toastShop('+'+(COS?fmtN(p.n+bo):p.n)+' coins'+(bo?' (first-pack bonus)':''))}
     else if(sheet.id.startsWith('box5-')){const b5=offersToday().box5,kind=sheet.id.slice(5);if(!b5||coins<b5.price){renderShop();return}addCoins(-b5.price);stats.boxes=(stats.boxes||0)+b5.n;store.set('dm-stats',stats);const l=[];for(let k=0;k<b5.n;k++){const s=rollMystery(kind),dup=owned.includes(s.id);if(!dup)owned.push(s.id);l.push({id:s.id,dup})}store.set('dm-owned',owned);revealMany(l);return}
@@ -8635,7 +8680,9 @@ function readKeys(){
     if(Math.abs(input.steer)<.15){const j=Math.min(NS-1,i+8),ko=kjOff(i,-1.0),d=angDiff(Math.atan2(PX[j]+TZ[j]*ko-pos.x,PZ[j]-TX[j]*ko-pos.z),yaw);input.steer=clamp(input.steer+d*1.6,-.7,.7)}}}}
 let isTouch=matchMedia('(pointer:coarse)').matches;
 {let lastTap=0;
-  document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<350&&!(e.target.closest&&e.target.closest('input,textarea,select,a')))e.preventDefault();lastTap=now},{passive:false});
+  /* no zoom on a double tap beside the buttons. A button is never touched here: stopping its touchend also stops its click, so quick taps did nothing at all.
+     Buttons don't zoom anyway (touch-action in the styles above) */
+  document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTap<350&&!(e.target.closest&&e.target.closest('input,textarea,select,a,button,label,summary,[role=button],[data-act],.cs-tap')))e.preventDefault();lastTap=now},{passive:false});
   document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
   for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
   document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
