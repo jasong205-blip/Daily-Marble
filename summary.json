@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T01:49Z",
+ "updated": "2026-12-28T08:00Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -54,13 +54,13 @@
    "n": 3,
    "median_24h": 1024,
    "median_72h": 1041,
-   "median_now": 1043,
+   "median_now": 1044,
    "score": 6.501
   },
   "call": {
    "n": 2,
    "median_24h": 31.0,
-   "median_72h": 47,
+   "median_72h": 32.5,
    "median_now": 32.0,
    "score": 3.342
   },
@@ -82,29 +82,29 @@
    "n": 1,
    "median_24h": 716,
    "median_72h": null,
-   "median_now": 773,
+   "median_now": 779,
    "score": 6.575
   },
   "perfect": {
    "n": 2,
    "median_24h": 79,
    "median_72h": null,
-   "median_now": 72.0,
+   "median_now": 73.5,
    "score": 4.286
   },
   "pickone": {
    "n": 1,
-   "median_24h": null,
+   "median_24h": 23,
    "median_72h": null,
-   "median_now": 20,
-   "score": 3.045
+   "median_now": 23,
+   "score": 3.178
   },
   "corner": {
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 61,
-   "score": 4.127
+   "median_now": 62,
+   "score": 4.143
   },
   "guess": {
    "n": 1,
@@ -122,18 +122,6 @@
   }
  },
  "stories": {
-  "rematch": {
-   "n": 1,
-   "median_now": 346
-  },
-  "streak": {
-   "n": 1,
-   "median_now": 1002
-  },
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
-  },
   "leader": {
    "n": 8,
    "median_now": 1001.0
@@ -141,6 +129,18 @@
   "tie": {
    "n": 5,
    "median_now": 165
+  },
+  "streak": {
+   "n": 1,
+   "median_now": 1002
+  },
+  "rematch": {
+   "n": 1,
+   "median_now": 346
+  },
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
   }
  },
  "top": [
@@ -200,7 +200,7 @@
   },
   {
    "title": "Which country is the last one left? \ud83c\uddf3\ud83c\uddf1\ud83c\uddf5\ud83c\udded\ud83c\udde7\ud83c\uddf7\ud83c\udde9\ud83c\uddea\ud83c\udde8\ud83c\udde6\ud83c\uddfa\ud83c\uddf8\ud83c\udde6\ud83c\uddf9 Country Marble Race #1",
-   "views": 1043,
+   "views": 1044,
    "day": "2026-12-22",
    "id": "mDxRGQjuFis"
   }
@@ -219,8 +219,8 @@
   "swarm": 0.412,
   "twoways": 1.0,
   "perfect": 0.425,
-  "pickone": 0.214,
-  "corner": 0.394,
+  "pickone": 0.234,
+  "corner": 0.397,
   "guess": 0.391,
   "cartoon": 0.437
  }
