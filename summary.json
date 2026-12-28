@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-28T13:44Z",
+ "updated": "2026-12-28T19:28Z",
  "kinds": {
   "recap": {
    "n": 9,
    "median_24h": 163,
-   "median_72h": 247,
+   "median_72h": 205.0,
    "median_now": 164,
    "score": 5.01
   },
@@ -18,7 +18,7 @@
   "color": {
    "n": 20,
    "median_24h": 917.5,
-   "median_72h": 1028.5,
+   "median_72h": 1022,
    "median_now": 1014.0,
    "score": 6.15
   },
@@ -79,18 +79,18 @@
    "score": 4.22
   },
   "twoways": {
-   "n": 1,
+   "n": 2,
    "median_24h": 716,
    "median_72h": null,
-   "median_now": 952,
-   "score": 6.575
+   "median_now": 906.5,
+   "score": 6.663
   },
   "perfect": {
    "n": 2,
    "median_24h": 79,
    "median_72h": null,
-   "median_now": 73.5,
-   "score": 4.286
+   "median_now": 72.0,
+   "score": 4.255
   },
   "pickone": {
    "n": 1,
@@ -103,22 +103,22 @@
    "n": 1,
    "median_24h": 62,
    "median_72h": null,
-   "median_now": 62,
+   "median_now": 64,
    "score": 4.143
   },
   "guess": {
    "n": 1,
-   "median_24h": null,
+   "median_24h": 56,
    "median_72h": null,
-   "median_now": 60,
-   "score": 4.111
+   "median_now": 56,
+   "score": 4.043
   },
   "cartoon": {
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 76,
-   "score": 4.344
+   "median_now": 71,
+   "score": 4.277
   }
  },
  "stories": {
@@ -126,13 +126,13 @@
    "n": 2,
    "median_now": 851.5
   },
-  "rematch": {
-   "n": 1,
-   "median_now": 346
-  },
   "leader": {
    "n": 8,
    "median_now": 1001.0
+  },
+  "rematch": {
+   "n": 1,
+   "median_now": 346
   },
   "tie": {
    "n": 5,
@@ -206,22 +206,22 @@
   }
  ],
  "weights": {
-  "recap": 0.581,
-  "chase": 0.414,
-  "color": 0.875,
-  "devlog": 0.351,
-  "finish": 0.296,
-  "pov": 0.893,
-  "crown": 0.276,
-  "country": 0.978,
-  "call": 0.258,
+  "recap": 0.565,
+  "chase": 0.403,
+  "color": 0.852,
+  "devlog": 0.342,
+  "finish": 0.288,
+  "pov": 0.869,
+  "crown": 0.269,
+  "country": 0.952,
+  "call": 0.252,
   "glowup": 0.15,
-  "swarm": 0.412,
+  "swarm": 0.401,
   "twoways": 1.0,
-  "perfect": 0.425,
-  "pickone": 0.234,
-  "corner": 0.397,
-  "guess": 0.391,
-  "cartoon": 0.437
+  "perfect": 0.408,
+  "pickone": 0.227,
+  "corner": 0.387,
+  "guess": 0.368,
+  "cartoon": 0.412
  }
 }
