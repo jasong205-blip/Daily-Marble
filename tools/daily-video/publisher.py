@@ -134,7 +134,7 @@ def what(day, slot):
     if slot in POOL: return ranked(slot, day)
     if slot == 'morning': return ['studio-pick', 'finish']      # the older 'pick' follows the wrong marble over the line when players cut across the snow
     if slot == 'afternoon': return ['studio-story', 'finish', 'pov']
-    if FIXEDHOURS: kind, k, _ = evening(day); spare = [ranked(q, day)[-1] for q in ('late', 'night')]; return ([f'film{k}'] if kind == 'film' else []) + ['couch'] + (spare if n % 2 else spare[::-1])      # the sofa needs six marbles on the road. Without them: a story the day has not had yet
+    if FIXEDHOURS: kind, k, _ = evening(day); spare = [ranked(q, day)[-1] for q in ('late', 'night')]; return (([f'film{k}'] if kind == 'film' else []) + ['couch'] if PLAN.get('cartoons') else []) + (spare if n % 2 else spare[::-1])      # nothing animated any more: a story the day has not had yet
     kind, k, _ = evening(day); return [f'film{k}', 'couch', 'finish'] if kind == 'film' else ['couch', 'finish', 'pov']      # not 'swarm': it opens on empty snow when players cut across it
 # The stories (studio/tales.js) and where they belong. A story is only filmed when that day's races really tell it, so each place has several, in another order every day. No two places share one: a kind is never seen twice a day.
 # '@today' is filmed from the races of the day itself; everything else from the day before, which is finished. A place without a good story stays empty on purpose: nothing is made just to fill it
@@ -267,6 +267,7 @@ def check(f, m, S):
         if not -23 <= l <= -8: bad.append(f'loudness {l}')
     e = probe(f, '-vf', 'blackdetect=d=1.2:pix_th=0.06,freezedetect=n=-55dB:d=4', '-an'); bad += ['black for over a second'] * ('black_start' in e) + ['the picture stands still for 4 seconds'] * ('freeze_start' in e)
     if m.get('sample'): bad.append('robot test footage')
+    if not PLAN.get('cartoons') and (fm in CARTOONS or fm == 'couch'): bad.append('animated: the owner dropped these')
     if fm in SCRIPTED or m.get('sim'): bad.append('a scripted race may not be published')
     if fm not in CARTOONS and not m.get('flight'): bad += winner(m)
     if not m.get('title') or len(m['title']) > 100: bad.append('title')
