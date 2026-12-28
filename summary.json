@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T08:00Z",
+ "updated": "2026-12-28T13:44Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -18,7 +18,7 @@
   "color": {
    "n": 20,
    "median_24h": 917.5,
-   "median_72h": 1035,
+   "median_72h": 1028.5,
    "median_now": 1014.0,
    "score": 6.15
   },
@@ -82,7 +82,7 @@
    "n": 1,
    "median_24h": 716,
    "median_72h": null,
-   "median_now": 779,
+   "median_now": 952,
    "score": 6.575
   },
   "perfect": {
@@ -96,12 +96,12 @@
    "n": 1,
    "median_24h": 23,
    "median_72h": null,
-   "median_now": 23,
+   "median_now": 26,
    "score": 3.178
   },
   "corner": {
    "n": 1,
-   "median_24h": null,
+   "median_24h": 62,
    "median_72h": null,
    "median_now": 62,
    "score": 4.143
@@ -122,6 +122,14 @@
   }
  },
  "stories": {
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
+  },
+  "rematch": {
+   "n": 1,
+   "median_now": 346
+  },
   "leader": {
    "n": 8,
    "median_now": 1001.0
@@ -133,14 +141,6 @@
   "streak": {
    "n": 1,
    "median_now": 1002
-  },
-  "rematch": {
-   "n": 1,
-   "median_now": 346
-  },
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
   }
  },
  "top": [
