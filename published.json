@@ -122,5 +122,9 @@
   "hash": "0000007fff0fffff000083c7ffffffff0000ebffffffff000000ffffffffff000000fffffffffb00000001ffffffbf3f80c0dec8c8e0fe7e0081ffffd8f8ff00",
   "race": "2026-12-27:2026-12-27:29.808/2026-12-27:49.650",
   "secs": 21.0
+ },
+ "2026-12-28/evening": {
+  "uploading": "2026-12-28T07:21+00:00",
+  "format": "couch"
  }
 }
