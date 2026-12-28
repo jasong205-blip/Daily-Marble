@@ -124,7 +124,15 @@
   "secs": 21.0
  },
  "2026-12-28/evening": {
-  "uploading": "2026-12-28T07:21+00:00",
-  "format": "couch"
+  "id": "2YfibMk7wl0",
+  "at": "2026-12-29T00:00+00:00",
+  "format": "couch",
+  "traits": "real-finish,ALL,reaction,punchline",
+  "planned": "couch",
+  "made": "2026-12-28T07:21+00:00",
+  "folder": "made/2026-12-28-evening",
+  "hash": "60400004ffff8d3c0000303807a3fbfd0000201883c3fbffc0acb0030000ffffc0c21044c0cc9cffc0c200448f0e9efe0080bc98cf0f03dfc003a3c0f0979f00",
+  "race": "2026-12-27:2026-12-27:52.171/2026-12-27:52.271/2026-12-27:52.825/2026-12-27:53.000/2026-12-27:53.121/2026-12-27:54.342",
+  "secs": 28.7
  }
 }
