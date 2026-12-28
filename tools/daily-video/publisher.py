@@ -180,12 +180,14 @@ def ranked(slot, day):
     y = S.get(f'{(D(day) - datetime.timedelta(days=1)).isoformat()}/{slot}', {}).get('format')
     if len(r) > 1 and r[0] == y: r = r[1:] + r[:1]
     return list(dict.fromkeys(first + r))
+ONLY = ('late', 'evening')      # at most two Shorts a day: 11 AM and 7 PM (the owner, December 28 2026)
 def todo(t):
     S, today, o = state(), t.astimezone(NY).date(), []
     for ahead in (0, 1, 2):
         day = (today + datetime.timedelta(days=ahead)).isoformat()
         if not active(day): continue
         for slot in PLAN['slots']:
+            if slot not in ONLY: continue
             k = f'{day}/{slot}'; w = what(day, slot)
             if k in S or not begun(day, slot) or slot in taken(day) or at(day, slot) < t - datetime.timedelta(hours=3): continue                       # done, not ours yet, or too late to matter
             if w[0].endswith('@today') and t.astimezone(NY) < datetime.datetime.combine(D(day), datetime.time(9, 45), NY): continue      # filmed late in the morning, when somebody has set a time on today's track
