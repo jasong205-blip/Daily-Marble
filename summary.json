@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T19:28Z",
+ "updated": "2026-12-29T02:54Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -67,14 +67,14 @@
   "glowup": {
    "n": 2,
    "median_24h": 14.0,
-   "median_72h": 31,
-   "median_now": 18.0,
+   "median_72h": 18.5,
+   "median_now": 18.5,
    "score": 2.197
   },
   "swarm": {
    "n": 1,
    "median_24h": 67,
-   "median_72h": null,
+   "median_72h": 83,
    "median_now": 83,
    "score": 4.22
   },
@@ -82,46 +82,65 @@
    "n": 2,
    "median_24h": 716,
    "median_72h": null,
-   "median_now": 906.5,
-   "score": 6.663
+   "median_now": 1057.0,
+   "score": 6.813
   },
   "perfect": {
    "n": 2,
-   "median_24h": 79,
+   "median_24h": 72.0,
    "median_72h": null,
-   "median_now": 72.0,
-   "score": 4.255
+   "median_now": 74.5,
+   "score": 4.286
   },
   "pickone": {
    "n": 1,
    "median_24h": 23,
    "median_72h": null,
-   "median_now": 26,
+   "median_now": 46,
    "score": 3.178
   },
   "corner": {
    "n": 1,
    "median_24h": 62,
    "median_72h": null,
-   "median_now": 64,
+   "median_now": 70,
    "score": 4.143
   },
   "guess": {
    "n": 1,
    "median_24h": 56,
    "median_72h": null,
-   "median_now": 56,
+   "median_now": 67,
    "score": 4.043
   },
   "cartoon": {
    "n": 1,
+   "median_24h": 74,
+   "median_72h": null,
+   "median_now": 74,
+   "score": 4.317
+  },
+  "couch": {
+   "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 71,
-   "score": 4.277
+   "median_now": 142,
+   "score": 4.963
   }
  },
  "stories": {
+  "tie": {
+   "n": 5,
+   "median_now": 164
+  },
+  "rematch": {
+   "n": 1,
+   "median_now": 346
+  },
+  "streak": {
+   "n": 1,
+   "median_now": 1002
+  },
   "drought": {
    "n": 2,
    "median_now": 851.5
@@ -129,18 +148,6 @@
   "leader": {
    "n": 8,
    "median_now": 1001.0
-  },
-  "rematch": {
-   "n": 1,
-   "median_now": 346
-  },
-  "tie": {
-   "n": 5,
-   "median_now": 165
-  },
-  "streak": {
-   "n": 1,
-   "median_now": 1002
   }
  },
  "top": [
@@ -175,6 +182,12 @@
    "id": "Klfp-xjUips"
   },
   {
+   "title": "The road is 2.0 km. Green drove 1.2",
+   "views": 1153,
+   "day": "2026-12-28",
+   "id": "CdDDJ49B29s"
+  },
+  {
    "title": "New track! YELLOW and RED are tied at the top \ud83d\udd34\ud83d\udd35\ud83d\udfe1\ud83d\udfe2\ud83d\udfe3\ud83d\udfe0 Marble Race Photo Finish!",
    "views": 1133,
    "day": "2026-12-19",
@@ -197,31 +210,26 @@
    "views": 1101,
    "day": "2026-12-22",
    "id": "qCKc0vWScJk"
-  },
-  {
-   "title": "Which country is the last one left? \ud83c\uddf3\ud83c\uddf1\ud83c\uddf5\ud83c\udded\ud83c\udde7\ud83c\uddf7\ud83c\udde9\ud83c\uddea\ud83c\udde8\ud83c\udde6\ud83c\uddfa\ud83c\uddf8\ud83c\udde6\ud83c\uddf9 Country Marble Race #1",
-   "views": 1044,
-   "day": "2026-12-22",
-   "id": "mDxRGQjuFis"
   }
  ],
  "weights": {
-  "recap": 0.565,
-  "chase": 0.403,
-  "color": 0.852,
-  "devlog": 0.342,
-  "finish": 0.288,
-  "pov": 0.869,
-  "crown": 0.269,
-  "country": 0.952,
-  "call": 0.252,
+  "recap": 0.541,
+  "chase": 0.385,
+  "color": 0.815,
+  "devlog": 0.327,
+  "finish": 0.275,
+  "pov": 0.831,
+  "crown": 0.257,
+  "country": 0.911,
+  "call": 0.241,
   "glowup": 0.15,
-  "swarm": 0.401,
+  "swarm": 0.384,
   "twoways": 1.0,
-  "perfect": 0.408,
-  "pickone": 0.227,
-  "corner": 0.387,
-  "guess": 0.368,
-  "cartoon": 0.412
+  "perfect": 0.396,
+  "pickone": 0.218,
+  "corner": 0.37,
+  "guess": 0.352,
+  "cartoon": 0.402,
+  "couch": 0.531
  }
 }
