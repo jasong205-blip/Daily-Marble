@@ -8333,8 +8333,10 @@ function pvAttach(cv,sid){if(!cv)return;try{if(!PV){const sc=new THREE.Scene(),c
       const ms=new THREE.Mesh(new THREE.SphereGeometry(1,56,40),marbleMat);ms.rotation.z=.18;sc.add(ms);const S=PVS;PV={sc,cm,ms,S,rt:new THREE.WebGLRenderTarget(S,S),buf:new Uint8Array(S*S*4),bad:0,f:0}}
     PV.cv=cv;PV.ctx=cv.getContext('2d');PV.img=PV.ctx.createImageData(PV.S,PV.S);const id=sid!==undefined?sid:pvId,sh=id&&byId(id);PV.ms.material=sh&&sh.k!=='t'?matFor(id):marbleMat;
     const st=!!(sh&&sh.k!=='t'?sh:skinNow||{}).stache;if(st&&!PV.st){PV.ms.add(PV.st=stMesh(DET()>1?3:2,2));PV.st.scale.setScalar(1)}if(PV.st)PV.st.visible=st;PV.stc=st;PV.ms.rotation.set(0,st?0:PV.ms.rotation.y,st?0:.18);PV.cm.zoom=st?.72:1;PV.cm.updateProjectionMatrix()}catch(e){PV=null}}
+/* on night tracks the shop has only the dark sky to mirror: his gold gets a lamp for this one picture, and is put back at once */
+function stLamp(f){const m=PV.stc&&stN?PV.ms.material:null,e=m&&m.emissive.getHex(),v=m&&m.envMapIntensity;try{if(m){m.emissive.set('#7d5a0c');m.envMapIntensity=2.4}f()}finally{if(m){m.emissive.setHex(e);m.envMapIntensity=v}}}
 function pvTick(dt){if(!PV||!PV.cv||!PV.cv.isConnected||PV.bad>2)return;if(PV.stc)PV.ms.rotation.set(.06,Math.sin(performance.now()/1100)*.4,0);else PV.ms.rotation.y+=dt*.8;if(++PV.f%2)return;
-  try{const cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();renderer.setRenderTarget(PV.rt);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(PV.sc,PV.cm);renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);
+  try{const cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();renderer.setRenderTarget(PV.rt);renderer.setClearColor(0x000000,0);renderer.clear();stLamp(()=>renderer.render(PV.sc,PV.cm));renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);
     renderer.readRenderTargetPixels(PV.rt,0,0,PV.S,PV.S,PV.buf);const S=PV.S,row=S*4,d=PV.img.data;for(let y=0;y<S;y++)d.set(PV.buf.subarray((S-1-y)*row,(S-y)*row),y*row);PV.ctx.putImageData(PV.img,0,0);
     const bx=PV.cv.parentNode;if(bx&&!bx.classList.contains('live'))bx.classList.add('live')}catch(e){PV.bad++}}
 function sheetHtml(){
