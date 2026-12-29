@@ -17,6 +17,7 @@ First time on a computer: `cd tools/test && npm run setup`. If a browser can't b
 | `npm run boot` | Taps, turns and tab switches while the track is built break nothing, and it is the same track as built in one go | under a minute |
 | `npm run tracks` | Nothing to prove: writes the coming days' tracks to a file for the database | 3 min |
 | `npm run guest` | Race first, name after; nothing is posted without a name | about a minute |
+| `node stache.mjs phone` (or `desktop`) | Sammy Hutt: shop window, buying once, owning him on every device, leaderboard, ghost, replay, crowd | under a minute |
 | `npm run teams` | Color Teams: hidden from newcomers, picking, changing, links from videos | about a minute |
 | `npm run adapt` | On High, the sharpness follows the device, and a phone saving its battery keeps its sharpness | about 20 seconds |
 | `node drivecost.mjs /tmp/live.html DAY desktop` | The same drive in this build and the live one: time and things drawn per picture | 1.5 min per screen |

@@ -142,6 +142,8 @@ h3 .rar{font-size:11px;margin-right:4px;letter-spacing:0;text-transform:none}
 .gap{padding:3px 11px;border-radius:999px;font-size:12px;font-weight:900;background:rgba(10,16,26,.74);color:#fff;white-space:nowrap}.gap.up{color:#7dffa8}.gap.down{color:#ffb7c4}
 .gh{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:5px;background:var(--dark);color:#fff}
 .ball.xs{width:22px;height:22px;box-shadow:inset -3px -4px 6px rgba(0,0,0,.35)}
+/* Sammy Hutt's small picture: the mustache is a little wider than the ball */
+.ball[style*="--stache"]{position:relative}.ball[style*="--stache"]::after{content:'';position:absolute;left:-19%;right:-19%;top:23%;height:65%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-138 -72 276 130'%3E%3Cpath d='M4 -19L12 -17L22 -17L33 -16L46 -13L55 -10L60 -6L67 -3L73 -2L79 -1L86 -3L94 -7L101 -12L107 -17L112 -23L115 -28L117 -34L117 -38L117 -41L115 -45L114 -48L114 -48L111 -48L108 -47L108 -48L107 -45L102 -40L100 -40L95 -44L94 -50L96 -57L102 -63L110 -67L121 -68L131 -63L138 -55L144 -45L146 -33L146 -21L143 -9L137 4L130 15L120 25L109 35L96 43L80 49L64 51L49 51L32 49L21 43L13 37L6 31L-1 27L-10 23ZM-4 -19L-12 -17L-22 -17L-33 -16L-46 -13L-55 -10L-60 -6L-67 -3L-73 -2L-79 -1L-86 -3L-94 -7L-101 -12L-107 -17L-112 -23L-115 -28L-117 -34L-117 -38L-117 -41L-115 -45L-114 -48L-114 -48L-111 -48L-108 -47L-108 -48L-107 -45L-102 -40L-100 -40L-95 -44L-94 -50L-96 -57L-102 -63L-110 -67L-121 -68L-131 -63L-138 -55L-144 -45L-146 -33L-146 -21L-143 -9L-137 4L-130 15L-120 25L-109 35L-96 43L-80 49L-64 51L-49 51L-32 49L-21 43L-13 37L-6 31L1 27L10 23Z' fill='%230d0b0c' stroke='%230d0b0c' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M27 1L38 5L48 9L56 12L66 14L76 15L84 13L94 9L103 4L110 -3L117 -10L122 -18L125 -26L126 -34L126 -40L124 -46L120 -51L116 -54M-27 1L-38 5L-48 9L-56 12L-66 14L-76 15L-84 13L-94 9L-103 4L-110 -3L-117 -10L-122 -18L-125 -26L-126 -34L-126 -40L-124 -46L-120 -51L-116 -54' fill='none' stroke='%238d8890' stroke-width='5' stroke-linecap='round' opacity='.55'/%3E%3C/svg%3E") center/100% 100% no-repeat}.ball.xs[style*="--stache"]::after{left:-11%;right:-11%;top:25%;height:58%}
 .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 .tm{font-family:"JetBrains Mono",monospace;font-size:14px;white-space:nowrap}
 /* ---- top-right pills (menu screens) ---- */
@@ -1704,7 +1706,7 @@ const canvas=$('c');
 /* the browsers that film the videos and run the checks: they get every picture, at full quality, exactly when they ask for it (tests of the parts below set __DM_REAL) */
 const TOOL=navigator.webdriver===true&&!window.__DM_REAL;
 /* the game lives at dailymarble.net. A copy at any other address can be played, but isn't connected: no board, coins or shop there */
-const HOME='https://dailymarble.net',VER='398ec4ec6ae1',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
+const HOME='https://dailymarble.net',VER='0f2b619ba5ac',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
 if(COPY){window.DM_SUPABASE=null;if(/\.(netlify\.app|pages\.dev|vercel\.app)$/.test(location.hostname))location.replace(HOME+'/'+location.search+location.hash)}
 const SOFTGL=(()=>{if(window.__DM_SOFT!==undefined)return!!window.__DM_SOFT;if(TOOL)return false;try{const mk=o=>{const g=document.createElement('canvas').getContext('webgl',o);return g},g=mk({failIfMajorPerformanceCaveat:true}),bye=g=>{const e=g&&g.getExtension('WEBGL_lose_context');if(e)e.loseContext()};
   if(!g){const h=mk({});bye(h);return!!h}const e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';bye(g);return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)}catch(e){return false}})();
@@ -1953,8 +1955,8 @@ function updateEnv2(){if(!world)return;const det=DET(),src=BC&&BC.g&&BC.g[0]&&BC
   if(ENV2.full)envFaces([0,1,2,3,4,5],src);else{envFaces([ENV2.order[ENV2.f]],src);ENV2.f=(ENV2.f+1)%ENV2.order.length}ENV2.full=false;
   const t=cubeRT.texture;if(marbleMat.envMap!==t){marbleMat.envMap=t;marbleMat.needsUpdate=true}for(const m of bcMats.values())if(m.envMap!==t){m.envMap=t;m.needsUpdate=true}}
 function updateEnv(dt){if(LOOK2)return;/* LOOK2: a still, made-once reflection (see buildWorld) - shiny, never redrawn while racing */envAge+=dt;if(envAge<(quality==='high'?.6:2.5)||!world||(BC&&envTex))return;envAge=0;
-  const vis=[marble.visible,ghost.visible,trail.visible];marble.visible=ghost.visible=trail.visible=false;cubeCam.position.set(pos.x,pos.y+.2,pos.z);cubeCam.update(renderer,scene);
-  marble.visible=vis[0];ghost.visible=vis[1];trail.visible=vis[2];const t=pmrem.fromCubemap(cubeRT.texture).texture;
+  const vis=[marble.visible,ghost.visible,trail.visible];marble.visible=ghost.visible=trail.visible=false;const sv=[stMe,stGh].filter(o=>o&&o.visible);for(const o of sv)o.visible=false;cubeCam.position.set(pos.x,pos.y+.2,pos.z);cubeCam.update(renderer,scene);
+  marble.visible=vis[0];ghost.visible=vis[1];trail.visible=vis[2];for(const o of sv)o.visible=true;const t=pmrem.fromCubemap(cubeRT.texture).texture;
   const old=envTex;envTex=t;marbleMat.envMap=t;for(const m of bcMats.values())m.envMap=t;if(old)old.dispose()}
 /* upright phones: widen the view so the road ahead stays visible */
 const baseFov=()=>{const a=cam.aspect||1;return a>=1?62:Math.min(74,2*Math.atan(Math.tan(31*Math.PI/180)/a)*180/Math.PI)};
@@ -6027,6 +6029,8 @@ const ITEMS=[
   M('orchidm','Orchid Marble',{rarity:'Legendary',added:'2026-12-21',nu:1,earn:hard('coinsFound',450,'Find 450 hidden coins'),p:orchidm,fin:{rough:.15,coat:1,coatR:.03}}),
   M('stealth','Stealth',{rarity:'Legendary',added:'2026-12-21',nu:1,hi:1,earn:hard('km',600,'Roll 600 km in total'),metal:.35,p:stealth,th:stealthT,rm:stealthR,fin:{metal:.35,rough:1,coat:0,env:1.1}}),
   M('oilslick','Oil Slick',{rarity:'Legendary',added:'2026-12-21',nu:1,earn:hard('ghosts',45,'Beat a ghost you were chasing 45 times'),metal:1,p:oilslick,fin:{rough:.14,env:1},iri:{k:.6,f:1.4,t:1.2,c:['#3fe0d0','#9a5cff','#ffc45a'],g:1.6},fx:{iri:.03}})]})():[]),
+ /* Sammy Hutt (Dec 29): glossy gold with an oversized handlebar mustache (stache: see "Sammy Hutt's mustache"). feat: first in the shop's window from and until these days */
+ M('sammy','Sammy Hutt',{coin:200,price:2,rarity:'Rare',added:'2026-12-29',feat:['2026-12-29','2027-01-05'],cat:'fun',color:'#ffbe1a',em:'#442800',fin:{metal:.5,rough:.28,coat:1,coatR:.03,env:1.15},stache:1}),
  /* gem marbles (swarm2, preview with ?cos=1; each one a specified asset: rarity, date added, one way to get it): real stones and glass whose colours move with the light (GEM, gemFx). Two to buy, two to earn the hard way */
  ...(COS?[
  M('blackopal','Black Opal',{rarity:'Legendary',added:'2026-12-21',price:4.99,cat:'gem',p:GEM.bopal,e:GEM.bopalE,ei:.3,gfx:{iri:.45},fin:{rough:.05,coat:1,coatR:.02,env:.85}}),
@@ -6221,6 +6225,7 @@ function thumb(s,c0){if(s.pixel)return`background-image:radial-gradient(circle a
   if(s.k==='t')return s.url?`background-image:url(${s.url})`:'';
   if(s.url)return`background-image:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),rgba(255,255,255,0) 32%),url(${s.url})`;
   const c=s.custom?(c0||paintColor):s.color;
+  if(s.stache)return'--stache:1;background:radial-gradient(circle at 34% 26%,#fffbe6 0,#ffe27a 13%,#ffc21f 38%,#d58a06 72%,#7d4700 100%)';   /* the mustache itself is drawn by the style sheet, a little wider than the ball */
   return`background:radial-gradient(circle at 34% 28%,#fff 0,${c} 26%,${shade(c,.55)} 62%,${shade(c,.2)} 100%)`}
 
 /* marble surface: a softer, real-world finish. A clear coat gives a gentle gloss instead of a mirror,
@@ -6293,14 +6298,43 @@ function cosSet(U,s){if(!U.uIri)return;const i=s.iri,g=s.glit,pal=(i&&i.c)||(g&&
   if(pal){U.uIA.value.set(pal[0]).multiplyScalar(k);U.uIB.value.set(pal[1]).multiplyScalar(k);U.uIC.value.set(pal[2]).multiplyScalar(k)}
   U.uGlit.value.set(g?g.k:0,g?g.n||110:0,g?g.d||.4:0,g?g.p||0:0);U.uGlC.value.set((g&&g.c)||'#ffffff')}
 function skinMat(m,s,col){m.userData.fxs=1;if(LOOK2){marbleFx(m);m.userData.mfx.uGlass.value=GLASS2[s.id]||s.glass||0;if(COS){cosSet(m.userData.mfx,s);gemSet(m,s)}}if(s.pixel){s.cv=pxCanvas(pxData);s.url=null}else prep(s);for(const k of ['map','emissiveMap','bumpMap'])if(m[k]&&m[k]!==microTex){m[k].dispose();m[k]=null}
-  if(s.cv){m.map=new THREE.CanvasTexture(s.cv);if(s.pixel){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestFilter;m.map.generateMipmaps=false}}if(s.ecv){m.emissiveMap=new THREE.CanvasTexture(s.ecv);m.emissive.set('#ffffff');m.emissiveIntensity=s.ei||1}else m.emissive.set('#000000');
+  if(s.cv){m.map=new THREE.CanvasTexture(s.cv);if(s.pixel){m.map.magFilter=THREE.NearestFilter;m.map.minFilter=THREE.NearestFilter;m.map.generateMipmaps=false}}if(s.ecv){m.emissiveMap=new THREE.CanvasTexture(s.ecv);m.emissive.set('#ffffff');m.emissiveIntensity=s.ei||1}else{m.emissive.set(s.em||'#000000');if(s.em)m.emissiveIntensity=1}
   const f=Object.assign(finishFor(s),s.fin||{});m.color.set(col||s.color||'#ffffff');m.metalness=f.metal;m.roughness=f.rough;m.clearcoat=f.coat;m.clearcoatRoughness=f.coatR??.16;m.envMapIntensity=f.env;
   if(s.fx&&s.fx.scroll)for(const k of ['map','emissiveMap'])if(m[k]){m[k].wrapS=THREE.RepeatWrapping;m[k].needsUpdate=true}
   if(m.metalnessMap){m.metalnessMap.dispose();m.metalnessMap=null}
   if(m.roughnessMap&&m.roughnessMap!==microTex)m.roughnessMap.dispose();m.roughnessMap=s.rcv?new THREE.CanvasTexture(s.rcv):microTex;if(s.bcv){m.bumpMap=new THREE.CanvasTexture(s.bcv);m.bumpScale=s.bs||.02}else{m.bumpMap=microTex;m.bumpScale=.0025}m.needsUpdate=true;return m}
+const bcMats=new Map();   /* one material per marble for ghosts, replays and crowds */
 const marbleMat=new THREE.MeshPhysicalMaterial({roughness:.35,metalness:0,clearcoat:.7,clearcoatRoughness:.16});
 const marble=new THREE.Mesh(LOOK2&&DET()>0?new THREE.SphereGeometry(R,64,44):new THREE.SphereGeometry(R,40,28),marbleMat);{const gt=new THREE.CanvasTexture(canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}));
   window.boostGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:'#38e1ff',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));boostGlow.visible=false;scene.add(boostGlow)}scene.add(marble);
+/* ---------- Sammy Hutt's mustache ----------
+   A solid handlebar mustache that stands on the ball instead of being painted on it: it moves with the marble but never rolls, and always
+   sits on the side the camera sees, so he is upright and recognisable in the race, as a ghost, in replays, in crowds and in the shop.
+   Drawing only: nothing in the physics, the recorded runs or the times knows about it. */
+let stGeoC=null,stMe=null,stGh=null,skinNow=null;const stMats={};
+const _sf=new THREE.Vector3(),_sr=new THREE.Vector3(),_su=new THREE.Vector3(),_sm=new THREE.Matrix4(),hasSt=id=>{const s=id&&byId(id);return!!(s&&s.stache)};
+function stGeo(){if(stGeoC)return stGeoC;const V=(x,y,z)=>new THREE.Vector3(x,y,z),NS2=44,NR=14,P=[],I=[],n=new THREE.Vector3(),b=new THREE.Vector3();
+  /* one half, from under the nose out to the curl; the ball has radius 1 */
+  const c=new THREE.CatmullRomCurve3([V(-.03,-.02,1.05),V(.22,-.1,1.05),V(.52,-.22,.96),V(.84,-.22,.7),V(1.12,-.05,.52),V(1.29,.2,.44),V(1.3,.44,.42),V(1.16,.58,.44),V(1.02,.52,.46),V(1.01,.4,.48)],false,'centripetal');
+  const w=t=>t<.2?.22+.1*sstep(0,.2,t):.32-.27*Math.pow((t-.2)/.8,.7);
+  for(const sd of[1,-1]){const o=P.length/3;for(let i=0;i<=NS2;i++){const t=i/NS2,q=c.getPoint(t),T=c.getTangent(t),k=i===NS2?.002:i===0?.02:w(t);n.copy(q).setY(q.y*.4).normalize();b.crossVectors(T,n).normalize();n.crossVectors(b,T).normalize();
+      for(let j=0;j<=NR;j++){const a=j/NR*Math.PI*2,h=k*(1+.055*Math.cos(a*7+t*5));P.push(sd*(q.x+b.x*Math.cos(a)*h+n.x*Math.sin(a)*h*.62),q.y+b.y*Math.cos(a)*h+n.y*Math.sin(a)*h*.62,q.z+b.z*Math.cos(a)*h+n.z*Math.sin(a)*h*.62)}}
+    for(let i=0;i<NS2;i++)for(let j=0;j<NR;j++){const a=o+i*(NR+1)+j,d=a+NR+1;if(sd<0)I.push(a,a+1,d,d,a+1,d+1);else I.push(a,d,a+1,d,d+1,a+1)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+  {const N=g.attributes.normal;for(let k=0;k<N.count;k+=NR+1){const e=k+NR;_sf.set(N.getX(k)+N.getX(e),N.getY(k)+N.getY(e),N.getZ(k)+N.getZ(e)).normalize();N.setXYZ(k,_sf.x,_sf.y,_sf.z);N.setXYZ(e,_sf.x,_sf.y,_sf.z)}}   /* no seam where the tube closes */
+  g.computeBoundingSphere();return stGeoC=g}
+/* black, waxed and shiny; the see-through one belongs to ghosts. They sit in bcMats so they get the same live reflections as the marbles */
+function stMat(gh){const k=gh?'stache:g':'stache';if(!stMats[k]){const m=new THREE.MeshPhysicalMaterial({color:'#0b0a0c',metalness:0,roughness:.34,clearcoat:.75,clearcoatRoughness:.16,envMap:marbleMat.envMap,envMapIntensity:.8});if(gh){m.transparent=true;m.opacity=.8;m.depthWrite=false}stMats[k]=m;bcMats.set(k,m)}return stMats[k]}
+function stMesh(gh){const m=new THREE.Mesh(stGeo(),stMat(gh));m.matrixAutoUpdate=false;m.visible=false;m.userData.noEnv=1;if(gh)m.renderOrder=1;return m}
+/* where it stands: on ball p (radius k), towards camera c, upright on the screen; it leans back only part of the way when the camera looks down. sw turns the head a little */
+function stFace(M,p,c,k,sw){_sf.copy(c.position).sub(p);_sf.addScaledVector(c.up,-.3*_sf.dot(c.up)).normalize();_sr.crossVectors(c.up,_sf);if(_sr.lengthSq()<1e-4)_sr.setFromMatrixColumn(c.matrixWorld,0);_sr.normalize();
+  if(sw){_sf.addScaledVector(_sr,sw).normalize();_sr.crossVectors(c.up,_sf).normalize()}_su.crossVectors(_sf,_sr).normalize();M.makeBasis(_sr,_su,_sf).scale(_su.setScalar(k)).setPosition(p.x,p.y,p.z)}
+function stPut(m,p,c,k,sw){stFace(m.matrix,p,c,k,sw);m.matrixWorldNeedsUpdate=true}
+/* once a picture, after the camera has moved */
+function stTick(c=cam){const me=!!(skinNow&&skinNow.stache)&&marble.visible,gh=ghost.visible&&ghost.material!==ghostBaseMat&&hasSt(ghostSkinId);
+  if(me&&!stMe)scene.add(stMe=stMesh());if(stMe){stMe.visible=me;if(me)stPut(stMe,marble.position,c,R)}
+  if(gh&&!stGh)scene.add(stGh=stMesh(1));if(stGh){stGh.visible=gh;if(gh)stPut(stGh,ghost.position,c,R)}
+  if(BC)for(const o of BC.g)if(o.st){o.st.visible=o.m.visible;if(o.st.visible)stPut(o.st,o.m.position,c,R)}else if(o.sti){const k=o.m.scale.x;if(k>0)stFace(_sm,o.m.position,c,R*k);else _sm.makeScale(0,0,0);o.sti.setMatrixAt(o._ci,_sm)}}
 const ghost=new THREE.Mesh(new THREE.SphereGeometry(R,24,16),new THREE.MeshBasicMaterial({color:0xbff6ff,transparent:true,opacity:.55,depthWrite:false}));scene.add(ghost);ghost.visible=false;
 const ghostBaseMat=ghost.material,ghostRim=new THREE.Mesh(new THREE.SphereGeometry(R*1.16,24,16),new THREE.MeshBasicMaterial({color:0x7fe8ff,transparent:true,opacity:.45,side:THREE.BackSide,depthWrite:false}));ghost.add(ghostRim);let ghostSkinId=null;
 /* a rival's ghost rolls in their own marble; your own best stays the pale ghost */
@@ -6712,7 +6746,7 @@ function buildTrail(){
     const f=i/(TN-1),w=(tr2Cur?tr2W(f):.3+1.2*Math.pow(f,1.1))*trW;
     trP.set([p.x+tC.x*w,p.y+tC.y*w,p.z+tC.z*w,p.x-tC.x*w,p.y-tC.y*w,p.z-tC.z*w],i*6)}
   trGeo.attributes.position.needsUpdate=true}
-function applySkin(o){const os=o?byId(o):null,s=(os&&os.k!=='t'?os:null)||byId(skinId)||byId('silver');
+function applySkin(o){const os=o?byId(o):null,s=(os&&os.k!=='t'?os:null)||byId(skinId)||byId('silver');skinNow=s;
   skinMat(marbleMat,s,s.custom?paintColor:null);
   const t=(os&&os.k==='t'?os:null)||byId(trailId);if(trMat.map){trMat.map.dispose();trMat.map=null}
   skinFx=s.fx||null;trailFx=(t&&t.tfx)||null;
@@ -7190,7 +7224,7 @@ function frame(now){
   if(splitTimer>0){splitTimer-=dt0;if(splitTimer<=0)$('split').classList.remove('show')}
   if(BC)stepBroadcast(dt0);
   perfWatch(dt0);if(SMOOTH)resWatch2(raw);
-  updateCam(dt0);
+  updateCam(dt0);stTick();
   updateEnv(dt0);farTick(dt0);cullTick();
   stepProps(dt0);
   skyDome.position.copy(cam.position);
@@ -8007,9 +8041,11 @@ if(COS)setInterval(()=>{const e=document.querySelector('#shopBody .dlt');if(e)e.
 /* the featured marble: the same for everyone, changing every 48 hours at midnight New York time. New marbles take the slot
    first, then the premium ones (300+ coins), each in turn. featUntil() is the real date it changes. */
 let featMemo=null;
+const featPin=()=>{const k=keyOf(nyNow());return ITEMS.find(s=>s.feat&&k>=s.feat[0]&&k<=s.feat[1])||null};   /* a new arrival can have the window to itself for its first days */
+const newest=(a,b)=>(b.added||'').localeCompare(a.added||'');
 const featWin=()=>Math.floor(dayNo(keyOf(nyNow()))/2);
-function featUntil(){const n=nyNow(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(dayNo(keyOf(n))%2===0?2:1));return d}
-function featItem(){const w=featWin();if(featMemo&&featMemo.w===w&&byId(featMemo.id))return byId(featMemo.id);const d=dealToday();
+function featUntil(){const pn=featPin();if(pn){const e=new Date(pn.feat[1]+'T00:00:00');e.setDate(e.getDate()+1);return e}const n=nyNow(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(dayNo(keyOf(n))%2===0?2:1));return d}
+function featItem(){const pn=featPin();if(pn)return pn;const w=featWin();if(featMemo&&featMemo.w===w&&byId(featMemo.id))return byId(featMemo.id);const d=dealToday();
   const ok=s=>s.k==='m'&&s.price&&!s.myst&&!s.free&&!s.custom&&!s.pixel&&(!s.season||inSeason(s.season))&&!(d&&d.s===s),all=ITEMS.filter(ok).sort((a,b)=>hashStr('feat|'+a.id)-hashStr('feat|'+b.id));
   let pick=null;for(const pool of [all.filter(isNewItem),all.filter(s=>coinCost(s)>=300),all])if(pool.length){pick=pool[((w%pool.length)+pool.length)%pool.length];break}
   featMemo=pick&&{w,id:pick.id};return pick}
@@ -8146,7 +8182,7 @@ function featuredCos(sh){const f=featItem(),s=sh||f,live=x=>(x.k==='m'||x.k==='t
   if(s)h+=heroCos(s,!!sh);
   const d=dealToday();if(d)h+=dealCos(d);
   const sp=spotToday();if(sp)h+=spotCos(sp);
-  h+=rowC('New in the shop',ITEMS.filter(x=>live(x)&&isNewItem(x)).sort((a,b)=>has(a)-has(b)));
+  h+=rowC('New in the shop',ITEMS.filter(x=>live(x)&&isNewItem(x)).sort((a,b)=>has(a)-has(b)||newest(a,b)));
   h+=rowC('Storybook Legends',ITEMS.filter(x=>x.cat==='legends'&&live(x)).sort((a,b)=>has(a)-has(b)||!!a.earn-!!b.earn),'From the original books');
   h+=mystStrip();
   h+=rowC('Legendary',ITEMS.filter(x=>live(x)&&x.price&&!x.myst&&x.cat!=='legends'&&rarityOf(x)==='Legendary'&&!has(x)),'The rarest in the shop');
@@ -8243,7 +8279,7 @@ function renderShopCos(){
     const mine=list.filter(has).sort((a,b)=>((b.id===skinId||b.id===trailId)-(a.id===skinId||a.id===trailId))),locked=list.filter(i=>!has(i)),buy=locked.filter(i=>i.price),earn=locked.filter(i=>i.earn);
     h+=rowC('Yours',mine,mine.length+' of '+ITEMS.filter(i=>i.k===tab).length);
     if(smode==='buy'){
-      const sb=buy.filter(i=>i.cat==='legends'),rest=buy.filter(i=>i.cat!=='legends'),nw=rest.filter(isNewItem),bb=rest.filter(i=>!isNewItem(i));
+      const sb=buy.filter(i=>i.cat==='legends'),rest=buy.filter(i=>i.cat!=='legends'),nw=rest.filter(isNewItem).sort(newest),bb=rest.filter(i=>!isNewItem(i));
       h+=sectionC('Storybook <span class="lim">New</span>',sb);h+=sectionC('New',nw);
       if(tab==='m')h+=`<button class="studio" data-act="studio"><span class="ball" style="${thumb(byId('pixel'))}"></span><div><b>Pixel Studio</b><small>Design your own marble, pixel by pixel. 1 coin per pixel you change.</small></div></button>`;
       for(const k in SEASONS)if(inSeason(k))h+=sectionC(`${SEASONS[k][0]} drop <span class="lim">Leaves ${seasonEnd(k)}</span>`,bb.filter(i=>i.season===k));
@@ -8284,8 +8320,9 @@ let PV=null,pvArmP=0;   /* pvArmP: the price shown when Buy was armed (COS) */
 function pvAttach(cv,sid){if(!cv)return;try{if(!PV){const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(26,1,.1,30);cm.position.set(0,.4,4.7);cm.lookAt(0,0,0);
       sc.add(new THREE.HemisphereLight(0xffffff,0x8a94a6,.75));const dl=new THREE.DirectionalLight(0xffffff,1.05);dl.position.set(-3,4,5);sc.add(dl);
       const ms=new THREE.Mesh(new THREE.SphereGeometry(1,56,40),marbleMat);ms.rotation.z=.18;sc.add(ms);const S=PVS;PV={sc,cm,ms,S,rt:new THREE.WebGLRenderTarget(S,S),buf:new Uint8Array(S*S*4),bad:0,f:0}}
-    PV.cv=cv;PV.ctx=cv.getContext('2d');PV.img=PV.ctx.createImageData(PV.S,PV.S);const id=sid!==undefined?sid:pvId,sh=id&&byId(id);PV.ms.material=sh&&sh.k!=='t'?matFor(id):marbleMat}catch(e){PV=null}}
-function pvTick(dt){if(!PV||!PV.cv||!PV.cv.isConnected||PV.bad>2)return;PV.ms.rotation.y+=dt*.8;if(++PV.f%2)return;
+    PV.cv=cv;PV.ctx=cv.getContext('2d');PV.img=PV.ctx.createImageData(PV.S,PV.S);const id=sid!==undefined?sid:pvId,sh=id&&byId(id);PV.ms.material=sh&&sh.k!=='t'?matFor(id):marbleMat;
+    const st=!!(sh&&sh.k!=='t'?sh:skinNow||{}).stache;if(st&&!PV.st)PV.sc.add(PV.st=stMesh());if(PV.st)PV.st.visible=st;PV.cm.zoom=st?.72:1;PV.cm.updateProjectionMatrix()}catch(e){PV=null}}
+function pvTick(dt){if(!PV||!PV.cv||!PV.cv.isConnected||PV.bad>2)return;PV.ms.rotation.y+=dt*.8;if(++PV.f%2)return;if(PV.st&&PV.st.visible)stPut(PV.st,PV.ms.position,PV.cm,1,Math.sin(performance.now()/1100)*.36);
   try{const cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();renderer.setRenderTarget(PV.rt);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(PV.sc,PV.cm);renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);
     renderer.readRenderTargetPixels(PV.rt,0,0,PV.S,PV.S,PV.buf);const S=PV.S,row=S*4,d=PV.img.data;for(let y=0;y<S;y++)d.set(PV.buf.subarray((S-1-y)*row,(S-y)*row),y*row);PV.ctx.putImageData(PV.img,0,0);
     const bx=PV.cv.parentNode;if(bx&&!bx.classList.contains('live'))bx.classList.add('live')}catch(e){PV.bad++}}
@@ -8587,9 +8624,9 @@ function trackPhoto(W,Hh){const out=document.createElement('canvas');out.width=W
   try{marble.position.copy(V(m,.9,R));marble.position.y=Math.max(marble.position.y,H(marble.position.x,marble.position.z)+R);marble.visible=true;ghost.visible=trail.visible=false;if(skinAura)skinAura.visible=false;cpMeshes.forEach(q=>{q.beam.visible=false;q.arch.material.opacity=1});
     cam.up.set(0,1,0);cam.position.copy(V(a,1.7,2.1));{const g=H(cam.position.x,cam.position.z)+1.1;if(cam.position.y<g)cam.position.y=g}cam.lookAt(V(c+4,-.2,4.3));cam.fov=55;cam.view=null;/* the menu shifts the picture above its card */cam.near=.3;cam.far=Math.max(cam.far,1200);cam.aspect=W/Hh;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);cullTick(true);
     try{if(LVL>1)envFaces([0,1,2,3,4,5],marble.position)}catch(e){}
-    renderer.setPixelRatio(1);renderer.setSize(W,Hh,false);renderer.shadowMap.needsUpdate=true;renderer.render(scene,cam);out.getContext('2d').drawImage(renderer.domElement,0,0,W,Hh)}catch(e){}
+    renderer.setPixelRatio(1);renderer.setSize(W,Hh,false);renderer.shadowMap.needsUpdate=true;stTick();renderer.render(scene,cam);out.getContext('2d').drawImage(renderer.domElement,0,0,W,Hh)}catch(e){}
   finally{cam.position.copy(keep.p);cam.quaternion.copy(keep.q);cam.up.copy(keep.up);cam.fov=keep.f;cam.aspect=keep.a;cam.near=keep.nr;cam.far=keep.fr;cam.view=keep.vw;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);marble.position.copy(keep.mp);marble.visible=keep.mv;ghost.visible=keep.gh;trail.visible=keep.tr;if(skinAura)skinAura.visible=keep.sa;cpMeshes.forEach((q,k)=>{q.beam.visible=beams[k][0];q.arch.material.opacity=beams[k][1]});
-    renderer.setPixelRatio(keep.pr);renderer.setSize(keep.sz.x,keep.sz.y,false);resize();cullTick(true);try{renderer.render(scene,cam)}catch(e){}}
+    renderer.setPixelRatio(keep.pr);renderer.setSize(keep.sz.x,keep.sz.y,false);resize();cullTick(true);try{stTick();renderer.render(scene,cam)}catch(e){}}
   return out}
 async function makeCard(){const W=1080,Hh=1350,P=800,today=dayKey===todayKey(),last=$('fTime').textContent,bb=bestOf(dayKey),t=bb!=null?fmt(bb):last,pl=today?placeText():'--',md=today&&live()?medalOf(bb):-1,st=today?streakNow().n:0,it=byId(skinId)||byId('silver'),nm=myName||'';
   const key=[dayKey,t,pl,md,st,skinId,nm].join('|');if(SH.key===key&&SH.blob)return SH.blob;
@@ -8983,7 +9020,7 @@ async function start(data){
   if(!TOOL)canvas.classList.add('wait');beatBanner();if(TOOL)loadDay();else{const k=dayKey=keyOf(dayDate());await buildSoft(k);loadDay(k)}applySkin();warmUp();$('load').remove();if(SOFTGL)softSay();introChal();setupTip();newVisitor();setupConsent();guestIntro();if($('fSave'))$('fSave').onsubmit=saveGuest;show(store.get('dm-intro',false)?'menu':'intro');requestAnimationFrame(t=>{last=t;frame(t)});connect()}
 /* Broadcast replay (used to film the daily video): many ghosts race together, the camera rides
    high behind the leader, and the top five carry name tags. */
-let BC=null;const bcMats=new Map(),bcGeo=new THREE.SphereGeometry(R,28,18);
+let BC=null;const bcGeo=new THREE.SphereGeometry(R,28,18);
 /* a plain glossy colour (the pick-a-colour races in the videos) */
 function paintMat(c){const k='paint:'+c;if(bcMats.has(k))return bcMats.get(k);const m=new THREE.MeshPhysicalMaterial({color:c,metalness:.05,roughness:.18,clearcoat:1,clearcoatRoughness:.08,envMap:marbleMat.envMap,envMapIntensity:.9});bcMats.set(k,m);return m}
 function matFor(id){if(bcMats.has(id))return bcMats.get(id);const s=byId(id)||byId('silver'),m=skinMat(new THREE.MeshPhysicalMaterial({envMap:marbleMat.envMap}),s);bcMats.set(id,m);if(s.fx){m.userData.ei=s.ei||1;fxMats.set(m,s.fx)}return m}
@@ -8996,10 +9033,11 @@ function startBroadcast(list,opt){stopBroadcast();
   /* the crowd is drawn in one instanced batch per marble skin: each attempt shows the player's real marble, and hundreds stay fast */
   const groups=new Map(),insts=[];for(const o of list)if(o.crowd){const k=o.skin&&byId(o.skin)?o.skin:'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)}
   for(const[k,arr]of groups){const im=new THREE.InstancedMesh(bcGeo,k?matFor(k):new THREE.MeshStandardMaterial({metalness:.35,roughness:.35,envMap:marbleMat.envMap}),arr.length);im.frustumCulled=false;
-    if(!k){const c=new THREE.Color();arr.forEach((o,j)=>im.setColorAt(j,c.set(o.col||CROWD_COL[j%CROWD_COL.length])))}arr.forEach((o,j)=>{o._inst=im;o._ci=j});scene.add(im);insts.push(im)}
-  BC={insts,view:Object.assign({back:13,up:24,look:9},opt&&opt.view),t:-1.2,g:list.map((o,i)=>{if(o.crowd){const m=new THREE.Object3D();return{...o,m,ci:o._ci,inst:o._inst,tag:null,n:o.d.length/3,end:(o.d.length/3-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}
-    const m=new THREE.Mesh(bcGeo,o.paint?paintMat(o.paint):matFor(o.skin));m.castShadow=quality==="high";scene.add(m);const gold=o.gold!=null?!!o.gold:i===0,tag=o.tag?tagSprite(o.tag,gold,o.tagCol,o.tagInk):null;if(tag){if(gold){tag.renderOrder=8;tag.scale.multiplyScalar(1.25)}scene.add(tag)}
-    const n=o.d.length/3;return{...o,m,tag,n,end:(n-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}),cy:yaw};
+    if(!k){const c=new THREE.Color();arr.forEach((o,j)=>im.setColorAt(j,c.set(o.col||CROWD_COL[j%CROWD_COL.length])))}arr.forEach((o,j)=>{o._inst=im;o._ci=j});scene.add(im);insts.push(im);
+    if(hasSt(k)){const sm=new THREE.InstancedMesh(stGeo(),stMat(),arr.length);sm.frustumCulled=false;sm.userData.noEnv=1;arr.forEach(o=>{o._sti=sm});scene.add(sm);insts.push(sm)}}
+  BC={insts,view:Object.assign({back:13,up:24,look:9},opt&&opt.view),t:-1.2,g:list.map((o,i)=>{if(o.crowd){const m=new THREE.Object3D();return{...o,m,ci:o._ci,inst:o._inst,sti:o._sti,tag:null,n:o.d.length/3,end:(o.d.length/3-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}
+    const m=new THREE.Mesh(bcGeo,o.paint?paintMat(o.paint):matFor(o.skin));m.castShadow=quality==="high";scene.add(m);const st=!o.paint&&hasSt(o.skin)?stMesh():null;if(st)scene.add(st);const gold=o.gold!=null?!!o.gold:i===0,tag=o.tag?tagSprite(o.tag,gold,o.tagCol,o.tagInk):null;if(tag){if(gold){tag.renderOrder=8;tag.scale.multiplyScalar(1.25)}scene.add(tag)}
+    const n=o.d.length/3;return{...o,m,st,tag,n,end:(n-1)/o.rate,q:new THREE.Quaternion(),last:new THREE.Vector3(o.d[0],o.d[1],o.d[2])}}),cy:yaw};
   marble.visible=false;ghost.visible=false;trail.visible=false;if(opt&&opt.demo)return;state='bcast';$('hud').hidden=true;show(null)}
 /* attract mode: a brand-new visitor sees a real run of today's track rolling behind the intro
    (the friend who challenged them, or today's leader), looping, so it's obvious what the game is before reading a word */
@@ -9025,7 +9063,7 @@ function demoCam(dt){const L=BC.g[0];
 /* a friend's challenge link: the first screen says so */
 function introChal(nm,t){if(!challengeId&&!challengeT)return;t=t||challengeT;const past=challengeDay&&challengeDay!==todayKey();$('introKick').textContent='You\u2019ve been challenged';$('introH').textContent=nm?'Beat '+nm+'\u2019s time':'Beat your friend\u2019s time';
   $('introLead').textContent=past?(nm||'Your friend')+(t?' finished Map #'+mapNo(dayDate())+' in '+t:' raced Map #'+mapNo(dayDate()))+'. That course is in the archive, so this race is practice. Can you go faster?':(nm&&t?nm+' finished today\u2019s track in '+t+'. ':'')+'Same track, same rules. Their marble rolls next to yours. Can you go faster?'}
-function stopBroadcast(){if(!BC)return;if(BC.fogSave&&scene.fog){scene.fog.near=BC.fogSave[0];scene.fog.far=BC.fogSave[1]}cam.up.set(0,1,0);for(const o of BC.g){scene.remove(o.m);if(o.tag)scene.remove(o.tag)}for(const im of BC.insts||[]){scene.remove(im);im.dispose()}BC=null;marble.visible=true;applySkin()}
+function stopBroadcast(){if(!BC)return;if(BC.fogSave&&scene.fog){scene.fog.near=BC.fogSave[0];scene.fog.far=BC.fogSave[1]}cam.up.set(0,1,0);for(const o of BC.g){scene.remove(o.m);if(o.st)scene.remove(o.st);if(o.tag)scene.remove(o.tag)}for(const im of BC.insts||[]){scene.remove(im);im.dispose()}BC=null;marble.visible=true;applySkin()}
 const _bv=new THREE.Vector3(),_ax=new THREE.Vector3(),_bq=new THREE.Quaternion();
 function stepBroadcast(dt){BC.t+=dt;const T=Math.max(0,BC.t);
   for(const o of BC.g){const f=Math.min(T,o.end)*o.rate,i=Math.floor(f),a=Math.min(i,o.n-1),b=Math.min(i+1,o.n-1),u=f-i,d=o.d;
@@ -9072,7 +9110,7 @@ window.__dm={/* the video studio's own camera: film.cam([x,y,z],[look at],fov,ro
     /* a tiny trial picture from a camera: for each of the first n marbles, how much of it can be seen (0..1) and how wide it is in the picture (share of the width). The studio throws away views where something is in the way */
     seen:(()=>{let rt=null,buf;const W=135,Hh=240,col=[0xff0000,0x00ff00,0x0000ff,0xffff00,0xff00ff,0x00ffff,0xff8000,0x8000ff],mats=[];return(c,n)=>{if(!rt){rt=new THREE.WebGLRenderTarget(W,Hh);buf=new Uint8Array(W*Hh*4);for(const h of col)mats.push(new THREE.MeshBasicMaterial({color:h,fog:false,toneMapped:false}))}
       const [p,l,f]=c,sv=[],a0=cam.aspect,f0=cam.fov;cam.up.set(0,1,0);cam.position.set(...p);cam.lookAt(...l);cam.fov=f;cam.aspect=W/Hh;cam.updateProjectionMatrix();cam.updateMatrixWorld();
-      for(let k=0;k<n;k++){const o=BC.g[k].m;sv.push(o.material);o.material=mats[k]}const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,W,Hh,buf);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;
+      for(const o of BC.g)if(o.st)o.st.visible=false;for(let k=0;k<n;k++){const o=BC.g[k].m;sv.push(o.material);o.material=mats[k]}const au=renderer.shadowMap.autoUpdate;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,W,Hh,buf);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;
       const out=[],T=Math.tan(f*Math.PI/360),v=new THREE.Vector3();for(let k=0;k<n;k++){BC.g[k].m.material=sv[k];const h=col[k],r=h>>16,g=h>>8&255,b=h&255;let q=0;for(let i=0;i<buf.length;i+=4)if(Math.abs(buf[i]-r)<7&&Math.abs(buf[i+1]-g)<7&&Math.abs(buf[i+2]-b)<7)q++;v.copy(BC.g[k].m.position).applyMatrix4(cam.matrixWorldInverse);const d=-v.z,rp=d>0?R/d/T*Hh/2:0;v.copy(BC.g[k].m.position).project(cam);out.push([rp?Math.min(1,q/(Math.PI*rp*rp)):0,2*rp/W,(v.x+1)/2,(1-v.y)/2])}
       cam.aspect=a0;cam.fov=f0;cam.updateProjectionMatrix();return out}})(),
     put:(k,p)=>{if(BC)BC.g[k].put=p},hide:l=>{if(BC)BC.g.forEach((o,k)=>{o.m.visible=!l.includes(k)})},

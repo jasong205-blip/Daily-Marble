@@ -133,6 +133,7 @@ insert into public.items(id,kind,cost,myst,season) values
 ('disco','m',300,null,null),
 ('eye','m',200,null,null),
 ('smile','m',100,null,null),
+('sammy','m',200,null,null),
 ('melon','m',100,null,null),
 ('lava','m',200,null,null),
 ('leopard','m',100,null,null),
