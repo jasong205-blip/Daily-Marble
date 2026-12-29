@@ -23,7 +23,7 @@ The full detail is in `git log`. Dates are 2026.
 | Dec 25 | The game stopped stuttering on computers: shaders are ready before the race, no more pictures than needed, Auto, Low, Medium and High graphics, and a streamer mode. One song plays from the menu through the race, at 15% |
 | Dec 25 | One official game: only dailymarble.net is connected, an old page asks for a refresh, and the database knows each day's official track. The results screen leads with Race again and Leaderboard. The page keeps answering while the track is built |
 | Dec 26 | Challenge a friend makes a results card with the real track and a link with its own page and picture. The results say what coming back tomorrow brings, the menu says what happened while you were away |
-| Dec 29 | Sammy Hutt, a gold marble with a real handlebar mustache that stands upright and never rolls (`stache` on an item: `stGeo`, `stTick`). A marble can have the shop's window to itself for its first days (`feat`) |
+| Dec 29 | Sammy Huttt, a gold marble with a real handlebar mustache that stands upright and never rolls (`stache` on an item: `stGeo`, `stTick`). A marble can have the shop's window to itself for its first days (`feat`) |
 
 ## Bugs worth remembering
 

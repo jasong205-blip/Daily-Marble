@@ -1,4 +1,4 @@
-/* A marble with something standing on it (Sammy Hutt's mustache): shop window, buying, owning, leaderboard, ghost, replay and crowd, against a pretend
+/* A marble with something standing on it (Sammy Huttt's mustache): shop window, buying, owning, leaderboard, ghost, replay and crowd, against a pretend
    database that charges and refuses like the real one. Never touches the real one.     node stache.mjs phone|desktop      pictures: out/stache/ */
 import { serve, launch, open, out } from './lib.mjs';import fs from 'fs';
 const [,,dev='phone',day='2026-12-29']=process.argv;const S=out('stache','x').slice(0,-1),ph=dev==='phone';let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'  ok  ':'  FAIL',n,x)};
@@ -19,10 +19,10 @@ const srv=await serve(),b=await launch(),add=async c=>{await c.addInitScript(FAK
 const g=await open(b,srv.url,{day,phone:ph,w:ph?390:1280,h:ph?800:760,scale:ph?2:1,quality:'low',before:add,wait:6000,store:{'dm-coins':'0'}}),p=g.page;
 const c=async s=>{await p.evaluate(s=>{const e=document.querySelector(s);if(!e)throw new Error('missing '+s);e.click()},s);await p.waitForTimeout(500)};
 await c('#bShop');await p.waitForTimeout(1500);await p.screenshot({path:S+dev+'-shop.png'});
-ok('window of the shop shows Sammy Hutt',await p.evaluate(()=>document.querySelector('#shopNow .fhn').textContent)==='Sammy Hutt');
+ok('window of the shop shows Sammy Huttt',await p.evaluate(()=>document.querySelector('#shopNow .fhn').textContent)==='Sammy Huttt');
 ok('Rare marble, 200 coins',await p.evaluate(()=>{const e=document.querySelector('#shopNow');return e.dataset.r==='Rare'&&/Rare marble/i.test(e.textContent)&&e.querySelector('.fhp').textContent.trim()==='200'}),await p.evaluate(()=>document.querySelector('#shopNow').textContent.slice(0,140)));
 ok('live 3D picture runs',await p.evaluate(()=>document.querySelector('#shopNow .stg').classList.contains('live')));
-ok('first in the New row',await p.evaluate(()=>document.querySelector('.skins.row .skin b').textContent)==='Sammy Hutt');
+ok('first in the New row',await p.evaluate(()=>document.querySelector('.skins.row .skin b').textContent)==='Sammy Huttt');
 await c('#shopNow [data-act="hbuy"]');await p.waitForTimeout(400);await p.screenshot({path:S+dev+'-buy.png'});
 const conf='.sheet [data-act="confirm"],.buypop [data-act="confirm"],#buyPop [data-act="confirm"],[data-act="confirm"]';await c(conf);await p.waitForTimeout(900);await p.screenshot({path:S+dev+'-bought.png'});
 ok('charged 200 once',await p.evaluate(()=>__db.coins===250&&__db.owned.filter(x=>x==='sammy').length===1&&__calls.filter(c=>c[0]==='buy_item').length===1),await p.evaluate(()=>JSON.stringify([__db.coins,__db.owned])));
