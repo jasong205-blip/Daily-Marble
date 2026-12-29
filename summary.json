@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-29T13:42Z",
+ "updated": "2026-12-29T19:30Z",
  "kinds": {
   "recap": {
    "n": 9,
    "median_24h": 163,
-   "median_72h": 205.0,
+   "median_72h": 163,
    "median_now": 164,
    "score": 5.01
   },
@@ -80,24 +80,24 @@
   },
   "twoways": {
    "n": 2,
-   "median_24h": 716,
-   "median_72h": null,
-   "median_now": 1071.5,
-   "score": 6.825
+   "median_24h": 958.5,
+   "median_72h": 961,
+   "median_now": 1081.0,
+   "score": 6.833
   },
   "perfect": {
    "n": 2,
    "median_24h": 72.0,
    "median_72h": null,
-   "median_now": 75.0,
+   "median_now": 75.5,
    "score": 4.286
   },
   "pickone": {
    "n": 2,
    "median_24h": 23,
    "median_72h": null,
-   "median_now": 50.0,
-   "score": 3.593
+   "median_now": 48.5,
+   "score": 3.565
   },
   "corner": {
    "n": 1,
@@ -107,11 +107,11 @@
    "score": 4.143
   },
   "guess": {
-   "n": 1,
+   "n": 2,
    "median_24h": 56,
    "median_72h": null,
-   "median_now": 77,
-   "score": 4.043
+   "median_now": 48.0,
+   "score": 3.438
   },
   "cartoon": {
    "n": 1,
@@ -124,23 +124,11 @@
    "n": 1,
    "median_24h": null,
    "median_72h": null,
-   "median_now": 164,
-   "score": 5.106
+   "median_now": 223,
+   "score": 5.412
   }
  },
  "stories": {
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
-  },
-  "leader": {
-   "n": 8,
-   "median_now": 1001.0
-  },
-  "tie": {
-   "n": 5,
-   "median_now": 164
-  },
   "streak": {
    "n": 1,
    "median_now": 1002
@@ -148,6 +136,18 @@
   "rematch": {
    "n": 1,
    "median_now": 346
+  },
+  "tie": {
+   "n": 5,
+   "median_now": 164
+  },
+  "leader": {
+   "n": 8,
+   "median_now": 1001.0
+  },
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
   }
  },
  "top": [
@@ -170,16 +170,16 @@
    "id": "VbHnc4Nxliw"
   },
   {
+   "title": "The road is 2.0 km. Green drove 1.2",
+   "views": 1201,
+   "day": "2026-12-28",
+   "id": "CdDDJ49B29s"
+  },
+  {
    "title": "RED and YELLOW are tied at the top \ud83d\udfe0\ud83d\udfe2\ud83d\udfe1\ud83d\udd34\ud83d\udfe3\ud83d\udd35 Marble Race Photo Finish!",
    "views": 1192,
    "day": "2026-12-19",
    "id": "Ul808e0hGBM"
-  },
-  {
-   "title": "The road is 2.0 km. Green drove 1.2",
-   "views": 1182,
-   "day": "2026-12-28",
-   "id": "CdDDJ49B29s"
   },
   {
    "title": "YELLOW leads the Color Cup with 2 wins \ud83d\udfe1\ud83d\udd35\ud83d\udfe3\ud83d\udfe0\ud83d\udfe2\ud83d\udd34 Marble Race",
@@ -213,23 +213,23 @@
   }
  ],
  "weights": {
-  "recap": 0.539,
-  "chase": 0.384,
-  "color": 0.812,
-  "devlog": 0.326,
-  "finish": 0.275,
-  "pov": 0.828,
+  "recap": 0.538,
+  "chase": 0.383,
+  "color": 0.81,
+  "devlog": 0.325,
+  "finish": 0.274,
+  "pov": 0.826,
   "crown": 0.256,
-  "country": 0.907,
-  "call": 0.24,
+  "country": 0.905,
+  "call": 0.239,
   "glowup": 0.15,
-  "swarm": 0.382,
+  "swarm": 0.381,
   "twoways": 1.0,
-  "perfect": 0.394,
-  "pickone": 0.277,
+  "perfect": 0.393,
+  "pickone": 0.272,
   "corner": 0.368,
-  "guess": 0.351,
-  "cartoon": 0.4,
-  "couch": 0.56
+  "guess": 0.253,
+  "cartoon": 0.399,
+  "couch": 0.627
  }
 }
