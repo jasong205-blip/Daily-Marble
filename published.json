@@ -172,7 +172,15 @@
   "secs": 16.2
  },
  "2026-12-29/evening": {
-  "uploading": "2026-12-29T07:55+00:00",
-  "format": "twoways"
+  "id": "AJIZ-obYbHU",
+  "at": "2026-12-30T00:00+00:00",
+  "format": "twoways",
+  "traits": null,
+  "planned": "twoways",
+  "made": "2026-12-29T07:55+00:00",
+  "folder": "made/2026-12-29-evening",
+  "hash": "000001f7f7ffff3c000307c7ffff7b380000c3ffffffff00787c0000affffe400000018fffffff00000f0f0f1fffff0000000001190fff3f00001400f8fefff6",
+  "race": "2026-12-28:2026-12-28:34.142/2026-12-28:59.696",
+  "secs": 21.4
  }
 }
