@@ -1706,7 +1706,7 @@ const canvas=$('c');
 /* the browsers that film the videos and run the checks: they get every picture, at full quality, exactly when they ask for it (tests of the parts below set __DM_REAL) */
 const TOOL=navigator.webdriver===true&&!window.__DM_REAL;
 /* the game lives at dailymarble.net. A copy at any other address can be played, but isn't connected: no board, coins or shop there */
-const HOME='https://dailymarble.net',VER='0f2b619ba5ac',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
+const HOME='https://dailymarble.net',VER='0f809d0bda55',COPY=!TOOL&&!!window.DM_SUPABASE&&!/^((www\.)?dailymarble\.net|localhost|127\.0\.0\.1)$/.test(location.hostname);
 if(COPY){window.DM_SUPABASE=null;if(/\.(netlify\.app|pages\.dev|vercel\.app)$/.test(location.hostname))location.replace(HOME+'/'+location.search+location.hash)}
 const SOFTGL=(()=>{if(window.__DM_SOFT!==undefined)return!!window.__DM_SOFT;if(TOOL)return false;try{const mk=o=>{const g=document.createElement('canvas').getContext('webgl',o);return g},g=mk({failIfMajorPerformanceCaveat:true}),bye=g=>{const e=g&&g.getExtension('WEBGL_lose_context');if(e)e.loseContext()};
   if(!g){const h=mk({});bye(h);return!!h}const e=g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';bye(g);return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)}catch(e){return false}})();
@@ -8047,7 +8047,7 @@ const featWin=()=>Math.floor(dayNo(keyOf(nyNow()))/2);
 function featUntil(){const pn=featPin();if(pn){const e=new Date(pn.feat[1]+'T00:00:00');e.setDate(e.getDate()+1);return e}const n=nyNow(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(dayNo(keyOf(n))%2===0?2:1));return d}
 function featItem(){const pn=featPin();if(pn)return pn;const w=featWin();if(featMemo&&featMemo.w===w&&byId(featMemo.id))return byId(featMemo.id);const d=dealToday();
   const ok=s=>s.k==='m'&&s.price&&!s.myst&&!s.free&&!s.custom&&!s.pixel&&(!s.season||inSeason(s.season))&&!(d&&d.s===s),all=ITEMS.filter(ok).sort((a,b)=>hashStr('feat|'+a.id)-hashStr('feat|'+b.id));
-  let pick=null;for(const pool of [all.filter(isNewItem),all.filter(s=>coinCost(s)>=300),all])if(pool.length){pick=pool[((w%pool.length)+pool.length)%pool.length];break}
+  let pick=null;for(const pool of [all.filter(s=>isNewItem(s)&&!s.feat),all.filter(s=>coinCost(s)>=300),all])if(pool.length){pick=pool[((w%pool.length)+pool.length)%pool.length];break}
   featMemo=pick&&{w,id:pick.id};return pick}
 /* ---------- shop ---------- */
 let sheet=null,tab='m',box='m',smode=COS?'buy':'earn';

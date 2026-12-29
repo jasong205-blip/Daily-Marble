@@ -8032,7 +8032,7 @@ const featWin=()=>Math.floor(dayNo(keyOf(nyNow()))/2);
 function featUntil(){const pn=featPin();if(pn){const e=new Date(pn.feat[1]+'T00:00:00');e.setDate(e.getDate()+1);return e}const n=nyNow(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(dayNo(keyOf(n))%2===0?2:1));return d}
 function featItem(){const pn=featPin();if(pn)return pn;const w=featWin();if(featMemo&&featMemo.w===w&&byId(featMemo.id))return byId(featMemo.id);const d=dealToday();
   const ok=s=>s.k==='m'&&s.price&&!s.myst&&!s.free&&!s.custom&&!s.pixel&&(!s.season||inSeason(s.season))&&!(d&&d.s===s),all=ITEMS.filter(ok).sort((a,b)=>hashStr('feat|'+a.id)-hashStr('feat|'+b.id));
-  let pick=null;for(const pool of [all.filter(isNewItem),all.filter(s=>coinCost(s)>=300),all])if(pool.length){pick=pool[((w%pool.length)+pool.length)%pool.length];break}
+  let pick=null;for(const pool of [all.filter(s=>isNewItem(s)&&!s.feat),all.filter(s=>coinCost(s)>=300),all])if(pool.length){pick=pool[((w%pool.length)+pool.length)%pool.length];break}
   featMemo=pick&&{w,id:pick.id};return pick}
 /* ---------- shop ---------- */
 let sheet=null,tab='m',box='m',smode=COS?'buy':'earn';
