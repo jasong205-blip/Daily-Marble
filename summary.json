@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T01:43Z",
+ "updated": "2026-12-30T07:47Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -83,7 +83,7 @@
    "median_24h": 958.5,
    "median_72h": 961,
    "median_now": 961,
-   "score": 5.519
+   "score": 6.459
   },
   "perfect": {
    "n": 2,
@@ -94,8 +94,8 @@
   },
   "pickone": {
    "n": 2,
-   "median_24h": 23,
-   "median_72h": null,
+   "median_24h": 37.5,
+   "median_72h": 46,
    "median_now": 49.0,
    "score": 3.574
   },
@@ -110,8 +110,8 @@
    "n": 2,
    "median_24h": 56,
    "median_72h": null,
-   "median_now": 66.0,
-   "score": 4.007
+   "median_now": 66.5,
+   "score": 4.016
   },
   "cartoon": {
    "n": 1,
@@ -124,7 +124,7 @@
    "n": 1,
    "median_24h": 254,
    "median_72h": null,
-   "median_now": 254,
+   "median_now": 271,
    "score": 5.541
   }
  },
@@ -133,27 +133,27 @@
    "n": 1,
    "median_now": 1002
   },
-  "rematch": {
-   "n": 1,
-   "median_now": 346
-  },
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
-  },
   "tie": {
    "n": 5,
    "median_now": 164
   },
+  "rematch": {
+   "n": 1,
+   "median_now": 346
+  },
   "leader": {
    "n": 8,
    "median_now": 1001.0
+  },
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
   }
  },
  "top": [
   {
    "title": "The road is 2.0 km. Green drove 1.2",
-   "views": 1269,
+   "views": 1598,
    "day": "2026-12-28",
    "id": "CdDDJ49B29s"
   },
@@ -224,11 +224,11 @@
   "call": 0.264,
   "glowup": 0.15,
   "swarm": 0.421,
-  "twoways": 0.721,
+  "twoways": 0.987,
   "perfect": 0.435,
   "pickone": 0.302,
   "corner": 0.406,
-  "guess": 0.38,
+  "guess": 0.382,
   "cartoon": 0.441,
   "couch": 0.726
  }
