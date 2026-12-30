@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T07:47Z",
+ "updated": "2026-12-30T13:38Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -102,7 +102,7 @@
   "corner": {
    "n": 1,
    "median_24h": 62,
-   "median_72h": null,
+   "median_72h": 73,
    "median_now": 73,
    "score": 4.143
   },
@@ -110,8 +110,8 @@
    "n": 2,
    "median_24h": 56,
    "median_72h": null,
-   "median_now": 66.5,
-   "score": 4.016
+   "median_now": 67.0,
+   "score": 4.025
   },
   "cartoon": {
    "n": 1,
@@ -124,36 +124,36 @@
    "n": 1,
    "median_24h": 254,
    "median_72h": null,
-   "median_now": 271,
+   "median_now": 293,
    "score": 5.541
   }
  },
  "stories": {
-  "streak": {
-   "n": 1,
-   "median_now": 1002
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
   },
   "tie": {
    "n": 5,
    "median_now": 164
   },
-  "rematch": {
-   "n": 1,
-   "median_now": 346
-  },
   "leader": {
    "n": 8,
    "median_now": 1001.0
   },
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
+  "rematch": {
+   "n": 1,
+   "median_now": 346
+  },
+  "streak": {
+   "n": 1,
+   "median_now": 1002
   }
  },
  "top": [
   {
    "title": "The road is 2.0 km. Green drove 1.2",
-   "views": 1598,
+   "views": 1777,
    "day": "2026-12-28",
    "id": "CdDDJ49B29s"
   },
@@ -228,7 +228,7 @@
   "perfect": 0.435,
   "pickone": 0.302,
   "corner": 0.406,
-  "guess": 0.382,
+  "guess": 0.383,
   "cartoon": 0.441,
   "couch": 0.726
  }

@@ -1,4 +1,4 @@
-# What's working on YouTube (2026-12-30T07:47Z)
+# What's working on YouTube (2026-12-30T13:38Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
@@ -6,14 +6,14 @@
 | twoways | 3 | 958.5 | 961 | 961 |
 | pov | 2 | 553.0 | 553.5 | 554.5 |
 | color | 20 | 917.5 | 1012.0 | 1014.0 |
-| couch | 1 | 254 | - | 271 |
+| couch | 1 | 254 | - | 293 |
 | recap | 9 | 163 | 163 | 164 |
 | cartoon | 1 | 74 | - | 78 |
 | perfect | 2 | 72.0 | 86 | 75.5 |
 | chase | 2 | 588.5 | 804.0 | 805.5 |
 | swarm | 1 | 67 | 83 | 83 |
-| corner | 1 | 62 | - | 73 |
-| guess | 2 | 56 | - | 66.5 |
+| corner | 1 | 62 | 73 | 73 |
+| guess | 2 | 56 | - | 67.0 |
 | devlog | 2 | 243.5 | 407.0 | 407.5 |
 | finish | 3 | 6 | 351 | 353 |
 | pickone | 2 | 37.5 | 46 | 49.0 |
@@ -23,7 +23,7 @@
 
 ## Top videos
 
-- 1598 views · The road is 2.0 km. Green drove 1.2 (2026-12-28)
+- 1777 views · The road is 2.0 km. Green drove 1.2 (2026-12-28)
 - 1263 views · RED leads the Color Cup with 5 wins 🔵🔴🟢🟡🟠🟣 Marble Race (2026-12-20)
 - 1246 views · Which color wins? 🟡🟢🔴🔵🟣🟠 Today's real runs Close Finish! (2026-12-17)
 - 1203 views · Can anyone stop RED? 3 wins in a row 🔵🟢🟣🟡🟠🔴 Marble Race (2026-12-19)
