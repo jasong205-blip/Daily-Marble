@@ -192,7 +192,15 @@
   "title": "Green left the road. On purpose."
  },
  "2026-12-30/late": {
-  "uploading": "2026-12-30T07:57+00:00",
-  "format": "twoways"
+  "id": "cMw95tuLrPg",
+  "at": "2026-12-30T16:00+00:00",
+  "format": "twoways",
+  "traits": null,
+  "planned": "twoways",
+  "made": "2026-12-30T07:57+00:00",
+  "folder": "made/2026-12-30-late",
+  "hash": "000000fffffcfe3c0000c0f1ffffffff0000ffffffffff000000080098fffffe0004efe7e79f9f0000ffff0301ffff0000000e1f038fff1f00007cfefcf8fe00",
+  "race": "2026-12-29:2026-12-29:29.904/2026-12-29:53.946",
+  "secs": 22.2
  }
 }
