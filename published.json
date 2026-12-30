@@ -204,7 +204,15 @@
   "secs": 22.2
  },
  "2026-12-30/evening": {
-  "uploading": "2026-12-30T07:57+00:00",
-  "format": "pickone"
+  "id": "XieZffcdxYE",
+  "at": "2026-12-31T00:00+00:00",
+  "format": "pickone",
+  "traits": null,
+  "planned": "pickone",
+  "made": "2026-12-30T07:57+00:00",
+  "folder": "made/2026-12-30-evening",
+  "hash": "00000001ffff7f3c000f3f013b83877e0000e7eff7ffff0000010189ddfef8fe000057ffffd9fb00000001f8dfffff00003fefef8fcde3000000240dffff7f00",
+  "race": "2026-12-29:2026-12-29:31.850/2026-12-29:31.887/2026-12-29:31.908/2026-12-29:32.042",
+  "secs": 18.5
  }
 }
