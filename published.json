@@ -202,5 +202,9 @@
   "hash": "000000fffffcfe3c0000c0f1ffffffff0000ffffffffff000000080098fffffe0004efe7e79f9f0000ffff0301ffff0000000e1f038fff1f00007cfefcf8fe00",
   "race": "2026-12-29:2026-12-29:29.904/2026-12-29:53.946",
   "secs": 22.2
+ },
+ "2026-12-30/evening": {
+  "uploading": "2026-12-30T07:57+00:00",
+  "format": "pickone"
  }
 }
