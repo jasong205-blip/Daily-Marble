@@ -236,7 +236,15 @@
   "secs": 21.4
  },
  "2026-12-31/evening": {
-  "uploading": "2026-12-31T07:25+00:00",
-  "format": "guess"
+  "id": "rxYFXPUek6k",
+  "at": "2027-01-01T00:00+00:00",
+  "format": "guess",
+  "traits": null,
+  "planned": "guess",
+  "made": "2026-12-31T07:25+00:00",
+  "folder": "made/2026-12-31-evening",
+  "hash": "00021fffffdf0f00000002ffffffff0000008701ffffff00070f07e3ffff617700000018183fffff0000003839bcbc00000008e0193fffff808000001f1fffff",
+  "race": "2026-12-30:2026-12-30:34.471/2026-12-30:58.925",
+  "secs": 15.2
  }
 }
