@@ -1,11 +1,11 @@
-# What's working on YouTube (2026-12-31T13:39Z)
+# What's working on YouTube (2026-12-31T19:24Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
 | country | 3 | 1024 | 1041 | 1047 |
 | pov | 2 | 553.0 | 553.5 | 554.5 |
 | color | 20 | 917.5 | 1012.0 | 1014.0 |
-| twoways | 4 | 716 | 961 | 638.5 |
+| twoways | 5 | 511.5 | 1506.0 | 318 |
 | couch | 1 | 254 | - | 295 |
 | recap | 9 | 163 | 163 | 164 |
 | cartoon | 1 | 74 | 79 | 79 |
@@ -23,7 +23,7 @@
 
 ## Top videos
 
-- 2050 views · The road is 2.0 km. Green drove 1.2 (2026-12-28)
+- 2051 views · The road is 2.0 km. Green drove 1.2 (2026-12-28)
 - 1263 views · RED leads the Color Cup with 5 wins 🔵🔴🟢🟡🟠🟣 Marble Race (2026-12-20)
 - 1246 views · Which color wins? 🟡🟢🔴🔵🟣🟠 Today's real runs Close Finish! (2026-12-17)
 - 1203 views · Can anyone stop RED? 3 wins in a row 🔵🟢🟣🟡🟠🔴 Marble Race (2026-12-19)
