@@ -233,7 +233,8 @@
   "folder": "made/2026-12-31-late",
   "hash": "0000fefcfcfdfd00000101e3fffff9fe0000c3ffffffff000080c0f0f8fdff070001f3e677ffff00001f1f071bffff0003032181e0e1ff3f0007cf7f02ffff00",
   "race": "2026-12-30:2026-12-30:33.362/2026-12-30:54.621",
-  "secs": 21.4
+  "secs": 21.4,
+  "page": 1
  },
  "2026-12-31/evening": {
   "id": "rxYFXPUek6k",
@@ -245,6 +246,7 @@
   "folder": "made/2026-12-31-evening",
   "hash": "00021fffffdf0f00000002ffffffff0000008701ffffff00070f07e3ffff617700000018183fffff0000003839bcbc00000008e0193fffff808000001f1fffff",
   "race": "2026-12-30:2026-12-30:34.471/2026-12-30:58.925",
-  "secs": 15.2
+  "secs": 15.2,
+  "page": 1
  }
 }
