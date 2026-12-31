@@ -224,7 +224,15 @@
   "title": "Which marble wins? Pick now"
  },
  "2026-12-31/late": {
-  "uploading": "2026-12-31T07:25+00:00",
-  "format": "twoways"
+  "id": "hk08opxhHX0",
+  "at": "2026-12-31T16:00+00:00",
+  "format": "twoways",
+  "traits": null,
+  "planned": "twoways",
+  "made": "2026-12-31T07:25+00:00",
+  "folder": "made/2026-12-31-late",
+  "hash": "0000fefcfcfdfd00000101e3fffff9fe0000c3ffffffff000080c0f0f8fdff070001f3e677ffff00001f1f071bffff0003032181e0e1ff3f0007cf7f02ffff00",
+  "race": "2026-12-30:2026-12-30:33.362/2026-12-30:54.621",
+  "secs": 21.4
  }
 }
