@@ -234,7 +234,10 @@
   "hash": "0000fefcfcfdfd00000101e3fffff9fe0000c3ffffffff000080c0f0f8fdff070001f3e677ffff00001f1f071bffff0003032181e0e1ff3f0007cf7f02ffff00",
   "race": "2026-12-30:2026-12-30:33.362/2026-12-30:54.621",
   "secs": 21.4,
-  "page": 1
+  "page": 1,
+  "seen": "2026-12-31T20:55+00:00",
+  "public": "2026-12-31T16:00:35Z",
+  "title": "Is this cheating?"
  },
  "2026-12-31/evening": {
   "id": "rxYFXPUek6k",
