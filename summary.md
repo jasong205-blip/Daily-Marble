@@ -1,11 +1,11 @@
-# What's working on YouTube (2027-01-01T13:37Z)
+# What's working on YouTube (2027-01-01T19:24Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
 | country | 3 | 1024 | 1041 | 1047 |
 | pov | 2 | 553.0 | 553.5 | 554.5 |
 | color | 20 | 917.5 | 1012.0 | 1014.0 |
-| twoways | 5 | 511.5 | 1506.0 | 320 |
+| twoways | 5 | 315 | 1506.0 | 320 |
 | couch | 1 | 254 | 293 | 293 |
 | recap | 9 | 163 | 163 | 164 |
 | cartoon | 1 | 74 | 79 | 79 |
@@ -14,8 +14,8 @@
 | swarm | 1 | 67 | 83 | 83 |
 | corner | 1 | 62 | 73 | 73 |
 | devlog | 2 | 243.5 | 407.0 | 407.5 |
-| guess | 3 | 55.5 | 80 | 55 |
 | finish | 3 | 6 | 351 | 353 |
+| guess | 4 | 55.5 | 67.5 | 40.5 |
 | pickone | 3 | 24 | 53.5 | 46 |
 | crown | 3 | 30 | 31 | 31 |
 | call | 2 | 31.0 | 32.5 | 32.0 |
