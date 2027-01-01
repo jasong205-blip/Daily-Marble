@@ -1,4 +1,4 @@
-# What's working on YouTube (2027-01-01T01:47Z)
+# What's working on YouTube (2027-01-01T07:50Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
@@ -14,11 +14,11 @@
 | swarm | 1 | 67 | 83 | 83 |
 | corner | 1 | 62 | 73 | 73 |
 | devlog | 2 | 243.5 | 407.0 | 407.5 |
+| guess | 3 | 55.5 | 80 | 55 |
 | finish | 3 | 6 | 351 | 353 |
-| pickone | 3 | 24 | 46 | 46 |
+| pickone | 3 | 24 | 53.5 | 46 |
 | crown | 3 | 30 | 31 | 31 |
 | call | 2 | 31.0 | 32.5 | 32.0 |
-| guess | 3 | 55.5 | 80 | 55 |
 | glowup | 2 | 14.0 | 18.5 | 18.5 |
 
 ## Top videos
@@ -29,7 +29,7 @@
 - 1203 views · Can anyone stop RED? 3 wins in a row 🔵🟢🟣🟡🟠🔴 Marble Race (2026-12-19)
 - 1192 views · RED and YELLOW are tied at the top 🟠🟢🟡🔴🟣🔵 Marble Race Photo Finish! (2026-12-19)
 - 1159 views · YELLOW leads the Color Cup with 2 wins 🟡🔵🟣🟠🟢🔴 Marble Race (2026-12-18)
-- 1138 views · Every few seconds a country is OUT 🇺🇸🇵🇱🇧🇷🇹🇭🇵🇰🇨🇭🇵🇭 Country Marble Race #3 (2026-12-24)
+- 1139 views · Every few seconds a country is OUT 🇺🇸🇵🇱🇧🇷🇹🇭🇵🇰🇨🇭🇵🇭 Country Marble Race #3 (2026-12-24)
 - 1133 views · New track! YELLOW and RED are tied at the top 🔴🔵🟡🟢🟣🟠 Marble Race Photo Finish! (2026-12-19)
 - 1114 views · Day 352 New Track Marble Race 🔵🟠🟣🔴🟡🟢 Photo Finish! (2026-12-18)
 - 1101 views · New track! RED leads the Color Cup with 5 wins 🟢🔵🟡🔴🟠🟣 Marble Race Close Finish! (2026-12-22)

@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T01:47Z",
+ "updated": "2027-01-01T07:50Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -83,7 +83,7 @@
    "median_24h": 511.5,
    "median_72h": 1506.0,
    "median_now": 319,
-   "score": 5.982
+   "score": 5.987
   },
   "perfect": {
    "n": 2,
@@ -95,7 +95,7 @@
   "pickone": {
    "n": 3,
    "median_24h": 24,
-   "median_72h": 46,
+   "median_72h": 53.5,
    "median_now": 46,
    "score": 3.456
   },
@@ -111,7 +111,7 @@
    "median_24h": 55.5,
    "median_72h": 80,
    "median_now": 55,
-   "score": 3.152
+   "score": 3.704
   },
   "cartoon": {
    "n": 1,
@@ -129,25 +129,25 @@
   }
  },
  "stories": {
-  "drought": {
-   "n": 2,
-   "median_now": 851.5
-  },
-  "rematch": {
+  "streak": {
    "n": 1,
-   "median_now": 346
+   "median_now": 1002
   },
   "leader": {
    "n": 8,
    "median_now": 1001.0
   },
-  "streak": {
-   "n": 1,
-   "median_now": 1002
-  },
   "tie": {
    "n": 5,
    "median_now": 164
+  },
+  "rematch": {
+   "n": 1,
+   "median_now": 346
+  },
+  "drought": {
+   "n": 2,
+   "median_now": 851.5
   }
  },
  "top": [
@@ -189,7 +189,7 @@
   },
   {
    "title": "Every few seconds a country is OUT \ud83c\uddfa\ud83c\uddf8\ud83c\uddf5\ud83c\uddf1\ud83c\udde7\ud83c\uddf7\ud83c\uddf9\ud83c\udded\ud83c\uddf5\ud83c\uddf0\ud83c\udde8\ud83c\udded\ud83c\uddf5\ud83c\udded Country Marble Race #3",
-   "views": 1138,
+   "views": 1139,
    "day": "2026-12-24",
    "id": "bCpxtVU51wg"
   },
@@ -224,11 +224,11 @@
   "call": 0.264,
   "glowup": 0.15,
   "swarm": 0.421,
-  "twoways": 0.847,
+  "twoways": 0.848,
   "perfect": 0.435,
   "pickone": 0.283,
   "corner": 0.406,
-  "guess": 0.235,
+  "guess": 0.325,
   "cartoon": 0.441,
   "couch": 0.726
  }
