@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T07:50Z",
+ "updated": "2027-01-01T13:37Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -82,8 +82,8 @@
    "n": 5,
    "median_24h": 511.5,
    "median_72h": 1506.0,
-   "median_now": 319,
-   "score": 5.987
+   "median_now": 320,
+   "score": 5.994
   },
   "perfect": {
    "n": 2,
@@ -111,7 +111,7 @@
    "median_24h": 55.5,
    "median_72h": 80,
    "median_now": 55,
-   "score": 3.704
+   "score": 3.762
   },
   "cartoon": {
    "n": 1,
@@ -129,21 +129,21 @@
   }
  },
  "stories": {
-  "streak": {
-   "n": 1,
-   "median_now": 1002
-  },
   "leader": {
    "n": 8,
    "median_now": 1001.0
   },
-  "tie": {
-   "n": 5,
-   "median_now": 164
-  },
   "rematch": {
    "n": 1,
    "median_now": 346
+  },
+  "streak": {
+   "n": 1,
+   "median_now": 1002
+  },
+  "tie": {
+   "n": 5,
+   "median_now": 164
   },
   "drought": {
    "n": 2,
@@ -224,11 +224,11 @@
   "call": 0.264,
   "glowup": 0.15,
   "swarm": 0.421,
-  "twoways": 0.848,
+  "twoways": 0.85,
   "perfect": 0.435,
   "pickone": 0.283,
   "corner": 0.406,
-  "guess": 0.325,
+  "guess": 0.335,
   "cartoon": 0.441,
   "couch": 0.726
  }

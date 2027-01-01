@@ -1,11 +1,11 @@
-# What's working on YouTube (2027-01-01T07:50Z)
+# What's working on YouTube (2027-01-01T13:37Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
 | country | 3 | 1024 | 1041 | 1047 |
 | pov | 2 | 553.0 | 553.5 | 554.5 |
 | color | 20 | 917.5 | 1012.0 | 1014.0 |
-| twoways | 5 | 511.5 | 1506.0 | 319 |
+| twoways | 5 | 511.5 | 1506.0 | 320 |
 | couch | 1 | 254 | 293 | 293 |
 | recap | 9 | 163 | 163 | 164 |
 | cartoon | 1 | 74 | 79 | 79 |
