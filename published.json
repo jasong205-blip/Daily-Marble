@@ -256,7 +256,15 @@
   "title": "How much time does this save? A, B or C"
  },
  "2027-01-01/late": {
-  "uploading": "2027-01-01T07:44+00:00",
-  "format": "guess"
+  "id": "flElVtg48ko",
+  "at": "2027-01-01T16:00+00:00",
+  "format": "guess",
+  "traits": null,
+  "planned": "guess",
+  "made": "2027-01-01T07:44+00:00",
+  "folder": "made/2027-01-01-late",
+  "hash": "0000fffffffe3c3c0000ffffffff813c0000ffffffffdf0000018383fefcf8f8000182e0ffff0fe000ff0fe73f7f380000ff184000ffff000080c0e0ffffff00",
+  "race": "2026-12-31:2026-12-31:30.742/2026-12-31:54.825",
+  "secs": 18.0
  }
 }
