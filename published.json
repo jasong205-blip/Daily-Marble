@@ -270,5 +270,9 @@
   "seen": "2027-01-01T16:55+00:00",
   "public": "2027-01-01T16:00:21Z",
   "title": "Guess before the clock stops"
+ },
+ "2027-01-01/evening": {
+  "uploading": "2027-01-01T21:53+00:00",
+  "format": "duel"
  }
 }
