@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T19:24Z",
+ "updated": "2027-01-01T01:47Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -82,8 +82,8 @@
    "n": 5,
    "median_24h": 511.5,
    "median_72h": 1506.0,
-   "median_now": 318,
-   "score": 5.859
+   "median_now": 319,
+   "score": 5.982
   },
   "perfect": {
    "n": 2,
@@ -94,7 +94,7 @@
   },
   "pickone": {
    "n": 3,
-   "median_24h": 37.5,
+   "median_24h": 24,
    "median_72h": 46,
    "median_now": 46,
    "score": 3.456
@@ -107,11 +107,11 @@
    "score": 4.143
   },
   "guess": {
-   "n": 2,
+   "n": 3,
    "median_24h": 55.5,
    "median_72h": 80,
-   "median_now": 66.5,
-   "score": 4.034
+   "median_now": 55,
+   "score": 3.152
   },
   "cartoon": {
    "n": 1,
@@ -123,37 +123,37 @@
   "couch": {
    "n": 1,
    "median_24h": 254,
-   "median_72h": null,
-   "median_now": 295,
+   "median_72h": 293,
+   "median_now": 293,
    "score": 5.541
   }
  },
  "stories": {
-  "leader": {
-   "n": 8,
-   "median_now": 1001.0
-  },
   "drought": {
    "n": 2,
    "median_now": 851.5
-  },
-  "tie": {
-   "n": 5,
-   "median_now": 164
   },
   "rematch": {
    "n": 1,
    "median_now": 346
   },
+  "leader": {
+   "n": 8,
+   "median_now": 1001.0
+  },
   "streak": {
    "n": 1,
    "median_now": 1002
+  },
+  "tie": {
+   "n": 5,
+   "median_now": 164
   }
  },
  "top": [
   {
    "title": "The road is 2.0 km. Green drove 1.2",
-   "views": 2051,
+   "views": 2052,
    "day": "2026-12-28",
    "id": "CdDDJ49B29s"
   },
@@ -188,16 +188,16 @@
    "id": "Klfp-xjUips"
   },
   {
+   "title": "Every few seconds a country is OUT \ud83c\uddfa\ud83c\uddf8\ud83c\uddf5\ud83c\uddf1\ud83c\udde7\ud83c\uddf7\ud83c\uddf9\ud83c\udded\ud83c\uddf5\ud83c\uddf0\ud83c\udde8\ud83c\udded\ud83c\uddf5\ud83c\udded Country Marble Race #3",
+   "views": 1138,
+   "day": "2026-12-24",
+   "id": "bCpxtVU51wg"
+  },
+  {
    "title": "New track! YELLOW and RED are tied at the top \ud83d\udd34\ud83d\udd35\ud83d\udfe1\ud83d\udfe2\ud83d\udfe3\ud83d\udfe0 Marble Race Photo Finish!",
    "views": 1133,
    "day": "2026-12-19",
    "id": "oLu3F7UwKmU"
-  },
-  {
-   "title": "Every few seconds a country is OUT \ud83c\uddfa\ud83c\uddf8\ud83c\uddf5\ud83c\uddf1\ud83c\udde7\ud83c\uddf7\ud83c\uddf9\ud83c\udded\ud83c\uddf5\ud83c\uddf0\ud83c\udde8\ud83c\udded\ud83c\uddf5\ud83c\udded Country Marble Race #3",
-   "views": 1132,
-   "day": "2026-12-24",
-   "id": "bCpxtVU51wg"
   },
   {
    "title": "Day 352 New Track Marble Race \ud83d\udd35\ud83d\udfe0\ud83d\udfe3\ud83d\udd34\ud83d\udfe1\ud83d\udfe2 Photo Finish!",
@@ -224,11 +224,11 @@
   "call": 0.264,
   "glowup": 0.15,
   "swarm": 0.421,
-  "twoways": 0.812,
+  "twoways": 0.847,
   "perfect": 0.435,
   "pickone": 0.283,
   "corner": 0.406,
-  "guess": 0.385,
+  "guess": 0.235,
   "cartoon": 0.441,
   "couch": 0.726
  }
