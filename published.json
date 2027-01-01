@@ -250,6 +250,9 @@
   "hash": "00021fffffdf0f00000002ffffffff0000008701ffffff00070f07e3ffff617700000018183fffff0000003839bcbc00000008e0193fffff808000001f1fffff",
   "race": "2026-12-30:2026-12-30:34.471/2026-12-30:58.925",
   "secs": 15.2,
-  "page": 1
+  "page": 1,
+  "seen": "2027-01-01T01:53+00:00",
+  "public": "2027-01-01T00:00:20Z",
+  "title": "How much time does this save? A, B or C"
  }
 }
