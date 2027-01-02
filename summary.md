@@ -1,4 +1,4 @@
-# What's working on YouTube (2027-01-02T07:35Z)
+# What's working on YouTube (2027-01-02T13:26Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
