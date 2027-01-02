@@ -37,6 +37,15 @@ The best time to release something that starts "tomorrow" is the afternoon or ev
 ### Free limits to keep an eye on
 Supabase's free plan: 1 GB of files, 5 GB of downloads and 5 GB of cached downloads a month, 0.5 GB of database. Review videos are the biggest user of both. Check Supabase → Usage once a month.
 
+### Trying a release without one of its parts
+Each part of the first-minute release has a switch in the address, to find out which one a problem comes from: `?fm=0` (first card, calm first race, one ask at a time), `?guide=0` (new Steering help), `?part=0` (getting ready in two parts), `?jobs=0` (second core), `?early=0` (graphics programs during the build), `?week=0` (championship), `?proud=0` (proud moment), `?watch=0` (yesterday's winning run). To switch a part off for everybody, set its constant (`FM`, `GUIDE`, `NOPART`, `WEEK_ON`, `PROUD_ON`, `WATCH_ON`) and release that.
+
+### Pictures of the start line
+The first screen shows the start line of the day as a small picture until the game itself is there. `site/start/` holds one tall and one wide picture for each coming day, and `names.json` with the names of the tracks. Days without one use `winter-*` or `green-*`, which looks fine but not like that day. Make new ones now and then, and again when the look of the start line changes: `cd tools/test && node startpics.mjs 2027-03-01 60`. Old days can be deleted.
+
+### The private test page
+Pages for pretending to be a certain kind of player are made outside this repository. `build.py` stops when any of it is in the game file, and `steps.mjs` looks through the whole website for it.
+
 ### Undoing a release
 `git revert <commit>`, build, check and push. Careful: if players have already raced the day, reverting must not change **that day's** track. Switching off a date-gated feature from tomorrow is often safer.
 

@@ -1,4 +1,8 @@
 /* The website's pages outside the game (terms, privacy, refunds, videos, stats): the same snowy header and white card as the game's menus. */
+@font-face{font-family:Anton;font-weight:400;font-display:swap;src:url(fonts/anton.woff2) format("woff2")}
+@font-face{font-family:Anton;font-weight:400;font-display:swap;src:url(fonts/anton-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-24F,U+259,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Archivo;font-weight:100 900;font-display:swap;src:url(fonts/archivo.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-weight:100 900;font-display:swap;src:url(fonts/archivo-ext.woff2) format("woff2");unicode-range:U+100-130,U+132-151,U+154-24F,U+259,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
 :root{color-scheme:light;--ink:#16213a;--soft:#5b6881;--line:#e0e7f1;--bg:#eef3fa;--card:#fff;--red:#e3263b;--orange:#e3263b;--sky1:#1c5fcf;--sky2:#3f86e6}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,Inter,system-ui,-apple-system,sans-serif}

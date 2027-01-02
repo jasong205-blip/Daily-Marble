@@ -13,7 +13,7 @@ There is no server of our own. The website is static files, and everything that 
 ## The game (`game/index.html`)
 
 - One file: CSS, then the page's HTML, then one large script. three.js r128 comes from a CDN. No framework, no bundler.
-- `build.py` wraps it with page titles, share pictures, `config.js` and the Supabase library, and writes `site/index.html`.
+- `build.py` wraps it with page titles, share pictures, `config.js` and the Supabase library, and writes `site/index.html`. It also leaves out the notes for programmers (a seventh of the download); the code itself stays as it is, which `tools/test/slim.mjs` proves.
 - With `config.js` empty the game still runs and keeps everything in the browser. The tests use that, so they can't reach real data.
 
 ### A day's track
@@ -55,6 +55,24 @@ Everyone gets an anonymous account on their first visit. "Save with Google" link
 
 ### Color Teams
 Only the choice is stored (`team_log`). `get_teams` works every point out from `runs`, so nothing can drift. `dailymarble.net/red` (and the other five) are small pages in `site/` that open the game with `?team=red`. A database without the functions shows no cards; `?teams=0` hides them.
+
+### The first minute
+`#fm0` is the first screen, at the very start of the page, there before the game has loaded: today's start line as a picture (`#pic`, from `site/start/`, see `startpics.mjs`) with the words over it. `fmEarly` puts the real screen (`#intro.fm`) in its place, a tap at any moment is remembered (`BOOT.go`), and the real start line replaces the picture without a jump because both use `heroCam`. `__hero` (in the page itself) works out how high the marble may stand above the words; the styles move the picture there and `heroCam` the real view. When the race starts, the camera glides from there to where it drives. `newHere` says who is new: no name and no finished race. `guide()` is the Steering help of a first race: it only changes the steering input, never the physics. `clumsy.mjs` proves that beginners get round.
+The name of the track comes from `site/start/names.json` (written by `startpics.mjs`, put into the page by `build.py`).
+`homeIntro` is the same screen for somebody who has been here before (`COMEB`); `homeSwap` changes to it when only the account knew them; `homeSnap` keeps a small picture of their own marble for the first second of the next visit. `gates` decides what a newcomer sees yet (`dm-all` = everything), as `no-*` classes on the page.
+Getting to the race quickly:
+- Pure sums run on other cores (`PURE`, `job`, `need`): how far everything is from the road and the smooth ground (split by rows over two helpers, the build waits for these), the road surface, snow and hill textures (a third one). While it waits, the build goes on with what doesn't need the ground (`PRE`). They must stay pure: the same numbers in, the same bits out, or `npm run fingerprint` fails. Without a second core (or with `?jobs=0`) the same code runs on the page.
+- `preWarm` asks for the graphics programs while the track is still being built, with stand-ins (`?early=0` turns it off). `warmUp` gets the rest ready in two parts: first what is near the start line, then the rest while the countdown runs (`?part=0` does it in one go).
+- `buildSteps` yields now and then with a number: how far the build is. The countdown starts over the picture when less than three seconds are left.
+- Fonts come from `site/fonts/`, not from another server. Shop pictures are painted when they are first looked at (`prep`, `prepRest`).
+`oneAsk` keeps the results to one question at a time. Who gets the new Steering help (`guided`): first races until they say no, and everybody who switches it on from now on. Whoever had the old help on keeps the old one.
+Counted: `fm_see_*` (screen visible after), `fm_rdy_*` (track ready after), `fm_early`, `fm_cp1..`, `fm_quit0..`, `fm_unstuck`, `fm_missed`, `ghost_locked`, `lead_seen`, `race_leader`, `route_found`, `new_*`, `rem_seen`. Browsers driven by a program are not counted (`TOOL`).
+
+### The weekly championship
+`get_week` works everything out from `runs`. Only the winner of a finished week is stored (`week_winners`), half a day after it ended, by whoever opens the game first: no timer is needed. `_week_first()` is the first week that counts. A database without the function shows nothing; `?week=0` hides it. Counted: `week_open`.
+
+### The proud moment and yesterday's winning run
+`proudFind` picks one reason to share per finish; the card of the share sheet carries it as a headline. Counted: `proud_*`, `proud_tap`. `watchWinner` loads the winner's recording (kept in `runs` anyway), builds yesterday's track without drawing it, and plays it with its own cameras (`rpRead` finds the shortcuts and plans the shots). Counted: `watch_open`, `watch_end`, `watch_again`. `?proud=0`, `?watch=0`.
 
 ### The leaderboard
 `get_board` sends the last 14 days once, then every 20 seconds only what changed. Days with many racers send the best 300 (today) or 50 (earlier), plus you and your league; `lbMeta` holds the true numbers. If the database doesn't have `get_board` the game uses the older `get_lb`.

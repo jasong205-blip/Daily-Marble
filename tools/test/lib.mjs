@@ -9,7 +9,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path'; import { 
 export const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../..'), OUT = path.join(HERE, 'out');
 export const SITE = path.join(ROOT, 'site');
 const THREE = () => fs.readFileSync(path.join(HERE, 'node_modules/three/build/three.min.js'), 'utf8');
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', json: 'application/json', webmanifest: 'application/json' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', json: 'application/json', webmanifest: 'application/json', webp: 'image/webp', woff2: 'font/woff2' };
 const MARK = 'window.__dm={';
 /* html: serve this game page instead of site/index.html (to compare two builds) */
 export function serve({ html, extra = {} } = {}) {

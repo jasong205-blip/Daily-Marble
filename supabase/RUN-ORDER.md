@@ -83,3 +83,7 @@ Run `migrations-2026-12-24-teams.sql` BEFORE releasing Color Teams. The last lin
 ## The suggestion box
 
 Run `migrations-2026-12-24-suggestions.sql` BEFORE releasing it. The last line shows `ALL GOOD`. The first lines of the file say how to read, sort and close the box.
+
+## The weekly championship
+
+Run `migrations-2026-12-31-week.sql` BEFORE releasing it. The last line shows `true`, `true` and the Monday on which the first week starts: always the first Monday after the day it is run, so a release in the middle of a week is fair to everybody. Safe to run twice, only adds. Without it the new game simply shows no championship.

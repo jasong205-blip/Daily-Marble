@@ -2,7 +2,7 @@
    a day with more racers than the board holds, and racing before giving a name. Never touches the real one.     node board.mjs */
 import { serve, launch, open } from './lib.mjs';
 const day = '2026-12-28', srv = await serve(), b = await launch(); let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? '  ok  ' : '  FAIL', n, x) };
-export const FAKE = old => `(()=>{const day='${day}',me='11111111-1111-4111-8111-111111111111',id=i=>'22222222-2222-4222-8222-'+String(i).padStart(12,'0');window.__calls=[];window.__db={runs:Array.from({length:300},(_,i)=>[id(i),day,30+i*.05,2,'silver','t-none']),n:812,mine:null,late:null};
+export const FAKE = old => `(()=>{const day='${day}',me='11111111-1111-4111-8111-111111111111',id=i=>'22222222-2222-4222-8222-'+String(i).padStart(12,'0');window.__calls=[];window.__DM_TRACK=1;window.__db={runs:Array.from({length:300},(_,i)=>[id(i),day,30+i*.05,2,'silver','t-none']),n:812,mine:null,late:null};
   const rpc=async(fn,a)=>{__calls.push([fn,JSON.stringify(a||{}).length<400?a:'...']);const D=__db,who=l=>Object.fromEntries(l.map(r=>[r[0],[r[0]===me?(D.name||null):'P'+(+r[0].slice(-4)),null]]));
     if(fn==='get_board'){if(${old})return{data:null,error:{code:'PGRST202',message:'no function'}};const all=D.mine?D.runs.concat([D.mine]):D.runs,runs=a&&a.p_since?(D.late||[]):all;D.late=null;return{data:{at:new Date().toISOString(),full:!(a&&a.p_since),runs,who:who(runs),days:{[day]:[D.n,D.mine?700:null]}}}}
     if(fn==='get_lb')return{data:D.runs.slice(0,9).map(r=>({user_id:r[0],name:'P'+(+r[0].slice(-4)),day:r[1],best_t:r[2],attempts:2,skin:'silver',trail:'t-none'}))};

@@ -61,3 +61,19 @@ FORMAT=drop LIVE=1 MAX_FRAMES=75 SHOTS=20,45,70 SCALE=1 node tools/daily-video/v
 Most other formats need finished runs. `node tools/daily-video/botruns.js /tmp/bots.json 2026-12-24` makes practice ones, then add `FAKE_GHOSTS=/tmp/bots.json DAY=2026-12-24 FAKE_NOW=2026-12-24`.
 
 `node help.mjs`: a first race ends with a finish (Steering help by itself for somebody brand new, asked once afterwards).
+
+## New players and the weekly rhythm (Dec 2026)
+
+```bash
+node steps.mjs       # what a newcomer sees when, everybody else keeps everything, the home screen, no private test page in the site
+node first.mjs       # the first screen, the closed ghosts, the calm first race, Race the leader (phone and computer)
+node clumsy.mjs      # beginners with clumsy hands get round, with real physics. Run it for every day that gets a new track
+node helpfair.mjs    # Steering help makes nobody faster: the same good driver with and without it
+node week.mjs        # the weekly championship and the crown
+node soft.mjs        # the track built step by step (as players' browsers do) is the same as built in one go, also when the graphics card drops out or a setting changes meanwhile
+node slim.mjs        # the page players get is the same program as the full one, only without the notes
+node proud.mjs       # when sharing is offered, and old challenges
+node watch.mjs       # yesterday's winning run, every camera
+```
+
+`help.mjs` and `share.mjs` take three minutes or more. Run at most two checks at a time: with more, pages answer too slowly and tests fail without a reason.

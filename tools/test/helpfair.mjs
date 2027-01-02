@@ -1,0 +1,21 @@
+/* Steering help is for beginners. This proves that it is no shortcut to a good time: the same good driver with and without it, and somebody who only holds the gas with it on.
+     node helpfair.mjs [days]     exit 1 if a good driver is ever faster with the help on (more than 0.3 s, about what one twitch of an arrow changes)
+   The good driver looks ahead, brakes for bends and presses the arrows like a person: on or off, never half. Several levels of courage; the best clean run of each side counts. */
+import { serve, launch, open, days, today, nextDay } from './lib.mjs';
+const list = days(process.argv[2], [today(), nextDay(today())]), srv = await serve(), b = await launch(); let bad = 0;
+for (const day of list) {
+  const g = await open(b, srv.url, { day, w: 200, h: 140, quality: 'low', clock: 'stepped', store: { 'dm-stats': '{"fin":40}', 'dm-assist': 'false' } }); await g.t('renderer.render=()=>{},0');
+  const run = (help, skill) => g.page.evaluate(([help, skill]) => { const T = c => window.__t(c);
+    T(`toMenu();stats.fin=40;assistOn=${help};store.set('dm-assist',${help});store.set('dm-guide',${help});helpRun=false;startRun();0`); let k = 0; while (T('state') !== 'run' && k++ < 400) window.__adv(1000 / 60);
+    /* the driver looks at the road ahead (skill 0 = only the gas) */
+    const drive = `(()=>{const q=roadQ(pos.x,pos.z),i=q.ok?q.i:0,sp=Math.hypot(vel.x,vel.z),j=Math.min(NS-1,i+Math.round(5+sp*.14)),d=angDiff(Math.atan2(PX[j]-pos.x,PZ[j]-pos.z),yaw);let v=99;for(let k=4;k<=70;k+=3){const a=Math.min(NS-1,i+k),b=Math.min(NS-1,a+8),tn=Math.abs(angDiff(Math.atan2(TX[b],TZ[b]),Math.atan2(TX[a],TZ[a]))),m=Math.sqrt(GRIP_ROAD*(biome.grip||1)*${skill}*16/Math.max(tn,1e-3));v=Math.min(v,Math.sqrt(m*m+44*k*2))}return [d,sp,v]})()`;
+    for (let f = 0; f < 60 * 110; f++) { let L = 0, R = 0, G = 1, B = 0; if (skill) { const [d, sp, v] = T(drive); if (d > .05) L = 1; else if (d < -.05) R = 1; if (sp > v + 1) { G = 0; B = 1 } else if (sp > v) G = 0 }
+      T(`touch.gas=${G};touch.back=${B};touch.L=${L};touch.R=${R};0`); window.__adv(1000 / 60); if (T('state') === 'done') break }
+    const ok = T('state') === 'done', t = T('runT'); T('touch.gas=touch.back=touch.L=touch.R=0'); for (let i = 0; i < 30; i++) window.__adv(1000 / 60); return ok ? +t.toFixed(2) : 999 }, [help, skill]);
+  const S = [.45, .6, .8, 1, 1.25], A = [], B = []; for (const s of S) { A.push(await run(false, s)); B.push(await run(true, s)) } const gas = await run(true, 0), a = Math.min(...A), h = Math.min(...B), f = B.map((t, i) => A[i] - t).filter((d, i) => A[i] < 999 && B[i] < 999), up = h < a - .3; if (up) bad++;
+  console.log(day, up ? 'FASTER WITH HELP' : 'fair', '| good driver without help', a.toFixed(2), 'with help', h.toFixed(2), '| only the gas, with help', gas === 999 ? '-' : gas.toFixed(2), '| each level without/with:', A.map((t, i) => (t === 999 ? '-' : t.toFixed(1)) + '/' + (B[i] === 999 ? '-' : B[i].toFixed(1))).join(' '), g.errors[0] || ''); bad += g.errors.length; await g.close() }
+/* who gets it. "old" is the help that was there before Dec 30 2026: whoever had it on keeps exactly that */
+for (const [who, store, want] of [['forty finishes, never touched it', { 'dm-stats': '{"fin":40}' }, 'none'], ['forty finishes, switched off', { 'dm-stats': '{"fin":40}', 'dm-assist': 'false' }, 'none'], ['had the old help on', { 'dm-stats': '{"fin":40}', 'dm-assist': 'true' }, 'old'],
+  ['brand new', { 'dm-stats': '{"fin":0}', 'dm-name': '""' }, 'new'], ['one finish, not answered yet', { 'dm-stats': '{"fin":1}', 'dm-helpask': '1' }, 'new'], ['one finish, said no', { 'dm-stats': '{"fin":1}', 'dm-helpask': '1', 'dm-assist': 'false', 'dm-guide': 'false' }, 'none']]) {
+  const g = await open(b, srv.url, { day: list[0], w: 200, h: 140, quality: 'low', clock: 'stepped', store }); await g.t('renderer.render=()=>{},0'); await g.t('startRun(),0'); const got = await g.t("!assistOn?'none':gdOn?'new':'old'"); if (got !== want) bad++; console.log(got === want ? '  ok  ' : '  FAIL', who + ':', got === 'none' ? 'no help' : got + ' help', got === want ? '' : 'wanted ' + want); await g.close() }
+await b.close(); srv.close(); console.log(bad ? bad + ' problem(s)' : 'steering help gives nobody an advantage'); process.exit(bad ? 1 : 0);

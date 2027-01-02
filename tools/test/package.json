@@ -26,9 +26,15 @@
     "speed": "node speed.mjs",
     "preview": "node preview.mjs",
     "perf": "node perf.mjs",
-    "profile": "node profile.mjs"
+    "profile": "node profile.mjs",
+    "steps": "node steps.mjs",
+    "first": "node first.mjs",
+    "week": "node week.mjs",
+    "soft": "node soft.mjs",
+    "slim": "node slim.mjs"
   },
   "dependencies": {
+    "acorn": "^8.12.0",
     "playwright": "^1.48.2",
     "three": "0.128.0"
   }

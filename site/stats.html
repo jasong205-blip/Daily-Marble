@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Daily Marble stats</title>
 <meta name="theme-color" content="#1c5fcf"><link rel="icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css">
 <style>
 :root{--bar:linear-gradient(90deg,#2a6be0,#6aa6f5)}body{line-height:1.45}
 main{padding:14px max(16px,4vw) 48px;display:grid;gap:22px;max-width:calc(1100px + 2*max(16px,4vw));margin:0 auto}
@@ -19,6 +19,7 @@ h2{margin:0 0 10px;font-size:18px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
 th{font-size:12px;color:var(--soft)}
+.ba td:first-child{white-space:normal;min-width:150px;font-weight:700}.ba td span{font-size:13px}.ba td{vertical-align:top}.ba .up{color:#13803c;font-weight:800}.ba .dn{color:#b3261e;font-weight:800}.ba .eh{color:var(--soft);font-weight:700}
 .note{color:var(--soft);font-size:13px}
 @media(max-width:560px){.frow{grid-template-columns:110px minmax(0,1fr) 54px;font-size:13px}}
 </style></head><body>
@@ -26,6 +27,8 @@ th{font-size:12px;color:var(--soft)}
 <h1>Daily Marble stats</h1><p id="sub">How many people play, where they come from, and where they stop. Updated every morning. This page isn't linked anywhere.</p></header>
 <div class="snow"><main>
   <section><h2 id="kTitle">Yesterday</h2><div class="kpis" id="kpis"></div></section>
+  <section class="card"><h2 id="baT">Before and after the update</h2><p class="note" id="baN" style="margin:0 0 6px"></p><div class="scroll"><table id="ba" class="ba"></table></div><p class="note" id="baF"></p></section>
+  <section class="card" id="frS" hidden><h2>The very first race: how far new players get</h2><div class="fun" id="fr"></div></section>
   <section class="card"><h2>Where players drop off (last 7 days)</h2><div class="fun" id="funnel"></div><p class="note">Each bar counts different players. Of everyone who opened the game, how many started a race, finished one, and so on.</p></section>
   <section class="card"><h2>Where visitors came from (last 7 days)</h2><div class="fun" id="src"></div></section>
   <section class="card"><h2>Day by day</h2><div class="scroll"><table id="days"></table></div></section>
@@ -39,6 +42,19 @@ const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=
 const U=(d,ev)=>d&&d[ev]?d[ev].u:0;
 function bars(host,rows){host.textContent='';const max=Math.max(1,...rows.map(r=>r[1]));
   for(const[label,n] of rows){const r=el('div','frow'),t=el('div','track'),i=el('i');i.style.width=(n/max*100)+'%';t.append(i);r.append(el('span',null,label),t,el('em',null,n.toLocaleString()));host.append(r)}}
+/* The first-minute update (weekly championship, sharing, yesterday's winning run) counts things the version before didn't, so its first day shows by itself.
+   Compared are whole days: the seven before that day, and every day after it. A difference only counts as one when chance would make it less than one time in twenty */
+function beforeAfter(S,days){const asc=[...days].sort(),today=new Date(S.made).toLocaleDateString('en-CA',{timeZone:'America/New_York'})/* the numbers are made in the morning: that day itself isn't whole yet */,isNew=d=>Object.keys(S.days[d]||{}).some(k=>k.startsWith('fm_see')),day0=asc.find(isNew),full=asc.filter(d=>d<today),
+  A=(day0?full.filter(d=>d<day0):full).slice(-7),B=day0?full.filter(d=>d>day0):[],sum=(L,...ev)=>L.reduce((a,d)=>a+ev.reduce((q,e)=>q+U(S.days[d],e),0),0),ret=L=>{const K=L.filter(d=>S.returned&&S.returned[d]!=null&&asc.includes(next(d))&&next(d)<today);return[K.reduce((a,d)=>a+S.returned[d],0),sum(K,'visit')]},
+  next=d=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10)},ttr=['ttr_10','ttr_20','ttr_40','ttr_90','ttr_slow'],
+  R=[['New visitors who tap Race now',L=>[sum(L,'intro_go'),sum(L,'new_open')]],['New visitors who finish their first race',L=>[sum(L,'first_finish'),sum(L,'new_open')]],['First race starts within 10 seconds of opening',L=>[sum(L,'ttr_10'),sum(L,...ttr)]],['First race starts within 20 seconds of opening',L=>[sum(L,'ttr_10','ttr_20'),sum(L,...ttr)]],
+   ['Visitors who come back the next day',ret],['Finishers who open the share window',L=>[sum(L,'share_open'),sum(L,'race_finish')]],['Finishers who share',L=>[sum(L,'share_tap'),sum(L,'race_finish')]]],
+  f=d=>new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}),pc=([a,n])=>n?Math.round(a/n*100)+'%':'\u2013',cell=(v,small)=>{const c=el('td',null,v);if(small){c.append(el('br'));const s=el('span','note',small);c.append(s)}return c},t=$('ba');
+  $('baN').textContent=!A.length?'Not enough days yet.':(day0?'Before: ':'The update isn\u2019t live yet. These are the numbers to beat: ')+f(A[0])+' to '+f(A[A.length-1])+(B.length?'. Since: '+f(B[0])+' to '+f(B[B.length-1])+' ('+B.length+(B.length===1?' whole day).':' whole days).'):day0?'. The first whole day after the update isn\u2019t over yet.':'.');
+  t.innerHTML='<tr><th></th><th>Before</th>'+(day0?'<th>Since</th>':'')+'</tr>';
+  for(const[l,q] of R){const a=q(A),b=q(B),r=el('tr');r.append(el('td',null,l),cell(pc(a),a[0]+' of '+a[1]));if(day0){const k=cell(pc(b),b[0]+' of '+b[1]);let w='too early to tell',c='eh';if(a[1]>=20&&b[1]>=20){const x=a[0]/a[1],y=b[0]/b[1],p=(a[0]+b[0])/(a[1]+b[1]),z=(y-x)/Math.sqrt(p*(1-p)*(1/a[1]+1/b[1])||1);if(Math.abs(z)>1.96){w=z>0?'better':'worse';c=z>0?'up':'dn'}}k.append(el('br'),el('span',c,w));r.append(k)}t.append(r)}
+  if(B.length){const n=B.length,p=ev=>(sum(B,...ev)/n).toFixed(1).replace(/\.0$/,'');$('baF').textContent='A day, since the update: '+[['opened the weekly championship',['week_open']],['watched yesterday\u2019s win',['watch_open']],['raced the leader',['race_leader']],['found a secret way',['route_found']],['tapped a proud moment',['proud_tap']]].map(([l,e])=>p(e)+' '+l).join(', ')+'.';
+    const cp=[1,2,3,4,5,6].map(i=>['Checkpoint '+i,sum(B,'fm_cp'+i)]).filter(q=>q[1]);$('frS').hidden=false;bars($('fr'),[['Opened the game',sum(B,'new_open')],['Tapped Race now',sum(B,'intro_go')],['Started',sum(B,'first_race')],...cp,['Finished',sum(B,'first_finish')]])}else $('baF').textContent='\u201cToo early to tell\u201d means the difference could still be chance.'}
 async function load(){
   if(!base){$('sub').textContent='The site is not connected to Supabase.';return}
   let S=null;try{const r=await fetch(base+'stats.json?'+Date.now());if(r.ok)S=await r.json()}catch(e){}
@@ -50,6 +66,7 @@ async function load(){
   const wk=days.slice(0,7),sum=ev=>wk.reduce((a,d)=>a+U(S.days[d],ev),0);
   bars($('funnel'),[['Opened the game','visit'],['Started a race','race_start'],['Finished a race','race_finish'],['Finished 3 races ever','finish_3'],['Finished 10 races ever','finish_10'],['Opened the shop','shop_open'],['Tapped buy coins','pack_click'],['Turned on reminders','push_on'],['Got a save code','save_code'],['Joined or made a league','league_join']].map(([l,e])=>[l,e==='league_join'?sum('league_join')+sum('league_create'):sum(e)]));
   bars($('src'),[['TikTok','src_tiktok'],['Instagram','src_instagram'],['Snapchat','src_snapchat'],['YouTube','src_youtube'],['A color address from a video','src_video'],['Facebook','src_facebook'],['Search','src_search'],['Other sites','src_other'],['Typed it in / link','src_direct'],['Home screen app','from_home_screen']].map(([l,e])=>[l,sum(e)]));
+  try{beforeAfter(S,days)}catch(e){console.error(e)}
   const t=$('days');t.innerHTML='<tr><th>Day</th><th>Visitors</th><th>Raced</th><th>Finished</th><th>Races</th><th>Quit mid-race</th><th>From TikTok</th></tr>';
   for(const d of days.slice(0,30)){const x=S.days[d],r=el('tr');for(const v of [new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}),U(x,'visit'),U(x,'race_start'),U(x,'race_finish'),x.race_start?x.race_start.t:0,U(x,'quit_mid'),U(x,'src_tiktok')])r.append(el('td',null,String(v)));t.append(r)}
   $('sub').textContent+=' Last updated '+new Date(S.made).toLocaleString()+'.'}
