@@ -1,4 +1,4 @@
-# What's working on YouTube (2027-01-02T01:39Z)
+# What's working on YouTube (2027-01-02T07:35Z)
 
 | Kind | Videos | Median views at 24 h | at 72 h | now |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | swarm | 1 | 67 | 83 | 83 |
 | corner | 1 | 62 | 73 | 73 |
 | devlog | 2 | 243.5 | 407.0 | 407.5 |
-| guess | 4 | 55 | 67.5 | 43.5 |
+| guess | 4 | 55 | 67.5 | 46.5 |
 | finish | 3 | 6 | 351 | 353 |
 | pickone | 3 | 24 | 53.5 | 46 |
 | crown | 3 | 30 | 31 | 31 |

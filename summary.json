@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T01:39Z",
+ "updated": "2027-01-02T07:35Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -110,8 +110,8 @@
    "n": 4,
    "median_24h": 55,
    "median_72h": 67.5,
-   "median_now": 43.5,
-   "score": 3.75
+   "median_now": 46.5,
+   "score": 3.764
   },
   "cartoon": {
    "n": 1,
@@ -144,6 +144,10 @@
    "n": 2,
    "median_now": 851.5
   },
+  "tie": {
+   "n": 5,
+   "median_now": 164
+  },
   "rematch": {
    "n": 1,
    "median_now": 346
@@ -151,10 +155,6 @@
   "leader": {
    "n": 8,
    "median_now": 1001.0
-  },
-  "tie": {
-   "n": 5,
-   "median_now": 164
   }
  },
  "top": [
@@ -235,7 +235,7 @@
   "perfect": 0.435,
   "pickone": 0.283,
   "corner": 0.406,
-  "guess": 0.333,
+  "guess": 0.335,
   "cartoon": 0.441,
   "couch": 0.726,
   "duel": 0.831
