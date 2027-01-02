@@ -282,6 +282,9 @@
   "hash": "000000f0fcffff3e00001c0ffff5f93c0066fffb19fff0000060fefeff7f600000001fc0f8feff0000007a80e5ffff0400030080ffff83030040b800f6ffff00",
   "race": "2026-12-31:2026-12-31:38.075/2026-12-31:38.313",
   "secs": 18.3,
-  "page": 1
+  "page": 1,
+  "seen": "2027-01-02T01:43+00:00",
+  "public": "2027-01-02T00:00:33Z",
+  "title": "After 2.1 km: 0.24 seconds"
  }
 }
