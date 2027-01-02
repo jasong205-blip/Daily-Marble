@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T19:24Z",
+ "updated": "2027-01-02T01:39Z",
  "kinds": {
   "recap": {
    "n": 9,
@@ -81,7 +81,7 @@
   "twoways": {
    "n": 5,
    "median_24h": 315,
-   "median_72h": 1506.0,
+   "median_72h": 961,
    "median_now": 320,
    "score": 5.996
   },
@@ -108,10 +108,10 @@
   },
   "guess": {
    "n": 4,
-   "median_24h": 55.5,
+   "median_24h": 55,
    "median_72h": 67.5,
-   "median_now": 40.5,
-   "score": 3.518
+   "median_now": 43.5,
+   "score": 3.75
   },
   "cartoon": {
    "n": 1,
@@ -126,12 +126,19 @@
    "median_72h": 293,
    "median_now": 293,
    "score": 5.541
+  },
+  "duel": {
+   "n": 1,
+   "median_24h": null,
+   "median_72h": null,
+   "median_now": 374,
+   "score": 5.927
   }
  },
  "stories": {
-  "tie": {
-   "n": 5,
-   "median_now": 164
+  "streak": {
+   "n": 1,
+   "median_now": 1002
   },
   "drought": {
    "n": 2,
@@ -145,9 +152,9 @@
    "n": 8,
    "median_now": 1001.0
   },
-  "streak": {
-   "n": 1,
-   "median_now": 1002
+  "tie": {
+   "n": 5,
+   "median_now": 164
   }
  },
  "top": [
@@ -228,8 +235,9 @@
   "perfect": 0.435,
   "pickone": 0.283,
   "corner": 0.406,
-  "guess": 0.293,
+  "guess": 0.333,
   "cartoon": 0.441,
-  "couch": 0.726
+  "couch": 0.726,
+  "duel": 0.831
  }
 }
